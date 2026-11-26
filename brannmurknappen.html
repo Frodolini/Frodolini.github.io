@@ -203,7 +203,7 @@ tr:last-child td { border-bottom: 0; }
 /* Steg 2 boks & fleirval (Bronse + Sølv) */
 .peik-boks { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); }
 .peik-boks b { display: block; margin-bottom: 4px; }
-.steg2-alt { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+.steg2-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .steg2-alt button {
     font: inherit; font-size: 15px; text-align: left; color: var(--text); cursor: pointer;
     background: var(--panel); border: 2px solid var(--border); border-radius: 8px; padding: 10px 12px;
@@ -269,6 +269,7 @@ tr:last-child td { border-bottom: 0; }
     h1 { font-size: 23px; }
     .card { padding: 12px; }
     .dom button { font-size: 15px; padding: 12px; }
+    .steg2-alt { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -535,28 +536,28 @@ const POOL = {
 bronse: [
   { type:"trafikk", tittel:"Besøkjande opnar skulen si offentlege nettside",
     kjelde:"Internett (ukjend brukar)", maal:"Offentleg webserver", trafikk:"TCP port 443",
-    situasjon:"Ein føresett heimefrå skriv inn adressa til skulen si krypterte nettside i nettlesaren.",
+    situasjon:"Ein føresett heimefrå opnar skulen si offentlege nettside i nettlesaren på port 443.",
     steg1:"ALLOW", steg2Spm:"Kva teneste høyrer til port 443?",
-    steg2Rett:"HTTPS (kryptert nettside)",
-    steg2Alt:["HTTPS (kryptert nettside)","HTTP (ukryptert nettside)","SSH (sikker fjernstyring)","SMB (Windows-fildeling)"],
+    steg2Rett:"HTTPS",
+    steg2Alt:["HTTPS","HTTP","SSH","SMB"],
     forklaring:"Ein offentleg webserver må vere open for besøkjande på port 443, som er HTTPS (kryptert nettside).",
     raad:"Port 443/TCP er HTTPS – den viktigaste porten å halde open på ein offentleg webserver." },
 
   { type:"trafikk", tittel:"Ukjend maskin på internett prøver port 3389",
     kjelde:"Internett (203.0.113.77)", maal:"Windows-server på skulen", trafikk:"TCP port 3389",
-    situasjon:"Ein tilfeldig IP-adresse ute på internett prøver å kople seg rett inn på port 3389 på Windows-serveren.",
+    situasjon:"Ei tilfeldig IP-adresse ute på internett prøver å kople seg rett inn på port 3389 på Windows-serveren.",
     steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 3389?",
-    steg2Rett:"RDP (eksternt skrivebord)",
-    steg2Alt:["RDP (eksternt skrivebord)","SMB (Windows-fildeling)","SSH (sikker fjernstyring)","DNS (namneoppslag)"],
+    steg2Rett:"RDP",
+    steg2Alt:["RDP","SMB","SSH","DNS"],
     forklaring:"Port 3389 er RDP (Remote Desktop Protocol). Å opne RDP rett mot internett er ein av dei vanlegaste vegane inn for løysepengevirus.",
     raad:"Aldri opne RDP (TCP 3389) mot heile verda – bruk VPN eller avgrens til driftsnettet." },
 
-  { type:"trafikk", tittel:"Internett-trafikk mot filserveren på port 445",
+  { type:"trafikk", tittel:"Internett-trafikk mot port 445 på filserveren",
     kjelde:"Internett (198.51.100.88)", maal:"Skulen sin filserver", trafikk:"TCP port 445",
     situasjon:"Nokon utanfrå prøver å nå filserveren på TCP port 445 over internett.",
     steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 445?",
-    steg2Rett:"SMB (Windows-fildeling)",
-    steg2Alt:["SMB (Windows-fildeling)","HTTPS (kryptert nettside)","RDP (eksternt skrivebord)","DNS (namneoppslag)"],
+    steg2Rett:"SMB",
+    steg2Alt:["SMB","HTTPS","RDP","DNS"],
     forklaring:"Port 445 er SMB (Server Message Block), som blir brukt til fildeling på lokalnettet. SMB skal aldri vere open mot internett.",
     raad:"Stopp alltid SMB (TCP 445) frå internett. Fildeling høyrer heime på lokalnettet." },
 
@@ -564,17 +565,17 @@ bronse: [
     kjelde:"Skulenettet (internt LAN)", maal:"Lokal filserver", trafikk:"TCP port 445",
     situasjon:"Ein elev på datarommet lagrar ei innlevering på skulen sin lokale filserver over lokalnettet.",
     steg1:"ALLOW", steg2Spm:"Kva teneste brukar elev-PC-en på port 445?",
-    steg2Rett:"SMB (Windows-fildeling)",
-    steg2Alt:["SMB (Windows-fildeling)","SSH (sikker fjernstyring)","HTTP (ukryptert nettside)","RDP (eksternt skrivebord)"],
+    steg2Rett:"SMB",
+    steg2Alt:["SMB","SSH","HTTP","RDP"],
     forklaring:"På det interne lokalnettet må klientane nå filserveren over SMB (TCP 445) for å opne og lagre delte filer.",
     raad:"Same port kan vere ALLOW internt og DENY frå internett – kjelda avgjer!" },
 
-  { type:"trafikk", tittel:"Ukjend IP på internett prøver SSH",
+  { type:"trafikk", tittel:"Ukjend IP på internett prøver port 22",
     kjelde:"Internett (203.0.113.19)", maal:"Linux-server", trafikk:"TCP port 22",
     situasjon:"Ein automatisk bot på internett prøver å logge inn på Linux-serveren på port 22.",
     steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 22?",
-    steg2Rett:"SSH (sikker fjernstyring)",
-    steg2Alt:["SSH (sikker fjernstyring)","DNS (namneoppslag)","RDP (eksternt skrivebord)","HTTP (ukryptert nettside)"],
+    steg2Rett:"SSH",
+    steg2Alt:["SSH","DNS","RDP","HTTP"],
     forklaring:"Port 22 er SSH (Secure Shell). Sjølv om SSH er kryptert, bør administrasjonsporten vere stengd for ukjende IP-ar på internett.",
     raad:"Avgrens SSH (TCP 22) til driftsnettet eller eiga fast admin-IP." },
 
@@ -582,35 +583,35 @@ bronse: [
     kjelde:"IT-driftsnettet (fast admin-IP)", maal:"Linux-server", trafikk:"TCP port 22",
     situasjon:"Systemadministratoren på IT-kontoret koplar seg til Linux-serveren for å installere tryggleiksoppdateringar.",
     steg1:"ALLOW", steg2Spm:"Kva teneste brukar administratoren på port 22?",
-    steg2Rett:"SSH (sikker fjernstyring)",
-    steg2Alt:["SSH (sikker fjernstyring)","SMB (Windows-fildeling)","HTTPS (kryptert nettside)","RDP (eksternt skrivebord)"],
+    steg2Rett:"SSH",
+    steg2Alt:["SSH","SMB","HTTPS","RDP"],
     forklaring:"IT-drift må ha tilgang til SSH (TCP 22) frå driftsnettet for å drifte og oppdatere Linux-serveren.",
     raad:"Tillat SSH frå kjend drifts-IP, men steng for resten av verda." },
 
-  { type:"trafikk", tittel:"Nettlesar spør om nettsida på port 80 før vidaresending",
+  { type:"trafikk", tittel:"Nettlesar koplar til port 80 før vidaresending",
     kjelde:"Internett (alle brukarar)", maal:"Offentleg webserver", trafikk:"TCP port 80",
-    situasjon:"Ein brukar skriv «stord.vgs.no» utan https://. Webserveren skal ta imot på port 80 og sende brukaren vidare til HTTPS.",
+    situasjon:"Ein brukar skriv berre «stord.vgs.no» i nettlesaren. Webserveren tek imot på port 80 for å sende brukaren vidare til kryptert tilkopling.",
     steg1:"ALLOW", steg2Spm:"Kva teneste høyrer til port 80?",
-    steg2Rett:"HTTP (ukryptert nettside)",
-    steg2Alt:["HTTP (ukryptert nettside)","HTTPS (kryptert nettside)","DNS (namneoppslag)","SSH (sikker fjernstyring)"],
+    steg2Rett:"HTTP",
+    steg2Alt:["HTTP","HTTPS","DNS","SSH"],
     forklaring:"Port 80 er HTTP. Offentlege webserverar held ofte port 80 open berre for å vidaresende (redirect) brukarane automatisk til kryptert HTTPS (port 443).",
     raad:"Port 80 = HTTP (ukryptert), port 443 = HTTPS (kryptert)." },
 
-  { type:"trafikk", tittel:"Elev-PC slår opp eit domenenamn hos skulen sin DNS",
-    kjelde:"Skulenettet (internt LAN)", maal:"Skulen sin lokale DNS-server", trafikk:"UDP port 53",
-    situasjon:"Ein elev-PC på skulenettet spør den lokale DNS-serveren kva IP-adresse «ndla.no» har.",
+  { type:"trafikk", tittel:"Elev-PC slår opp eit domenenamn på port 53",
+    kjelde:"Skulenettet (internt LAN)", maal:"Skulen sin lokale namnetenar", trafikk:"UDP port 53",
+    situasjon:"Ein elev-PC på skulenettet spør den lokale namnetenaren kva IP-adresse «ndla.no» har.",
     steg1:"ALLOW", steg2Spm:"Kva teneste høyrer til port 53?",
-    steg2Rett:"DNS (namneoppslag)",
-    steg2Alt:["DNS (namneoppslag)","HTTP (ukryptert nettside)","SMB (Windows-fildeling)","SSH (sikker fjernstyring)"],
+    steg2Rett:"DNS",
+    steg2Alt:["DNS","HTTP","SMB","SSH"],
     forklaring:"Klientane på skulenettet må nå lokal DNS-server på UDP port 53 for å slå opp domenenamn til IP-adresser.",
     raad:"Utan DNS (port 53) finn ikkje nettlesaren IP-adressa bak eit domenenamn." },
 
-  { type:"trafikk", tittel:"Ukjend maskin på internett prøver skulen sin interne DNS",
-    kjelde:"Internett (198.51.100.42)", maal:"Intern DNS-server (ikkje offentleg)", trafikk:"UDP port 53",
-    situasjon:"Ei framand maskin på internett sender DNS-spørsmål til skulen sin interne DNS-server.",
+  { type:"trafikk", tittel:"Ukjend maskin på internett prøver port 53 på ein intern server",
+    kjelde:"Internett (198.51.100.42)", maal:"Intern namnetenar (ikkje offentleg)", trafikk:"UDP port 53",
+    situasjon:"Ei framand maskin på internett sender namneoppslag til skulen sin interne tenar på UDP port 53.",
     steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 53?",
-    steg2Rett:"DNS (namneoppslag)",
-    steg2Alt:["DNS (namneoppslag)","RDP (eksternt skrivebord)","HTTPS (kryptert nettside)","SSH (sikker fjernstyring)"],
+    steg2Rett:"DNS",
+    steg2Alt:["DNS","RDP","HTTPS","SSH"],
     forklaring:"Ein intern DNS-server skal ikkje svare internett (open resolver). Slike serverar blir misbrukte i DDoS-forsterkingsangrep.",
     raad:"Intern DNS (UDP 53) skal berre vere open for eige lokalnett, aldri for internett." },
 
@@ -642,12 +643,12 @@ bronse: [
     raad:"HTTPS = TCP 443. All innlogging og betaling på nett skal gå kryptert her." },
 
   /* 6 TCP/UDP-oppgåver (3 TCP + 3 UDP) */
-  { type:"proto", tittel:"Raskt oppslag frå domenenamn til IP-adresse",
+  { type:"proto", tittel:"Oppslag frå domenenamn til IP-adresse",
     kjelde:"Elev-PC", maal:"DNS-server", trafikk:"Vanleg DNS-oppslag",
     situasjon:"PC-en sender eitt lite spørsmål («kva er IP-en til yr.no?») og vil ha svaret tilbake med minst mogleg venting.",
     steg1:"UDP", steg2Spm:"Kva port brukar DNS?",
-    steg2Rett:"Port 53 (DNS)",
-    steg2Alt:["Port 53 (DNS)","Port 80 (HTTP)","Port 443 (HTTPS)","Port 22 (SSH)"],
+    steg2Rett:"Port 53",
+    steg2Alt:["Port 53","Port 80","Port 443","Port 22"],
     forklaring:"Vanlege DNS-oppslag er små og skal gå fort, så dei brukar UDP på port 53 – ingen tid går med til eit langt handslag.",
     raad:"DNS-oppslag = UDP 53. (TCP 53 blir berre brukt ved store svar eller soneoverføring mellom serverar.)" },
 
@@ -655,21 +656,21 @@ bronse: [
     kjelde:"Admin-PC", maal:"Linux-server", trafikk:"SSH-økt",
     situasjon:"Du skriv kommandoar over SSH. Om éin bokstav blir borte eller byter plass, kan kommandoen gjere noko heilt feil.",
     steg1:"TCP", steg2Spm:"Kva port brukar SSH?",
-    steg2Rett:"Port 22 (SSH)",
-    steg2Alt:["Port 22 (SSH)","Port 3389 (RDP)","Port 445 (SMB)","Port 53 (DNS)"],
+    steg2Rett:"Port 22",
+    steg2Alt:["Port 22","Port 3389","Port 445","Port 53"],
     forklaring:"SSH krev at kvar einaste byte kjem fram heil og i rett rekkjefølgje, og brukar derfor TCP på port 22.",
     raad:"Når rekkjefølgje og feilfri levering er kritisk, vel tenesta TCP." },
 
-  { type:"proto", tittel:"Direkte videosamtale og raskt nettspel",
+  { type:"proto", tittel:"Direkte videosamtale og nettspel i sanntid",
     kjelde:"Klient-PC", maal:"Spel- eller møteserver", trafikk:"Sanntids lyd, bilete og posisjon",
     situasjon:"Låg forseinking er viktigare enn at kvart einaste bilete kjem fram. Ein gammal pakke som blir sendt på nytt er uansett for sein.",
-    steg1:"UDP", steg2Spm:"Kvifor passar UDP best til sanntidstrafikk?",
-    steg2Rett:"UDP sender utan handslag og ventar ikkje på stadfesting",
+    steg1:"UDP", steg2Spm:"Kva kjenneteiknar protokollen som passar best her?",
+    steg2Rett:"Sender utan handslag og ventar ikkje på stadfesting",
     steg2Alt:[
-      "UDP sender utan handslag og ventar ikkje på stadfesting",
-      "UDP krypterer automatisk alle pakkar sterkare enn TCP",
-      "UDP garanterer at ingen pakkar nokon gong går tapt",
-      "UDP krev alltid tre-vegs handslag før første pakke"
+      "Sender utan handslag og ventar ikkje på stadfesting",
+      "Set opp tre-vegs handslag og sender tapte pakkar på nytt",
+      "Krypterer automatisk alle pakkar før sending",
+      "Garanterer at pakkar alltid kjem fram i eksakt rekkjefølgje"
     ],
     forklaring:"UDP er tilkoplingslaus og rask: han sender pakkar rett av garde utan å bruke tid på handslag eller gjensending av tapte pakkar.",
     raad:"Sanntid (lyd, video, spel) = UDP. Påliteleg levering (filer, nettsider, SSH) = TCP." },
@@ -678,30 +679,30 @@ bronse: [
     kjelde:"Elev-PC", maal:"Filserver", trafikk:"Windows-fildeling (SMB)",
     situasjon:"Du kopierer ei ZIP-fil på 50 MB frå filserveren. Blir éin pakke borte på vegen, må han sendast på nytt så fila ikkje blir øydelagd.",
     steg1:"TCP", steg2Spm:"Kva port brukar SMB?",
-    steg2Rett:"Port 445 (SMB)",
-    steg2Alt:["Port 445 (SMB)","Port 3389 (RDP)","Port 80 (HTTP)","Port 53 (DNS)"],
+    steg2Rett:"Port 445",
+    steg2Alt:["Port 445","Port 3389","Port 80","Port 53"],
     forklaring:"Filoverføring tåler ikkje manglande pakkar. SMB brukar TCP (port 445) for å oppdage pakketap og sende tapte bitar på nytt.",
     raad:"Filoverføring over SMB går på TCP 445 fordi data må kome fram 100 % komplette." },
 
   { type:"proto", tittel:"Laste ned ei kryptert nettside i nettlesaren",
     kjelde:"Nettlesar", maal:"Webserver", trafikk:"HTTPS-tilkopling",
-    situasjon:"Nettlesaren skal opne ei nettbankside med TLS-handslag og laste heile HTML- og JS-koden feilfritt.",
+    situasjon:"Nettlesaren skal opne ei nettbankside og laste heile HTML- og skriptkoden feilfritt i rett rekkjefølgje.",
     steg1:"TCP", steg2Spm:"Kva port brukar HTTPS?",
-    steg2Rett:"Port 443 (HTTPS)",
-    steg2Alt:["Port 443 (HTTPS)","Port 80 (HTTP)","Port 22 (SSH)","Port 445 (SMB)"],
+    steg2Rett:"Port 443",
+    steg2Alt:["Port 443","Port 80","Port 22","Port 445"],
     forklaring:"Vanleg HTTPS brukar TCP port 443 med påliteleg levering og rett rekkjefølgje på alle pakkane.",
     raad:"HTTP (80) og HTTPS (443) byggjer på TCP for påliteleg overføring." },
 
   { type:"proto", tittel:"Tap av ein pakke under strøyming av direkte lyd",
     kjelde:"Radioserver", maal:"Klient på lokalnettet", trafikk:"Direktesend lydstraum",
     situasjon:"Nettverket mistar éin av tusen lydpakkar. Straumen skal berre halde fram utan å stoppe opp og vente på gjensending.",
-    steg1:"UDP", steg2Spm:"Kva skjer dersom ein UDP-pakke går tapt undervegs?",
-    steg2Rett:"Pakken blir ikkje sendt på nytt av protokollen – neste pakke kjem berre vidare",
+    steg1:"UDP", steg2Spm:"Kva skjer dersom ein pakke går tapt undervegs i denne protokollen?",
+    steg2Rett:"Pakken blir ikkje sendt på nytt – neste pakke kjem berre vidare",
     steg2Alt:[
-      "Pakken blir ikkje sendt på nytt av protokollen – neste pakke kjem berre vidare",
-      "UDP stoppar heile tilkoplinga og gjer eit nytt tre-vegs handslag",
-      "Brannmuren byggjer om pakken til TCP automatisk",
-      "Mottakaren sender alltid ei kvittering (ACK) for kvar UDP-pakke"
+      "Pakken blir ikkje sendt på nytt – neste pakke kjem berre vidare",
+      "Protokollen stoppar overføringa og gjer eit nytt tre-vegs handslag",
+      "Brannmuren gjer om pakken til ein annan protokoll automatisk",
+      "Mottakaren sender kvittering (ACK) og ber om gjensending av kvar pakke"
     ],
     forklaring:"UDP har ingen kvitteringar (ACK) og ingen automatisk gjensending. Det gir låg forseinking, sjølv om eit lite glipp i lyden kan høyrast.",
     raad:"TCP = stadfesting og gjensending. UDP = «send og gløym»." },
@@ -709,7 +710,7 @@ bronse: [
 
 /* ---------- SØLV: 18 oppgåver med regelsett (trekkjer 10, krav 8) ---------- */
 solv: [
-  { tittel:"Offentleg webserver – HTTPS frå internett", server:"Webserver (192.168.10.5)",
+  { tittel:"HTTPS-førespurnad frå internett", server:"Webserver (192.168.10.5)",
     pakke:{ src:"203.0.113.9", proto:"TCP", port:443 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443, kom:"HTTPS for alle" },
@@ -720,7 +721,7 @@ solv: [
     forklaring:"Regel #1 matchar både protokoll (TCP), kjelde (0.0.0.0/0 = alle) og målport (443). Brannmuren stoppar ved første treff og slepper pakken gjennom.",
     raad:"Sjekk alltid alle tre krava i kvar regel ovanfrå og ned: protokoll, kjelde-IP og målport." },
 
-  { tittel:"SSH-forsøk frå internett – ingen regel treffer", server:"Webserver (192.168.10.5)",
+  { tittel:"Innkomande SSH-forsøk frå internett", server:"Webserver (192.168.10.5)",
     pakke:{ src:"203.0.113.44", proto:"TCP", port:22 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:80, kom:"HTTP" },
@@ -732,7 +733,7 @@ solv: [
     forklaring:"Regel #1 og #2 gjeld port 80 og 443. Regel #3 gjeld port 22, men berre frå 10.10.10.0/24 – ikkje 203.0.113.44. Ingen regel treffer, så Standardregelen (DENY) stoppar pakken.",
     raad:"Når ingen nummerert regel matchar pakken, er det Standardregelen nedst som avgjer." },
 
-  { tittel:"Skugga regel – gjestenett-sperre før open SSH", server:"Linux-server (10.0.0.10)",
+  { tittel:"SSH-tilkopling frå gjestenettet", server:"Linux-server (10.0.0.10)",
     pakke:{ src:"192.168.50.12", proto:"TCP", port:22 },
     reglar:[
       { handling:"DENY", proto:"TCP", src:"192.168.50.0/24", port:"ALLE", kom:"Sperr gjestenettet" },
@@ -743,7 +744,7 @@ solv: [
     forklaring:"Sjølv om regel #2 tillèt SSH for alle, står regel #1 først og matchar TCP frå 192.168.50.0/24 på ALLE portar. Første treff vinn – regel #2 blir aldri nådd.",
     raad:"I ein brannmur vinn alltid den øvste regelen som matchar, sjølv om ein regel under seier det motsette." },
 
-  { tittel:"Spesifikk admin-IP før generell RDP-sperre", server:"Windows-server (10.0.5.20)",
+  { tittel:"RDP-tilkopling frå admin-PC", server:"Windows-server (10.0.5.20)",
     pakke:{ src:"10.0.5.10", proto:"TCP", port:3389 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"10.0.5.10/32", port:3389, kom:"Admin-PC" },
@@ -754,10 +755,10 @@ solv: [
     forklaring:"10.0.5.10 matchar nøyaktig 10.0.5.10/32 i regel #1 på TCP 3389. Første treff vinn, så pakken blir sleppt gjennom før han når DENY-regelen i #2.",
     raad:"Unntak (spesifikke reglar) må alltid stå over generelle sperrereglar." },
 
-  { tittel:"Protokollkrav – TCP 53 mot ein UDP-regel", server:"Intern DNS-server (10.10.0.53)",
+  { tittel:"Førespurnad mot intern DNS-server", server:"Intern DNS-server (10.10.0.53)",
     pakke:{ src:"10.10.2.50", proto:"TCP", port:53 },
     reglar:[
-      { handling:"ALLOW", proto:"UDP", src:"10.10.0.0/16", port:53, kom:"DNS-oppslag (UDP)" },
+      { handling:"ALLOW", proto:"UDP", src:"10.10.0.0/16", port:53, kom:"DNS-oppslag" },
       { handling:"ALLOW", proto:"TCP", src:"10.10.1.5/32", port:22, kom:"Admin SSH" },
     ],
     standard:"DENY",
@@ -765,18 +766,18 @@ solv: [
     forklaring:"IP-adressa (10.10.2.50) er innanfor 10.10.0.0/16 og porten er 53, men pakken er TCP medan regel #1 krev UDP! Regel #1 matchar ikkje, og Standardregelen (DENY) stoppar pakken.",
     raad:"Sjekk alltid protokollen! Ein regel for UDP 53 slepper ikkje gjennom TCP 53." },
 
-  { tittel:"Protokollkrav – hoppar over TCP-sperre og treffer UDP", server:"Intern DNS-server (10.10.0.53)",
+  { tittel:"DNS-oppslag frå skulenettet", server:"Intern DNS-server (10.10.0.53)",
     pakke:{ src:"10.10.8.21", proto:"UDP", port:53 },
     reglar:[
-      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Sperr DNS over TCP" },
-      { handling:"ALLOW", proto:"UDP", src:"10.10.0.0/16", port:53, kom:"Tillat DNS over UDP" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Sperr soneoverføring" },
+      { handling:"ALLOW", proto:"UDP", src:"10.10.0.0/16", port:53, kom:"DNS for skulenettet" },
     ],
     standard:"DENY",
     fasit:"ALLOW", rettFunn:"regel1",
     forklaring:"Regel #1 sperrar berre TCP port 53, så ein UDP-pakke hoppar over regel #1. Regel #2 matchar UDP, 10.10.0.0/16 og port 53 → ALLOW.",
     raad:"Reglar som ikkje matchar protokollen blir hoppa over, og brannmuren les vidare nedover." },
 
-  { tittel:"Subnett /24 – kjelda er innanfor subnettet", server:"Filserver (192.168.10.2)",
+  { tittel:"Fildeling mot filserveren", server:"Filserver (192.168.10.2)",
     pakke:{ src:"192.168.10.200", proto:"TCP", port:445 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"192.168.10.0/24", port:445, kom:"SMB for kontornettet" },
@@ -787,7 +788,7 @@ solv: [
     forklaring:"Med /24 må dei tre første oktettane stemme: 192.168.10. Adressa 192.168.10.200 ligg mellom .0 og .255, så regel #1 treffer!",
     raad:"/24 betyr at dei tre første tala i IP-adressa må vere like – det siste talet kan vere 0–255." },
 
-  { tittel:"Subnett /24 – feil tredje oktett", server:"Filserver (192.168.10.2)",
+  { tittel:"SMB-tilkopling mot filserveren", server:"Filserver (192.168.10.2)",
     pakke:{ src:"192.168.11.5", proto:"TCP", port:445 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"192.168.10.0/24", port:445, kom:"SMB for kontornettet" },
@@ -798,7 +799,7 @@ solv: [
     forklaring:"Regel #1 gjeld 192.168.10.0/24, men pakken kjem frå 192.168.11.5 (tredje tal er 11, ikkje 10). Ingen regel matchar, så Standardregelen (DENY) stoppar pakken.",
     raad:"Sjekk tredje tal nøye ved /24-subnett: 192.168.11.5 høyrer ikkje til 192.168.10.0/24." },
 
-  { tittel:"Subnett /16 – kjelda er innanfor skulenettet", server:"Intranett-server (10.20.1.10)",
+  { tittel:"HTTP-førespurnad mot intranettet", server:"Intranett-server (10.20.1.10)",
     pakke:{ src:"10.20.99.4", proto:"TCP", port:80 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"10.20.1.0/24", port:22, kom:"Drift SSH" },
@@ -809,7 +810,7 @@ solv: [
     forklaring:"Med /16 må dei to første oktettane stemme (10.20). 10.20.99.4 startar med 10.20, og port 80/TCP stemmer med regel #2 → ALLOW.",
     raad:"/16 dekker alle adresser der dei to første tala i IP-en er like (t.d. heile 10.20.x.x)." },
 
-  { tittel:"Subnett /16 – utanfor nettet", server:"Intranett-server (10.20.1.10)",
+  { tittel:"Nettlesar prøver intranett-serveren", server:"Intranett-server (10.20.1.10)",
     pakke:{ src:"10.21.0.5", proto:"TCP", port:80 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"10.20.0.0/16", port:80, kom:"Intranett HTTP" },
@@ -820,18 +821,18 @@ solv: [
     forklaring:"10.20.0.0/16 krev at dei to første tala er 10.20. Pakken kjem frå 10.21.0.5 (andre tal er 21), så ingen av reglane matchar → Standardregel (DENY).",
     raad:"I eit /16-subnett må både første og andre tal i IP-adressa stemme." },
 
-  { tittel:"Skugga unntak – /16-sperre står over /24-opning", server:"Filserver (172.16.1.5)",
+  { tittel:"SMB-tilkopling frå kontornettet", server:"Filserver (172.16.1.5)",
     pakke:{ src:"172.16.4.8", proto:"TCP", port:445 },
     reglar:[
       { handling:"DENY", proto:"TCP", src:"172.16.0.0/16", port:445, kom:"Sperr SMB i 172.16" },
-      { handling:"ALLOW", proto:"TCP", src:"172.16.4.0/24", port:445, kom:"Unntak for kontor (skugga!)" },
+      { handling:"ALLOW", proto:"TCP", src:"172.16.4.0/24", port:445, kom:"Unntak for kontor" },
     ],
     standard:"DENY",
     fasit:"DENY", rettFunn:"regel0",
     forklaring:"172.16.4.8 er ein del av 172.16.0.0/16. Fordi den breie DENY-regelen i #1 står først, blir pakken stoppa der – regel #2 er skugga og vil aldri slå inn!",
     raad:"Når eit /24-unntak står under ei /16-sperre, blir unntaket skugga og verknadslaust." },
 
-  { tittel:"Rett rekkjefølgje – /24-unntak over /16-sperre", server:"Linux-server (172.16.1.10)",
+  { tittel:"SSH-tilkopling frå kontornettet", server:"Linux-server (172.16.1.10)",
     pakke:{ src:"172.16.4.8", proto:"TCP", port:22 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"172.16.4.0/24", port:22, kom:"SSH frå driftsnett" },
@@ -842,10 +843,10 @@ solv: [
     forklaring:"Her står det spesifikke /24-unntaket over den breiare /16-sperra. 172.16.4.8 treffer regel #1 først og slepp gjennom.",
     raad:"Regelrekkjefølgje: mest spesifikk regel først (/32 → /24 → /16 → 0.0.0.0/0)." },
 
-  { tittel:"Protokoll ALLE og port ALLE fangar UDP-trafikk", server:"Offentleg DNS-server (198.51.100.5)",
+  { tittel:"DNS-førespurnad mot offentleg DNS", server:"Offentleg DNS-server (198.51.100.5)",
     pakke:{ src:"198.51.100.77", proto:"UDP", port:53 },
     reglar:[
-      { handling:"DENY", proto:"ALLE", src:"198.51.100.0/24", port:"ALLE", kom:"Blokkert angriparnett" },
+      { handling:"DENY", proto:"ALLE", src:"198.51.100.0/24", port:"ALLE", kom:"Blokkert nett" },
       { handling:"ALLOW", proto:"UDP", src:"0.0.0.0/0", port:53, kom:"DNS for alle" },
     ],
     standard:"DENY",
@@ -853,7 +854,7 @@ solv: [
     forklaring:"Regel #1 har protokoll ALLE og port ALLE for heile 198.51.100.0/24. Pakken frå 198.51.100.77 (UDP 53) blir derfor stoppa allereie i regel #1.",
     raad:"Protokoll ALLE matchar både TCP og UDP, og port ALLE matchar alle portnummer." },
 
-  { tittel:"Standardregel er ALLOW (svartelisting)", server:"Testserver (10.5.3.10)",
+  { tittel:"HTTPS-tilkopling mot testserver", server:"Testserver (10.5.3.10)",
     pakke:{ src:"10.5.3.12", proto:"TCP", port:443 },
     reglar:[
       { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:445, kom:"Sperr SMB" },
@@ -864,7 +865,7 @@ solv: [
     forklaring:"Ingen av DENY-reglane gjeld port 443. Pakken går heilt til botnen, der Standardregelen er sett til ALLOW – derfor blir pakken sleppt gjennom!",
     raad:"Les alltid Standardregelen nedst! Er han ALLOW, slepp alt som ikkje er eksplisitt blokkert gjennom." },
 
-  { tittel:"Feil protokoll på SSH (UDP i staden for TCP)", server:"Linux-server (10.0.1.10)",
+  { tittel:"Innkomande pakke på port 22", server:"Linux-server (10.0.1.10)",
     pakke:{ src:"10.0.1.5", proto:"UDP", port:22 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"10.0.1.0/24", port:22, kom:"SSH frå driftsnett" },
@@ -875,18 +876,18 @@ solv: [
     forklaring:"Kjelda (10.0.1.5) og porten (22) stemmer med regel #1, men pakken er UDP medan regelen berre gjeld TCP. Ingen regel treffer → Standardregel (DENY).",
     raad:"Alle tre felta – protokoll, kjelde og port – må matche samstundes for at ein regel skal slå inn." },
 
-  { tittel:"Gløymd «ALLOW ALLE»-regel skuggar RDP-sperra", server:"Windows-server (192.168.1.10)",
+  { tittel:"RDP-forsøk frå internett", server:"Windows-server (192.168.1.10)",
     pakke:{ src:"203.0.113.88", proto:"TCP", port:3389 },
     reglar:[
       { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:"ALLE", kom:"Midlertidig feilsøking" },
-      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:3389, kom:"Sperr RDP (skugga!)" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:3389, kom:"Sperr RDP" },
     ],
     standard:"DENY",
     fasit:"ALLOW", rettFunn:"regel0",
     forklaring:"Regel #1 slepper gjennom all TCP-trafikk frå alle IP-ar til alle portar. RDP-sperra i regel #2 blir aldri sjekka – ein klassisk og farleg feil!",
     raad:"Midlertidige «ALLOW ALLE»-reglar på toppen set alle sperrereglar under ut av spel." },
 
-  { tittel:"Éi blokkert maskin (/32) før opning for heile /24", server:"Linux-server (192.168.20.5)",
+  { tittel:"SSH-tilkopling frå driftsnettet", server:"Linux-server (192.168.20.5)",
     pakke:{ src:"192.168.20.15", proto:"TCP", port:22 },
     reglar:[
       { handling:"DENY", proto:"TCP", src:"192.168.20.14/32", port:22, kom:"Sperr smitta PC (.14)" },
@@ -897,12 +898,12 @@ solv: [
     forklaring:"Regel #1 gjeld berre éi eksakt adresse: 192.168.20.14/32. Pakken kjem frå .15, så han går forbi regel #1 og treffer regel #2 (192.168.20.0/24) → ALLOW.",
     raad:"/32 betyr éi eksakt IP-adresse – nabo-IP-ar (.15) blir ikkje råka." },
 
-  { tittel:"Tre nesten-treff – ingen regel matchar fullt ut", server:"Webserver (10.30.12.2)",
+  { tittel:"HTTP-førespurnad mot webserver", server:"Webserver (10.30.12.2)",
     pakke:{ src:"10.30.12.7", proto:"TCP", port:80 },
     reglar:[
-      { handling:"ALLOW", proto:"TCP", src:"10.30.12.0/24", port:443, kom:"Berre HTTPS (feil port)" },
-      { handling:"ALLOW", proto:"TCP", src:"10.30.13.0/24", port:80, kom:"Anna subnett (.13)" },
-      { handling:"ALLOW", proto:"UDP", src:"10.30.0.0/16", port:80, kom:"Feil protokoll (UDP)" },
+      { handling:"ALLOW", proto:"TCP", src:"10.30.12.0/24", port:443, kom:"HTTPS for kontornettet" },
+      { handling:"ALLOW", proto:"TCP", src:"10.30.13.0/24", port:80, kom:"HTTP for elevnettet" },
+      { handling:"ALLOW", proto:"UDP", src:"10.30.0.0/16", port:80, kom:"Testregel" },
     ],
     standard:"DENY",
     fasit:"DENY", rettFunn:"standard",
@@ -1333,8 +1334,8 @@ function visBronse() {
         <p class="small center" style="margin-top:8px">Steg 1 av 2: Vurder om brannmuren skal sleppe denne trafikken gjennom eller stoppe han.</p>`;
     } else {
         $("handling").innerHTML = `<div class="dom">
-            <button class="tcpval" data-d="TCP">TCP (handslag &amp; stadfesting)</button>
-            <button class="udpval" data-d="UDP">UDP (rask &amp; tilkoplingslaus)</button>
+            <button class="tcpval" data-d="TCP">TCP</button>
+            <button class="udpval" data-d="UDP">UDP</button>
         </div>
         <p class="small center" style="margin-top:8px">Steg 1 av 2: Vel om denne trafikken passar best til TCP eller UDP.</p>`;
     }
