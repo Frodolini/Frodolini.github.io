@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brannmur- og portknappen</title>
+<meta name="description" content="Brannmur- og portknappen: øv på tenesteportar, TCP/UDP, første treff vinn og brannmur-konfigurering utan lockout, og ta knappen i bronse, sølv og gull.">
+<style>
+:root {
+    --bg: #eef2f6;
+    --panel: #ffffff;
+    --panel2: #f2f5f9;
+    --border: #d3dae3;
+    --text: #1b2230;
+    --muted: #5b6577;
+    --accent: #0f766e;
+    --accent-soft: #d5f0ec;
+    --ok: #15803d;
+    --okbg: #dcfce7;
+    --bad: #b91c1c;
+    --badbg: #fee2e2;
+    --warn: #a16207;
+    --warnbg: #fef3c7;
+    --c1: #2563eb;
+    --c2: #c2410c;
+    --c3: #7c3aed;
+    --hl: #fde68a;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #171c26;
+        --panel: #222936;
+        --panel2: #2a3242;
+        --border: #3a4356;
+        --text: #e5e8ee;
+        --muted: #9aa3b4;
+        --accent: #2dd4bf;
+        --accent-soft: #134e4a;
+        --ok: #4ade80;
+        --okbg: #14391f;
+        --bad: #f87171;
+        --badbg: #4a1d22;
+        --warn: #fbbf24;
+        --warnbg: #3d3012;
+        --c1: #60a5fa;
+        --c2: #fb923c;
+        --c3: #a78bfa;
+        --hl: #6b5a12;
+        color-scheme: dark;
+    }
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 0 0 60px;
+}
+main { max-width: 820px; margin: 0 auto; padding: 16px; }
+a { color: var(--accent); }
+code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* Grøn tittellinje, same som phishingknappen og 101-sidene */
+header.topp {
+    background: #2e7d32; color: #fff; padding: 12px 16px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    border-bottom: 3px solid #1b5e20;
+}
+header.topp .tilbake {
+    color: #fff; text-decoration: none; font-size: 14px; padding: 4px 10px;
+    border: 1px solid rgba(255,255,255,.5); border-radius: 14px; white-space: nowrap;
+}
+header.topp .tilbake:hover { background: #1b5e20; }
+header.topp .titlar { flex: 1 1 260px; min-width: 0; }
+header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .92; }
+
+h1 { font-size: 27px; }
+.card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 16px;
+}
+.card h2 { margin: 0 0 8px; font-size: 19px; }
+.card h3 { margin: 14px 0 6px; font-size: 16px; }
+.card p { margin: 0 0 10px; }
+.card > :last-child { margin-bottom: 0; }
+.small { font-size: 14px; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 15px; }
+input[type=text], select {
+    width: 100%; padding: 8px 10px; font: inherit;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--panel2); color: var(--text);
+}
+.btn {
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.sm { padding: 4px 9px; font-size: 13px; border-radius: 6px; }
+.btn:disabled { opacity: .45; cursor: default; }
+details { background: var(--panel2); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+details summary { cursor: pointer; font-weight: 600; }
+details p { margin: 6px 0 2px; }
+footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0 20px; }
+
+/* Nivåval + knappar */
+.nivaa { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.nivaa button {
+    font: inherit; color: var(--text); text-align: center; cursor: pointer;
+    background: var(--panel2); border: 2px solid var(--border); border-radius: 12px; padding: 12px;
+}
+.nivaa button:hover, .nivaa button.on { border-color: var(--accent); }
+.nivaa button.on { background: var(--accent-soft); }
+.nivaa svg { width: 110px; height: 110px; display: block; margin: 0 auto 6px; }
+.nivaa b { display: block; font-size: 17px; }
+.nivaa .small { display: block; }
+.nivaa .tatt { color: var(--ok); font-weight: 700; font-size: 13px; }
+.mine { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.mine svg { width: 90px; height: 90px; }
+.knapp-stor { max-width: 320px; margin: 10px auto; }
+.knapp-stor svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+.center { text-align: center; }
+
+/* Framdrift */
+.framdrift { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.framdrift i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.spm-topp { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); margin: 12px 0 8px; }
+.poeng { font-size: 44px; font-weight: 800; text-align: center; margin: 4px 0; }
+.poeng.ok { color: var(--ok); } .poeng.bad { color: var(--bad); }
+
+/* Tabellar generelt */
+.tabell-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--panel2); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+
+/* Merkelappar (ALLOW / DENY / TCP / UDP) */
+.merke {
+    display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+}
+.merke.allow { background: var(--okbg); color: var(--ok); }
+.merke.deny { background: var(--badbg); color: var(--bad); }
+.merke.tcp { background: rgba(37,99,235,.14); color: var(--c1); }
+.merke.udp { background: rgba(124,58,237,.15); color: var(--c3); }
+.merke.alle { background: var(--panel2); color: var(--muted); border: 1px solid var(--border); }
+.merke.warn { background: var(--warnbg); color: var(--warn); }
+
+/* Pakkekort (Bronse & Sølv) */
+.pakke-kort {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: var(--panel); box-shadow: 0 2px 8px rgba(0,0,0,.07); margin-bottom: 14px;
+}
+.pakke-topp {
+    background: var(--panel2); padding: 8px 14px; font-size: 13px; color: var(--muted);
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.pakke-kropp { padding: 14px; }
+.pakke-tittel { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
+.pakke-felt {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
+    margin: 10px 0;
+}
+.felt-boks {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+}
+.felt-boks span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+.felt-boks b { display: block; font-size: 15px; margin-top: 2px; }
+
+/* Brannmur-tabell (Sølv og Gull) */
+.fw-tabell tr.standard-rad td {
+    border-top: 2px dashed var(--border);
+    background: var(--panel2);
+    font-weight: 600;
+}
+.fw-tabell tr.peikbar { cursor: pointer; transition: background .12s; }
+.fw-tabell tr.peik-hover td { background: var(--accent-soft) !important; }
+.fw-tabell tr.valt-funn td { background: var(--accent-soft) !important; box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
+.fw-tabell tr.treff-rett td { background: var(--okbg) !important; }
+.fw-tabell tr.treff-feil td { background: var(--badbg) !important; }
+.fw-tabell .kom { color: var(--muted); font-size: 13px; }
+.treff-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+.treff-tag.ok { background: var(--ok); color: #fff; }
+.treff-tag.bad { background: var(--bad); color: #fff; }
+
+/* Verdikt-knappar (Steg 1) */
+.dom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.dom button {
+    font: inherit; font-size: 16px; font-weight: 700; padding: 14px; border-radius: 10px;
+    cursor: pointer; border: 2px solid var(--border); background: var(--panel2); color: var(--text);
+}
+.dom button.okval:hover { border-color: var(--ok); color: var(--ok); }
+.dom button.badval:hover { border-color: var(--bad); color: var(--bad); }
+.dom button.tcpval:hover { border-color: var(--c1); color: var(--c1); }
+.dom button.udpval:hover { border-color: var(--c3); color: var(--c3); }
+
+/* Steg 2 boks & fleirval (Bronse + Sølv) */
+.peik-boks { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); }
+.peik-boks b { display: block; margin-bottom: 4px; }
+.steg2-alt { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+.steg2-alt button {
+    font: inherit; font-size: 15px; text-align: left; color: var(--text); cursor: pointer;
+    background: var(--panel); border: 2px solid var(--border); border-radius: 8px; padding: 10px 12px;
+}
+.steg2-alt button:hover { border-color: var(--accent); }
+
+/* Fasit */
+.fasit { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); }
+.fasit.rett { background: var(--okbg); border-color: var(--ok); }
+.fasit.feil { background: var(--badbg); border-color: var(--bad); }
+.fasit h3 { margin: 0 0 6px; }
+.fasit .merkelapp { font-weight: 800; }
+.fasit .raad { margin-top: 8px; font-size: 14px; }
+
+/* Gull: Interaktiv brannmur-konfigurator */
+.sesjon-banner {
+    background: var(--warnbg); border: 1px solid var(--warn); color: var(--text);
+    border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 14px;
+}
+.sesjon-banner b { color: var(--warn); }
+.krav-liste { margin: 8px 0 0; padding-left: 20px; }
+.krav-liste li { margin: 4px 0; }
+.regel-knappar { display: inline-flex; gap: 4px; white-space: nowrap; }
+.regel-knappar button {
+    min-width: 30px; height: 30px; padding: 0 6px; font-size: 14px; line-height: 1;
+    border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+    border-radius: 6px; cursor: pointer;
+}
+.regel-knappar button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.regel-knappar button.slett:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
+.regel-knappar button:disabled { opacity: .35; cursor: default; }
+
+.leggtil-skjema {
+    display: grid; grid-template-columns: 110px 100px 1fr 120px auto; gap: 8px; align-items: end;
+    margin-top: 12px; padding: 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+}
+.leggtil-skjema label { margin: 0 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.feil-melding { color: var(--bad); font-size: 13px; font-weight: 600; margin-top: 6px; min-height: 1.3em; }
+
+.lockout-boks {
+    padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; font-size: 14px;
+}
+.lockout-boks.ok { background: var(--okbg); border: 1px solid var(--ok); color: var(--ok); }
+.lockout-boks.bad { background: var(--badbg); border: 2px solid var(--bad); color: var(--bad); }
+.test-tabell { margin-top: 8px; font-size: 13px; }
+.test-tabell th, .test-tabell td { padding: 6px 8px; }
+.loysing-boks {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: var(--panel); border: 1px solid var(--border); font-size: 13px;
+}
+.loysing-boks ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Repetisjonstabell på startsida */
+.rep-punkter { margin: 12px 0 0; padding-left: 20px; font-size: 14px; }
+.rep-punkter li { margin: 5px 0; }
+
+@media (max-width: 640px) {
+    .leggtil-skjema { grid-template-columns: 1fr 1fr; }
+    .leggtil-skjema .full { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+    main { padding: 12px; }
+    h1 { font-size: 23px; }
+    .card { padding: 12px; }
+    .dom button { font-size: 15px; padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topp">
+    <a class="tilbake" href="index.html">← Sandkassa</a>
+    <div class="titlar">
+        <h1>Brannmur- og portknappen</h1>
+        <p class="under">Tenesteportar, TCP/UDP, regelrekkjefølgje og brannmur-konfigurator utan lockout – ta knappen i bronse, sølv og gull.</p>
+    </div>
+</header>
+
+<main>
+
+<!-- START -->
+<section id="start">
+    <section class="card">
+        <h2>1. Vel nivå</h2>
+        <div class="nivaa" id="nivaval"></div>
+    </section>
+
+    <section class="card">
+        <h2>2. Skriv fornamnet ditt</h2>
+        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" autocomplete="given-name">
+        <p class="small" style="margin-top:6px">Namnet kjem på knappen din.</p>
+        <div class="row" style="margin-top:10px">
+            <button class="btn primary" id="startknapp">Start</button>
+            <span class="small" id="startmsg"></span>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Slik gjer du</h2>
+        <ul style="margin:0; padding-left:20px">
+            <li><b>Bronse</b> (10 av 18 oppgåver, krav <b>8/10</b>): To-stegs øving i vanlege portar, TCP/UDP og enkle ALLOW/DENY-vurderingar. Du må svare rett på <b>begge stega</b> for å få poeng.</li>
+            <li><b>Sølv</b> (10 av 18 oppgåver, krav <b>8/10</b>): Les ein innkomande pakke mot eit brannmur-regelsett («første treff vinn»). Vel <b>ALLOW</b> eller <b>DENY</b>, og klikk deretter på den eksakte regelen i tabellen – eller Standardregelen nedst – som avgjorde utfallet.</li>
+            <li><b>Gull</b> (6 av 10 server-oppdrag, krav <b>5/6</b>): Du er logga inn på ein server via SSH (TCP 22) eller RDP (TCP 3389). Legg til, slett og flytt reglar opp/ned – og pass på at du ikkje <b>låser deg sjølv ute</b> når simulatoren testar brannmuren.</li>
+            <li>Prøver du på nytt, trekkjer testen nye oppgåver frå banken. Repetisjonstabellen under er gøymd medan testen går.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>Kort repetisjon: portar, TCP/UDP og brannmur</h2>
+        <div class="tabell-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Port</th>
+                        <th>Teneste</th>
+                        <th>Protokoll</th>
+                        <th>Kva ho gjer</th>
+                        <th>Vanleg tommelfingerregel</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="mono"><b>22</b></td>
+                        <td><b>SSH</b></td>
+                        <td><span class="merke tcp">TCP</span></td>
+                        <td>Kryptert kommandolinje til Linux-server</td>
+                        <td>Berre driftsnett / eigen IP – ikkje open for verda</td>
+                    </tr>
+                    <tr>
+                        <td class="mono"><b>53</b></td>
+                        <td><b>DNS</b></td>
+                        <td><span class="merke udp">UDP</span> <span class="small">(og TCP)</span></td>
+                        <td>Slår opp domenenamn til IP-adresse</td>
+                        <td>Intern DNS: berre lokalnett (UDP 53)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono"><b>80</b></td>
+                        <td><b>HTTP</b></td>
+                        <td><span class="merke tcp">TCP</span></td>
+                        <td>Ukryptert nettside (ofte vidaresending til HTTPS)</td>
+                        <td>Open på offentleg webserver, elles stengd</td>
+                    </tr>
+                    <tr>
+                        <td class="mono"><b>443</b></td>
+                        <td><b>HTTPS</b></td>
+                        <td><span class="merke tcp">TCP</span></td>
+                        <td>Kryptert nettside (TLS)</td>
+                        <td>Open på offentleg webserver</td>
+                    </tr>
+                    <tr>
+                        <td class="mono"><b>445</b></td>
+                        <td><b>SMB</b></td>
+                        <td><span class="merke tcp">TCP</span></td>
+                        <td>Windows-fildeling på lokalnett</td>
+                        <td>Berre lokalnett – <b>aldri</b> mot internett</td>
+                    </tr>
+                    <tr>
+                        <td class="mono"><b>3389</b></td>
+                        <td><b>RDP</b></td>
+                        <td><span class="merke tcp">TCP</span></td>
+                        <td>Eksternt skrivebord på Windows</td>
+                        <td>Berre driftsnett / VPN – <b>aldri</b> mot internett</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <ul class="rep-punkter">
+            <li><b>TCP vs. UDP:</b> <b>TCP</b> lagar tilkopling (handslag) og sjekkar at alle pakkar kjem fram i rett rekkjefølgje (SSH, HTTP/HTTPS, SMB, RDP). <b>UDP</b> sender raskt utan handslag eller stadfesting (DNS-oppslag, videosamtale, nettspel).</li>
+            <li><b>Første treff vinn:</b> Brannmuren les reglane ovanfrå og ned. Første regel som matchar både protokoll, kjelde-IP og målport avgjer – reglar under kan bli <b>skugga</b>. Treffer ingen regel, gjeld <b>Standardregelen</b> nedst (helst <code>DENY</code>).</li>
+            <li><b>CIDR-subnett:</b> <code>0.0.0.0/0</code> = alle IP-ar (heile verda), <code>/16</code> = dei to første tala i IP-en må stemme, <code>/24</code> = dei tre første tala må stemme, <code>/32</code> = éi eksakt IP-adresse.</li>
+        </ul>
+    </section>
+
+    <section class="card" id="mineKort" style="display:none">
+        <h2>Knappane dine</h2>
+        <div class="mine" id="mine"></div>
+        <p class="small center" style="margin-top:6px">Lagra i denne nettlesaren.</p>
+    </section>
+
+    <details>
+        <summary>For læraren</summary>
+        <p>Øvinga trenar elevane i brannmurforståing og tenesteportar (relevant for Vg1 Teknologiforståing og Vg2 Driftsstøtte). I staden for rein pugging kombinerer oppgåvene vurdering med grunngjeving og praktisk konfigurering:</p>
+        <p><b>Bronse</b> (10 av 18 oppgåver, krav 8/10): To-stegs øving i dei seks sentrale portane (22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 445 SMB, 3389 RDP), TCP mot UDP og grunnleggjande ALLOW/DENY-vurderingar. Eleven må ha rett på begge stega.</p>
+        <p><b>Sølv</b> (10 av 18 oppgåver, krav 8/10): Same to-stegs modell som Phishing-detektiven. Eleven får ein innkomande pakke og eit brannmur-regelsett, vel ALLOW eller DENY og klikkar deretter på den eksakte regelen (eller Standardregelen) som avgjorde. Inkluderer skugga reglar, TCP/UDP-krav og subnett (<code>/32</code>, <code>/24</code>, <code>/16</code>).</p>
+        <p><b>Gull</b> (6 av 10 server-oppdrag, krav 5/6): Interaktiv brannmur-konfigurator der eleven legg til, slettar og flyttar reglar opp/ned (og byter Standardregel frå ALLOW til DENY i eitt av oppdraga) medan hen er logga inn via SSH eller RDP. Ved testing køyrer ein ekte IPv4/CIDR- og første-treff-simulator både lockout-sjekk mot elevens eiga økt og testpakkar mot krava.</p>
+        <p>Alt skjer <b>lokalt i nettlesaren</b>. Ingenting blir sendt eller lagra på ein server. Oppnådde knappar ligg i <code>localStorage</code> under prefikset <code>brannmurknappen-</code>, berre på denne maskina.</p>
+    </details>
+</section>
+
+<!-- SPEL -->
+<section id="spel" style="display:none">
+    <div class="framdrift"><i id="bar"></i></div>
+    <div class="spm-topp"><span id="nr"></span><span id="score"></span></div>
+    <div id="innhald"></div>
+    <div id="handling"></div>
+</section>
+
+<!-- RESULTAT -->
+<section id="resultat" style="display:none">
+    <section class="card center">
+        <div class="poeng" id="poeng"></div>
+        <p id="resTekst" style="font-size:18px"></p>
+        <div class="knapp-stor" id="stor"></div>
+        <div class="row" style="justify-content:center" id="resKnappar"></div>
+    </section>
+</section>
+
+<footer>Frode · IM-Stord · Øving. Alle IP-adresser og reglar er laga for øving. Alt skjer i nettlesaren din – ingenting blir sendt.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const K_NAMN = "Brannmur- og portknappen";
+const K_SVGTEKST = "BRANNMUR- OG PORTKNAPPEN";
+const K_LAGER = "brannmurknappen-";   // prefiks i localStorage
+
+/* ==========================================================================
+   CIDR- OG BRANNMUR-SIMULATOR (første treff vinn + standardregel)
+   ========================================================================== */
+function ipTilInt(ip) {
+    const deler = String(ip || "").trim().split(".");
+    if (deler.length !== 4) return null;
+    let tal = 0;
+    for (const d of deler) {
+        if (!/^\d{1,3}$/.test(d)) return null;
+        const n = Number(d);
+        if (n < 0 || n > 255) return null;
+        tal = ((tal * 256) + n) >>> 0;
+    }
+    return tal;
+}
+
+function normaliserCidr(tekst) {
+    const t = String(tekst || "").trim();
+    if (!t) return null;
+    const lav = t.toLowerCase();
+    if (lav === "alle" || lav === "any" || lav === "*" || lav === "0.0.0.0/0") return "0.0.0.0/0";
+    if (!t.includes("/")) {
+        return ipTilInt(t) === null ? null : t + "/32";
+    }
+    const [ip, prefStr, ekstra] = t.split("/");
+    if (ekstra !== undefined || !/^\d{1,2}$/.test(prefStr)) return null;
+    const pref = Number(prefStr);
+    if (pref < 0 || pref > 32 || ipTilInt(ip) === null) return null;
+    return `${ip}/${pref}`;
+}
+
+function normaliserPort(tekst) {
+    const t = String(tekst || "").trim();
+    if (!t) return null;
+    const lav = t.toLowerCase();
+    if (lav === "alle" || lav === "any" || lav === "*") return "ALLE";
+    if (!/^\d{1,5}$/.test(t)) return null;
+    const n = Number(t);
+    if (n < 1 || n > 65535) return null;
+    return n;
+}
+
+function cidrMatch(ip, cidr) {
+    const c = normaliserCidr(cidr);
+    const ipInt = ipTilInt(ip);
+    if (c === null || ipInt === null) return false;
+    if (c === "0.0.0.0/0") return true;
+    const [net, prefStr] = c.split("/");
+    const pref = Number(prefStr);
+    if (pref === 0) return true;
+    const netInt = ipTilInt(net);
+    const maske = (0xffffffff << (32 - pref)) >>> 0;
+    return ((ipInt & maske) >>> 0) === ((netInt & maske) >>> 0);
+}
+
+function protoMatch(pakkeProto, regelProto) {
+    const rp = String(regelProto || "").toUpperCase();
+    if (rp === "ALLE" || rp === "ANY" || rp === "*") return true;
+    return String(pakkeProto || "").toUpperCase() === rp;
+}
+
+function portMatch(pakkePort, regelPort) {
+    const rp = String(regelPort || "").toUpperCase();
+    if (rp === "ALLE" || rp === "ANY" || rp === "*") return true;
+    return Number(pakkePort) === Number(regelPort);
+}
+
+function evaluerPakke(pakke, reglar, standard) {
+    for (let i = 0; i < reglar.length; i++) {
+        const r = reglar[i];
+        if (protoMatch(pakke.proto, r.proto) && cidrMatch(pakke.src, r.src) && portMatch(pakke.port, r.port)) {
+            return { handling: r.handling, treff: "regel" + i, indeks: i, regel: r };
+        }
+    }
+    return { handling: standard, treff: "standard", indeks: -1, regel: null };
+}
+
+function testGullOppdrag(oppdrag, reglar, standard) {
+    const sesjonRes = evaluerPakke(oppdrag.sesjon, reglar, standard);
+    const lockout = sesjonRes.handling !== "ALLOW";
+    const standardOk = !oppdrag.krevStandard || standard === oppdrag.krevStandard;
+    const pakkeRes = oppdrag.testar.map(t => {
+        const r = evaluerPakke(t, reglar, standard);
+        return { ...t, faktisk: r.handling, treff: r.treff, indeks: r.indeks, ok: r.handling === t.venta };
+    });
+    const allePakkarOk = pakkeRes.every(p => p.ok);
+    const bestatt = !lockout && standardOk && allePakkarOk;
+    return { bestatt, lockout, sesjonRes, standardOk, pakkeRes };
+}
+
+function visCidr(cidr) {
+    return cidr === "0.0.0.0/0" ? "0.0.0.0/0 (Alle)" : cidr;
+}
+function visTreffNavn(indeks) {
+    return indeks >= 0 ? `Regel #${indeks + 1}` : "Standardregel";
+}
+function protoMerke(p) {
+    const u = String(p).toUpperCase();
+    const cls = u === "TCP" ? "tcp" : u === "UDP" ? "udp" : "alle";
+    return `<span class="merke ${cls}">${esc(u)}</span>`;
+}
+function handlingMerke(h) {
+    return `<span class="merke ${h === "ALLOW" ? "allow" : "deny"}">${esc(h)}</span>`;
+}
+
+/* ==========================================================================
+   OPPGÅVEBANKAR: BRONSE (18), SØLV (18), GULL (10)
+   ========================================================================== */
+const POOL = {
+/* ---------- BRONSE: 18 to-stegs oppgåver (trekkjer 10, krav 8) ---------- */
+bronse: [
+  { type:"trafikk", tittel:"Besøkjande opnar skulen si offentlege nettside",
+    kjelde:"Internett (ukjend brukar)", maal:"Offentleg webserver", trafikk:"TCP port 443",
+    situasjon:"Ein føresett heimefrå skriv inn adressa til skulen si krypterte nettside i nettlesaren.",
+    steg1:"ALLOW", steg2Spm:"Kva teneste høyrer til port 443?",
+    steg2Rett:"HTTPS (kryptert nettside)",
+    steg2Alt:["HTTPS (kryptert nettside)","HTTP (ukryptert nettside)","SSH (sikker fjernstyring)","SMB (Windows-fildeling)"],
+    forklaring:"Ein offentleg webserver må vere open for besøkjande på port 443, som er HTTPS (kryptert nettside).",
+    raad:"Port 443/TCP er HTTPS – den viktigaste porten å halde open på ein offentleg webserver." },
+
+  { type:"trafikk", tittel:"Ukjend maskin på internett prøver port 3389",
+    kjelde:"Internett (203.0.113.77)", maal:"Windows-server på skulen", trafikk:"TCP port 3389",
+    situasjon:"Ein tilfeldig IP-adresse ute på internett prøver å kople seg rett inn på port 3389 på Windows-serveren.",
+    steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 3389?",
+    steg2Rett:"RDP (eksternt skrivebord)",
+    steg2Alt:["RDP (eksternt skrivebord)","SMB (Windows-fildeling)","SSH (sikker fjernstyring)","DNS (namneoppslag)"],
+    forklaring:"Port 3389 er RDP (Remote Desktop Protocol). Å opne RDP rett mot internett er ein av dei vanlegaste vegane inn for løysepengevirus.",
+    raad:"Aldri opne RDP (TCP 3389) mot heile verda – bruk VPN eller avgrens til driftsnettet." },
+
+  { type:"trafikk", tittel:"Internett-trafikk mot filserveren på port 445",
+    kjelde:"Internett (198.51.100.88)", maal:"Skulen sin filserver", trafikk:"TCP port 445",
+    situasjon:"Nokon utanfrå prøver å nå filserveren på TCP port 445 over internett.",
+    steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 445?",
+    steg2Rett:"SMB (Windows-fildeling)",
+    steg2Alt:["SMB (Windows-fildeling)","HTTPS (kryptert nettside)","RDP (eksternt skrivebord)","DNS (namneoppslag)"],
+    forklaring:"Port 445 er SMB (Server Message Block), som blir brukt til fildeling på lokalnettet. SMB skal aldri vere open mot internett.",
+    raad:"Stopp alltid SMB (TCP 445) frå internett. Fildeling høyrer heime på lokalnettet." },
+
+  { type:"trafikk", tittel:"Elev-PC på skulenettet opnar fellesmappa",
+    kjelde:"Skulenettet (internt LAN)", maal:"Lokal filserver", trafikk:"TCP port 445",
+    situasjon:"Ein elev på datarommet lagrar ei innlevering på skulen sin lokale filserver over lokalnettet.",
+    steg1:"ALLOW", steg2Spm:"Kva teneste brukar elev-PC-en på port 445?",
+    steg2Rett:"SMB (Windows-fildeling)",
+    steg2Alt:["SMB (Windows-fildeling)","SSH (sikker fjernstyring)","HTTP (ukryptert nettside)","RDP (eksternt skrivebord)"],
+    forklaring:"På det interne lokalnettet må klientane nå filserveren over SMB (TCP 445) for å opne og lagre delte filer.",
+    raad:"Same port kan vere ALLOW internt og DENY frå internett – kjelda avgjer!" },
+
+  { type:"trafikk", tittel:"Ukjend IP på internett prøver SSH",
+    kjelde:"Internett (203.0.113.19)", maal:"Linux-server", trafikk:"TCP port 22",
+    situasjon:"Ein automatisk bot på internett prøver å logge inn på Linux-serveren på port 22.",
+    steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 22?",
+    steg2Rett:"SSH (sikker fjernstyring)",
+    steg2Alt:["SSH (sikker fjernstyring)","DNS (namneoppslag)","RDP (eksternt skrivebord)","HTTP (ukryptert nettside)"],
+    forklaring:"Port 22 er SSH (Secure Shell). Sjølv om SSH er kryptert, bør administrasjonsporten vere stengd for ukjende IP-ar på internett.",
+    raad:"Avgrens SSH (TCP 22) til driftsnettet eller eiga fast admin-IP." },
+
+  { type:"trafikk", tittel:"IT-driftskontoret loggar inn på Linux-serveren",
+    kjelde:"IT-driftsnettet (fast admin-IP)", maal:"Linux-server", trafikk:"TCP port 22",
+    situasjon:"Systemadministratoren på IT-kontoret koplar seg til Linux-serveren for å installere tryggleiksoppdateringar.",
+    steg1:"ALLOW", steg2Spm:"Kva teneste brukar administratoren på port 22?",
+    steg2Rett:"SSH (sikker fjernstyring)",
+    steg2Alt:["SSH (sikker fjernstyring)","SMB (Windows-fildeling)","HTTPS (kryptert nettside)","RDP (eksternt skrivebord)"],
+    forklaring:"IT-drift må ha tilgang til SSH (TCP 22) frå driftsnettet for å drifte og oppdatere Linux-serveren.",
+    raad:"Tillat SSH frå kjend drifts-IP, men steng for resten av verda." },
+
+  { type:"trafikk", tittel:"Nettlesar spør om nettsida på port 80 før vidaresending",
+    kjelde:"Internett (alle brukarar)", maal:"Offentleg webserver", trafikk:"TCP port 80",
+    situasjon:"Ein brukar skriv «stord.vgs.no» utan https://. Webserveren skal ta imot på port 80 og sende brukaren vidare til HTTPS.",
+    steg1:"ALLOW", steg2Spm:"Kva teneste høyrer til port 80?",
+    steg2Rett:"HTTP (ukryptert nettside)",
+    steg2Alt:["HTTP (ukryptert nettside)","HTTPS (kryptert nettside)","DNS (namneoppslag)","SSH (sikker fjernstyring)"],
+    forklaring:"Port 80 er HTTP. Offentlege webserverar held ofte port 80 open berre for å vidaresende (redirect) brukarane automatisk til kryptert HTTPS (port 443).",
+    raad:"Port 80 = HTTP (ukryptert), port 443 = HTTPS (kryptert)." },
+
+  { type:"trafikk", tittel:"Elev-PC slår opp eit domenenamn hos skulen sin DNS",
+    kjelde:"Skulenettet (internt LAN)", maal:"Skulen sin lokale DNS-server", trafikk:"UDP port 53",
+    situasjon:"Ein elev-PC på skulenettet spør den lokale DNS-serveren kva IP-adresse «ndla.no» har.",
+    steg1:"ALLOW", steg2Spm:"Kva teneste høyrer til port 53?",
+    steg2Rett:"DNS (namneoppslag)",
+    steg2Alt:["DNS (namneoppslag)","HTTP (ukryptert nettside)","SMB (Windows-fildeling)","SSH (sikker fjernstyring)"],
+    forklaring:"Klientane på skulenettet må nå lokal DNS-server på UDP port 53 for å slå opp domenenamn til IP-adresser.",
+    raad:"Utan DNS (port 53) finn ikkje nettlesaren IP-adressa bak eit domenenamn." },
+
+  { type:"trafikk", tittel:"Ukjend maskin på internett prøver skulen sin interne DNS",
+    kjelde:"Internett (198.51.100.42)", maal:"Intern DNS-server (ikkje offentleg)", trafikk:"UDP port 53",
+    situasjon:"Ei framand maskin på internett sender DNS-spørsmål til skulen sin interne DNS-server.",
+    steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 53?",
+    steg2Rett:"DNS (namneoppslag)",
+    steg2Alt:["DNS (namneoppslag)","RDP (eksternt skrivebord)","HTTPS (kryptert nettside)","SSH (sikker fjernstyring)"],
+    forklaring:"Ein intern DNS-server skal ikkje svare internett (open resolver). Slike serverar blir misbrukte i DDoS-forsterkingsangrep.",
+    raad:"Intern DNS (UDP 53) skal berre vere open for eige lokalnett, aldri for internett." },
+
+  { type:"trafikk", tittel:"IT-drift skal fjernstyre Windows-server med eksternt skrivebord",
+    kjelde:"IT-driftsnettet (admin-PC)", maal:"Windows-server", trafikk:"Eksternt skrivebord (RDP)",
+    situasjon:"Lærlingen på IT-kontoret skal logge inn med grafisk skrivebord på Windows-serveren frå driftsnettet.",
+    steg1:"ALLOW", steg2Spm:"Kva port og protokoll brukar RDP normalt?",
+    steg2Rett:"TCP 3389",
+    steg2Alt:["TCP 3389","TCP 22","TCP 445","UDP 53"],
+    forklaring:"Frå driftsnettet er RDP trygt å tillate slik at IT-drift kan styre Windows-serveren. RDP brukar TCP port 3389.",
+    raad:"Hugs paret: Linux-fjernstyring = SSH (TCP 22), Windows-skrivebord = RDP (TCP 3389)." },
+
+  { type:"trafikk", tittel:"Gjest på gjeste-Wi-Fi prøver å nå intern filserver",
+    kjelde:"Gjestenettet (besøkjande)", maal:"Intern filserver", trafikk:"Windows-fildeling (SMB)",
+    situasjon:"Ein besøkjande på gjestenettet prøver å kople seg til skulen sin interne filserver via SMB.",
+    steg1:"DENY", steg2Spm:"Kva port og protokoll brukar SMB?",
+    steg2Rett:"TCP 445",
+    steg2Alt:["TCP 445","TCP 80","TCP 3389","UDP 53"],
+    forklaring:"Gjestenettet skal vere skilt frå interne tenester. Gjester skal aldri ha tilgang til intern fildeling (SMB på TCP 445).",
+    raad:"Gjestenett skal berre ut på internett – sperr trafikk inn mot interne serverar og SMB (TCP 445)." },
+
+  { type:"trafikk", tittel:"Kunde handlar i ein offentleg nettbutikk",
+    kjelde:"Internett (kunde)", maal:"Nettbutikk-server", trafikk:"Kryptert nettside (HTTPS)",
+    situasjon:"Ein kunde på internett opnar kassa i nettbutikken over ei kryptert tilkopling.",
+    steg1:"ALLOW", steg2Spm:"Kva port og protokoll brukar HTTPS?",
+    steg2Rett:"TCP 443",
+    steg2Alt:["TCP 443","TCP 80","UDP 53","TCP 22"],
+    forklaring:"Offentlege nettbutikkar må sleppe inn kundar på HTTPS, som går på TCP port 443.",
+    raad:"HTTPS = TCP 443. All innlogging og betaling på nett skal gå kryptert her." },
+
+  /* 6 TCP/UDP-oppgåver (3 TCP + 3 UDP) */
+  { type:"proto", tittel:"Raskt oppslag frå domenenamn til IP-adresse",
+    kjelde:"Elev-PC", maal:"DNS-server", trafikk:"Vanleg DNS-oppslag",
+    situasjon:"PC-en sender eitt lite spørsmål («kva er IP-en til yr.no?») og vil ha svaret tilbake med minst mogleg venting.",
+    steg1:"UDP", steg2Spm:"Kva port brukar DNS?",
+    steg2Rett:"Port 53 (DNS)",
+    steg2Alt:["Port 53 (DNS)","Port 80 (HTTP)","Port 443 (HTTPS)","Port 22 (SSH)"],
+    forklaring:"Vanlege DNS-oppslag er små og skal gå fort, så dei brukar UDP på port 53 – ingen tid går med til eit langt handslag.",
+    raad:"DNS-oppslag = UDP 53. (TCP 53 blir berre brukt ved store svar eller soneoverføring mellom serverar.)" },
+
+  { type:"proto", tittel:"Innlogging og kommandoar på ein Linux-server",
+    kjelde:"Admin-PC", maal:"Linux-server", trafikk:"SSH-økt",
+    situasjon:"Du skriv kommandoar over SSH. Om éin bokstav blir borte eller byter plass, kan kommandoen gjere noko heilt feil.",
+    steg1:"TCP", steg2Spm:"Kva port brukar SSH?",
+    steg2Rett:"Port 22 (SSH)",
+    steg2Alt:["Port 22 (SSH)","Port 3389 (RDP)","Port 445 (SMB)","Port 53 (DNS)"],
+    forklaring:"SSH krev at kvar einaste byte kjem fram heil og i rett rekkjefølgje, og brukar derfor TCP på port 22.",
+    raad:"Når rekkjefølgje og feilfri levering er kritisk, vel tenesta TCP." },
+
+  { type:"proto", tittel:"Direkte videosamtale og raskt nettspel",
+    kjelde:"Klient-PC", maal:"Spel- eller møteserver", trafikk:"Sanntids lyd, bilete og posisjon",
+    situasjon:"Låg forseinking er viktigare enn at kvart einaste bilete kjem fram. Ein gammal pakke som blir sendt på nytt er uansett for sein.",
+    steg1:"UDP", steg2Spm:"Kvifor passar UDP best til sanntidstrafikk?",
+    steg2Rett:"UDP sender utan handslag og ventar ikkje på stadfesting",
+    steg2Alt:[
+      "UDP sender utan handslag og ventar ikkje på stadfesting",
+      "UDP krypterer automatisk alle pakkar sterkare enn TCP",
+      "UDP garanterer at ingen pakkar nokon gong går tapt",
+      "UDP krev alltid tre-vegs handslag før første pakke"
+    ],
+    forklaring:"UDP er tilkoplingslaus og rask: han sender pakkar rett av garde utan å bruke tid på handslag eller gjensending av tapte pakkar.",
+    raad:"Sanntid (lyd, video, spel) = UDP. Påliteleg levering (filer, nettsider, SSH) = TCP." },
+
+  { type:"proto", tittel:"Kopiering av ei stor dokumentfil frå filserveren",
+    kjelde:"Elev-PC", maal:"Filserver", trafikk:"Windows-fildeling (SMB)",
+    situasjon:"Du kopierer ei ZIP-fil på 50 MB frå filserveren. Blir éin pakke borte på vegen, må han sendast på nytt så fila ikkje blir øydelagd.",
+    steg1:"TCP", steg2Spm:"Kva port brukar SMB?",
+    steg2Rett:"Port 445 (SMB)",
+    steg2Alt:["Port 445 (SMB)","Port 3389 (RDP)","Port 80 (HTTP)","Port 53 (DNS)"],
+    forklaring:"Filoverføring tåler ikkje manglande pakkar. SMB brukar TCP (port 445) for å oppdage pakketap og sende tapte bitar på nytt.",
+    raad:"Filoverføring over SMB går på TCP 445 fordi data må kome fram 100 % komplette." },
+
+  { type:"proto", tittel:"Laste ned ei kryptert nettside i nettlesaren",
+    kjelde:"Nettlesar", maal:"Webserver", trafikk:"HTTPS-tilkopling",
+    situasjon:"Nettlesaren skal opne ei nettbankside med TLS-handslag og laste heile HTML- og JS-koden feilfritt.",
+    steg1:"TCP", steg2Spm:"Kva port brukar HTTPS?",
+    steg2Rett:"Port 443 (HTTPS)",
+    steg2Alt:["Port 443 (HTTPS)","Port 80 (HTTP)","Port 22 (SSH)","Port 445 (SMB)"],
+    forklaring:"Vanleg HTTPS brukar TCP port 443 med påliteleg levering og rett rekkjefølgje på alle pakkane.",
+    raad:"HTTP (80) og HTTPS (443) byggjer på TCP for påliteleg overføring." },
+
+  { type:"proto", tittel:"Tap av ein pakke under strøyming av direkte lyd",
+    kjelde:"Radioserver", maal:"Klient på lokalnettet", trafikk:"Direktesend lydstraum",
+    situasjon:"Nettverket mistar éin av tusen lydpakkar. Straumen skal berre halde fram utan å stoppe opp og vente på gjensending.",
+    steg1:"UDP", steg2Spm:"Kva skjer dersom ein UDP-pakke går tapt undervegs?",
+    steg2Rett:"Pakken blir ikkje sendt på nytt av protokollen – neste pakke kjem berre vidare",
+    steg2Alt:[
+      "Pakken blir ikkje sendt på nytt av protokollen – neste pakke kjem berre vidare",
+      "UDP stoppar heile tilkoplinga og gjer eit nytt tre-vegs handslag",
+      "Brannmuren byggjer om pakken til TCP automatisk",
+      "Mottakaren sender alltid ei kvittering (ACK) for kvar UDP-pakke"
+    ],
+    forklaring:"UDP har ingen kvitteringar (ACK) og ingen automatisk gjensending. Det gir låg forseinking, sjølv om eit lite glipp i lyden kan høyrast.",
+    raad:"TCP = stadfesting og gjensending. UDP = «send og gløym»." },
+],
+
+/* ---------- SØLV: 18 oppgåver med regelsett (trekkjer 10, krav 8) ---------- */
+solv: [
+  { tittel:"Offentleg webserver – HTTPS frå internett", server:"Webserver (192.168.10.5)",
+    pakke:{ src:"203.0.113.9", proto:"TCP", port:443 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443, kom:"HTTPS for alle" },
+      { handling:"ALLOW", proto:"TCP", src:"10.10.1.0/24", port:22, kom:"SSH frå drift" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel0",
+    forklaring:"Regel #1 matchar både protokoll (TCP), kjelde (0.0.0.0/0 = alle) og målport (443). Brannmuren stoppar ved første treff og slepper pakken gjennom.",
+    raad:"Sjekk alltid alle tre krava i kvar regel ovanfrå og ned: protokoll, kjelde-IP og målport." },
+
+  { tittel:"SSH-forsøk frå internett – ingen regel treffer", server:"Webserver (192.168.10.5)",
+    pakke:{ src:"203.0.113.44", proto:"TCP", port:22 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:80, kom:"HTTP" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443, kom:"HTTPS" },
+      { handling:"ALLOW", proto:"TCP", src:"10.10.10.0/24", port:22, kom:"SSH frå driftsnett" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"standard",
+    forklaring:"Regel #1 og #2 gjeld port 80 og 443. Regel #3 gjeld port 22, men berre frå 10.10.10.0/24 – ikkje 203.0.113.44. Ingen regel treffer, så Standardregelen (DENY) stoppar pakken.",
+    raad:"Når ingen nummerert regel matchar pakken, er det Standardregelen nedst som avgjer." },
+
+  { tittel:"Skugga regel – gjestenett-sperre før open SSH", server:"Linux-server (10.0.0.10)",
+    pakke:{ src:"192.168.50.12", proto:"TCP", port:22 },
+    reglar:[
+      { handling:"DENY", proto:"TCP", src:"192.168.50.0/24", port:"ALLE", kom:"Sperr gjestenettet" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:22, kom:"SSH for alle" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"regel0",
+    forklaring:"Sjølv om regel #2 tillèt SSH for alle, står regel #1 først og matchar TCP frå 192.168.50.0/24 på ALLE portar. Første treff vinn – regel #2 blir aldri nådd.",
+    raad:"I ein brannmur vinn alltid den øvste regelen som matchar, sjølv om ein regel under seier det motsette." },
+
+  { tittel:"Spesifikk admin-IP før generell RDP-sperre", server:"Windows-server (10.0.5.20)",
+    pakke:{ src:"10.0.5.10", proto:"TCP", port:3389 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"10.0.5.10/32", port:3389, kom:"Admin-PC" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:3389, kom:"Sperr RDP for resten" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel0",
+    forklaring:"10.0.5.10 matchar nøyaktig 10.0.5.10/32 i regel #1 på TCP 3389. Første treff vinn, så pakken blir sleppt gjennom før han når DENY-regelen i #2.",
+    raad:"Unntak (spesifikke reglar) må alltid stå over generelle sperrereglar." },
+
+  { tittel:"Protokollkrav – TCP 53 mot ein UDP-regel", server:"Intern DNS-server (10.10.0.53)",
+    pakke:{ src:"10.10.2.50", proto:"TCP", port:53 },
+    reglar:[
+      { handling:"ALLOW", proto:"UDP", src:"10.10.0.0/16", port:53, kom:"DNS-oppslag (UDP)" },
+      { handling:"ALLOW", proto:"TCP", src:"10.10.1.5/32", port:22, kom:"Admin SSH" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"standard",
+    forklaring:"IP-adressa (10.10.2.50) er innanfor 10.10.0.0/16 og porten er 53, men pakken er TCP medan regel #1 krev UDP! Regel #1 matchar ikkje, og Standardregelen (DENY) stoppar pakken.",
+    raad:"Sjekk alltid protokollen! Ein regel for UDP 53 slepper ikkje gjennom TCP 53." },
+
+  { tittel:"Protokollkrav – hoppar over TCP-sperre og treffer UDP", server:"Intern DNS-server (10.10.0.53)",
+    pakke:{ src:"10.10.8.21", proto:"UDP", port:53 },
+    reglar:[
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Sperr DNS over TCP" },
+      { handling:"ALLOW", proto:"UDP", src:"10.10.0.0/16", port:53, kom:"Tillat DNS over UDP" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel1",
+    forklaring:"Regel #1 sperrar berre TCP port 53, så ein UDP-pakke hoppar over regel #1. Regel #2 matchar UDP, 10.10.0.0/16 og port 53 → ALLOW.",
+    raad:"Reglar som ikkje matchar protokollen blir hoppa over, og brannmuren les vidare nedover." },
+
+  { tittel:"Subnett /24 – kjelda er innanfor subnettet", server:"Filserver (192.168.10.2)",
+    pakke:{ src:"192.168.10.200", proto:"TCP", port:445 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"192.168.10.0/24", port:445, kom:"SMB for kontornettet" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:445, kom:"Sperr annan SMB" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel0",
+    forklaring:"Med /24 må dei tre første oktettane stemme: 192.168.10. Adressa 192.168.10.200 ligg mellom .0 og .255, så regel #1 treffer!",
+    raad:"/24 betyr at dei tre første tala i IP-adressa må vere like – det siste talet kan vere 0–255." },
+
+  { tittel:"Subnett /24 – feil tredje oktett", server:"Filserver (192.168.10.2)",
+    pakke:{ src:"192.168.11.5", proto:"TCP", port:445 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"192.168.10.0/24", port:445, kom:"SMB for kontornettet" },
+      { handling:"ALLOW", proto:"TCP", src:"192.168.10.5/32", port:3389, kom:"Admin RDP" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"standard",
+    forklaring:"Regel #1 gjeld 192.168.10.0/24, men pakken kjem frå 192.168.11.5 (tredje tal er 11, ikkje 10). Ingen regel matchar, så Standardregelen (DENY) stoppar pakken.",
+    raad:"Sjekk tredje tal nøye ved /24-subnett: 192.168.11.5 høyrer ikkje til 192.168.10.0/24." },
+
+  { tittel:"Subnett /16 – kjelda er innanfor skulenettet", server:"Intranett-server (10.20.1.10)",
+    pakke:{ src:"10.20.99.4", proto:"TCP", port:80 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"10.20.1.0/24", port:22, kom:"Drift SSH" },
+      { handling:"ALLOW", proto:"TCP", src:"10.20.0.0/16", port:80, kom:"Intranett HTTP" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel1",
+    forklaring:"Med /16 må dei to første oktettane stemme (10.20). 10.20.99.4 startar med 10.20, og port 80/TCP stemmer med regel #2 → ALLOW.",
+    raad:"/16 dekker alle adresser der dei to første tala i IP-en er like (t.d. heile 10.20.x.x)." },
+
+  { tittel:"Subnett /16 – utanfor nettet", server:"Intranett-server (10.20.1.10)",
+    pakke:{ src:"10.21.0.5", proto:"TCP", port:80 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"10.20.0.0/16", port:80, kom:"Intranett HTTP" },
+      { handling:"ALLOW", proto:"TCP", src:"10.20.0.0/16", port:443, kom:"Intranett HTTPS" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"standard",
+    forklaring:"10.20.0.0/16 krev at dei to første tala er 10.20. Pakken kjem frå 10.21.0.5 (andre tal er 21), så ingen av reglane matchar → Standardregel (DENY).",
+    raad:"I eit /16-subnett må både første og andre tal i IP-adressa stemme." },
+
+  { tittel:"Skugga unntak – /16-sperre står over /24-opning", server:"Filserver (172.16.1.5)",
+    pakke:{ src:"172.16.4.8", proto:"TCP", port:445 },
+    reglar:[
+      { handling:"DENY", proto:"TCP", src:"172.16.0.0/16", port:445, kom:"Sperr SMB i 172.16" },
+      { handling:"ALLOW", proto:"TCP", src:"172.16.4.0/24", port:445, kom:"Unntak for kontor (skugga!)" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"regel0",
+    forklaring:"172.16.4.8 er ein del av 172.16.0.0/16. Fordi den breie DENY-regelen i #1 står først, blir pakken stoppa der – regel #2 er skugga og vil aldri slå inn!",
+    raad:"Når eit /24-unntak står under ei /16-sperre, blir unntaket skugga og verknadslaust." },
+
+  { tittel:"Rett rekkjefølgje – /24-unntak over /16-sperre", server:"Linux-server (172.16.1.10)",
+    pakke:{ src:"172.16.4.8", proto:"TCP", port:22 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"172.16.4.0/24", port:22, kom:"SSH frå driftsnett" },
+      { handling:"DENY", proto:"TCP", src:"172.16.0.0/16", port:22, kom:"Sperr SSH frå resten" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel0",
+    forklaring:"Her står det spesifikke /24-unntaket over den breiare /16-sperra. 172.16.4.8 treffer regel #1 først og slepp gjennom.",
+    raad:"Regelrekkjefølgje: mest spesifikk regel først (/32 → /24 → /16 → 0.0.0.0/0)." },
+
+  { tittel:"Protokoll ALLE og port ALLE fangar UDP-trafikk", server:"Offentleg DNS-server (198.51.100.5)",
+    pakke:{ src:"198.51.100.77", proto:"UDP", port:53 },
+    reglar:[
+      { handling:"DENY", proto:"ALLE", src:"198.51.100.0/24", port:"ALLE", kom:"Blokkert angriparnett" },
+      { handling:"ALLOW", proto:"UDP", src:"0.0.0.0/0", port:53, kom:"DNS for alle" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"regel0",
+    forklaring:"Regel #1 har protokoll ALLE og port ALLE for heile 198.51.100.0/24. Pakken frå 198.51.100.77 (UDP 53) blir derfor stoppa allereie i regel #1.",
+    raad:"Protokoll ALLE matchar både TCP og UDP, og port ALLE matchar alle portnummer." },
+
+  { tittel:"Standardregel er ALLOW (svartelisting)", server:"Testserver (10.5.3.10)",
+    pakke:{ src:"10.5.3.12", proto:"TCP", port:443 },
+    reglar:[
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:445, kom:"Sperr SMB" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:3389, kom:"Sperr RDP" },
+    ],
+    standard:"ALLOW",
+    fasit:"ALLOW", rettFunn:"standard",
+    forklaring:"Ingen av DENY-reglane gjeld port 443. Pakken går heilt til botnen, der Standardregelen er sett til ALLOW – derfor blir pakken sleppt gjennom!",
+    raad:"Les alltid Standardregelen nedst! Er han ALLOW, slepp alt som ikkje er eksplisitt blokkert gjennom." },
+
+  { tittel:"Feil protokoll på SSH (UDP i staden for TCP)", server:"Linux-server (10.0.1.10)",
+    pakke:{ src:"10.0.1.5", proto:"UDP", port:22 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"10.0.1.0/24", port:22, kom:"SSH frå driftsnett" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443, kom:"HTTPS" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"standard",
+    forklaring:"Kjelda (10.0.1.5) og porten (22) stemmer med regel #1, men pakken er UDP medan regelen berre gjeld TCP. Ingen regel treffer → Standardregel (DENY).",
+    raad:"Alle tre felta – protokoll, kjelde og port – må matche samstundes for at ein regel skal slå inn." },
+
+  { tittel:"Gløymd «ALLOW ALLE»-regel skuggar RDP-sperra", server:"Windows-server (192.168.1.10)",
+    pakke:{ src:"203.0.113.88", proto:"TCP", port:3389 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:"ALLE", kom:"Midlertidig feilsøking" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:3389, kom:"Sperr RDP (skugga!)" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel0",
+    forklaring:"Regel #1 slepper gjennom all TCP-trafikk frå alle IP-ar til alle portar. RDP-sperra i regel #2 blir aldri sjekka – ein klassisk og farleg feil!",
+    raad:"Midlertidige «ALLOW ALLE»-reglar på toppen set alle sperrereglar under ut av spel." },
+
+  { tittel:"Éi blokkert maskin (/32) før opning for heile /24", server:"Linux-server (192.168.20.5)",
+    pakke:{ src:"192.168.20.15", proto:"TCP", port:22 },
+    reglar:[
+      { handling:"DENY", proto:"TCP", src:"192.168.20.14/32", port:22, kom:"Sperr smitta PC (.14)" },
+      { handling:"ALLOW", proto:"TCP", src:"192.168.20.0/24", port:22, kom:"SSH for driftsnett" },
+    ],
+    standard:"DENY",
+    fasit:"ALLOW", rettFunn:"regel1",
+    forklaring:"Regel #1 gjeld berre éi eksakt adresse: 192.168.20.14/32. Pakken kjem frå .15, så han går forbi regel #1 og treffer regel #2 (192.168.20.0/24) → ALLOW.",
+    raad:"/32 betyr éi eksakt IP-adresse – nabo-IP-ar (.15) blir ikkje råka." },
+
+  { tittel:"Tre nesten-treff – ingen regel matchar fullt ut", server:"Webserver (10.30.12.2)",
+    pakke:{ src:"10.30.12.7", proto:"TCP", port:80 },
+    reglar:[
+      { handling:"ALLOW", proto:"TCP", src:"10.30.12.0/24", port:443, kom:"Berre HTTPS (feil port)" },
+      { handling:"ALLOW", proto:"TCP", src:"10.30.13.0/24", port:80, kom:"Anna subnett (.13)" },
+      { handling:"ALLOW", proto:"UDP", src:"10.30.0.0/16", port:80, kom:"Feil protokoll (UDP)" },
+    ],
+    standard:"DENY",
+    fasit:"DENY", rettFunn:"standard",
+    forklaring:"Regel #1 har feil port (443 mot 80). Regel #2 har feil /24-subnett (.13 mot .12). Regel #3 har feil protokoll (UDP mot TCP). Dermed avgjer Standardregelen (DENY).",
+    raad:"Nesten-treff tel ikkje i ein brannmur – éin forskjell i protokoll, subnett eller port gjer at regelen blir hoppa over." },
+],
+
+/* ---------- GULL: 10 interaktive server-oppdrag (trekkjer 6, krav 5) ---------- */
+gull: [
+  { id:"g1", tittel:"Webserver med SSH – steng SSH mot verda og opne HTTPS",
+    server:"Webserver (Linux) · 192.168.10.10",
+    sesjon:{ teneste:"SSH", src:"198.51.100.14", proto:"TCP", port:22 },
+    krav:[
+      "Opne for kryptert nettside (<b>HTTPS, TCP 443</b>) frå heile verda (<code>0.0.0.0/0</code>).",
+      "Behald <b>HTTP (TCP 80)</b> open for heile verda.",
+      "Avgrens <b>SSH (TCP 22)</b> til berre di eiga IP-adresse (<code>198.51.100.14/32</code>) – steng SSH for resten av verda utan å låse deg sjølv ute."
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:22, kom:"SSH open for alle (utrygt!)" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:80, kom:"HTTP for alle" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Besøkjande på HTTPS", src:"203.0.113.50", proto:"TCP", port:443, venta:"ALLOW" },
+      { namn:"Besøkjande på HTTP", src:"203.0.113.50", proto:"TCP", port:80, venta:"ALLOW" },
+      { namn:"Di eiga SSH-tilkopling", src:"198.51.100.14", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Nabo-IP prøver SSH", src:"198.51.100.15", proto:"TCP", port:22, venta:"DENY" },
+      { namn:"Ukjend på internett prøver SSH", src:"203.0.113.50", proto:"TCP", port:22, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"198.51.100.14/32", port:22 },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:80 },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"Legg til ALLOW TCP 198.51.100.14/32 på port 22 og ALLOW TCP 0.0.0.0/0 på port 443, og slett den gamle opne SSH-regelen (0.0.0.0/0 port 22). Med Standardregel DENY blir all anna SSH-trafikk stoppa." },
+
+  { id:"g2", tittel:"Rydd opp i skugga reglar – berre flytt rekkjefølgja",
+    server:"Skuleserver (Linux) · 10.10.1.5",
+    sesjon:{ teneste:"SSH", src:"10.10.20.8", proto:"TCP", port:22 },
+    krav:[
+      "Driftsnettet (<code>10.10.20.0/24</code>) skal ha tilgang til <b>SSH (TCP 22)</b> – ingen andre.",
+      "Lærarnettet (<code>10.10.5.0/24</code>) skal nå <b>HTTPS (TCP 443)</b>, medan resten av <code>10.10.0.0/16</code> (t.d. elevnettet) skal bli stoppa.",
+      "Tips: Alle reglane finst allereie, men dei står i feil rekkjefølgje!"
+    ],
+    startReglar:[
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:22, kom:"Sperr SSH for alle" },
+      { handling:"ALLOW", proto:"TCP", src:"10.10.20.0/24", port:22, kom:"SSH frå driftsnettet" },
+      { handling:"DENY", proto:"TCP", src:"10.10.0.0/16", port:443, kom:"Sperr 10.10.0.0/16 på HTTPS" },
+      { handling:"ALLOW", proto:"TCP", src:"10.10.5.0/24", port:443, kom:"HTTPS for lærarnettet" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Din SSH frå driftsnettet", src:"10.10.20.8", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Kollega på driftsnettet (SSH)", src:"10.10.20.25", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Elevnettet prøver SSH", src:"10.10.30.12", proto:"TCP", port:22, venta:"DENY" },
+      { namn:"Lærarnettet på HTTPS", src:"10.10.5.19", proto:"TCP", port:443, venta:"ALLOW" },
+      { namn:"Elevnettet på HTTPS", src:"10.10.30.12", proto:"TCP", port:443, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"10.10.20.0/24", port:22 },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:22 },
+      { handling:"ALLOW", proto:"TCP", src:"10.10.5.0/24", port:443 },
+      { handling:"DENY", proto:"TCP", src:"10.10.0.0/16", port:443 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"I startoppsettet er begge ALLOW-reglane skugga av DENY-reglane rett over. Flyttar du dei spesifikke /24 ALLOW-reglane over dei breiare DENY-reglane, slår unntaka inn først." },
+
+  { id:"g3", tittel:"Windows-server – steng farleg RDP og SMB mot internett",
+    server:"Filserver (Windows) · 10.50.1.5",
+    sesjon:{ teneste:"RDP", src:"10.50.1.12", proto:"TCP", port:3389 },
+    krav:[
+      "Berre driftsnettet (<code>10.50.1.0/24</code>) skal nå <b>RDP (TCP 3389)</b> – ikkje andre subnett eller internett.",
+      "Berre skulenettet (<code>10.50.0.0/16</code>) skal nå <b>SMB (TCP 445)</b> – ikkje internett.",
+      "Slett dei to gamle reglane som opnar RDP og SMB for <code>0.0.0.0/0</code>."
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:3389, kom:"RDP open for verda!" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:445, kom:"SMB open for verda!" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Din RDP frå driftsnettet", src:"10.50.1.12", proto:"TCP", port:3389, venta:"ALLOW" },
+      { namn:"Annan admin på driftsnettet (RDP)", src:"10.50.1.25", proto:"TCP", port:3389, venta:"ALLOW" },
+      { namn:"Elevnettet prøver RDP", src:"10.50.2.5", proto:"TCP", port:3389, venta:"DENY" },
+      { namn:"Internett prøver RDP", src:"203.0.113.10", proto:"TCP", port:3389, venta:"DENY" },
+      { namn:"Elev-PC på skulenettet (SMB)", src:"10.50.8.40", proto:"TCP", port:445, venta:"ALLOW" },
+      { namn:"Internett prøver SMB", src:"203.0.113.10", proto:"TCP", port:445, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"10.50.1.0/24", port:3389 },
+      { handling:"ALLOW", proto:"TCP", src:"10.50.0.0/16", port:445 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"RDP og SMB skal aldri vere opne mot 0.0.0.0/0. Legg til ALLOW for 10.50.1.0/24 på TCP 3389 og 10.50.0.0/16 på TCP 445, og fjern dei to opne reglane." },
+
+  { id:"g4", tittel:"Byt Standardregel frå ALLOW til DENY utan lockout",
+    server:"Webserver (Linux) · 10.20.4.10",
+    sesjon:{ teneste:"SSH", src:"10.20.4.15", proto:"TCP", port:22 },
+    krevStandard:"DENY",
+    krav:[
+      "Serveren har i dag <b>Standardregel = ALLOW</b> (alt som ikkje er sperra slepp inn). Byt <b>Standardregel til DENY</b>!",
+      "Hugs å opne <b>SSH (TCP 22)</b> for driftsnettet (<code>10.20.4.0/24</code>) så du ikkje låser deg sjølv ute når Standardregelen blir DENY.",
+      "Opne <b>HTTPS (TCP 443)</b> for heile verda (<code>0.0.0.0/0</code>). All annan trafikk (HTTP 80, RDP 3389, SMB 445, SSH frå andre nett) skal bli stoppa."
+    ],
+    startReglar:[
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:445, kom:"Manuell sperre for SMB" },
+    ],
+    startStandard:"ALLOW",
+    testar:[
+      { namn:"Din SSH frå driftsnettet", src:"10.20.4.15", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Kollega på driftsnettet (SSH)", src:"10.20.4.22", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Anna subnett prøver SSH", src:"10.20.9.5", proto:"TCP", port:22, venta:"DENY" },
+      { namn:"Internett prøver SSH", src:"203.0.113.22", proto:"TCP", port:22, venta:"DENY" },
+      { namn:"Internett på HTTPS", src:"203.0.113.22", proto:"TCP", port:443, venta:"ALLOW" },
+      { namn:"Internett på HTTP (skal stoppast)", src:"203.0.113.22", proto:"TCP", port:80, venta:"DENY" },
+      { namn:"Internett på RDP (skal stoppast)", src:"203.0.113.22", proto:"TCP", port:3389, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"10.20.4.0/24", port:22 },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"På ein ekte server må du alltid leggje inn ALLOW for di eiga SSH-økt før du byter Standardregel til DENY. Deretter slepper berre SSH frå 10.20.4.0/24 og HTTPS frå 0.0.0.0/0 gjennom." },
+
+  { id:"g5", tittel:"Intern DNS-server – rett protokoll (UDP) og rett subnett",
+    server:"DNS-server (Linux) · 192.168.100.53",
+    sesjon:{ teneste:"SSH", src:"192.168.100.5", proto:"TCP", port:22 },
+    krav:[
+      "Heile skulenettet (<code>192.168.0.0/16</code>) skal få gjere DNS-oppslag på <b>UDP port 53</b>.",
+      "Internett skal <b>ikkje</b> nå DNS-serveren (steng mot open resolver), og <b>TCP port 53</b> skal vere stengd for alle.",
+      "Behald din eigen SSH-tilgang (<code>192.168.100.5/32</code>)."
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"TCP", src:"192.168.100.5/32", port:22, kom:"Din SSH-tilgang" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Feil protokoll og open for alle!" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Skule-PC gjer DNS-oppslag (UDP 53)", src:"192.168.12.40", proto:"UDP", port:53, venta:"ALLOW" },
+      { namn:"Skule-PC prøver TCP 53", src:"192.168.12.40", proto:"TCP", port:53, venta:"DENY" },
+      { namn:"Internett prøver UDP 53", src:"203.0.113.77", proto:"UDP", port:53, venta:"DENY" },
+      { namn:"Din SSH-tilkopling", src:"192.168.100.5", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Elev-PC prøver SSH", src:"192.168.12.40", proto:"TCP", port:22, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"192.168.100.5/32", port:22 },
+      { handling:"ALLOW", proto:"UDP", src:"192.168.0.0/16", port:53 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"Slett den feilkonfigurerte TCP 53-regelen for 0.0.0.0/0, og legg til ALLOW UDP 192.168.0.0/16 på port 53. Då kan berre skulenettet gjere DNS-oppslag over UDP." },
+
+  { id:"g6", tittel:"Blokker éin angripar utan å stengje nettsida",
+    server:"Offentleg webserver (Linux) · 198.51.100.10",
+    sesjon:{ teneste:"SSH", src:"198.51.100.20", proto:"TCP", port:22 },
+    krav:[
+      "Angriparen på <code>203.0.113.66</code> overbelastar webserveren. Blokker <b>all trafikk</b> frå <code>203.0.113.66/32</code>.",
+      "Vanlege brukarar på internett (t.d. <code>203.0.113.67</code>) skal framleis nå både <b>HTTP (80)</b> og <b>HTTPS (443)</b>.",
+      "Hugs første treff vinn: blokkeringa må stå <b>over</b> ALLOW-reglane for 80 og 443!"
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"TCP", src:"198.51.100.20/32", port:22, kom:"Admin SSH" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443, kom:"HTTPS for alle" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:80, kom:"HTTP for alle" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Angripar prøver HTTPS", src:"203.0.113.66", proto:"TCP", port:443, venta:"DENY" },
+      { namn:"Angripar prøver HTTP", src:"203.0.113.66", proto:"TCP", port:80, venta:"DENY" },
+      { namn:"Vanleg brukar på HTTPS", src:"203.0.113.67", proto:"TCP", port:443, venta:"ALLOW" },
+      { namn:"Vanleg brukar på HTTP", src:"203.0.113.67", proto:"TCP", port:80, venta:"ALLOW" },
+      { namn:"Din SSH-tilkopling", src:"198.51.100.20", proto:"TCP", port:22, venta:"ALLOW" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"198.51.100.20/32", port:22 },
+      { handling:"DENY", proto:"ALLE", src:"203.0.113.66/32", port:"ALLE" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443 },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:80 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"Legg til DENY ALLE 203.0.113.66/32 ALLE og flytt regelen over ALLOW-reglane for port 443 og 80. Står han nedst, blir han skugga av 0.0.0.0/0!" },
+
+  { id:"g7", tittel:"Filserver med gjestenett-sperre (unntak før breiare regel)",
+    server:"Filserver (Windows) · 10.1.1.5",
+    sesjon:{ teneste:"RDP", src:"10.1.1.10", proto:"TCP", port:3389 },
+    krav:[
+      "Gjestenettet ligg på <code>10.1.99.0/24</code> (inni <code>10.1.0.0/16</code>). Blokker gjestenettet frå å nå <b>SMB (TCP 445)</b>!",
+      "Resten av skulenettet i <code>10.1.0.0/16</code> skal framleis nå <b>SMB (TCP 445)</b>.",
+      "IT-drift (<code>10.1.1.0/24</code>) skal behalde <b>RDP (TCP 3389)</b>."
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"TCP", src:"10.1.1.0/24", port:3389, kom:"IT-drift RDP" },
+      { handling:"ALLOW", proto:"TCP", src:"10.1.0.0/16", port:445, kom:"SMB for heile 10.1.0.0/16" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Gjest på 10.1.99.x prøver SMB", src:"10.1.99.42", proto:"TCP", port:445, venta:"DENY" },
+      { namn:"Elev-PC på 10.1.20.x på SMB", src:"10.1.20.15", proto:"TCP", port:445, venta:"ALLOW" },
+      { namn:"Internett prøver SMB", src:"203.0.113.8", proto:"TCP", port:445, venta:"DENY" },
+      { namn:"Din RDP frå IT-drift", src:"10.1.1.10", proto:"TCP", port:3389, venta:"ALLOW" },
+      { namn:"Gjest prøver RDP", src:"10.1.99.42", proto:"TCP", port:3389, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"10.1.1.0/24", port:3389 },
+      { handling:"DENY", proto:"TCP", src:"10.1.99.0/24", port:445 },
+      { handling:"ALLOW", proto:"TCP", src:"10.1.0.0/16", port:445 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"Legg til DENY TCP 10.1.99.0/24 på port 445 (eller ALLE) og flytt han over ALLOW-regelen for 10.1.0.0/16. Då blir gjestenettet stoppa før /16-regelen slår inn." },
+
+  { id:"g8", tittel:"Fjern gløymd «ALLOW ALLE»-regel utan å miste RDP",
+    server:"Applikasjonsserver (Windows) · 172.16.10.2",
+    sesjon:{ teneste:"RDP", src:"172.16.10.4", proto:"TCP", port:3389 },
+    krav:[
+      "Slett den farlege feilsøkingsregelen <code>ALLOW ALLE 0.0.0.0/0 ALLE</code> på toppen!",
+      "<b>Pass på:</b> Det finst enno ingen eigen regel for RDP-økta di! Tillat <b>RDP (TCP 3389)</b> berre for driftsnettet (<code>172.16.10.0/24</code>).",
+      "Behald <b>HTTPS (TCP 443)</b> open for heile verda. SMB (445) og SSH (22) skal vere stengde."
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"ALLE", src:"0.0.0.0/0", port:"ALLE", kom:"MIDLERTIDIG FEILSØKING – FJERN!" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443, kom:"HTTPS for alle" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:445, kom:"Sperr SMB" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Din RDP frå driftsnettet", src:"172.16.10.4", proto:"TCP", port:3389, venta:"ALLOW" },
+      { namn:"Kollega på driftsnettet (RDP)", src:"172.16.10.25", proto:"TCP", port:3389, venta:"ALLOW" },
+      { namn:"Anna subnett prøver RDP", src:"172.16.20.5", proto:"TCP", port:3389, venta:"DENY" },
+      { namn:"Internett prøver RDP", src:"203.0.113.5", proto:"TCP", port:3389, venta:"DENY" },
+      { namn:"Internett på HTTPS", src:"203.0.113.5", proto:"TCP", port:443, venta:"ALLOW" },
+      { namn:"Internett prøver SMB", src:"203.0.113.5", proto:"TCP", port:445, venta:"DENY" },
+      { namn:"Internett prøver SSH", src:"203.0.113.5", proto:"TCP", port:22, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"172.16.10.0/24", port:3389 },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"Legg inn ALLOW TCP 172.16.10.0/24 port 3389 og slett den breie «ALLOW ALLE»-regelen. Utan den nye RDP-regelen ville du låst deg sjølv ute!" },
+
+  { id:"g9", tittel:"Skule-DNS og intern driftsside (kombiner UDP og TCP)",
+    server:"Infrastrukturserver (Linux) · 10.40.1.2",
+    sesjon:{ teneste:"SSH", src:"10.40.1.9", proto:"TCP", port:22 },
+    krav:[
+      "Opne for lokal <b>DNS (UDP 53)</b> for heile skulen (<code>10.40.0.0/16</code>) – ikkje internett.",
+      "Opne statussida på <b>HTTPS (TCP 443)</b> berre for driftsnettet (<code>10.40.1.0/24</code>) – ikkje for resten av skulen.",
+      "HTTP (TCP 80) skal vere stengd, og driftsnettet skal behalde SSH (TCP 22)."
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"TCP", src:"10.40.1.0/24", port:22, kom:"Drift SSH" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Skule-PC på DNS (UDP 53)", src:"10.40.15.22", proto:"UDP", port:53, venta:"ALLOW" },
+      { namn:"Internett prøver DNS (UDP 53)", src:"203.0.113.4", proto:"UDP", port:53, venta:"DENY" },
+      { namn:"Drift på statusside (HTTPS)", src:"10.40.1.9", proto:"TCP", port:443, venta:"ALLOW" },
+      { namn:"Elev-PC prøver statusside (HTTPS)", src:"10.40.15.22", proto:"TCP", port:443, venta:"DENY" },
+      { namn:"Drift på ukryptert HTTP", src:"10.40.1.9", proto:"TCP", port:80, venta:"DENY" },
+      { namn:"Din SSH-tilkopling", src:"10.40.1.9", proto:"TCP", port:22, venta:"ALLOW" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"10.40.1.0/24", port:22 },
+      { handling:"ALLOW", proto:"UDP", src:"10.40.0.0/16", port:53 },
+      { handling:"ALLOW", proto:"TCP", src:"10.40.1.0/24", port:443 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"Legg til to nye reglar: ALLOW UDP 10.40.0.0/16 port 53 og ALLOW TCP 10.40.1.0/24 port 443. Standardregel DENY tek hand om både HTTP 80 og all trafikk utanfrå." },
+
+  { id:"g10", tittel:"Steng ukryptert HTTP og stram inn SSH frå /16 til /24",
+    server:"Nettportal (Linux) · 192.168.5.10",
+    sesjon:{ teneste:"SSH", src:"192.168.5.11", proto:"TCP", port:22 },
+    krav:[
+      "Steng ukryptert <b>HTTP (TCP 80)</b> heilt – serveren skal berre bruke <b>HTTPS (TCP 443)</b> mot verda.",
+      "Stram inn <b>SSH (TCP 22)</b> frå <code>192.168.0.0/16</code> til berre driftsnettet <code>192.168.5.0/24</code>, slik at elevnettet (<code>192.168.20.0/24</code>) ikkje når SSH.",
+      "Pass på at du framleis kjem inn frå di eiga adresse (<code>192.168.5.11</code>)!"
+    ],
+    startReglar:[
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:80, kom:"Gammal ukryptert HTTP" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443, kom:"HTTPS for alle" },
+      { handling:"ALLOW", proto:"TCP", src:"192.168.0.0/16", port:22, kom:"SSH for heile /16 (for breitt!)" },
+    ],
+    startStandard:"DENY",
+    testar:[
+      { namn:"Internett på HTTPS", src:"203.0.113.30", proto:"TCP", port:443, venta:"ALLOW" },
+      { namn:"Internett på HTTP (skal stengjast)", src:"203.0.113.30", proto:"TCP", port:80, venta:"DENY" },
+      { namn:"Din SSH frå driftsnettet", src:"192.168.5.11", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Kollega på driftsnettet (SSH)", src:"192.168.5.30", proto:"TCP", port:22, venta:"ALLOW" },
+      { namn:"Elevnettet prøver SSH", src:"192.168.20.44", proto:"TCP", port:22, venta:"DENY" },
+      { namn:"Internett prøver SSH", src:"203.0.113.30", proto:"TCP", port:22, venta:"DENY" },
+    ],
+    loysing:[
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:443 },
+      { handling:"ALLOW", proto:"TCP", src:"192.168.5.0/24", port:22 },
+    ],
+    loysingStandard:"DENY",
+    forklaring:"Slett HTTP-regelen (port 80) og den breie /16 SSH-regelen, og legg inn ALLOW TCP 192.168.5.0/24 på port 22. Då når berre driftsnettet SSH medan verda når HTTPS." },
+],
+};
+
+const NIVA = {
+    bronse: { namn: "Bronse", tekst: "Portar, TCP/UDP og ALLOW/DENY (10 oppgåver)", antal: 10, krav: 8, lys: "#f0b27a", mid: "#c07a3e", mork: "#7a4518", tekstfarge: "#3d2008" },
+    solv:   { namn: "Sølv",   tekst: "Regelsett, første treff og subnett (10 oppgåver)", antal: 10, krav: 8, lys: "#f4f6f8", mid: "#b8c0c8", mork: "#6b7480", tekstfarge: "#2a3038" },
+    gull:   { namn: "Gull",   tekst: "Konfigurer brannmur utan lockout (6 oppdrag)", antal: 6, krav: 5, lys: "#fff1a8", mid: "#e2b53c", mork: "#9a6b0a", tekstfarge: "#4a3300" },
+};
+
+/* ---------- Teikning av knappen (skjold + murstein = brannmur) ---------- */
+let svgTeljar = 0;
+function knappSVG(nivaa, namn, dato) {
+    const N = NIVA[nivaa], u = "k" + (++svgTeljar);
+    let takk = "";
+    for (let i = 0; i < 72; i++) {
+        const a = i / 72 * 2 * Math.PI, r = i % 2 ? 196 : 188;
+        takk += (i ? "L" : "M") + (200 + r * Math.cos(a)).toFixed(1) + " " + (200 + r * Math.sin(a)).toFixed(1);
+    }
+    const tom = !namn;
+    return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${K_NAMN} ${esc(N.namn)}${tom ? "" : " – " + esc(namn)}">
+  <defs>
+    <radialGradient id="${u}g" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="${N.lys}"/><stop offset=".55" stop-color="${N.mid}"/><stop offset="1" stop-color="${N.mork}"/>
+    </radialGradient>
+    <path id="${u}top" d="M 70 200 A 130 130 0 0 1 330 200"/>
+    <path id="${u}bot" d="M 58 200 A 142 142 0 0 0 342 200"/>
+  </defs>
+  <path d="${takk}Z" fill="${N.mork}"/>
+  <circle cx="200" cy="200" r="182" fill="url(#${u}g)"/>
+  <circle cx="200" cy="200" r="170" fill="none" stroke="${N.tekstfarge}" stroke-width="3" stroke-dasharray="7 6" opacity=".55"/>
+  <circle cx="200" cy="200" r="110" fill="#ffffff" opacity=".22"/>
+  <text font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="17" letter-spacing="1.1" fill="${N.tekstfarge}">
+    <textPath href="#${u}top" startOffset="50%" text-anchor="middle">${K_SVGTEKST}</textPath></text>
+  <text font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="19" letter-spacing="4" fill="${N.tekstfarge}">
+    <textPath href="#${u}bot" startOffset="50%" text-anchor="middle">STORD VGS</textPath></text>
+  <g transform="translate(200 ${tom ? 168 : 128})" fill="none" stroke="${N.tekstfarge}" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 0 -38 L 32 -24 L 32 4 C 32 24 14 36 0 42 C -14 36 -32 24 -32 4 L -32 -24 Z" fill="#ffffff" fill-opacity=".25"/>
+    <line x1="-28" y1="-8" x2="28" y2="-8" stroke-width="4.5"/>
+    <line x1="-26" y1="8" x2="26" y2="8" stroke-width="4.5"/>
+    <line x1="0" y1="-24" x2="0" y2="-8" stroke-width="4.5"/>
+    <line x1="-12" y1="-8" x2="-12" y2="8" stroke-width="4.5"/>
+    <line x1="12" y1="-8" x2="12" y2="8" stroke-width="4.5"/>
+    <line x1="0" y1="8" x2="0" y2="26" stroke-width="4.5"/>
+  </g>
+  <text x="200" y="${tom ? 250 : 210}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="${tom ? 40 : 34}" fill="${N.tekstfarge}">${esc(N.namn.toUpperCase())}</text>
+  ${tom ? "" : `<text x="200" y="256" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="${namn.length > 12 ? 26 : 34}" fill="${N.tekstfarge}">${esc(namn)}</text>
+  <text x="200" y="288" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="${N.tekstfarge}">${esc(dato)}</text>`}
+</svg>`;
+}
+
+/* ---------- Lagra knappar (prefiks brannmurknappen-) ---------- */
+function hentMine() {
+    const m = {};
+    for (const k of Object.keys(NIVA)) {
+        try { const v = JSON.parse(localStorage.getItem(K_LAGER + k) || "null"); if (v) m[k] = v; } catch {}
+    }
+    return m;
+}
+function lagreMin(nivaa, namn, dato) {
+    try { localStorage.setItem(K_LAGER + nivaa, JSON.stringify({ namn, dato })); } catch {}
+}
+
+/* ---------- Startskjerm ---------- */
+let valtNivaa = "bronse";
+function visStart() {
+    const mine = hentMine();
+    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
+        ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
+        ${mine[k] ? `<span class="tatt">✓ Teken ${esc(mine[k].dato)}</span>` : ""}</button>`).join("");
+    const har = Object.keys(NIVA).filter(k => mine[k]);
+    $("mineKort").style.display = har.length ? "block" : "none";
+    $("mine").innerHTML = har.map(k => knappSVG(k, mine[k].namn, mine[k].dato)).join("");
+    $("start").style.display = "block"; $("spel").style.display = "none"; $("resultat").style.display = "none";
+}
+$("nivaval").onclick = e => { const b = e.target.closest("button"); if (!b) return; valtNivaa = b.dataset.n; visStart(); };
+
+/* ---------- Speltilstand ---------- */
+function stokk(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+let saker = [], idx = 0, namn = "", rette = 0, steg = "dom", domVal = null, valtFunn = null;
+let gullReglar = [], gullStandard = "DENY", gullFerdig = false;
+
+$("startknapp").onclick = () => {
+    namn = $("namn").value.trim().replace(/\s+/g, " ");
+    if (!namn) { $("startmsg").textContent = "Skriv fornamnet ditt først."; $("namn").focus(); return; }
+    $("startmsg").textContent = "";
+    const N = NIVA[valtNivaa];
+    saker = stokk(POOL[valtNivaa]).slice(0, N.antal);
+    idx = 0; rette = 0;
+    $("start").style.display = "none"; $("spel").style.display = "block";
+    visSak();
+    window.scrollTo(0, 0);
+};
+
+function visSak() {
+    const N = NIVA[valtNivaa];
+    $("bar").style.width = (idx / saker.length * 100) + "%";
+    const ord = valtNivaa === "gull" ? "Oppdrag" : "Oppgåve";
+    $("nr").textContent = `${ord} ${idx + 1} av ${saker.length} · ${N.namn}`;
+    $("score").textContent = `Rette: ${rette}`;
+    if (valtNivaa === "bronse") visBronse();
+    else if (valtNivaa === "solv") visSolv();
+    else visGull();
+    window.scrollTo(0, 0);
+}
+
+/* ==========================================================================
+   BRONSE: To-stegs (ALLOW/DENY eller TCP/UDP → Port/teneste/eigenskap)
+   ========================================================================== */
+function visBronse() {
+    const s = saker[idx];
+    steg = "dom"; domVal = null; valtFunn = null;
+    const etikett = s.type === "proto" ? "TCP eller UDP?" : "ALLOW eller DENY?";
+    $("innhald").innerHTML = `<div class="pakke-kort">
+        <div class="pakke-topp"><span>🛡️ Nettverkstrafikk</span><span>${etikett}</span></div>
+        <div class="pakke-kropp">
+            <div class="pakke-tittel">${esc(s.tittel)}</div>
+            <p>${esc(s.situasjon)}</p>
+            <div class="pakke-felt">
+                <div class="felt-boks"><span>Kjelde</span><b>${esc(s.kjelde)}</b></div>
+                <div class="felt-boks"><span>Mål</span><b>${esc(s.maal)}</b></div>
+                <div class="felt-boks"><span>Trafikk</span><b class="mono">${esc(s.trafikk)}</b></div>
+            </div>
+        </div>
+    </div>`;
+
+    if (s.type === "trafikk") {
+        $("handling").innerHTML = `<div class="dom">
+            <button class="okval" data-d="ALLOW">✔ ALLOW (Slepp gjennom)</button>
+            <button class="badval" data-d="DENY">⛔ DENY (Stopp)</button>
+        </div>
+        <p class="small center" style="margin-top:8px">Steg 1 av 2: Vurder om brannmuren skal sleppe denne trafikken gjennom eller stoppe han.</p>`;
+    } else {
+        $("handling").innerHTML = `<div class="dom">
+            <button class="tcpval" data-d="TCP">TCP (handslag &amp; stadfesting)</button>
+            <button class="udpval" data-d="UDP">UDP (rask &amp; tilkoplingslaus)</button>
+        </div>
+        <p class="small center" style="margin-top:8px">Steg 1 av 2: Vel om denne trafikken passar best til TCP eller UDP.</p>`;
+    }
+}
+
+function startBronseSteg2() {
+    const s = saker[idx];
+    steg = "steg2";
+    const alt = stokk(s.steg2Alt);
+    $("handling").innerHTML = `<div class="peik-boks">
+        <b>Du svara: ${esc(domVal)}. Steg 2 av 2: ${esc(s.steg2Spm)}</b>
+        <div class="steg2-alt">
+            ${alt.map(a => `<button type="button" data-a="${esc(a)}">${esc(a)}</button>`).join("")}
+        </div>
+    </div>`;
+}
+
+function visBronseFasit() {
+    const s = saker[idx];
+    steg = "fasit";
+    const steg1Rett = domVal === s.steg1;
+    const steg2Rett = valtFunn === s.steg2Rett;
+    const bestatt = steg1Rett && steg2Rett;
+    if (bestatt) rette++;
+
+    let tittel, kropp = "";
+    if (bestatt) {
+        tittel = "✔ Rett!";
+    } else if (steg1Rett && !steg2Rett) {
+        tittel = "✘ Rett på steg 1, men feil på steg 2";
+        kropp += `<p>Du trefte på <b>${esc(s.steg1)}</b>, men svaret på steg 2 («${esc(valtFunn)}») var feil. Begge stega må vere rette for å få poeng.</p>`;
+    } else if (!steg1Rett && steg2Rett) {
+        tittel = "✘ Feil på steg 1, rett på steg 2";
+        kropp += `<p>Du visste steg 2, men svara <b>${esc(domVal)}</b> på steg 1 der rett svar var <b>${esc(s.steg1)}</b>.</p>`;
+    } else {
+        tittel = "✘ Feil";
+    }
+    kropp += `<p><span class="merkelapp">Fasit:</span> <b>${esc(s.steg1)}</b> · <b>${esc(s.steg2Rett)}</b>.</p>`;
+    kropp += `<p>${esc(s.forklaring)}</p>`;
+    kropp += `<p class="raad"><b>Hugseregel:</b> ${esc(s.raad)}</p>`;
+    visFasitBoks(bestatt, tittel, kropp, "Neste oppgåve →");
+}
+
+/* ==========================================================================
+   SØLV: Innkomande pakke + brannmur-regelsett (peik på vinnarregelen)
+   ========================================================================== */
+function visSolv() {
+    const s = saker[idx];
+    steg = "dom"; domVal = null; valtFunn = null;
+    const rader = s.reglar.map((r, i) => `<tr data-funn="regel${i}">
+        <td class="mono"><b>#${i + 1}</b></td>
+        <td>${handlingMerke(r.handling)}</td>
+        <td>${protoMerke(r.proto)}</td>
+        <td class="mono">${esc(visCidr(r.src))}</td>
+        <td class="mono">${esc(r.port)}</td>
+        <td class="kom">${esc(r.kom || "")}</td>
+    </tr>`).join("");
+
+    $("innhald").innerHTML = `<div class="pakke-kort">
+        <div class="pakke-topp"><span>📦 Innkomande pakke</span><span>${esc(s.server)}</span></div>
+        <div class="pakke-kropp">
+            <div class="pakke-tittel">${esc(s.tittel)}</div>
+            <div class="pakke-felt">
+                <div class="felt-boks"><span>Kjelde-IP</span><b class="mono">${esc(s.pakke.src)}</b></div>
+                <div class="felt-boks"><span>Protokoll</span><b>${protoMerke(s.pakke.proto)}</b></div>
+                <div class="felt-boks"><span>Målport</span><b class="mono">${esc(s.pakke.port)}</b></div>
+            </div>
+        </div>
+    </div>
+    <div class="tabell-wrap">
+        <table class="fw-tabell" id="solvTabell">
+            <thead>
+                <tr><th>#</th><th>Handling</th><th>Protokoll</th><th>Kjelde (CIDR)</th><th>Målport</th><th>Kommentar</th></tr>
+            </thead>
+            <tbody>
+                ${rader}
+                <tr class="standard-rad" data-funn="standard">
+                    <td class="mono">Std.</td>
+                    <td>${handlingMerke(s.standard)}</td>
+                    <td>${protoMerke("ALLE")}</td>
+                    <td class="mono">0.0.0.0/0 (Alle)</td>
+                    <td class="mono">ALLE</td>
+                    <td class="kom">Standardregel – gjeld om ingen regel over treffer</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>`;
+
+    $("handling").innerHTML = `<div class="dom">
+        <button class="okval" data-d="ALLOW">✔ ALLOW (Slepp gjennom)</button>
+        <button class="badval" data-d="DENY">⛔ DENY (Stopp)</button>
+    </div>
+    <p class="small center" style="margin-top:8px">Les reglane ovanfrå og ned. Første regel som matchar både protokoll, kjelde-IP og målport vinn.</p>`;
+}
+
+function startSolvPeik() {
+    steg = "peik";
+    document.querySelectorAll("#solvTabell tr[data-funn]").forEach(el => el.classList.add("peikbar"));
+    $("handling").innerHTML = `<div class="peik-boks">
+        <b>Du svara: ${domVal === "ALLOW" ? "✔ ALLOW" : "⛔ DENY"}.</b>
+        Klikk no på den eksakte regelen i tabellen over – eller på <b>Standardregelen</b> nedst – som avgjorde utfallet for denne pakken.
+    </div>`;
+}
+
+function reinHover() { document.querySelectorAll("#solvTabell .peik-hover").forEach(x => x.classList.remove("peik-hover")); }
+document.addEventListener("pointerover", e => {
+    if (valtNivaa !== "solv" || steg !== "peik") return;
+    reinHover();
+    const tr = e.target.closest("#solvTabell tr[data-funn]");
+    if (tr) tr.classList.add("peik-hover");
+});
+document.addEventListener("pointerout", e => {
+    if (valtNivaa !== "solv" || steg !== "peik") return;
+    if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("#solvTabell tr[data-funn]")) reinHover();
+});
+document.addEventListener("click", e => {
+    if (valtNivaa !== "solv" || steg !== "peik") return;
+    const tr = e.target.closest("#solvTabell tr[data-funn]");
+    if (!tr) return;
+    e.preventDefault();
+    reinHover();
+    valtFunn = tr.dataset.funn;
+    document.querySelectorAll("#solvTabell .valt-funn").forEach(x => x.classList.remove("valt-funn"));
+    tr.classList.add("valt-funn");
+    visSolvFasit();
+});
+
+function visSolvFasit() {
+    const s = saker[idx];
+    steg = "fasit";
+    document.querySelectorAll("#solvTabell tr[data-funn]").forEach(el => el.classList.remove("peikbar"));
+    const sim = evaluerPakke(s.pakke, s.reglar, s.standard);
+    const domRett = domVal === sim.handling;
+    const funnRett = valtFunn === sim.treff;
+    const bestatt = domRett && funnRett;
+    if (bestatt) rette++;
+
+    const rettRad = document.querySelector(`#solvTabell tr[data-funn="${sim.treff}"]`);
+    if (rettRad) {
+        rettRad.classList.add("treff-rett");
+        const komTd = rettRad.querySelector(".kom");
+        if (komTd) komTd.innerHTML += `<span class="treff-tag ok">Første treff</span>`;
+    }
+    if (!funnRett) {
+        const feilRad = document.querySelector(`#solvTabell tr[data-funn="${valtFunn}"]`);
+        if (feilRad) {
+            feilRad.classList.add("treff-feil");
+            const komTd = feilRad.querySelector(".kom");
+            if (komTd) komTd.innerHTML += `<span class="treff-tag bad">Ditt val</span>`;
+        }
+    }
+
+    const treffTekst = visTreffNavn(sim.indeks);
+    let tittel, kropp = "";
+    if (bestatt) {
+        tittel = "✔ Rett!";
+    } else if (domRett && !funnRett) {
+        tittel = "✘ Rett utfall, men feil regel";
+        kropp += `<p>Utfallet var rett (<b>${sim.handling}</b>), men du klikka på feil regel. Det var <b>${treffTekst}</b> som avgjorde. Begge deler må stemme for å få poeng.</p>`;
+    } else {
+        tittel = "✘ Feil";
+    }
+    kropp += `<p><span class="merkelapp">Fasit:</span> ${handlingMerke(sim.handling)} avgjort av <b>${treffTekst}</b>.</p>`;
+    kropp += `<p>${esc(s.forklaring)}</p>`;
+    kropp += `<p class="raad"><b>Hugseregel:</b> ${esc(s.raad)}</p>`;
+    visFasitBoks(bestatt, tittel, kropp, "Neste oppgåve →");
+}
+
+/* ==========================================================================
+   GULL: Interaktiv brannmur-konfigurator + CIDR/lockout-simulator
+   ========================================================================== */
+function visGull() {
+    const o = saker[idx];
+    steg = "gull";
+    gullFerdig = false;
+    gullReglar = o.startReglar.map(r => ({ ...r }));
+    gullStandard = o.startStandard;
+    renderGull();
+}
+
+function renderGull() {
+    const o = saker[idx];
+    const rader = gullReglar.length
+        ? gullReglar.map((r, i) => `<tr>
+            <td class="mono"><b>#${i + 1}</b></td>
+            <td>${handlingMerke(r.handling)}</td>
+            <td>${protoMerke(r.proto)}</td>
+            <td class="mono">${esc(visCidr(r.src))}</td>
+            <td class="mono">${esc(r.port)}</td>
+            <td class="kom">${esc(r.kom || "Eiga regel")}</td>
+            <td>${gullFerdig ? "" : `<span class="regel-knappar">
+                <button type="button" data-flytt="opp" data-i="${i}" aria-label="Flytt regel ${i + 1} opp" title="Flytt opp" ${i === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" data-flytt="ned" data-i="${i}" aria-label="Flytt regel ${i + 1} ned" title="Flytt ned" ${i === gullReglar.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="slett" data-slett="${i}" aria-label="Slett regel ${i + 1}" title="Slett">✕</button>
+            </span>`}</td>
+        </tr>`).join("")
+        : `<tr><td colspan="7" class="small center" style="padding:14px">Ingen reglar i tabellen – Standardregelen nedst avgjer all trafikk.</td></tr>`;
+
+    const stdKnapp = gullFerdig ? "" : `<button type="button" class="btn sm" id="bytStandard">Byt til ${gullStandard === "DENY" ? "ALLOW" : "DENY"}</button>`;
+
+    $("innhald").innerHTML = `<div class="pakke-kort">
+        <div class="pakke-topp"><span>🖥️ ${esc(o.server)}</span><span>Brannmur-konfigurator</span></div>
+        <div class="pakke-kropp">
+            <div class="pakke-tittel">${esc(o.tittel)}</div>
+            <div class="sesjon-banner">
+                🔐 <b>Aktiv innlogging no:</b> ${esc(o.sesjon.teneste)} (<span class="mono">${esc(o.sesjon.proto)} ${esc(o.sesjon.port)}</span>) frå <code class="mono"><b>${esc(o.sesjon.src)}</b></code>.
+                <div class="small" style="margin-top:2px">Stengjer brannmuren denne tilkoplinga ved testing, blir du låst ute av serveren!</div>
+            </div>
+            <ul class="krav-liste">${o.krav.map(k => `<li>${k}</li>`).join("")}</ul>
+        </div>
+    </div>
+
+    <div class="tabell-wrap">
+        <table class="fw-tabell" id="gullTabell">
+            <thead>
+                <tr><th>#</th><th>Handling</th><th>Protokoll</th><th>Kjelde (CIDR)</th><th>Målport</th><th>Kommentar</th><th>Endre</th></tr>
+            </thead>
+            <tbody>
+                ${rader}
+                <tr class="standard-rad">
+                    <td class="mono">Std.</td>
+                    <td>${handlingMerke(gullStandard)}</td>
+                    <td>${protoMerke("ALLE")}</td>
+                    <td class="mono">0.0.0.0/0 (Alle)</td>
+                    <td class="mono">ALLE</td>
+                    <td class="kom">Standardregel (Default Policy)</td>
+                    <td>${stdKnapp}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    ${gullFerdig ? "" : `<div class="leggtil-skjema" id="leggTilSkjema">
+        <div>
+            <label for="nyHandling">Handling</label>
+            <select id="nyHandling"><option value="ALLOW">ALLOW</option><option value="DENY">DENY</option></select>
+        </div>
+        <div>
+            <label for="nyProto">Protokoll</label>
+            <select id="nyProto"><option value="TCP">TCP</option><option value="UDP">UDP</option><option value="ALLE">ALLE</option></select>
+        </div>
+        <div class="full">
+            <label for="nySrc">Kjelde-IP / CIDR</label>
+            <input type="text" id="nySrc" placeholder="t.d. 0.0.0.0/0, 10.20.0.0/16 eller 198.51.100.14/32" autocomplete="off">
+        </div>
+        <div>
+            <label for="nyPort">Målport</label>
+            <input type="text" id="nyPort" placeholder="443 eller ALLE" autocomplete="off">
+        </div>
+        <div class="full">
+            <button type="button" class="btn primary" id="leggTilKnapp" style="width:100%">+ Legg til</button>
+        </div>
+    </div>
+    <div class="feil-melding" id="gullFeil"></div>`}`;
+
+    if (!gullFerdig) {
+        $("handling").innerHTML = `<div class="row" style="justify-content:space-between; margin-top:6px">
+            <button type="button" class="btn" id="nullstillGull">Nullstill reglar</button>
+            <button type="button" class="btn primary" id="testGull">▶ Test brannmuren</button>
+        </div>`;
+        koplaGullSkjema();
+    }
+}
+
+function koplaGullSkjema() {
+    const tab = $("gullTabell");
+    if (tab) {
+        tab.onclick = e => {
+            const flytt = e.target.closest("[data-flytt]");
+            if (flytt) {
+                const i = Number(flytt.dataset.i);
+                const retning = flytt.dataset.flytt === "opp" ? -1 : 1;
+                const j = i + retning;
+                if (j >= 0 && j < gullReglar.length) {
+                    [gullReglar[i], gullReglar[j]] = [gullReglar[j], gullReglar[i]];
+                    renderGull();
+                }
+                return;
+            }
+            const slett = e.target.closest("[data-slett]");
+            if (slett) {
+                gullReglar.splice(Number(slett.dataset.slett), 1);
+                renderGull();
+                return;
+            }
+            if (e.target.closest("#bytStandard")) {
+                gullStandard = gullStandard === "DENY" ? "ALLOW" : "DENY";
+                renderGull();
+            }
+        };
+    }
+
+    const leggTil = () => {
+        const handling = $("nyHandling").value;
+        const proto = $("nyProto").value;
+        const src = normaliserCidr($("nySrc").value);
+        const port = normaliserPort($("nyPort").value);
+        if (!src) {
+            $("gullFeil").textContent = "Ugyldig kjelde-IP/CIDR. Bruk t.d. 0.0.0.0/0, 10.20.0.0/16 eller 198.51.100.14/32.";
+            $("nySrc").focus();
+            return;
+        }
+        if (port === null) {
+            $("gullFeil").textContent = "Ugyldig målport. Skriv eit portnummer (1–65535) eller ALLE.";
+            $("nyPort").focus();
+            return;
+        }
+        gullReglar.push({ handling, proto, src, port, kom: "Ny regel" });
+        renderGull();
+    };
+    $("leggTilKnapp").onclick = leggTil;
+    $("nySrc").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); leggTil(); } };
+    $("nyPort").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); leggTil(); } };
+
+    $("nullstillGull").onclick = () => {
+        const o = saker[idx];
+        gullReglar = o.startReglar.map(r => ({ ...r }));
+        gullStandard = o.startStandard;
+        renderGull();
+    };
+    $("testGull").onclick = koeyrGullTest;
+}
+
+function koeyrGullTest() {
+    const o = saker[idx];
+    gullFerdig = true;
+    steg = "fasit";
+    renderGull();
+
+    const res = testGullOppdrag(o, gullReglar, gullStandard);
+    if (res.bestatt) rette++;
+
+    const lockoutHtml = res.lockout
+        ? `<div class="lockout-boks bad">🔒 LÅST UTE! Brannmuren stoppa di eiga ${esc(o.sesjon.teneste)}-tilkopling (${esc(o.sesjon.proto)} ${esc(o.sesjon.port)} frå ${esc(o.sesjon.src)}) ved ${visTreffNavn(res.sesjonRes.indeks)}. På ein ekte server hadde du mista tilgangen!</div>`
+        : `<div class="lockout-boks ok">✔ Lockout-sjekk bestått: Di eiga ${esc(o.sesjon.teneste)}-økt (${esc(o.sesjon.src)} → ${esc(o.sesjon.proto)} ${esc(o.sesjon.port)}) slepp gjennom ved ${visTreffNavn(res.sesjonRes.indeks)}.</div>`;
+
+    const stdHtml = o.krevStandard
+        ? `<p>${res.standardOk ? "✔" : "✘"} <b>Standardregel:</b> er sett til ${handlingMerke(gullStandard)} (krav: ${handlingMerke(o.krevStandard)}).</p>`
+        : "";
+
+    const testRader = res.pakkeRes.map(p => `<tr>
+        <td>${p.ok ? "✔" : "✘"}</td>
+        <td>${esc(p.namn)}</td>
+        <td class="mono">${esc(p.src)}</td>
+        <td class="mono">${esc(p.proto)} ${esc(p.port)}</td>
+        <td>${handlingMerke(p.venta)}</td>
+        <td>${handlingMerke(p.faktisk)} <span class="small">(${visTreffNavn(p.indeks)})</span></td>
+    </tr>`).join("");
+
+    const loysingHtml = `<div class="loysing-boks">
+        <b>Døme på ei god løysing</b> (Standardregel: <code>${esc(o.loysingStandard)}</code>):
+        <ul>${o.loysing.map((r, i) => `<li class="mono">#${i + 1}: ${esc(r.handling)} ${esc(r.proto)} ${esc(visCidr(r.src))} → port ${esc(r.port)}</li>`).join("")}</ul>
+    </div>`;
+
+    let tittel = res.bestatt
+        ? "✔ Oppdraget er bestått!"
+        : (res.lockout ? "✘ Låst ute av serveren!" : "✘ Ikkje alle krav er oppfylte");
+
+    const kropp = `${lockoutHtml}${stdHtml}
+        <div class="tabell-wrap test-tabell">
+            <table>
+                <thead><tr><th></th><th>Testpakke</th><th>Kjelde</th><th>Trafikk</th><th>Krav</th><th>Ditt resultat</th></tr></thead>
+                <tbody>${testRader}</tbody>
+            </table>
+        </div>
+        <p style="margin-top:10px">${esc(o.forklaring)}</p>
+        ${res.bestatt ? "" : loysingHtml}`;
+
+    visFasitBoks(res.bestatt, tittel, kropp, "Neste oppdrag →");
+}
+
+/* ---------- Felles fasit-boks & knappehandtering ---------- */
+function visFasitBoks(bestatt, tittel, kropp, nesteTekst) {
+    const sisteSak = idx === saker.length - 1;
+    $("handling").innerHTML = `<div class="fasit ${bestatt ? "rett" : "feil"}">
+        <h3>${tittel}</h3>
+        ${kropp}
+    </div>
+    <div class="row" style="justify-content:flex-end; margin-top:12px">
+        <button class="btn primary" id="nesteSak">${sisteSak ? "Sjå resultat" : nesteTekst}</button>
+    </div>`;
+    $("score").textContent = `Rette: ${rette}`;
+    $("nesteSak").onclick = () => { if (sisteSak) visResultat(); else { idx++; visSak(); } };
+    document.querySelector(".fasit").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+$("handling").onclick = e => {
+    const d = e.target.closest(".dom button");
+    if (d && steg === "dom") {
+        domVal = d.dataset.d;
+        if (valtNivaa === "bronse") startBronseSteg2();
+        else if (valtNivaa === "solv") startSolvPeik();
+        return;
+    }
+    const a = e.target.closest(".steg2-alt button");
+    if (a && valtNivaa === "bronse" && steg === "steg2") {
+        valtFunn = a.dataset.a;
+        visBronseFasit();
+    }
+};
+
+/* ---------- Resultat ---------- */
+function visResultat() {
+    const N = NIVA[valtNivaa];
+    const ok = rette >= N.krav;
+    const dato = new Date().toLocaleDateString("nb-NO", { day: "2-digit", month: "2-digit", year: "numeric" });
+    $("bar").style.width = "100%";
+    $("spel").style.display = "none"; $("resultat").style.display = "block";
+    $("poeng").textContent = `${rette} / ${saker.length}`;
+    $("poeng").className = "poeng " + (ok ? "ok" : "bad");
+
+    const nesteNivaa = { bronse: "solv", solv: "gull" }[valtNivaa];
+    let knappar = "";
+    if (ok) {
+        lagreMin(valtNivaa, namn, dato);
+        $("resTekst").innerHTML = `Gratulerer, ${esc(namn)}! Du tok <b>${K_NAMN} i ${N.namn.toLowerCase()}</b>.`;
+        $("stor").innerHTML = knappSVG(valtNivaa, namn, dato);
+        knappar += `<button class="btn primary" id="lastned">Last ned knappen</button>`;
+        if (nesteNivaa) knappar += `<button class="btn" id="neste-nivaa">Prøv ${NIVA[nesteNivaa].namn.toLowerCase()}</button>`;
+    } else {
+        const ord = valtNivaa === "gull" ? "oppdrag" : "oppgåver";
+        $("resTekst").innerHTML = `Du treng ${N.krav} av ${N.antal} rette for å få knappen. Les forklaringane og prøv igjen – du får nye ${ord}.`;
+        $("stor").innerHTML = "";
+        knappar += `<button class="btn primary" id="igjen">Prøv igjen</button>`;
+    }
+    knappar += `<button class="btn" id="tilstart">Til start</button>`;
+    $("resKnappar").innerHTML = knappar;
+
+    if (ok) {
+        $("lastned").onclick = () => lastNed(valtNivaa, namn, dato);
+        if (nesteNivaa) $("neste-nivaa").onclick = () => { valtNivaa = nesteNivaa; visStart(); $("namn").value = namn; window.scrollTo(0, 0); };
+    } else {
+        $("igjen").onclick = () => { $("namn").value = namn; $("startknapp").click(); };
+    }
+    $("tilstart").onclick = () => { visStart(); window.scrollTo(0, 0); };
+    window.scrollTo(0, 0);
+}
+
+function lastNed(nivaa, namn, dato) {
+    const svg = knappSVG(nivaa, namn, dato);
+    const img = new Image();
+    img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 800;
+        c.getContext("2d").drawImage(img, 0, 0, 800, 800);
+        const a = document.createElement("a");
+        a.download = `brannmurknappen-${nivaa}-${namn.toLowerCase().replace(/[^a-zæøå0-9]+/g, "-")}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+$("namn").onkeydown = e => { if (e.key === "Enter") $("startknapp").click(); };
+visStart();
+</script>
+</body>
+</html>
