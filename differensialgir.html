@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interaktiv 3D-modell som viser korleis eit differensialgir verkar i sving, på glatt føre og med differensialsperre.">
+<title>Differensialgir – interaktiv 3D-modell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #f3efe6;
+    --surface: #ffffff;
+    --surface-2: #f7f4ec;
+    --border: #ddd5c5;
+    --border-strong: #c7bda9;
+    --ink: #1a211e;
+    --muted: #58615d;
+    --accent: #1b5e20;
+    --accent-hover: #144918;
+    --pinion: #3c5a78;
+    --ring: #b37a1e;
+    --left: #cf5718;
+    --right: #0d7490;
+    --spider: #c6332b;
+    --lock: #d99b00;
+    --ok: #1b6e35;
+    --ok-bg: #e4f5ea;
+    --warn: #a63429;
+    --warn-bg: #fceae8;
+    --canvas-top: #fbf9f4;
+    --canvas-bot: #ede7da;
+    --shadow: 0 2px 10px rgba(26, 33, 30, 0.06);
+    --display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #13171a;
+        --surface: #1b2126;
+        --surface-2: #222930;
+        --border: #2f3842;
+        --border-strong: #424e5b;
+        --ink: #ebe7df;
+        --muted: #9ba5ae;
+        --accent: #52b765;
+        --accent-hover: #6ad07d;
+        --pinion: #6c98c4;
+        --ring: #e0a63b;
+        --left: #f07d3a;
+        --right: #35b4d4;
+        --spider: #eb5b52;
+        --lock: #f5be2e;
+        --ok: #5cd07e;
+        --ok-bg: #183424;
+        --warn: #f0746a;
+        --warn-bg: #3b1e1d;
+        --canvas-top: #181e24;
+        --canvas-bot: #111519;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+        color-scheme: dark;
+    }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 3px solid var(--lock); outline-offset: 2px; border-radius: 5px; }
+
+.wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 18px 48px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+.topbar a { text-decoration: none; font-weight: 600; }
+.topbar a:hover { text-decoration: underline; }
+.topbar-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+header { margin-bottom: 22px; }
+h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+}
+.lead {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+/* HOVUDLABB */
+.lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.95fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+}
+.card + .card, .section-card { margin-top: 20px; }
+
+.stage-wrap {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--canvas-top), var(--canvas-bot));
+}
+#diffCanvas {
+    display: block;
+    width: 100%;
+    height: 455px;
+    cursor: grab;
+    touch-action: none;
+}
+#diffCanvas:active { cursor: grabbing; }
+
+.stage-overlay-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+}
+.cam-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    pointer-events: auto;
+}
+.cam-bar button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 600 12.5px var(--body);
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.cam-bar button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.cam-bar button.on { background: var(--ink); color: var(--surface); }
+
+.orbit-hint {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 12px;
+    color: var(--muted);
+    user-select: none;
+}
+
+.stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+}
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 600 13.5px var(--body);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.btn:hover { background: color-mix(in srgb, var(--ink) 7%, var(--surface-2)); }
+.btn:active { transform: translateY(1px); }
+.btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+}
+
+.cutaway-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+.cutaway-ctrl input { width: 92px; accent-color: var(--ring); }
+
+/* Fargekode / klikkbar oversikt over delar */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.part-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 600 13px var(--body);
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.part-chip:hover, .part-chip.on {
+    border-color: var(--ink);
+    background: var(--surface);
+}
+.swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    flex: none;
+}
+.part-info {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border-left: 4px solid var(--accent);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 56px;
+}
+.part-info strong { display: inline; }
+
+/* KONTROLLPANEL */
+.ctrl-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+.scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 14px;
+}
+.scenario-btn {
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    padding: 8px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.scenario-btn:hover { border-color: var(--border-strong); }
+.scenario-btn.on {
+    background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+    border-color: var(--accent);
+}
+.scenario-btn b { display: block; font-size: 13.5px; line-height: 1.25; }
+.scenario-btn span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+.scenario-btn.span2 { grid-column: span 2; }
+
+.slider-block { margin-bottom: 13px; }
+.slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.slider-val {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--muted);
+}
+input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.slider-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.lock-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    margin: 12px 0 14px;
+}
+.lock-box b { display: block; font-size: 14px; }
+.lock-box small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.switch {
+    position: relative;
+    width: 48px;
+    height: 27px;
+    flex: none;
+}
+.switch input {
+    opacity: 0;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+.switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--border-strong);
+    cursor: pointer;
+    transition: background 0.18s;
+}
+.switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    transition: transform 0.18s;
+}
+.switch input:checked + .switch-track { background: var(--lock); }
+.switch input:checked + .switch-track::after { transform: translateX(21px); }
+.switch input:focus-visible + .switch-track { outline: 3px solid var(--lock); outline-offset: 2px; }
+
+.status-note {
+    font-size: 13.5px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    margin-bottom: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    line-height: 1.42;
+}
+.status-note.warn {
+    background: var(--warn-bg);
+    border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+    color: var(--ink);
+}
+.status-note.ok {
+    background: var(--ok-bg);
+    border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+}
+
+/* BIL-VISING + MÅLARAR */
+.car-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface-2);
+    margin-bottom: 12px;
+}
+#carCanvas {
+    display: block;
+    width: 100%;
+    height: 146px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.metric {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+}
+.metric.full { grid-column: span 2; }
+.metric-lbl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.metric-val {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 2px;
+}
+.torque-bar-bg {
+    height: 6px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+    margin-top: 5px;
+    overflow: hidden;
+}
+.torque-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.14s ease-out;
+}
+.torque-txt {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.eq-banner {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+.eq-banner .eq-rule {
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+
+/* SEKSJON 2: VEKTSTANG-ANALOGIEN */
+.section-h {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(22px, 3vw, 28px);
+    letter-spacing: -0.015em;
+    margin: 0 0 6px;
+}
+.section-sub {
+    color: var(--muted);
+    margin: 0 0 16px;
+    max-width: 68ch;
+}
+.analogy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+}
+#leverSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+.analogy-points {
+    display: grid;
+    gap: 10px;
+}
+.analogy-point {
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+}
+.analogy-point b { display: block; margin-bottom: 2px; }
+
+/* SEKSJON 3: DELANE */
+.parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+.part-card {
+    padding: 13px 14px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+}
+.part-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15.5px;
+    margin: 0 0 5px;
+}
+.part-card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* SEKSJON 4: TEST DEG SJØLV */
+.quiz-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+.q-box {
+    padding: 14px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.q-box h3 {
+    font-size: 15px;
+    line-height: 1.35;
+    margin: 0;
+}
+.q-opts {
+    display: grid;
+    gap: 6px;
+}
+.q-opt {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 13.5px var(--body);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.q-opt:hover:not(:disabled) { border-color: var(--accent); }
+.q-opt.correct { background: var(--ok-bg); border-color: var(--ok); font-weight: 700; }
+.q-opt.wrong { background: var(--warn-bg); border-color: var(--warn); }
+.q-fb {
+    font-size: 13px;
+    line-height: 1.4;
+    min-height: 1.4em;
+    color: var(--muted);
+}
+.q-fb.ok { color: var(--ok); font-weight: 600; }
+.q-fb.bad { color: var(--warn); font-weight: 600; }
+.quiz-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+@media (max-width: 960px) {
+    .lab-grid { grid-template-columns: 1fr; }
+    #diffCanvas { height: 390px; }
+    .analogy-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .wrap { padding: 14px 12px 36px; }
+    .card { padding: 14px; }
+    #diffCanvas { height: 340px; }
+    .orbit-hint { display: none; }
+    .cam-bar { flex-wrap: nowrap; gap: 2px; max-width: 100%; overflow-x: auto; }
+    .cam-bar button { font-size: 11.5px; padding: 5px 7px; white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <nav class="topbar" aria-label="Navigasjon">
+        <a href="index.html">← Tilbake til sandkassa</a>
+        <div class="topbar-links">
+            <a href="mek.htm">Mekaniske prinsipp (vektstang og talje)</a>
+            <a href="#vektstang">Vektstang-trikset</a>
+            <a href="#quiz">Test deg sjølv</a>
+        </div>
+    </nav>
+
+    <header>
+        <h1>Slik verkar eit differensialgir</h1>
+        <p class="lead">Når ein bil svingar, må ytterhjulet køyre lenger og fortare enn innerhjulet – sjølv om begge blir drivne av same motor. Dra i 3D-modellen, prøv ulike situasjonar og sjå kva som skjer inni akslingen.</p>
+    </header>
+
+    <main>
+        <section class="lab-grid" aria-label="Interaktiv 3D-modell av differensialgir">
+            <!-- VENSTRE: 3D-MODELL -->
+            <div class="card">
+                <div class="stage-wrap">
+                    <canvas id="diffCanvas" aria-label="Interaktiv 3D-animasjon av eit differensialgir"></canvas>
+                    <div class="stage-overlay-top">
+                        <div class="cam-bar" role="group" aria-label="Kameravinkel">
+                            <button type="button" data-cam="iso" class="on">3D-snitt</button>
+                            <button type="button" data-cam="top">Ovanfrå</button>
+                            <button type="button" data-cam="front">Frå sida</button>
+                            <button type="button" data-cam="inside">Inn i huset</button>
+                        </div>
+                        <div class="orbit-hint">Dra for å rotere 3D</div>
+                    </div>
+                </div>
+
+                <div class="stage-toolbar">
+                    <div class="btn-row">
+                        <button type="button" class="btn primary" id="btnPlay">Pause</button>
+                        <button type="button" class="btn" id="btnSlow" aria-pressed="false">Sakte film</button>
+                        <button type="button" class="btn on" id="btnLabels" aria-pressed="true">Namn på delar</button>
+                    </div>
+                    <label class="cutaway-ctrl" for="cageAlpha">
+                        Gjennomsiktig hus
+                        <input type="range" id="cageAlpha" min="0" max="100" value="35">
+                    </label>
+                </div>
+
+                <div class="legend" role="group" aria-label="Marker del i 3D-modellen">
+                    <button type="button" class="part-chip" data-part="pinion"><span class="swatch" style="background:var(--pinion)"></span>Pinjong (inn)</button>
+                    <button type="button" class="part-chip" data-part="ring"><span class="swatch" style="background:var(--ring)"></span>Kronhjul og hus</button>
+                    <button type="button" class="part-chip" data-part="spider"><span class="swatch" style="background:var(--spider)"></span>Planethjul</button>
+                    <button type="button" class="part-chip" data-part="left"><span class="swatch" style="background:var(--left)"></span>Venstre solhjul</button>
+                    <button type="button" class="part-chip" data-part="right"><span class="swatch" style="background:var(--right)"></span>Høgre solhjul</button>
+                    <button type="button" class="part-chip" data-part="lock"><span class="swatch" style="background:var(--lock)"></span>Sperrehylse</button>
+                </div>
+
+                <div class="part-info" id="partInfo" aria-live="polite">
+                    <strong>Tips:</strong> Klikk på ei brikke over for å lyse opp delen i 3D-modellen, eller byt situasjon til høgre og følg med på dei raude <strong>planethjula</strong> i midten.
+                </div>
+            </div>
+
+            <!-- HØGRE: KONTROLLAR OG MÅLARAR -->
+            <div class="card">
+                <h2 class="ctrl-title">Prøv ein situasjon</h2>
+                <div class="scenario-grid" role="group" aria-label="Køyresituasjonar">
+                    <button type="button" class="scenario-btn on" data-sc="straight">
+                        <b>Rett fram</b>
+                        <span>Begge hjul har lik fart</span>
+                    </button>
+                    <button type="button" class="scenario-btn" data-sc="right">
+                        <b>Høgresving</b>
+                        <span>Venstre hjul går fortare</span>
+                    </button>
+                    <button type="button" class="scenario-btn" data-sc="left">
+                        <b>Venstresving</b>
+                        <span>Høgre hjul går fortare</span>
+                    </button>
+                    <button type="button" class="scenario-btn" data-sc="ice">
+                        <b>Høgre hjul på is!</b>
+                        <span>Eitt hjul mistar feste</span>
+                    </button>
+                    <button type="button" class="scenario-btn span2" data-sc="lift">
+                        <b>Bil på løftebukk (motor av)</b>
+                        <span>Kronhjulet står stille – snurr venstre hjul for hand</span>
+                    </button>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="rpmIn" id="rpmLabel">Motorfart (inngåande pinjong)</label>
+                        <span class="slider-val" id="rpmInVal">180 o/min</span>
+                    </div>
+                    <input type="range" id="rpmIn" min="-240" max="300" step="15" value="180">
+                    <div class="slider-ends"><span>Revers</span><span>0</span><span>Full fart fram</span></div>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="steer" id="steerLabel">Sving / fartsskilnad</label>
+                        <span class="slider-val" id="steerVal">0 % (rett fram)</span>
+                    </div>
+                    <input type="range" id="steer" min="-100" max="100" step="2" value="0">
+                    <div class="slider-ends"><span>Skarp venstre</span><span>Rett fram</span><span>Skarp høgre</span></div>
+                </div>
+
+                <div class="lock-box">
+                    <div>
+                        <b>Differensialsperre (Diff lock)</b>
+                        <small>Skubbar sperrehylsa inn i huset og låser begge akslingane saman.</small>
+                    </div>
+                    <label class="switch" aria-label="Slå av eller på differensialsperre">
+                        <input type="checkbox" id="diffLock">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+
+                <div class="status-note" id="statusNote"></div>
+
+                <div class="car-wrap">
+                    <canvas id="carCanvas" aria-label="Skisse ovanfrå av bil og hjulspor"></canvas>
+                </div>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-lbl"><span class="swatch" style="background:var(--pinion)"></span>Pinjong (inn)</div>
+                        <div class="metric-val" id="mPinion">180 o/min</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-lbl"><span class="swatch" style="background:var(--ring)"></span>Kronhjul (3:1)</div>
+                        <div class="metric-val" id="mRing">60 o/min</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-lbl"><span class="swatch" style="background:var(--left)"></span>Venstre hjul</div>
+                        <div class="metric-val" id="mLeft">60 o/min</div>
+                        <div class="torque-bar-bg"><div class="torque-bar" id="tBarL" style="background:var(--left);width:50%"></div></div>
+                        <div class="torque-txt" id="tTxtL">Moment: 50 %</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-lbl"><span class="swatch" style="background:var(--right)"></span>Høgre hjul</div>
+                        <div class="metric-val" id="mRight">60 o/min</div>
+                        <div class="torque-bar-bg"><div class="torque-bar" id="tBarR" style="background:var(--right);width:50%"></div></div>
+                        <div class="torque-txt" id="tTxtR">Moment: 50 %</div>
+                    </div>
+                    <div class="metric full">
+                        <div class="metric-lbl"><span class="swatch" style="background:var(--spider)"></span>Planethjul – eige spinn rundt tverrpinnen</div>
+                        <div class="metric-val" id="mSpider">0 o/min (låst med huset)</div>
+                    </div>
+                </div>
+
+                <div class="eq-banner">
+                    <div class="eq-rule">Grunnregelen i differensialgiret</div>
+                    <div id="eqLive">60 + 60 = 2 · 60 = 120 o/min</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSJON 2: VEKTSTANG-ANALOGIEN -->
+        <section class="card section-card" id="vektstang">
+            <h2 class="section-h">Kvifor verkar det? Vektstang-trikset!</h2>
+            <p class="section-sub">Eit planethjul er eigentleg ei lita <strong>vektstang som går rundt og rundt</strong>. Tenk deg ei stong som blir skubba rett fram i midten (av tverrpinnen i kronhjulet), mens venstre og høgre ende dytter på kvart sitt hjul:</p>
+
+            <div class="analogy-grid">
+                <div>
+                    <svg id="leverSvg" viewBox="0 0 560 250" aria-label="Animert vektstang-analogi av eit differensialgir"></svg>
+                </div>
+                <div class="analogy-points">
+                    <div class="analogy-point">
+                        <b>1. Rett fram: stonga ligg heilt rett</b>
+                        Når begge hjula har lik motstand, treng ikkje stonga å vippe. Planethjula snurrar <em>ikkje</em> rundt sin eigen pinne – dei berre tek begge solhjula med seg rundt i same fart som kronhjulet.
+                    </div>
+                    <div class="analogy-point">
+                        <b>2. I sving: stonga vippar og jamnar ut</b>
+                        Når innerhjulet må gå seinare, vippar stonga rundt midtpinnen. Alt farts-tapet på den eine sida blir automatisk til like stor farts-auke på den andre sida: snittet er alltid farten til kronhjulet!
+                    </div>
+                    <div class="analogy-point">
+                        <b>3. Kvifor sit du fast på is? (<a href="mek.htm">Vektstang-lova</a>)</b>
+                        Fordi pinnen sit <em>midt på</em> planethjulet, er armane like lange på begge sider (<code>a<sub>V</sub> = a<sub>H</sub></code>). Då blir krafta alltid lik på begge hjula! Kan ishjulet berre ta imot ørlite kraft før det spinn, får asfalthjulet òg berre den same vesle krafta.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSJON 3: OVERSIKT OVER DELANE -->
+        <section class="card section-card">
+            <h2 class="section-h">Delane inni differensialgiret</h2>
+            <p class="section-sub">Frå mellomakselen og ut til dekka går krafta gjennom fire enkle steg. Alle tannhjula er koniske (skråstilte) så dei kan sende rotasjon 90° rundt hjørnet.</p>
+            <div class="parts-grid">
+                <div class="part-card">
+                    <h3><span class="swatch" style="background:var(--pinion)"></span>1. Pinjong (inngåande)</h3>
+                    <p>Det vesle koniske tannhjulet på enden av mellomakselen frå girkassa. Her har det 8 tenner og driv kronhjulet 90° på tvers.</p>
+                </div>
+                <div class="part-card">
+                    <h3><span class="swatch" style="background:var(--ring)"></span>2. Kronhjul og hus</h3>
+                    <p>Det store tannhjulet (24 tenner, utveksling 3:1) gir tre gonger høgare dreiemoment. Det er bolta fast i differensialhuset som ber tverrpinnen.</p>
+                </div>
+                <div class="part-card">
+                    <h3><span class="swatch" style="background:var(--spider)"></span>3. Planethjul (satellittar)</h3>
+                    <p>To små tannhjul på tverrpinnen inni huset. Dei følgjer med huset rundt, <em>og</em> kan samstundes spinne rundt pinnen når hjula skal ha ulik fart.</p>
+                </div>
+                <div class="part-card">
+                    <h3><span class="swatch" style="background:var(--left)"></span><span class="swatch" style="background:var(--right)"></span>4. Solhjul (sidehjul)</h3>
+                    <p>Kvar drivaksel endar i sitt eige solhjul som grip inn i planethjula. Slik kan venstre og høgre hjul snurre uavhengig, men framleis få kraft.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSJON 4: TEST DEG SJØLV -->
+        <section class="card section-card" id="quiz">
+            <h2 class="section-h">Test deg sjølv</h2>
+            <p class="section-sub">Fire kjappe spørsmål – bruk gjerne 3D-modellen øvst for å sjekke svara dine!</p>
+            <div class="quiz-list" id="quizList"></div>
+            <div class="quiz-foot">
+                <span id="quizScore">0 av 4 rette så langt</span>
+                <button type="button" class="btn" id="quizReset">Start quizen på nytt</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div><a href="index.html">← Tilbake til Frode si sandkasse</a> · <a href="mek.htm">Mekaniske prinsipp</a></div>
+        <div>Utveksling i modellen: 3:1 (8 tenner på pinjong, 24 på kronhjul)</div>
+    </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================================
+   TILSTAND OG FYSIKK
+   ============================================================================ */
+const GEAR_RATIO = 3; // Kronhjul (24) / Pinjong (8) = 3:1
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const state = {
+    scenario: 'straight',
+    rpmIn: 180,        // Inngåande pinjong (o/min) – eller venstre hjul i løftebukk-modus
+    steer: 0,          // -100 (venstre) til +100 (høgre)
+    locked: false,     // Differensialsperre
+    lockAnim: 0,       // 0 = open, 1 = låst (glatt animasjon av hylsa)
+    playing: !reducedMotion,
+    slowMo: false,
+    showLabels: true,
+    cageAlpha: 0.35,
+    highlight: null,
+
+    // Rotasjonsvinklar (rad)
+    thetaC: 0,         // Kronhjul / hus rundt +X
+    thetaL: 0,         // Venstre solhjul rundt +X
+    thetaR: 0,         // Høgre solhjul rundt +X
+    thetaP: 0,         // Pinjong rundt +Z (= +3 * thetaC)
+    thetaSpider: 0,    // Planethjul rundt lokal +Y (= thetaL - thetaC)
+    roadScroll: 0,     // Til bil-animasjon
+    leverPhase: 0,     // Til vektstang-animasjon
+
+    // Kamera (sfæriske vinklar i rad)
+    camYaw: -0.34,
+    camPitch: 0.64,
+    targetYaw: -0.34,
+    targetPitch: 0.64,
+    camZoom: 0.98,
+    targetZoom: 0.98
+};
+
+const CAMS = {
+    iso:    { yaw: -0.34, pitch: 0.64, zoom: 0.98 },
+    top:    { yaw: -0.02, pitch: 1.38, zoom: 0.96 },
+    front:  { yaw:  0.00, pitch: 0.14, zoom: 1.04 },
+    inside: { yaw: -0.66, pitch: 0.26, zoom: 1.36 }
+};
+
+const PART_TEXT = {
+    pinion: '<strong>Pinjong (inngåande aksel):</strong> Kjem frå motoren og girkassa. Kvar gong pinjongen snurrar 3 rundar, snurrar kronhjulet 1 runde – det gir tre gonger sterkare dreiemoment.',
+    ring: '<strong>Kronhjul og differensialhus:</strong> Kronhjulet er bolta fast i sjølve huset. Heile huset roterer rundt drivakslingane og tek med seg tverrpinnen i midten.',
+    spider: '<strong>Planethjul (satellitthjul):</strong> Sjølve magien! Rett fram står dei stille på tverrpinnen sin. I sving byrjar dei å spinne rundt pinnen så det eine solhjulet kan gå fortare og det andre seinare.',
+    left: '<strong>Venstre solhjul og drivaksel:</strong> Kopla rett til venstre bakhjul. Farten er alltid lik kronhjulet pluss (eller minus) det planethjula spinn.',
+    right: '<strong>Høgre solhjul og drivaksel:</strong> Kopla rett til høgre bakhjul. Når venstre hjul aukar farten med t.d. 20 o/min i ein høgresving, søkk høgre hjul med nøyaktig 20 o/min.',
+    lock: '<strong>Sperrehylse (differensialsperre):</strong> Ei kloskifte-hylse på høgre drivaksel. Når sperra blir slått på, glir hylsa inn og låser drivakselen direkte til differensialhuset så hjula må gå likt.'
+};
+
+function computeKinematics() {
+    let wPinion = state.rpmIn;
+    let wRing = wPinion / GEAR_RATIO;
+    let wL, wR, wSpider;
+    let torqueL = 50, torqueR = 50; // prosent av full tilgjengelig trekkraft per side (50/50 = 100 % samla)
+    let tractionL = 1, tractionR = 1;
+    let binding = false;
+
+    if (state.scenario === 'lift') {
+        // Bil på bukk: girkasse/pinjong held kronhjulet heilt stille
+        wPinion = 0;
+        wRing = 0;
+        if (state.locked) {
+            wL = 0;
+            wR = 0;
+            wSpider = 0;
+            torqueL = 0;
+            torqueR = 0;
+        } else {
+            wL = state.rpmIn / 2; // Brukar glidebrytaren som handkraft på venstre hjul
+            wR = -wL;
+            wSpider = wL;
+            torqueL = 0;
+            torqueR = 0;
+        }
+    } else if (state.scenario === 'ice') {
+        tractionR = 0.06;
+        if (state.locked) {
+            // Sperre låser begge hjul til kronhjulet -> asfalthjulet gjer nesten all jobben!
+            wL = wRing;
+            wR = wRing;
+            wSpider = 0;
+            torqueL = 94;
+            torqueR = 6;
+        } else {
+            // Opent differensial på is: høgre hjul spinn i 2x fart, venstre står nesten bom stille
+            wL = 0;
+            wR = 2 * wRing;
+            wSpider = -wRing;
+            torqueL = 6;
+            torqueR = 6;
+        }
+    } else {
+        // Normal køyring (rett fram, høgresving, venstresving)
+        // steer i [-100, +100]: +100 = skarp høgresving (venstre hjul fortare)
+        const frac = state.steer / 100 * 0.58; // opptil ±58 % fartsskilnad i krapp sving
+        if (state.locked) {
+            wL = wRing;
+            wR = wRing;
+            wSpider = 0;
+            if (Math.abs(state.steer) > 12 && Math.abs(wRing) > 1) {
+                binding = true;
+                torqueL = state.steer > 0 ? 85 : 15;
+                torqueR = state.steer > 0 ? 15 : 85;
+            }
+        } else {
+            wL = wRing * (1 + frac);
+            wR = wRing * (1 - frac);
+            wSpider = (wL - wR) / 2; // = wRing * frac
+        }
+    }
+
+    return { wPinion, wRing, wL, wR, wSpider, torqueL, torqueR, tractionL, tractionR, binding };
+}
+
+/* ============================================================================
+   3D-MOTOR (REIN CANVAS UTAN EKSTERNE BIBLIOTEK)
+   ============================================================================ */
+const diffCanvas = document.getElementById('diffCanvas');
+const ctx = diffCanvas.getContext('2d');
+
+function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function shadeColor(rgb, factor, alpha = 1) {
+    const r = Math.max(0, Math.min(255, Math.round(rgb[0] * factor)));
+    const g = Math.max(0, Math.min(255, Math.round(rgb[1] * factor)));
+    const b = Math.max(0, Math.min(255, Math.round(rgb[2] * factor)));
+    return alpha < 0.999 ? `rgba(${r},${g},${b},${alpha.toFixed(3)})` : `rgb(${r},${g},${b})`;
+}
+
+// Vektorhjelparar
+function vSub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function vCross(a, b) {
+    return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+    ];
+}
+function vDot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function vNorm(a) {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+}
+
+// Rotasjonar rundt aksar (høgrehandsregel)
+function rotX(p, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+}
+function rotY(p, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+}
+function rotZ(p, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
+}
+
+// Kameralys (retning mot lyskjelda i kamera-rom)
+const LIGHT_DIR = vNorm([0.45, 0.72, 0.65]);
+const LIGHT_RIM = vNorm([-0.6, -0.25, 0.4]);
+
+function makeCamera(w, h) {
+    const cy = Math.cos(state.camYaw), sy = Math.sin(state.camYaw);
+    const cp = Math.cos(state.camPitch), sp = Math.sin(state.camPitch);
+    const dist = 540;
+    const scale = Math.min(w, h) * 1.18 * state.camZoom;
+
+    function toCam(p) {
+        // Senter litt til venstre fordi kronhjulet ligg på -X
+        const px = p[0] + 18;
+        const py = p[1];
+        const pz = p[2] + 16;
+        // Yaw rundt Y
+        const x1 = px * cy + pz * sy;
+        const z1 = -px * sy + pz * cy;
+        // Pitch rundt X (positiv pitch -> ser ned frå oversida)
+        const y2 = py * cp - z1 * sp;
+        const z2 = py * sp + z1 * cp;
+        return [x1, y2, z2];
+    }
+
+    function project(c) {
+        const persp = scale / (dist - c[2]);
+        return [w * 0.5 + c[0] * persp, h * 0.54 - c[1] * persp, c[2]];
+    }
+
+    return { toCam, project };
+}
+
+/* Byggjar ein konisk tannhjuls-mesh i lokalt rom (akse langs +Z, tenner peikar mot +Z).
+   Deretter transformerer vi punkta til rett akse og posisjon! */
+function addBevelGear(polys, opts) {
+    const {
+        teeth, rOuter, rInner, rBase, zBack, zFront, zToothTop,
+        rToothOut, rToothIn,
+        color, markColor, part, alpha = 1,
+        transform, markTooth = 0
+    } = opts;
+
+    const pushFace = (ptsLocal, rgb, strokeAlpha = 0.22, isMark = false) => {
+        const pts = ptsLocal.map(transform);
+        polys.push({ pts, rgb, alpha, part, strokeAlpha, isMark });
+    };
+
+    const step = (Math.PI * 2) / teeth;
+
+    // 1. Bakplate / skive (ring mellom rInner og rBase)
+    const segs = teeth * 2;
+    for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0);
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const isMarkSeg = Math.floor(i / 2) === markTooth;
+        const col = isMarkSeg ? markColor : color;
+
+        // Bakside (peikar mot -Z)
+        pushFace([
+            [rInner * c0, rInner * s0, zBack],
+            [rInner * c1, rInner * s1, zBack],
+            [rBase * c1, rBase * s1, zBack],
+            [rBase * c0, rBase * s0, zBack]
+        ], col, 0.14);
+
+        // Ytterkant (skrå kjeglekant frå bak til front)
+        pushFace([
+            [rBase * c0, rBase * s0, zBack],
+            [rBase * c1, rBase * s1, zBack],
+            [rOuter * c1, rOuter * s1, zFront],
+            [rOuter * c0, rOuter * s0, zFront]
+        ], col, 0.16);
+
+        // Framside (tannbotn mellom tennene)
+        pushFace([
+            [rInner * c0, rInner * s0, zFront],
+            [rOuter * c0, rOuter * s0, zFront],
+            [rOuter * c1, rOuter * s1, zFront],
+            [rInner * c1, rInner * s1, zFront]
+        ], col, 0.10);
+    }
+
+    // 2. Kvar einskild konisk tann!
+    for (let i = 0; i < teeth; i++) {
+        const aMid = i * step;
+        const wRoot = step * 0.28;
+        const wTip = step * 0.15;
+        const a0 = aMid - wRoot, a1 = aMid + wRoot;
+        const b0 = aMid - wTip,  b1 = aMid + wTip;
+        const isMark = i === markTooth;
+        const col = isMark ? markColor : color;
+
+        // 4 botnpunkt (på skiva ved zFront)
+        const bo0 = [rOuter * Math.cos(a0), rOuter * Math.sin(a0), zFront];
+        const bo1 = [rOuter * Math.cos(a1), rOuter * Math.sin(a1), zFront];
+        const bi0 = [rInner * Math.cos(a0), rInner * Math.sin(a0), zFront];
+        const bi1 = [rInner * Math.cos(a1), rInner * Math.sin(a1), zFront];
+
+        // 4 toppunkt (smalnar innover og litt mot kjeglespissen!)
+        const to0 = [rToothOut * Math.cos(b0), rToothOut * Math.sin(b0), zToothTop];
+        const to1 = [rToothOut * Math.cos(b1), rToothOut * Math.sin(b1), zToothTop];
+        const ti0 = [rToothIn * Math.cos(b0),  rToothIn * Math.sin(b0),  zToothTop];
+        const ti1 = [rToothIn * Math.cos(b1),  rToothIn * Math.sin(b1),  zToothTop];
+
+        // Toppflate
+        pushFace([ti0, to0, to1, ti1], col, 0.30, isMark);
+        // Sideflank 1
+        pushFace([bi0, bo0, to0, ti0], col, 0.25, isMark);
+        // Sideflank 2
+        pushFace([bo1, bi1, ti1, to1], col, 0.25, isMark);
+        // Ytterende av tann
+        pushFace([bo0, bo1, to1, to0], col, 0.28, isMark);
+        // Innerende av tann
+        pushFace([bi1, bi0, ti0, ti1], col, 0.20, isMark);
+    }
+}
+
+// Sylinder langs +Z (kan ha striper for å vise rotasjon tydeleg!)
+function addCylinder(polys, { r, z0, z1, segs = 12, color, stripeColor, part, alpha = 1, transform, cap0 = true, cap1 = true }) {
+    const push = (ptsLocal, rgb, strokeAlpha = 0.14) => {
+        polys.push({ pts: ptsLocal.map(transform), rgb, alpha, part, strokeAlpha });
+    };
+    for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0);
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const col = (stripeColor && (i === 0 || i === Math.floor(segs / 2))) ? stripeColor : color;
+        push([
+            [r * c0, r * s0, z0],
+            [r * c1, r * s1, z0],
+            [r * c1, r * s1, z1],
+            [r * c0, r * s0, z1]
+        ], col, 0.12);
+    }
+    if (cap0) {
+        const pts = [];
+        for (let i = segs - 1; i >= 0; i--) {
+            const a = (i / segs) * Math.PI * 2;
+            pts.push([r * Math.cos(a), r * Math.sin(a), z0]);
+        }
+        push(pts, color, 0.16);
+    }
+    if (cap1) {
+        const pts = [];
+        for (let i = 0; i < segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            pts.push([r * Math.cos(a), r * Math.sin(a), z1]);
+        }
+        push(pts, color, 0.16);
+    }
+}
+
+// Enkel boks i lokalt rom (brukt til differensialhus og bøylar)
+function addBox(polys, { x0, x1, y0, y1, z0, z1, color, part, alpha = 1, transform }) {
+    const push = (ptsLocal) => {
+        polys.push({ pts: ptsLocal.map(transform), rgb: color, alpha, part, strokeAlpha: 0.22 });
+    };
+    push([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]); // +Z
+    push([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]]); // -Z
+    push([[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]]); // +X
+    push([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]); // -X
+    push([[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]]); // +Y
+    push([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]]); // -Y
+}
+
+// Hjul på enden av drivaksel (langs lokal Z, som blir mappa til X)
+function addWheel(polys, { rTire, rRim, width, colorTire, colorRim, colorSpoke, part, transform }) {
+    const z0 = -width / 2, z1 = width / 2;
+    const segs = 16;
+    const push = (ptsLocal, rgb, strokeAlpha = 0.16) => {
+        polys.push({ pts: ptsLocal.map(transform), rgb, alpha: 1, part, strokeAlpha });
+    };
+    for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0);
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const isStripe = (i === 0);
+        const tCol = isStripe ? colorSpoke : (i % 2 === 0 ? colorTire : colorTire.map(v => Math.max(0, v - 14)));
+        // Slitebane
+        push([
+            [rTire * c0, rTire * s0, z0],
+            [rTire * c1, rTire * s1, z0],
+            [rTire * c1, rTire * s1, z1],
+            [rTire * c0, rTire * s0, z1]
+        ], tCol, 0.22);
+        // Sideveggar
+        const fCol = isStripe ? colorSpoke : colorTire;
+        push([
+            [rRim * c0, rRim * s0, z1],
+            [rTire * c0, rTire * s0, z1],
+            [rTire * c1, rTire * s1, z1],
+            [rRim * c1, rRim * s1, z1]
+        ], fCol, 0.10);
+        push([
+            [rRim * c1, rRim * s1, z0],
+            [rTire * c1, rTire * s1, z0],
+            [rTire * c0, rTire * s0, z0],
+            [rRim * c0, rRim * s0, z0]
+        ], fCol, 0.10);
+        // Felg
+        const rCol = (i === 0 || i === 8) ? colorSpoke : colorRim;
+        push([
+            [0, 0, z1],
+            [rRim * c0, rRim * s0, z1],
+            [rRim * c1, rRim * s1, z1]
+        ], rCol, 0.12);
+        push([
+            [0, 0, z0],
+            [rRim * c1, rRim * s1, z0],
+            [rRim * c0, rRim * s0, z0]
+        ], rCol, 0.12);
+    }
+}
+
+function buildDifferentialScene() {
+    const polys = [];
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+    const colPinion = hexToRgb(cssVar('--pinion'));
+    const colRing   = hexToRgb(cssVar('--ring'));
+    const colLeft   = hexToRgb(cssVar('--left'));
+    const colRight  = hexToRgb(cssVar('--right'));
+    const colSpider = hexToRgb(cssVar('--spider'));
+    const colLock   = hexToRgb(cssVar('--lock'));
+    const colWhite  = dark ? [245, 243, 238] : [255, 255, 255];
+    const colSteel  = dark ? [138, 150, 164] : [132, 142, 152];
+    const colCage   = dark ? [185, 160, 108] : [170, 134, 68];
+    const colTire   = dark ? [62, 68, 76] : [56, 62, 68];
+    const colRim    = dark ? [168, 176, 184] : [196, 202, 208];
+
+    const tc = state.thetaC;
+    const tl = state.thetaL;
+    const tr = state.thetaR;
+    const tp = state.thetaP;
+    const ts = state.thetaSpider;
+
+    // ------------------------------------------------------------------
+    // 1. PINJONG OG MELLOMAKSEL (langs Z ved x = -84, y = 0, peikar mot +Z)
+    //    Kjeglespiss ved (-84, 0, 0). Pitch-punkt med kronhjul ved (-58, 0, -78)
+    // ------------------------------------------------------------------
+    const pinionXform = p => {
+        // p i lokalt rom (akse +Z), roter rundt Z med tp + halvt tannsteg
+        const r = rotZ(p, tp + Math.PI / 8);
+        return [r[0] - 80, r[1], r[2]];
+    };
+    addCylinder(polys, {
+        r: 9, z0: -188, z1: -88, segs: 12,
+        color: colPinion, stripeColor: colWhite, part: 'pinion',
+        transform: pinionXform
+    });
+    addBevelGear(polys, {
+        teeth: 8,
+        rOuter: 27, rInner: 11, rBase: 28,
+        zBack: -92, zFront: -78, zToothTop: -64,
+        rToothOut: 22, rToothIn: 11,
+        color: colPinion, markColor: colWhite, part: 'pinion',
+        transform: pinionXform, markTooth: 0
+    });
+
+    // ------------------------------------------------------------------
+    // 2. KRONHJUL (akse X ved x = -56, tenner peikar mot -X mot spiss -84)
+    //    Utveksling 24/8 = 3:1
+    // ------------------------------------------------------------------
+    const ringXform = p => {
+        // Lokal +Z -> verd -X: [x,y,z] -> [-z, y, x] (høgrehands-bevarande!)
+        // Roter først rundt lokal Z med -tc (fordi +Z blir -X, så -tc rundt +Z = +tc rundt +X)
+        const r = rotZ(p, -tc);
+        return [-r[2] - 54, r[1], r[0]];
+    };
+    addBevelGear(polys, {
+        teeth: 24,
+        rOuter: 80, rInner: 48, rBase: 82,
+        zBack: -8, zFront: 4, zToothTop: 14,
+        rToothOut: 75, rToothIn: 52,
+        color: colRing, markColor: colWhite, part: 'ring',
+        transform: ringXform, markTooth: 0
+    });
+
+    // ------------------------------------------------------------------
+    // 3. DIFFERENSIALHUS / BÆRAR (roterer med kronhjulet tc rundt +X)
+    //    Tverrpinnen er alltid heilt synleg, sjølve ytterbøylane bruker cageAlpha
+    // ------------------------------------------------------------------
+    const cageXform = p => rotX(p, tc);
+
+    // Tverrpinne langs lokal Y gjennom begge planethjula (alltid solid!)
+    addCylinder(polys, {
+        r: 5.5, z0: -52, z1: 52, segs: 10,
+        color: colSteel, stripeColor: colRing, part: 'ring',
+        transform: p => cageXform([p[0], p[2], -p[1]]) // lokal Z -> lokal Y
+    });
+
+    // Høgre flens på huset (med klo-tenner for sperrehylsa!)
+    const cageA = 0.20 + state.cageAlpha * 0.80;
+    addCylinder(polys, {
+        r: 22, z0: 46, z1: 56, segs: 12,
+        color: colCage, stripeColor: colRing, part: 'ring', alpha: Math.max(0.55, cageA),
+        transform: p => cageXform([p[2], p[1], -p[0]]) // lokal Z -> +X
+    });
+    // Venstre flens kopla til kronhjulet
+    addCylinder(polys, {
+        r: 52, z0: -52, z1: -46, segs: 14,
+        color: colCage, part: 'ring', alpha: cageA,
+        transform: p => cageXform([p[2], p[1], -p[0]])
+    });
+    // To opne bøylar på ±Y-sida av huset som held tverrpinnen
+    addBox(polys, {
+        x0: -48, x1: 50, y0: 45, y1: 54, z0: -13, z1: 13,
+        color: colCage, part: 'ring', alpha: cageA,
+        transform: cageXform
+    });
+    addBox(polys, {
+        x0: -48, x1: 50, y0: -54, y1: -45, z0: -13, z1: 13,
+        color: colCage, part: 'ring', alpha: cageA,
+        transform: cageXform
+    });
+    // Ende-stag på høgre side (koplar bøylane til høgre nav)
+    addBox(polys, {
+        x0: 45, x1: 53, y0: -50, y1: 50, z0: -11, z1: 11,
+        color: colCage, part: 'ring', alpha: cageA,
+        transform: cageXform
+    });
+
+    // ------------------------------------------------------------------
+    // 4. VENSTRE SOLHJUL OG DRIVAKSEL + HJUL (akse +X, tenner mot +X ved x = -34)
+    // ------------------------------------------------------------------
+    const leftXform = p => {
+        // Lokal +Z -> verd +X: [x,y,z] -> [z, y, -x] (bevarer orientering!)
+        const r = rotZ(p, tl);
+        return [r[2], r[1], -r[0]];
+    };
+    addBevelGear(polys, {
+        teeth: 12,
+        rOuter: 35, rInner: 14, rBase: 36,
+        zBack: -42, zFront: -33, zToothTop: -23,
+        rToothOut: 27, rToothIn: 14,
+        color: colLeft, markColor: colWhite, part: 'left',
+        transform: leftXform, markTooth: 0
+    });
+    // Venstre drivaksel ut til venstre hjul
+    addCylinder(polys, {
+        r: 9, z0: -175, z1: -42, segs: 12,
+        color: colLeft, stripeColor: colWhite, part: 'left',
+        transform: leftXform
+    });
+    addWheel(polys, {
+        rTire: 58, rRim: 34, width: 24,
+        colorTire: colTire, colorRim: colRim, colorSpoke: colLeft,
+        part: 'left',
+        transform: p => leftXform([p[0], p[1], p[2] - 182])
+    });
+
+    // ------------------------------------------------------------------
+    // 5. HØGRE SOLHJUL OG DRIVAKSEL + HJUL (akse -X, tenner mot -X ved x = +34)
+    // ------------------------------------------------------------------
+    const rightXform = p => {
+        // Lokal +Z -> verd -X: [x,y,z] -> [-z, y, x]; roter -tr rundt lokal Z = +tr rundt +X
+        const r = rotZ(p, -tr);
+        return [-r[2], r[1], r[0]];
+    };
+    addBevelGear(polys, {
+        teeth: 12,
+        rOuter: 35, rInner: 14, rBase: 36,
+        zBack: -42, zFront: -33, zToothTop: -23,
+        rToothOut: 27, rToothIn: 14,
+        color: colRight, markColor: colWhite, part: 'right',
+        transform: rightXform, markTooth: 0
+    });
+    // Høgre drivaksel ut til høgre hjul
+    addCylinder(polys, {
+        r: 9, z0: -175, z1: -42, segs: 12,
+        color: colRight, stripeColor: colWhite, part: 'right',
+        transform: rightXform
+    });
+    addWheel(polys, {
+        rTire: 58, rRim: 34, width: 24,
+        colorTire: colTire, colorRim: colRim, colorSpoke: colRight,
+        part: 'right',
+        transform: p => rightXform([p[0], p[1], p[2] - 182])
+    });
+
+    // ------------------------------------------------------------------
+    // 6. PLANETHJUL (TO KONISKE TANNHJUL PÅ TVERRPINNEN INNI HUSET)
+    //    Sit ved lokal y = +34 (peikar mot -Y) og y = -34 (peikar mot +Y)
+    // ------------------------------------------------------------------
+    const spider1Xform = p => {
+        // Lokal +Z -> lokal -Y: [x,y,z] -> [x, -z, y]
+        // Rotasjon rundt lokal +Y med +ts => -ts rundt lokal +Z, + halvt tannsteg for perfekt inngrep
+        const r = rotZ(p, -ts + Math.PI / 12);
+        return cageXform([r[0], -r[2], r[1]]);
+    };
+    addBevelGear(polys, {
+        teeth: 12,
+        rOuter: 35, rInner: 14, rBase: 36,
+        zBack: -42, zFront: -33, zToothTop: -23,
+        rToothOut: 27, rToothIn: 14,
+        color: colSpider, markColor: colWhite, part: 'spider',
+        transform: spider1Xform, markTooth: 0
+    });
+
+    const spider2Xform = p => {
+        // Lokal +Z -> lokal +Y: [x,y,z] -> [x, z, -y]
+        const r = rotZ(p, -ts + Math.PI / 12);
+        return cageXform([r[0], r[2], -r[1]]);
+    };
+    addBevelGear(polys, {
+        teeth: 12,
+        rOuter: 35, rInner: 14, rBase: 36,
+        zBack: -42, zFront: -33, zToothTop: -23,
+        rToothOut: 27, rToothIn: 14,
+        color: colSpider, markColor: colWhite, part: 'spider',
+        transform: spider2Xform, markTooth: 0
+    });
+
+    // ------------------------------------------------------------------
+    // 7. SPERREHYLSE (DIFFERENSIALSPERRE) PÅ HØGRE DRIVAKSEL
+    //    Glir frå x = +86 (open) til x = +54 (låst i inngrep med huset!)
+    // ------------------------------------------------------------------
+    const lockX = 86 - state.lockAnim * 32;
+    const lockXform = p => {
+        const r = rotZ(p, tr);
+        return [r[2] + lockX, r[1], -r[0]];
+    };
+    addCylinder(polys, {
+        r: 18, z0: -10, z1: 12, segs: 10,
+        color: colLock, stripeColor: colWhite, part: 'lock',
+        transform: lockXform
+    });
+
+    return polys;
+}
+
+function render3D() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = diffCanvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (diffCanvas.width !== Math.round(w * dpr) || diffCanvas.height !== Math.round(h * dpr)) {
+        diffCanvas.width = Math.round(w * dpr);
+        diffCanvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const cam = makeCamera(w, h);
+    const polys = buildDifferentialScene();
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+    // Projiser og berekn lys & djupn
+    const drawList = [];
+    for (let i = 0; i < polys.length; i++) {
+        const poly = polys[i];
+        const cPts = poly.pts.map(cam.toCam);
+        const e1 = vSub(cPts[1], cPts[0]);
+        const e2 = vSub(cPts[2], cPts[0]);
+        const n = vNorm(vCross(e1, e2));
+
+        // Enkel to-sidig belysning (gjennomsiktige flater og baksider blir synlege)
+        let zAvg = 0;
+        const p2d = new Array(cPts.length);
+        for (let k = 0; k < cPts.length; k++) {
+            zAvg += cPts[k][2];
+            p2d[k] = cam.project(cPts[k]);
+        }
+        zAvg /= cPts.length;
+
+        const facing = n[2] >= 0 ? 1 : -1;
+        const nFace = [n[0] * facing, n[1] * facing, n[2] * facing];
+        const diff = Math.max(0, vDot(nFace, LIGHT_DIR));
+        const rim  = Math.max(0, vDot(nFace, LIGHT_RIM));
+        let shade = 0.42 + diff * 0.56 + rim * 0.16;
+
+        let alpha = poly.alpha;
+        if (state.highlight) {
+            if (poly.part === state.highlight) {
+                shade *= 1.18;
+                alpha = Math.max(alpha, 0.92);
+            } else {
+                alpha *= 0.28;
+            }
+        }
+
+        drawList.push({
+            p2d,
+            z: zAvg,
+            fill: shadeColor(poly.rgb, shade, alpha),
+            stroke: dark
+                ? `rgba(10,14,18,${(poly.strokeAlpha * alpha).toFixed(3)})`
+                : `rgba(28,32,30,${(poly.strokeAlpha * alpha).toFixed(3)})`
+        });
+    }
+
+    // Painter's algorithm: bakerst til fremst (lavast z først)
+    drawList.sort((a, b) => a.z - b.z);
+
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < drawList.length; i++) {
+        const d = drawList[i];
+        ctx.beginPath();
+        ctx.moveTo(d.p2d[0][0], d.p2d[0][1]);
+        for (let k = 1; k < d.p2d.length; k++) ctx.lineTo(d.p2d[k][0], d.p2d[k][1]);
+        ctx.closePath();
+        ctx.fillStyle = d.fill;
+        ctx.fill();
+        ctx.strokeStyle = d.stroke;
+        ctx.stroke();
+    }
+
+    // Flytande 3D-namnelappar med peikestrekar (utan overlapp)
+    if (state.showLabels) {
+        const labels = [
+            { anchor: [-80, 0, -142],  dx: -10, dy: -26, text: 'Pinjong (inn)', color: cssVar('--pinion'), part: 'pinion' },
+            { anchor: [-56, -74, 18],  dx: -18, dy:  28, text: 'Kronhjul',      color: cssVar('--ring'),   part: 'ring' },
+            { anchor: [0, 32, 0],      dx:  38, dy: -56, text: 'Planethjul',    color: cssVar('--spider'), part: 'spider' },
+            { anchor: [-182, 20, 0],   dx:  -8, dy: -66, text: 'Venstre hjul',  color: cssVar('--left'),   part: 'left' },
+            { anchor: [182, 20, 0],    dx:   8, dy: -66, text: 'Høgre hjul',    color: cssVar('--right'),  part: 'right' }
+        ];
+        if (state.locked || state.highlight === 'lock') {
+            labels.push({ anchor: [70, -16, 0], dx: 26, dy: 48, text: 'Sperrehylse', color: cssVar('--lock'), part: 'lock' });
+        }
+
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.textBaseline = 'middle';
+        labels.forEach(lb => {
+            const a = cam.project(cam.toCam(lb.anchor));
+            const tw = ctx.measureText(lb.text).width;
+            const bw = tw + 18;
+            const bh = 22;
+            const x = Math.max(bw / 2 + 8, Math.min(w - bw / 2 - 8, a[0] + lb.dx));
+            const y = Math.max(52, Math.min(h - 18, a[1] + lb.dy));
+            const dimmed = state.highlight && state.highlight !== lb.part;
+            ctx.globalAlpha = dimmed ? 0.25 : 0.94;
+
+            // Peikestrek frå 3D-punkt til merkelapp
+            ctx.strokeStyle = lb.color;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(a[0], a[1]);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+
+            ctx.fillStyle = lb.color;
+            ctx.beginPath();
+            ctx.arc(a[0], a[1], 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = dark ? 'rgba(22,27,32,0.92)' : 'rgba(255,255,255,0.95)';
+            ctx.strokeStyle = lb.color;
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, x - bw / 2, y - bh / 2, bw, bh, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = lb.color;
+            ctx.beginPath();
+            ctx.arc(x - bw / 2 + 8, y, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = cssVar('--ink');
+            ctx.fillText(lb.text, x - bw / 2 + 15, y + 0.5);
+        });
+        ctx.globalAlpha = 1;
+    }
+}
+
+function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+}
+
+/* ============================================================================
+   BIL I SVING / UNDERLAG-SKISSE (2D CANVAS)
+   ============================================================================ */
+const carCanvas = document.getElementById('carCanvas');
+const cctx = carCanvas.getContext('2d');
+
+function renderCarView(kin) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = carCanvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (carCanvas.width !== Math.round(w * dpr) || carCanvas.height !== Math.round(h * dpr)) {
+        carCanvas.width = Math.round(w * dpr);
+        carCanvas.height = Math.round(h * dpr);
+    }
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cctx.clearRect(0, 0, w, h);
+
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const colRoad = dark ? '#2a3037' : '#d8d4ca';
+    const colLine = dark ? '#56606b' : '#ffffff';
+    const colLeft = cssVar('--left');
+    const colRight = cssVar('--right');
+    const colInk = cssVar('--ink');
+    const colMuted = cssVar('--muted');
+
+    // Bakgrunn (veg / verkstad)
+    if (state.scenario === 'lift') {
+        cctx.fillStyle = dark ? '#1f252c' : '#ece7dc';
+        cctx.fillRect(0, 0, w, h);
+        // Løftebukk-ramme
+        cctx.strokeStyle = colMuted;
+        cctx.lineWidth = 2;
+        cctx.setLineDash([5, 5]);
+        cctx.strokeRect(w * 0.28, 22, w * 0.44, h - 44);
+        cctx.setLineDash([]);
+        cctx.fillStyle = colMuted;
+        cctx.font = '600 12px system-ui, sans-serif';
+        cctx.textAlign = 'center';
+        cctx.fillText('Løftebukk – hjula heng fritt i lufta', w * 0.5, 16);
+    } else {
+        // Vegbane
+        cctx.fillStyle = colRoad;
+        cctx.fillRect(0, 0, w, h);
+
+        // Isflate på høgre side i is-scenario
+        if (state.scenario === 'ice') {
+            cctx.fillStyle = dark ? 'rgba(90,195,235,0.28)' : 'rgba(142,222,250,0.68)';
+            cctx.fillRect(w * 0.53, 0, w * 0.47, h);
+            cctx.strokeStyle = dark ? 'rgba(160,230,255,0.5)' : 'rgba(255,255,255,0.85)';
+            cctx.lineWidth = 1.5;
+            for (let y = -10; y < h + 20; y += 26) {
+                const yy = y + (state.roadScroll % 26);
+                cctx.beginPath();
+                cctx.moveTo(w * 0.58, yy);
+                cctx.lineTo(w * 0.72, yy - 10);
+                cctx.stroke();
+            }
+            cctx.fillStyle = dark ? '#a8e6ff' : '#085370';
+            cctx.font = '700 11.5px system-ui, sans-serif';
+            cctx.textAlign = 'right';
+            cctx.fillText('BLANKIS (glatt)', w - 10, 17);
+            cctx.fillStyle = colMuted;
+            cctx.textAlign = 'left';
+            cctx.fillText('Tørr asfalt', 10, 17);
+        } else {
+            // Kurva hjulspor som viser kor mykje lenger ytterhjulet køyrer!
+            const curve = state.steer / 100; // + = høgresving
+            const cx = w * 0.5;
+            const halfTrack = 36;
+            const offset = (state.roadScroll * 1.4) % 18;
+
+            const drawTrack = (xBase, col, speedScale) => {
+                cctx.save();
+                cctx.strokeStyle = col;
+                cctx.lineWidth = 3;
+                cctx.setLineDash([9, 9]);
+                cctx.lineDashOffset = -offset * speedScale;
+                cctx.beginPath();
+                for (let i = 0; i <= 20; i++) {
+                    const t = i / 20;
+                    const y = h - t * h;
+                    const bend = curve * 46 * Math.pow(t - 0.5, 2) * 2.2;
+                    const x = xBase + bend;
+                    if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+                }
+                cctx.stroke();
+                cctx.restore();
+            };
+
+            drawTrack(cx - halfTrack, colLeft, kin.wL / (kin.wRing || 1));
+            drawTrack(cx + halfTrack, colRight, kin.wR / (kin.wRing || 1));
+
+            // Midtstripe
+            cctx.save();
+            cctx.strokeStyle = colLine;
+            cctx.globalAlpha = 0.55;
+            cctx.lineWidth = 2;
+            cctx.setLineDash([10, 12]);
+            cctx.lineDashOffset = -offset;
+            cctx.beginPath();
+            for (let i = 0; i <= 20; i++) {
+                const t = i / 20;
+                const y = h - t * h;
+                const x = cx + curve * 46 * Math.pow(t - 0.5, 2) * 2.2;
+                if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+            }
+            cctx.stroke();
+            cctx.restore();
+        }
+    }
+
+    // Teikn sjølve bilen (bakaksel + forhjul som svingar)
+    const cx = w * 0.5;
+    const cy = h * 0.55;
+    const halfTrack = 36;
+    const steerRad = (state.scenario === 'ice' || state.scenario === 'lift') ? 0 : (state.steer / 100) * 0.42;
+
+    // Karosseri-skugge
+    cctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(20,28,24,0.09)';
+    roundRect(cctx, cx - 26, cy - 48, 52, 84, 12);
+    cctx.fill();
+    cctx.strokeStyle = colMuted;
+    cctx.lineWidth = 1.4;
+    cctx.stroke();
+
+    // Bakaksel + differensialhus-prikk
+    cctx.strokeStyle = colInk;
+    cctx.lineWidth = 4;
+    cctx.beginPath();
+    cctx.moveTo(cx - halfTrack, cy + 16);
+    cctx.lineTo(cx + halfTrack, cy + 16);
+    cctx.stroke();
+    cctx.fillStyle = cssVar('--ring');
+    cctx.beginPath();
+    cctx.arc(cx, cy + 16, 7.5, 0, Math.PI * 2);
+    cctx.fill();
+
+    // Forhjul (svingar med rattet)
+    const drawMiniWheel = (x, y, ang, col, spinPhase) => {
+        cctx.save();
+        cctx.translate(x, y);
+        cctx.rotate(ang);
+        cctx.fillStyle = dark ? '#111518' : '#262b2e';
+        cctx.strokeStyle = col;
+        cctx.lineWidth = 2.2;
+        roundRect(cctx, -7, -15, 14, 30, 4);
+        cctx.fill();
+        cctx.stroke();
+        // Lita mønsterstripe som rører seg med hjulfarten!
+        const shift = ((spinPhase * 7) % 10 + 10) % 10;
+        cctx.strokeStyle = col;
+        cctx.lineWidth = 1.6;
+        for (let yy = -11 + shift * 0.9; yy <= 11; yy += 9) {
+            cctx.beginPath();
+            cctx.moveTo(-5, yy);
+            cctx.lineTo(5, yy);
+            cctx.stroke();
+        }
+        cctx.restore();
+    };
+
+    drawMiniWheel(cx - 28, cy - 28, steerRad, colMuted, (state.thetaL + state.thetaR) * 0.5);
+    drawMiniWheel(cx + 28, cy - 28, steerRad, colMuted, (state.thetaL + state.thetaR) * 0.5);
+    drawMiniWheel(cx - halfTrack, cy + 16, 0, colLeft, state.thetaL);
+    drawMiniWheel(cx + halfTrack, cy + 16, 0, colRight, state.thetaR);
+
+    // Spinn-varsel på ishjulet!
+    if (state.scenario === 'ice' && !state.locked && Math.abs(kin.wR) > 1) {
+        cctx.fillStyle = colRight;
+        cctx.font = '700 11px system-ui, sans-serif';
+        cctx.textAlign = 'left';
+        cctx.fillText('SPINN 2×!', cx + halfTrack + 12, cy + 20);
+        cctx.fillStyle = colLeft;
+        cctx.textAlign = 'right';
+        cctx.fillText('Står stille', cx - halfTrack - 12, cy + 20);
+    } else if (kin.binding) {
+        cctx.fillStyle = cssVar('--warn');
+        cctx.font = '700 11.5px system-ui, sans-serif';
+        cctx.textAlign = 'center';
+        cctx.fillText('Dekka skrapar – sperra låser i sving!', cx, 16);
+    } else if (state.scenario !== 'lift' && state.scenario !== 'ice' && Math.abs(state.steer) > 6) {
+        cctx.fillStyle = colInk;
+        cctx.font = '600 11.5px system-ui, sans-serif';
+        cctx.textAlign = 'center';
+        const outer = state.steer > 0 ? 'Venstre (ytterhjul)' : 'Høgre (ytterhjul)';
+        cctx.fillText(outer + ' køyrer lengst veg', cx, 16);
+    }
+}
+
+/* ============================================================================
+   VEKTSTANG-ANALOGIEN (LEVANDE SVG)
+   ============================================================================ */
+const leverSvg = document.getElementById('leverSvg');
+
+function renderLeverSvg(kin) {
+    const colRing = cssVar('--ring');
+    const colLeft = cssVar('--left');
+    const colRight = cssVar('--right');
+    const colSpider = cssVar('--spider');
+    const colInk = cssVar('--ink');
+    const colMuted = cssVar('--muted');
+
+    // Bruk ein mjuk oscillerande framdrift så det er lett å sjå kva stonga gjer
+    const push = Math.sin(state.leverPhase) * 34; // kor langt midten blir skubba fram
+    let tilt = 0;
+    if (state.scenario === 'lift') {
+        tilt = state.locked ? 0 : Math.sin(state.leverPhase) * 0.42;
+    } else if (!state.locked) {
+        const diffRatio = kin.wRing !== 0 ? (kin.wL - kin.wR) / (2 * Math.abs(kin.wRing)) : 0;
+        tilt = Math.max(-1, Math.min(1, diffRatio)) * 0.42 * (0.4 + 0.6 * Math.sin(state.leverPhase));
+    }
+
+    const cx = 280;
+    const baseY = 148 - (state.scenario === 'lift' ? 0 : push);
+    const halfBar = 104;
+    const lx = cx - halfBar * Math.cos(tilt);
+    const ly = baseY - halfBar * Math.sin(tilt);
+    const rx = cx + halfBar * Math.cos(tilt);
+    const ry = baseY + halfBar * Math.sin(tilt);
+
+    const statusText = state.locked
+        ? 'Sperre PÅ: stonga kan ikkje vippe – begge sider flyttar seg likt'
+        : Math.abs(kin.wSpider) < 0.5
+            ? 'Lik motstand: stonga held seg vassrett – planethjulet spinn ikkje'
+            : kin.wL > kin.wR
+                ? 'Venstre side går lettare/fortare: stonga vippar og skubbar venstre lenger fram'
+                : 'Høgre side går lettare/fortare: stonga vippar og skubbar høgre lenger fram';
+
+    leverSvg.innerHTML = `
+        <defs>
+            <marker id="arrRing" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="${colRing}"/>
+            </marker>
+            <marker id="arrL" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="${colLeft}"/>
+            </marker>
+            <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 z" fill="${colRight}"/>
+            </marker>
+        </defs>
+        <!-- Styrespor for venstre og høgre tannstong -->
+        <line x1="${cx - halfBar}" y1="42" x2="${cx - halfBar}" y2="215" stroke="${colLeft}" stroke-opacity="0.25" stroke-width="14" stroke-linecap="round"/>
+        <line x1="${cx + halfBar}" y1="42" x2="${cx + halfBar}" y2="215" stroke="${colRight}" stroke-opacity="0.25" stroke-width="14" stroke-linecap="round"/>
+        <!-- Midtstong (kronhjul / tverrpinne) -->
+        <line x1="${cx}" y1="220" x2="${cx}" y2="${baseY + 12}" stroke="${colRing}" stroke-width="7" stroke-linecap="round"/>
+        ${state.scenario !== 'lift' ? `<line x1="${cx}" y1="${baseY - 14}" x2="${cx}" y2="${baseY - 48}" stroke="${colRing}" stroke-width="3.5" marker-end="url(#arrRing)"/>` : ''}
+        <!-- Venstre og høgre kloss (solhjul) -->
+        <rect x="${lx - 14}" y="${ly - 14}" width="28" height="28" rx="6" fill="${colLeft}"/>
+        <rect x="${rx - 14}" y="${ry - 14}" width="28" height="28" rx="6" fill="${colRight}"/>
+        <!-- Sjølve vektstonga (planethjulet) -->
+        <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="${colSpider}" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${baseY}" r="9" fill="${colRing}" stroke="${colInk}" stroke-width="2"/>
+        <!-- Arm-merking -->
+        <text x="${(cx + lx) / 2}" y="${(baseY + ly) / 2 - 14}" text-anchor="middle" font-size="12" font-weight="700" fill="${colInk}">a_V</text>
+        <text x="${(cx + rx) / 2}" y="${(baseY + ry) / 2 - 14}" text-anchor="middle" font-size="12" font-weight="700" fill="${colInk}">a_H</text>
+        <!-- Farts-piler -->
+        <text x="64" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="${colLeft}">Venstre</text>
+        <text x="64" y="150" text-anchor="middle" font-size="12" font-family="IBM Plex Mono, monospace" fill="${colMuted}">${Math.round(kin.wL)} o/min</text>
+        <text x="496" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="${colRight}">Høgre</text>
+        <text x="496" y="150" text-anchor="middle" font-size="12" font-family="IBM Plex Mono, monospace" fill="${colMuted}">${Math.round(kin.wR)} o/min</text>
+        <text x="${cx}" y="238" text-anchor="middle" font-size="12.5" font-weight="600" fill="${colInk}">${statusText}</text>
+        <text x="${cx}" y="22" text-anchor="middle" font-size="12" fill="${colMuted}">a_V = a_H → alltid lik kraft på venstre og høgre side i eit opent differensial</text>
+    `;
+}
+
+/* ============================================================================
+   UI-OPPDATERING OG HENDINGAR
+   ============================================================================ */
+const $ = id => document.getElementById(id);
+
+function fmtRpm(v) {
+    const r = Math.round(v);
+    return (r === 0 ? '0' : r) + ' o/min';
+}
+
+function updateUI() {
+    const kin = computeKinematics();
+
+    // Glidebrytar-etikettar
+    if (state.scenario === 'lift') {
+        $('rpmLabel').textContent = 'Snurr venstre hjul for hand';
+        $('rpmInVal').textContent = fmtRpm(kin.wL);
+    } else {
+        $('rpmLabel').textContent = 'Motorfart (inngåande pinjong)';
+        $('rpmInVal').textContent = fmtRpm(state.rpmIn);
+    }
+
+    const steerInput = $('steer');
+    const steerDisabled = state.scenario === 'ice' || state.scenario === 'lift';
+    steerInput.disabled = steerDisabled;
+    if (state.scenario === 'ice') {
+        $('steerVal').textContent = state.locked ? 'Låst likt' : 'Høgre glipp på is';
+    } else if (state.scenario === 'lift') {
+        $('steerVal').textContent = 'Kronhjul låst i 0';
+    } else if (state.steer === 0) {
+        $('steerVal').textContent = '0 % (rett fram)';
+    } else if (state.steer > 0) {
+        $('steerVal').textContent = `+${state.steer} % høgresving`;
+    } else {
+        $('steerVal').textContent = `${state.steer} % venstresving`;
+    }
+
+    // Målarar
+    $('mPinion').textContent = fmtRpm(kin.wPinion);
+    $('mRing').textContent = fmtRpm(kin.wRing);
+    $('mLeft').textContent = fmtRpm(kin.wL);
+    $('mRight').textContent = fmtRpm(kin.wR);
+
+    $('tBarL').style.width = Math.max(0, Math.min(100, kin.torqueL)) + '%';
+    $('tBarR').style.width = Math.max(0, Math.min(100, kin.torqueR)) + '%';
+    $('tTxtL').textContent = state.scenario === 'lift' ? 'Fri i lufta' : `Trekkraft: ${kin.torqueL} %`;
+    $('tTxtR').textContent = state.scenario === 'lift' ? 'Fri i lufta' : `Trekkraft: ${kin.torqueR} %`;
+
+    const spAbs = Math.abs(Math.round(kin.wSpider));
+    if (spAbs === 0) {
+        $('mSpider').textContent = state.locked
+            ? '0 o/min (låst av sperra)'
+            : '0 o/min (følgjer berre huset)';
+    } else {
+        const dir = kin.wSpider > 0 ? 'med sola' : 'mot sola';
+        $('mSpider').textContent = `${Math.round(kin.wSpider)} o/min (${dir})`;
+    }
+
+    // Levande likning
+    const wL = Math.round(kin.wL), wR = Math.round(kin.wR), wC = Math.round(kin.wRing);
+    $('eqLive').textContent = `${wL} + (${wR}) = 2 · ${wC} = ${2 * wC} o/min`
+        .replace('+ (', wR < 0 ? '− ' : '+ ')
+        .replace(')', '')
+        .replace('− -', '− ');
+
+    // Statusforklaring
+    const note = $('statusNote');
+    note.className = 'status-note';
+    if (state.scenario === 'ice') {
+        if (state.locked) {
+            note.classList.add('ok');
+            note.innerHTML = '<strong>Differensialsperra reddar deg!</strong> Hylsa låser begge akslingane til huset. Venstre hjul på tørr asfalt tek 94 % av jobben og dreg bilen laus.';
+        } else {
+            note.classList.add('warn');
+            note.innerHTML = '<strong>Du står fast!</strong> Høgre hjul på blankis spinn i dobbel fart (' + fmtRpm(kin.wR) + '), mens venstre hjul på tørr asfalt berre får same vesle krafta (6 %) og rikkar seg ikkje. Prøv å slå på <strong>differensialsperra</strong>!';
+        }
+    } else if (state.scenario === 'lift') {
+        if (state.locked) {
+            note.innerHTML = '<strong>Sperra er på:</strong> Når både kronhjulet og sperra står i lås, kan ingen av hjula snurre.';
+        } else {
+            note.innerHTML = '<strong>Klassisk verkstad-triks:</strong> Kronhjulet står bom stille (0 o/min). Når du snurrar venstre hjul framover, tvingar planethjula høgre hjul <em>bakover</em> i nøyaktig same fart!';
+        }
+    } else if (kin.binding) {
+        note.classList.add('warn');
+        note.innerHTML = '<strong>Pass på i sving med sperre!</strong> No er begge bakhjula tvungne til lik fart sjølv om ytterhjulet skal lenger. Dekka hoppar og slit mot asfalten – difor må sperra av på tørr veg.';
+    } else if (Math.abs(state.steer) < 4) {
+        note.innerHTML = '<strong>Rett fram:</strong> Sjå nøye på dei raude planethjula – dei spinn <em>ikkje</em> rundt tverrpinnen sin, men følgjer berre med huset rundt som ein fast kloss.';
+    } else {
+        const fastSide = state.steer > 0 ? 'Venstre' : 'Høgre';
+        const slowSide = state.steer > 0 ? 'høgre' : 'venstre';
+        note.innerHTML = `<strong>I sving:</strong> ${fastSide} hjul (ytterhjulet) går fortare enn kronhjulet, og ${slowSide} går tilsvarande seinare. Sjå korleis dei raude planethjula no spinn rundt sin eigen pinne!`;
+    }
+
+    return kin;
+}
+
+// Scenario-knappar
+document.querySelectorAll('.scenario-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('on', b === btn));
+        const sc = btn.dataset.sc;
+        state.scenario = sc;
+        if (sc === 'straight') {
+            state.steer = 0;
+            if (state.rpmIn === 0) state.rpmIn = 180;
+        } else if (sc === 'right') {
+            state.steer = 72;
+            if (state.rpmIn === 0) state.rpmIn = 180;
+        } else if (sc === 'left') {
+            state.steer = -72;
+            if (state.rpmIn === 0) state.rpmIn = 180;
+        } else if (sc === 'ice') {
+            state.steer = 0;
+            state.locked = false;
+            $('diffLock').checked = false;
+            if (state.rpmIn === 0) state.rpmIn = 180;
+        } else if (sc === 'lift') {
+            state.steer = 0;
+            state.locked = false;
+            $('diffLock').checked = false;
+            state.rpmIn = 120;
+        }
+        $('rpmIn').value = state.rpmIn;
+        $('steer').value = state.steer;
+        updateUI();
+    });
+});
+
+$('rpmIn').addEventListener('input', e => {
+    state.rpmIn = Number(e.target.value);
+    updateUI();
+});
+
+$('steer').addEventListener('input', e => {
+    state.steer = Number(e.target.value);
+    if (state.scenario === 'straight' || state.scenario === 'right' || state.scenario === 'left') {
+        const sc = Math.abs(state.steer) < 6 ? 'straight' : (state.steer > 0 ? 'right' : 'left');
+        state.scenario = sc;
+        document.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('on', b.dataset.sc === sc));
+    }
+    updateUI();
+});
+
+$('diffLock').addEventListener('change', e => {
+    state.locked = e.target.checked;
+    updateUI();
+});
+
+$('btnPlay').addEventListener('click', () => {
+    state.playing = !state.playing;
+    $('btnPlay').textContent = state.playing ? 'Pause' : 'Spel av';
+});
+
+$('btnSlow').addEventListener('click', () => {
+    state.slowMo = !state.slowMo;
+    $('btnSlow').classList.toggle('on', state.slowMo);
+    $('btnSlow').setAttribute('aria-pressed', String(state.slowMo));
+});
+
+$('btnLabels').addEventListener('click', () => {
+    state.showLabels = !state.showLabels;
+    $('btnLabels').classList.toggle('on', state.showLabels);
+    $('btnLabels').setAttribute('aria-pressed', String(state.showLabels));
+});
+
+$('cageAlpha').addEventListener('input', e => {
+    state.cageAlpha = Number(e.target.value) / 100;
+});
+
+// Kameraknappar
+document.querySelectorAll('.cam-bar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-bar button').forEach(b => b.classList.toggle('on', b === btn));
+        const c = CAMS[btn.dataset.cam];
+        state.targetYaw = c.yaw;
+        state.targetPitch = c.pitch;
+        state.targetZoom = c.zoom;
+    });
+});
+
+// Del-markering
+document.querySelectorAll('.part-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        const p = chip.dataset.part;
+        const already = state.highlight === p;
+        state.highlight = already ? null : p;
+        document.querySelectorAll('.part-chip').forEach(c => c.classList.toggle('on', c.dataset.part === state.highlight));
+        $('partInfo').innerHTML = state.highlight
+            ? PART_TEXT[state.highlight]
+            : '<strong>Tips:</strong> Klikk på ei brikke over for å lyse opp delen i 3D-modellen, eller byt situasjon til høgre og følg med på dei raude <strong>planethjula</strong> i midten.';
+    });
+});
+
+// Dra for å rotere 3D-kamera (mus og touch)
+let dragging = false, lastX = 0, lastY = 0;
+diffCanvas.addEventListener('pointerdown', e => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    diffCanvas.setPointerCapture(e.pointerId);
+    document.querySelectorAll('.cam-bar button').forEach(b => b.classList.remove('on'));
+});
+diffCanvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    state.targetYaw += dx * 0.009;
+    state.targetPitch = Math.max(-1.25, Math.min(1.45, state.targetPitch + dy * 0.009));
+});
+const endDrag = () => { dragging = false; };
+diffCanvas.addEventListener('pointerup', endDrag);
+diffCanvas.addEventListener('pointercancel', endDrag);
+
+/* ============================================================================
+   TEST DEG SJØLV (QUIZ)
+   ============================================================================ */
+const QUIZ = [
+    {
+        q: '1. Kva gjer dei raude planethjula når bilen køyrer heilt rett fram på tørr veg?',
+        opts: [
+            'Dei spinn fort rundt tverrpinnen sin',
+            'Dei står stille på tverrpinnen sin og følgjer berre med huset rundt',
+            'Dei koplar seg heilt frå solhjula'
+        ],
+        ans: 1,
+        why: 'Rett fram har begge hjul lik fart, så planethjula treng ikkje å rotere på sin eigen pinne – dei fungerer som ei fast kopling.'
+    },
+    {
+        q: '2. Kronhjulet snurrar med 80 o/min, og venstre hjul står bom stille på bakken. Kor fort snurrar høgre hjul?',
+        opts: ['40 o/min', '80 o/min', '160 o/min'],
+        ans: 2,
+        why: 'Regelen er ω_V + ω_H = 2 · ω_kronhjul. Med 0 + ω_H = 2 · 80 blir høgre hjul tvunge opp i dobbel fart: 160 o/min!'
+    },
+    {
+        q: '3. Kvifor sit ein bil med opent differensial fast når berre eitt drivhjul står på blankis?',
+        opts: [
+            'Differensialet sender alltid like stort dreiemoment til begge sider – avgrensa av hjulet med dårlegast feste',
+            'All motorkrafta blir låst til hjulet på tørr asfalt',
+            'Pinjongen slutter å drive kronhjulet når det er glatt'
+        ],
+        ans: 0,
+        why: 'Nett som ei symmetrisk vektstang sender eit opent differensial 50/50 kraft. Når ishjulet berre tåler ørlite kraft før det spinn, får asfalthjulet òg berre den same vesle krafta.'
+    },
+    {
+        q: '4. Kvifor skal du ikkje køyre med differensialsperra på i krappe svingar på tørr asfalt?',
+        opts: [
+            'Fordi motoren då ikkje klarar å drive bakhjula',
+            'Fordi begge hjula blir tvungne til lik fart, så dekka må skli og vri seg mot asfalten',
+            'Fordi kronhjulet då snurrar bakover'
+        ],
+        ans: 1,
+        why: 'I ein sving har ytterhjulet lengre veg enn innerhjulet. Med sperra på kan ikkje hjula ha ulik fart, noko som gir hard dekkslitasje og stor belastning i drivverket.'
+    }
+];
+
+function buildQuiz() {
+    const list = $('quizList');
+    list.innerHTML = '';
+    const answered = new Array(QUIZ.length).fill(null);
+
+    const updateScore = () => {
+        const right = answered.filter(x => x === true).length;
+        $('quizScore').textContent = right === QUIZ.length
+            ? `Full pott! ${right} av ${QUIZ.length} rette!`
+            : `${right} av ${QUIZ.length} rette så langt`;
+    };
+
+    QUIZ.forEach((item, qi) => {
+        const box = document.createElement('div');
+        box.className = 'q-box';
+        const h3 = document.createElement('h3');
+        h3.textContent = item.q;
+        const opts = document.createElement('div');
+        opts.className = 'q-opts';
+        const fb = document.createElement('div');
+        fb.className = 'q-fb';
+
+        item.opts.forEach((txt, oi) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'q-opt';
+            b.textContent = txt;
+            b.addEventListener('click', () => {
+                const buttons = [...opts.querySelectorAll('button')];
+                buttons.forEach((x, idx) => {
+                    x.disabled = true;
+                    if (idx === item.ans) x.classList.add('correct');
+                });
+                if (oi === item.ans) {
+                    answered[qi] = true;
+                    fb.className = 'q-fb ok';
+                    fb.textContent = 'Rett! ' + item.why;
+                } else {
+                    answered[qi] = false;
+                    b.classList.add('wrong');
+                    fb.className = 'q-fb bad';
+                    fb.textContent = 'Ikkje heilt. ' + item.why;
+                }
+                updateScore();
+            });
+            opts.appendChild(b);
+        });
+
+        box.append(h3, opts, fb);
+        list.appendChild(box);
+    });
+    updateScore();
+}
+
+$('quizReset').addEventListener('click', buildQuiz);
+
+/* ============================================================================
+   HOVUDLØKKE
+   ============================================================================ */
+let lastTime = performance.now();
+
+function tick(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // Glatt kamera-overgang og sperrehylse-animasjon
+    state.camYaw += (state.targetYaw - state.camYaw) * Math.min(1, dt * 10);
+    state.camPitch += (state.targetPitch - state.camPitch) * Math.min(1, dt * 10);
+    state.camZoom += (state.targetZoom - state.camZoom) * Math.min(1, dt * 10);
+    const lockTarget = state.locked ? 1 : 0;
+    state.lockAnim += (lockTarget - state.lockAnim) * Math.min(1, dt * 10);
+
+    const kin = computeKinematics();
+
+    if (state.playing) {
+        // Skaler o/min til behageleg visuell fart på skjermen
+        const speedScale = (state.slowMo ? 0.16 : 0.48) * (Math.PI * 2 / 60);
+        const dC = kin.wRing * speedScale * dt;
+        const dL = kin.wL * speedScale * dt;
+        const dR = kin.wR * speedScale * dt;
+
+        state.thetaC += dC;
+        state.thetaL += dL;
+        state.thetaR += dR;
+        state.thetaP = state.thetaC * GEAR_RATIO;
+        state.thetaSpider = state.thetaL - state.thetaC;
+
+        const carFwd = (state.scenario === 'ice' && !state.locked) ? 0 : kin.wRing;
+        state.roadScroll += carFwd * (state.slowMo ? 0.35 : 1.0) * dt * 1.1;
+        state.leverPhase += dt * (state.slowMo ? 0.9 : 2.2) * (Math.abs(kin.wRing) + Math.abs(kin.wL) > 1 ? 1 : 0);
+    }
+
+    render3D();
+    renderCarView(kin);
+    renderLeverSvg(kin);
+
+    requestAnimationFrame(tick);
+}
+
+// Start
+if (reducedMotion) $('btnPlay').textContent = 'Spel av';
+buildQuiz();
+updateUI();
+requestAnimationFrame(tick);
+
+})();
+</script>
+</body>
+</html>
