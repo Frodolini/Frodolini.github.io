@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 11-brannmuren – Opplæring for brukarstøtte</title>
+<meta name="description" content="Praktisk opplæring i Windows 11 sin innebygde brannmur (Windows Defender Firewall) for Vg2 IT og komande lærlingar i Microsoft-brukarstøtte: profilar, regelprioritet, wf.msc-labb, PowerShell, logging og realistiske brukarstøtte-saker.">
+<meta name="theme-color" content="#2e7d32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --gron: #2e7d32;
+    --gron-mork: #1b5e20;
+    --bg: #f3f6f4;
+    --surface: #ffffff;
+    --surface2: #f1f5f2;
+    --surface3: #e7eee9;
+    --ink: #16211a;
+    --muted: #526158;
+    --line: #d2dcd5;
+    --accent: #0067b8;
+    --accent-soft: #e6f2fc;
+    --ok: #157347;
+    --ok-bg: #dff5e8;
+    --bad: #b42318;
+    --bad-bg: #fde8e7;
+    --warn: #9a5b00;
+    --warn-bg: #fff4d6;
+    --code-bg: #eef2f0;
+    --shadow: 0 1px 3px rgba(16, 32, 22, 0.06), 0 6px 20px rgba(16, 32, 22, 0.04);
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, Menlo, monospace;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #111614;
+        --surface: #18201c;
+        --surface2: #1f2924;
+        --surface3: #28342e;
+        --ink: #e8efe9;
+        --muted: #9eb0a5;
+        --line: #2e3c34;
+        --accent: #56b0ff;
+        --accent-soft: #132d45;
+        --ok: #4ade80;
+        --ok-bg: #123522;
+        --bad: #f87171;
+        --bad-bg: #3e191a;
+        --warn: #fbbf24;
+        --warn-bg: #382b0c;
+        --code-bg: #222c27;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #111614;
+    --surface: #18201c;
+    --surface2: #1f2924;
+    --surface3: #28342e;
+    --ink: #e8efe9;
+    --muted: #9eb0a5;
+    --line: #2e3c34;
+    --accent: #56b0ff;
+    --accent-soft: #132d45;
+    --ok: #4ade80;
+    --ok-bg: #123522;
+    --bad: #f87171;
+    --bad-bg: #3e191a;
+    --warn: #fbbf24;
+    --warn-bg: #382b0c;
+    --code-bg: #222c27;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--mono); }
+p code, li code, td code, dd code {
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+}
+
+/* Toppbanner – varemerket til Frode si Sandkasse */
+header.topp {
+    background: var(--gron);
+    color: #fff;
+    border-bottom: 3px solid var(--gron-mork);
+}
+.topp-innhald {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 18px 20px 22px;
+}
+.topp-rad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.tilbake {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 999px;
+    transition: background 0.15s;
+}
+.tilbake:hover { background: var(--gron-mork); }
+.tema-knapp {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.38);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: 600 13px var(--body);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.tema-knapp:hover { background: var(--gron-mork); }
+header.topp h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(1.85rem, 4.5vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+header.topp .under {
+    margin: 8px 0 0;
+    max-width: 58ch;
+    font-size: 16.5px;
+    color: #e6f4e7;
+}
+
+/* Sticky seksjonsmeny */
+nav.meny {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+nav.meny .meny-innhald {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 8px 20px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+nav.meny a {
+    flex: none;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background 0.15s, color 0.15s;
+}
+nav.meny a:hover { background: var(--surface2); color: var(--ink); }
+nav.meny a.aktiv { background: var(--accent-soft); color: var(--accent); }
+
+/* Hovudinnhald */
+main {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+section.kort {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+}
+.seksjon-nr {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gron);
+    margin-bottom: 4px;
+}
+:root[data-theme="dark"] .seksjon-nr { color: #7cd98e; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .seksjon-nr { color: #7cd98e; }
+}
+section.kort h2 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin: 0 0 8px;
+}
+section.kort h3 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.12rem;
+    margin: 20px 0 8px;
+}
+.ingress {
+    color: var(--muted);
+    font-size: 16.5px;
+    margin: 0 0 18px;
+    max-width: 68ch;
+}
+p { margin: 0 0 12px; max-width: 68ch; }
+.full-bredde { max-width: none; }
+
+/* Infoboksar / varselboksar */
+.merknad {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    border: 1px solid var(--line);
+    background: var(--surface2);
+    font-size: 15px;
+}
+.merknad.viktig {
+    background: var(--warn-bg);
+    border-color: color-mix(in srgb, var(--warn) 45%, var(--line));
+}
+.merknad.info {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.merknad.ok {
+    background: var(--ok-bg);
+    border-color: color-mix(in srgb, var(--ok) 40%, var(--line));
+}
+.merknad strong.merknad-tittel {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+.merknad p:last-child { margin-bottom: 0; }
+
+/* Standard inn/ut-kort */
+.to-kol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+}
+.retning-boks {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+}
+.retning-topp {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.retning-topp h3 { margin: 0; font-size: 1.05rem; }
+
+/* Merkelappar */
+.merke {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+.merke.allow { background: var(--ok-bg); color: var(--ok); }
+.merke.block { background: var(--bad-bg); color: var(--bad); }
+.merke.warn { background: var(--warn-bg); color: var(--warn); }
+.merke.info { background: var(--accent-soft); color: var(--accent); }
+.merke.nøytral { background: var(--surface3); color: var(--muted); }
+
+/* Prioritetsstige */
+.prio-layout {
+    display: grid;
+    grid-template-columns: minmax(250px, 1.05fr) 1.15fr;
+    gap: 16px;
+    align-items: start;
+    margin-top: 14px;
+}
+.prio-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.prio-steg {
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    text-align: left;
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.prio-steg:hover { border-color: var(--accent); transform: translateX(2px); }
+.prio-steg[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+.prio-steg .nr {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 13px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+.prio-steg[aria-pressed="true"] .nr {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.prio-steg .namn { font-weight: 600; font-size: 14.5px; }
+.prio-detalj {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+}
+.prio-detalj .tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.prio-detalj h3 { margin: 4px 0 8px; }
+.prio-detalj .døme {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 14.5px;
+}
+@media (max-width: 720px) {
+    .prio-layout { grid-template-columns: 1fr; }
+}
+
+/* Knappar og faner */
+.knapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    font: 600 14.5px var(--body);
+    color: var(--ink);
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.knapp:hover:not(:disabled) { border-color: var(--accent); background: var(--surface3); }
+.knapp.primar {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.knapp.primar:hover:not(:disabled) { filter: brightness(1.08); }
+.knapp.gron {
+    background: var(--gron);
+    border-color: var(--gron);
+    color: #fff;
+}
+.knapp.gron:hover:not(:disabled) { background: var(--gron-mork); }
+.knapp.liten { padding: 5px 10px; font-size: 13px; border-radius: 6px; }
+.knapp:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.faner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.fane {
+    padding: 9px 15px;
+    font: 600 14.5px var(--body);
+    background: var(--surface2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.fane:hover { border-color: var(--accent); }
+.fane[aria-pressed="true"], .fane.aktiv {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+/* Seksjon 2: Profil-utforskar */
+.scenario-rad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.scenario-rad span {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-right: 4px;
+}
+.profil-kort {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--surface2);
+}
+.profil-topp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.profil-topp h3 { margin: 0; font-size: 1.25rem; }
+.teneste-tabell {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    background: var(--surface);
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    font-size: 14.5px;
+}
+.teneste-tabell th, .teneste-tabell td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+}
+.teneste-tabell th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: var(--surface2);
+}
+.teneste-tabell tr:last-child td { border-bottom: 0; }
+.kommando-stripe {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    overflow-x: auto;
+}
+.kommando-stripe code {
+    font-size: 13.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: none;
+    border: 0;
+    padding: 0;
+}
+
+/* Seksjon 3: Verktøy og GPO/Intune-banner */
+.verktoy-rutenett {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 14px 0 18px;
+}
+.verktoy-kort {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.verktoy-kort .køyr {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 600;
+}
+.verktoy-kort h3 { margin: 0; font-size: 1.05rem; }
+.verktoy-kort p { margin: 0; font-size: 14.5px; color: var(--muted); }
+.verktoy-kort .når {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 13.5px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+}
+.intune-demo {
+    border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line));
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 14px;
+}
+.intune-banner {
+    background: var(--warn-bg);
+    color: var(--warn);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
+}
+.intune-kropp {
+    padding: 14px 16px;
+    background: var(--surface2);
+    font-size: 14.5px;
+}
+.intune-kropp p:last-child { margin-bottom: 0; }
+
+/* Seksjon 4: Interaktiv wf.msc-labb */
+.oppdrag-rad {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.oppdrag-kort {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    transition: background 0.2s, border-color 0.2s;
+}
+.oppdrag-kort.løyst {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+}
+.oppdrag-hake {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 2px;
+    background: var(--surface);
+}
+.oppdrag-kort.løyst .oppdrag-hake {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+}
+.lab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+.lab-gruppe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.lab-etikett {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-right: 4px;
+}
+.seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface);
+}
+.seg button {
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    padding: 6px 11px;
+    font: 600 13.5px var(--body);
+    cursor: pointer;
+}
+.seg button:last-child { border-right: 0; }
+.seg button.aktiv {
+    background: var(--accent);
+    color: #fff;
+}
+
+.tabell-ramme {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+table.wf-tabell {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+table.wf-tabell th, table.wf-tabell td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+table.wf-tabell th {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: var(--surface2);
+    white-space: nowrap;
+}
+table.wf-tabell tr:last-child td { border-bottom: 0; }
+table.wf-tabell tr.deaktivert td { opacity: 0.55; }
+table.wf-tabell tr.treff-allow td { background: var(--ok-bg); }
+table.wf-tabell tr.treff-block td { background: var(--bad-bg); }
+table.wf-tabell tr.treff-overstyrt td { background: var(--warn-bg); }
+
+.brytar {
+    appearance: none;
+    width: 38px;
+    height: 22px;
+    background: var(--line);
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background 0.18s;
+    border: 0;
+}
+.brytar::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.18s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+.brytar:checked { background: var(--ok); }
+.brytar:checked::after { transform: translateX(16px); }
+.brytar:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.skjema-boks {
+    margin-top: 14px;
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.skjema-rutenett {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+.felt label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+.felt input[type="text"], .felt select {
+    width: 100%;
+    padding: 7px 10px;
+    font: 14px var(--body);
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+.profil-val {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 4px;
+}
+.profil-val label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+    cursor: pointer;
+    margin: 0;
+}
+.ps-førehandsvising {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.ps-førehandsvising span.ps-label {
+    display: block;
+    font-family: var(--body);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+/* Pakketestar */
+.test-boks {
+    margin-top: 16px;
+    padding: 18px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.test-boks h3 { margin: 0 0 8px; }
+.preset-rad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.test-resultat {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+.test-resultat.allow { border-color: var(--ok); background: var(--ok-bg); }
+.test-resultat.block { border-color: var(--bad); background: var(--bad-bg); }
+.dom-overskrift {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.18rem;
+    margin-bottom: 6px;
+}
+.eval-liste {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    font-size: 14px;
+}
+.eval-liste li { margin-bottom: 4px; }
+
+/* Seksjon 5: PowerShell og pfirewall.log */
+.ps-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+.ps-kort {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 13px 15px;
+}
+.ps-kort-topp {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.ps-kort-topp h4 { margin: 0; font-size: 15px; font-weight: 700; }
+.ps-kode {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0 0 7px;
+}
+.ps-forklaring {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+    max-width: none;
+}
+
+/* Interaktiv logg-anatomi */
+.logg-boks {
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.logg-linje {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    margin: 10px 0;
+}
+.logg-token {
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--surface2);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.14s;
+}
+.logg-token:hover { border-color: var(--accent); }
+.logg-token.aktiv {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.logg-token.drop-tok { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.logg-forklaring {
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 14.5px;
+    min-height: 70px;
+}
+
+/* Seksjon 6: Brukarstøtte-saker */
+.sak-topp {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--muted);
+}
+.framdrift {
+    height: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+.framdrift i {
+    display: block;
+    height: 100%;
+    background: var(--gron);
+    transition: width 0.25s ease;
+}
+.ticket {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--surface2);
+    margin-bottom: 14px;
+}
+.ticket-hovud {
+    padding: 10px 14px;
+    background: var(--surface3);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+}
+.ticket-kropp {
+    padding: 15px 16px;
+}
+.ticket-tittel {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+.ticket-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+    margin: 12px 0 0;
+}
+.meta-felt {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13.5px;
+}
+.meta-felt span {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+.ticket-konsoll {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    overflow-x: auto;
+}
+.svar-liste {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+.svar-knapp {
+    text-align: left;
+    padding: 12px 14px;
+    font: 500 15px var(--body);
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+}
+.svar-knapp:hover:not(:disabled) { border-color: var(--accent); background: var(--surface2); }
+.svar-knapp.rett { background: var(--ok-bg); border-color: var(--ok); font-weight: 600; }
+.svar-knapp.feil { background: var(--bad-bg); border-color: var(--bad); }
+.svar-knapp:disabled { cursor: default; }
+.tilbakemelding {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    font-size: 15px;
+}
+.tilbakemelding.rett { background: var(--ok-bg); border-color: var(--ok); }
+.tilbakemelding.feil { background: var(--bad-bg); border-color: var(--bad); }
+.tilbakemelding h4 { margin: 0 0 6px; font-size: 15.5px; }
+
+/* Seksjon 7: Sjekkliste */
+.sjekkliste {
+    list-style: none;
+    padding: 0;
+    margin: 14px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    counter-reset: steg;
+}
+.sjekkliste li {
+    counter-increment: steg;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    align-items: start;
+}
+.sjekkliste li::before {
+    content: counter(steg);
+    font-family: var(--display);
+    font-weight: 800;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--gron);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+}
+.sjekkliste h3 { margin: 0 0 3px; font-size: 1rem; }
+.sjekkliste p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+details.laerar {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 18px;
+}
+details.laerar summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 15px;
+}
+details.laerar p {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    color: var(--muted);
+}
+
+footer {
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--muted);
+    padding: 8px 0 12px;
+}
+.skjult { display: none !important; }
+.feil-tekst { color: var(--bad); font-size: 13.5px; font-weight: 600; margin-top: 8px; }
+
+@media (max-width: 640px) {
+    section.kort { padding: 18px 15px; }
+    .lab-bar { padding: 10px 12px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topp">
+    <div class="topp-innhald">
+        <div class="topp-rad">
+            <a class="tilbake" href="index.html">← Frode si Sandkasse</a>
+            <button type="button" class="tema-knapp" id="temaKnapp" aria-label="Byt mellom lyst og mørkt tema">Mørkt tema</button>
+        </div>
+        <h1>Windows 11-brannmuren</h1>
+        <p class="under">Praktisk opplæring for Vg2 IT og komande lærlingar i Microsoft-brukarstøtte – profilar, regelprioritet, <code>wf.msc</code>-labb, PowerShell og realistiske støttesaker.</p>
+    </div>
+</header>
+
+<nav class="meny" aria-label="Innhald på sida">
+    <div class="meny-innhald">
+        <a href="#grunnprinsipp">1. Grunnprinsipp</a>
+        <a href="#profilar">2. Profilar</a>
+        <a href="#verktoy">3. Verktøy &amp; Intune</a>
+        <a href="#lab">4. wf.msc-labb</a>
+        <a href="#powershell">5. PowerShell &amp; logg</a>
+        <a href="#saker">6. Brukarstøtte-saker</a>
+        <a href="#sjekkliste">7. Sjekkliste</a>
+    </div>
+</nav>
+
+<main>
+
+<!-- 1. GRUNNPRINSIPP -->
+<section class="kort" id="grunnprinsipp">
+    <span class="seksjon-nr">Del 1</span>
+    <h2>Korleis Windows 11-brannmuren verkar</h2>
+    <p class="ingress">Windows Defender-brannmuren er ein <strong>tilstandsbasert vertsbrannmur</strong> (stateful host firewall) som beskyttar kvar einskild PC – ikkje berre på grensa mot Internett, men òg mot andre maskiner på same kontornett eller Wi-Fi.</p>
+
+    <div class="to-kol">
+        <div class="retning-boks">
+            <div class="retning-topp">
+                <h3>Innkomande trafikk (Inbound)</h3>
+                <span class="merke block">Blokkert som standard</span>
+            </div>
+            <p>Alt som prøver å kople seg til PC-en utanfrå blir stoppa, med mindre det finst ein aktiv <strong>Tillat (Allow)</strong>-regel som passar til port, program, profil og IP-omfang.</p>
+            <p style="margin-bottom:0; color:var(--muted); font-size:14.5px;">Unntak: Svar på tilkoplingar PC-en sjølv opna utgåande slepp automatisk tilbake (tilstandstabellen).</p>
+        </div>
+        <div class="retning-boks">
+            <div class="retning-topp">
+                <h3>Utgåande trafikk (Outbound)</h3>
+                <span class="merke allow">Tillate som standard</span>
+            </div>
+            <p>Program på PC-en får kople seg ut til nettet og tenarar som standard, med mindre det ligg ein eksplisitt <strong>Blokker (Block)</strong>-regel (til dømes frå Intune eller Group Policy).</p>
+            <p style="margin-bottom:0; color:var(--muted); font-size:14.5px;">Difor verkar Teams, nettlesar og Windows Update utan at du må lage eigne reglar for kvar nettside.</p>
+        </div>
+    </div>
+
+    <div class="merknad viktig">
+        <strong class="merknad-tittel">Viktig skilnad frå ruterar og Linux-brannmurar!</strong>
+        <p>Har du øvd på <a href="brannmurknappen.html">Brannmur- og portknappen</a>, har du lært «første treff vinn» ovanfrå og ned. <strong>Windows 11-brannmuren verkar ikkje slik!</strong> Rekkjefølgja i lista i <code>wf.msc</code> har ingenting å seie. I staden følgjer Windows ein fast prioritetsstige der ein eksplisitt <strong>Blokker-regel alltid vinn over ein Tillat-regel</strong>.</p>
+    </div>
+
+    <h3>Regelprioriteten i Windows 11 – klikk på stega</h3>
+    <p class="ingress" style="margin-bottom:10px; font-size:15px;">Når ein nettverkspakke treff maskina, går Windows gjennom desse seks nivåa i fast rekkjefølgje:</p>
+
+    <div class="prio-layout">
+        <div class="prio-liste" id="prioListe" role="group" aria-label="Prioritetsnivå i Windows-brannmuren"></div>
+        <div class="prio-detalj" id="prioDetalj" aria-live="polite"></div>
+    </div>
+</section>
+
+<!-- 2. NETTVERKSPROFILAR -->
+<section class="kort" id="profilar">
+    <span class="seksjon-nr">Del 2</span>
+    <h2>Dei tre nettverksprofilane</h2>
+    <p class="ingress">Ein av dei aller vanlegaste brukarstøtte-sakene i Windows 11 er at PC-en står i <strong>feil nettverksprofil</strong>. Windows bruker tenesta <em>Network Location Awareness (NLA)</em> for å kjenne att kva nettverk maskina er kopla til, og vel éin av tre profilar per nettverkskort.</p>
+
+    <div class="scenario-rad">
+        <span>Test eit scenario:</span>
+        <button type="button" class="knapp liten" data-profil-scenario="ad">Kontor-PC i Active Directory</button>
+        <button type="button" class="knapp liten" data-profil-scenario="nyttwifi">Nytt kontor-Wi-Fi (finn ikkje skrivar!)</button>
+        <button type="button" class="knapp liten" data-profil-scenario="heime">Heimekontor (trygt nett)</button>
+        <button type="button" class="knapp liten" data-profil-scenario="kafe">Kafé- eller hotell-Wi-Fi</button>
+    </div>
+
+    <div class="faner" role="group" aria-label="Vel nettverksprofil">
+        <button type="button" class="fane" id="fane-domain" data-profil="domain" aria-pressed="false">Domene (Domain)</button>
+        <button type="button" class="fane" id="fane-private" data-profil="private" aria-pressed="false">Privat (Private)</button>
+        <button type="button" class="fane" id="fane-public" data-profil="public" aria-pressed="true">Offentleg (Public)</button>
+    </div>
+
+    <div class="profil-kort" id="profilInnhald" aria-live="polite"></div>
+</section>
+
+<!-- 3. VERKTØY OG INTUNE/GPO -->
+<section class="kort" id="verktoy">
+    <span class="seksjon-nr">Del 3</span>
+    <h2>Dei fire verktøya – og kva du gjer når Intune styrer</h2>
+    <p class="ingress">I Windows 11 finst det fire stader å administrere same brannmur. Som brukarstøtte-lærling bør du vite kva verktøy som passar til kva oppgåve.</p>
+
+    <div class="verktoy-rutenett">
+        <div class="verktoy-kort">
+            <span class="køyr">Windows-sikkerheit</span>
+            <h3>Brannmur og nettverksvern</h3>
+            <p>Enkel statusoversikt over dei tre profilane og snarveg for å tillate ein app gjennom brannmuren.</p>
+            <div class="når"><strong>Bruk når:</strong> Du skal gjere ein rask sjekk hos brukaren, eller sjå om ei anna sikkerheitspakke har teke over brannmuren.</div>
+        </div>
+        <div class="verktoy-kort">
+            <span class="køyr">firewall.cpl</span>
+            <h3>Kontrollpanel</h3>
+            <p>Klassisk liste over tillatne appar (med avkryssing for Privat/Offentleg) og knapp for å tilbakestille standardreglar.</p>
+            <div class="når"><strong>Bruk når:</strong> Du skal tillate eit vanleg brukarprogram raskt. <em>Pass på:</em> «Tilbakestill» slettar alle lokale spesialreglar!</div>
+        </div>
+        <div class="verktoy-kort">
+            <span class="køyr">wf.msc</span>
+            <h3>Avansert sikkerheit</h3>
+            <p>Hovudverktøyet til IT-drift og brukarstøtte. Viser innkomande og utgåande reglar, portar, IP-omfang (Scope), overvaking og logging.</p>
+            <div class="når"><strong>Bruk når:</strong> Du skal feilsøkje <code>Block</code>-reglar, opne ein bestemt port mot eit bestemt subnett eller slå på <code>pfirewall.log</code>.</div>
+        </div>
+        <div class="verktoy-kort">
+            <span class="køyr">PowerShell (Admin)</span>
+            <h3>NetSecurity-modulen</h3>
+            <p>Cmdletar som <code>Get-NetFirewallRule</code>, <code>New-NetFirewallRule</code> og <code>Set-NetConnectionProfile</code>.</p>
+            <div class="når"><strong>Bruk når:</strong> Du jobbar med fjernsupport, vil sjå effektive GPO/Intune-reglar (<code>ActiveStore</code>) eller dokumentere nøyaktig kva du gjorde.</div>
+        </div>
+    </div>
+
+    <div class="intune-demo">
+        <div class="intune-banner">
+            <span aria-hidden="true">⚠</span>
+            <span>For di eiga sikkerheit blir nokre innstillingar administrerte av systemadministratoren din.</span>
+        </div>
+        <div class="intune-kropp">
+            <p><strong>Kvifor er knappane gråa ut?</strong> På ei bedriftsmaskin er brannmuren nesten alltid styrt sentralt via <strong>Microsoft Intune</strong> (Endpoint Security) eller <strong>Active Directory Group Policy (GPO)</strong>. Då kan du ikkje – og skal du ikkje – overstyre desse reglane lokalt.</p>
+            <p><strong>Slik feilsøkjer ein proff lærling:</strong> Gå til <code>Overvaking → Brannmur</code> i <code>wf.msc</code>, eller køyr <code>Get-NetFirewallRule -PolicyStore ActiveStore</code> i PowerShell. Då ser du <em>alle</em> reglane som faktisk verkar akkurat no (både lokale og sentrale). Finst sperra i Intune/GPO, dokumenterer du port, program og forretningsbehov og eskalerer saka til 2.-linje/drift.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 4. INTERAKTIV WF.MSC-LABB -->
+<section class="kort" id="lab">
+    <span class="seksjon-nr">Del 4 · Interaktiv labb</span>
+    <h2>Øv i Windows-brannmuren (<code>wf.msc</code>)</h2>
+    <p class="ingress">Her kan du slå reglar av og på, leggje til nye reglar og sende testpakkar gjennom Windows 11 sin ekte prioritetmotor. Prøv å løyse dei tre oppdraga under – dei blir automatisk godkjende når du får det til!</p>
+
+    <div class="oppdrag-rad" id="oppdragRad" aria-live="polite">
+        <div class="oppdrag-kort" id="oppdrag-1">
+            <span class="oppdrag-hake" aria-hidden="true">1</span>
+            <div><strong>Oppdrag 1:</strong> Få <code>TCP 8080</code> frå <code>192.168.10.42</code> til å sleppe inn på <em>Privat</em> profil. (Tips: Sjekk kvifor Allow-regelen blir overstyrt!)</div>
+        </div>
+        <div class="oppdrag-kort" id="oppdrag-2">
+            <span class="oppdrag-hake" aria-hidden="true">2</span>
+            <div><strong>Oppdrag 2:</strong> Aktiver regelen slik at kollegaen (<code>192.168.10.42</code>) får svar på <code>Ping (ICMPv4)</code> på <em>Privat</em> profil, og test med pakketestaren.</div>
+        </div>
+        <div class="oppdrag-kort" id="oppdrag-3">
+            <span class="oppdrag-hake" aria-hidden="true">3</span>
+            <div><strong>Oppdrag 3:</strong> Lag ein ny innkomande <em>Tillat</em>-regel for <code>TCP 8443</code> berre på <em>Domene</em>-profil og berre frå lokalt subnett (<code>192.168.10.0/24</code>).</div>
+        </div>
+    </div>
+
+    <div class="lab-bar">
+        <div class="lab-gruppe">
+            <span class="lab-etikett">Aktiv profil på PC-en:</span>
+            <div class="seg" id="labProfilVal" role="group" aria-label="Aktiv nettverksprofil på test-PC">
+                <button type="button" data-lab-profil="Domain">Domene</button>
+                <button type="button" data-lab-profil="Private" class="aktiv">Privat</button>
+                <button type="button" data-lab-profil="Public">Offentleg</button>
+            </div>
+        </div>
+        <div class="lab-gruppe">
+            <span class="lab-etikett">Vis reglar:</span>
+            <div class="seg" id="labFilterVal" role="group" aria-label="Filtrer retning">
+                <button type="button" data-lab-filter="Alle" class="aktiv">Alle</button>
+                <button type="button" data-lab-filter="Inbound">Innkomande</button>
+                <button type="button" data-lab-filter="Outbound">Utgåande</button>
+            </div>
+            <button type="button" class="knapp liten" id="nullstillLab">Nullstill labb</button>
+        </div>
+    </div>
+
+    <div class="tabell-ramme">
+        <table class="wf-tabell" aria-label="Brannmurreglar i wf.msc-labben">
+            <thead>
+                <tr>
+                    <th>På</th>
+                    <th>Regelnamn</th>
+                    <th>Retning</th>
+                    <th>Profil</th>
+                    <th>Handling</th>
+                    <th>Protokoll / Port</th>
+                    <th>Ekstern IP (Omfang)</th>
+                    <th>Kjelde</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="wfTabellKropp"></tbody>
+        </table>
+    </div>
+    <p id="labMelding" class="feil-tekst" aria-live="polite" style="min-height:1.2em; margin-bottom:4px;"></p>
+
+    <!-- Legg til ny regel -->
+    <details class="skjema-boks" id="nyRegelDetalj">
+        <summary style="cursor:pointer; font-weight:700; font-size:15px;">+ Lag ny regel (og sjå PowerShell-kommandoen live)</summary>
+        <div class="skjema-rutenett">
+            <div class="felt" style="grid-column: span 2;">
+                <label for="nyNamn">Regelnamn (DisplayName)</label>
+                <input type="text" id="nyNamn" value="" placeholder="t.d. Intern Webapp">
+            </div>
+            <div class="felt">
+                <label for="nyRetning">Retning</label>
+                <select id="nyRetning">
+                    <option value="Inbound">Innkomande (Inbound)</option>
+                    <option value="Outbound">Utgåande (Outbound)</option>
+                </select>
+            </div>
+            <div class="felt">
+                <label for="nyHandling">Handling</label>
+                <select id="nyHandling">
+                    <option value="Allow">Tillat (Allow)</option>
+                    <option value="Block">Blokker (Block)</option>
+                </select>
+            </div>
+            <div class="felt">
+                <label for="nyProto">Protokoll</label>
+                <select id="nyProto">
+                    <option value="TCP">TCP</option>
+                    <option value="UDP">UDP</option>
+                    <option value="ICMPv4">ICMPv4 (Ping)</option>
+                </select>
+            </div>
+            <div class="felt">
+                <label for="nyPort">Port</label>
+                <input type="text" id="nyPort" value="" placeholder="t.d. 8080 eller Any">
+            </div>
+            <div class="felt">
+                <label for="nyOmfang">Ekstern IP (Omfang)</label>
+                <select id="nyOmfang">
+                    <option value="Any" selected>Alle IP-adresser (Any)</option>
+                    <option value="LocalSubnet">Lokalt subnett (192.168.10.0/24)</option>
+                    <option value="10.20.30.15">Driftsserver (10.20.30.15)</option>
+                </select>
+            </div>
+            <div class="felt" style="grid-column: span 2;">
+                <label>Profilar</label>
+                <div class="profil-val">
+                    <label><input type="checkbox" id="pDomain"> Domene</label>
+                    <label><input type="checkbox" id="pPrivate" checked> Privat</label>
+                    <label><input type="checkbox" id="pPublic"> Offentleg</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="ps-førehandsvising" id="psLive"></div>
+
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="knapp primar" id="leggTilRegel">Legg til regel i brannmuren</button>
+            <button type="button" class="knapp liten" id="kopierLivePs">Kopier PowerShell</button>
+        </div>
+    </details>
+
+    <!-- Pakketestar -->
+    <div class="test-boks">
+        <h3>Send ein testpakke gjennom brannmuren</h3>
+        <p style="font-size:14.5px; color:var(--muted); margin-bottom:10px;">Vel eit ferdig tilfelle frå kvardagen eller still inn pakken sjølv, og sjå kva reglar Windows matchar på den aktive profilen.</p>
+
+        <div class="preset-rad">
+            <button type="button" class="knapp liten" data-preset="node8080">Testserver TCP 8080 (Block vs. Allow)</button>
+            <button type="button" class="knapp liten" data-preset="ping">Ping (ICMPv4) frå kollega</button>
+            <button type="button" class="knapp liten" data-preset="smb">Fildeling SMB 445 (lokalnett)</button>
+            <button type="button" class="knapp liten" data-preset="rdp-ekstern">RDP 3389 frå Internett</button>
+            <button type="button" class="knapp liten" data-preset="https-ut">Utgåande Teams/HTTPS 443</button>
+            <button type="button" class="knapp liten" data-preset="smb-ut">Utgåande SMB 445 mot Internett</button>
+        </div>
+
+        <div class="skjema-rutenett">
+            <div class="felt">
+                <label for="testRetning">Retning</label>
+                <select id="testRetning">
+                    <option value="Inbound">Innkomande (Inbound)</option>
+                    <option value="Outbound">Utgåande (Outbound)</option>
+                </select>
+            </div>
+            <div class="felt">
+                <label for="testProto">Protokoll</label>
+                <select id="testProto">
+                    <option value="TCP">TCP</option>
+                    <option value="UDP">UDP</option>
+                    <option value="ICMPv4">ICMPv4 (Ping)</option>
+                </select>
+            </div>
+            <div class="felt">
+                <label for="testPort">Port</label>
+                <input type="text" id="testPort" value="8080" placeholder="t.d. 8080">
+            </div>
+            <div class="felt">
+                <label for="testIp">Ekstern IP</label>
+                <input type="text" id="testIp" value="192.168.10.42" placeholder="t.d. 192.168.10.42">
+            </div>
+            <div class="felt" style="display:flex; align-items:end;">
+                <button type="button" class="knapp gron" id="køyrTest" style="width:100%;">Send testpakke</button>
+            </div>
+        </div>
+
+        <div id="testResultat" class="test-resultat skjult" aria-live="polite"></div>
+    </div>
+</section>
+
+<!-- 5. POWERSHELL OG LOGGING -->
+<section class="kort" id="powershell">
+    <span class="seksjon-nr">Del 5</span>
+    <h2>PowerShell-verktøykasse og brannmurlogg</h2>
+    <p class="ingress">I brukarstøtte på Microsoft-produkt sparer PowerShell deg for mykje klikking, og gir deg nøyaktige svar du kan lime rett inn i saksloggen. Treng du generell PowerShell-trening først, sjå <a href="powershell101.html">PowerShell 101</a>.</p>
+
+    <div class="faner" id="psFilter" role="group" aria-label="Filtrer PowerShell-kommandoar">
+        <button type="button" class="fane aktiv" data-ps-kat="alle">Alle</button>
+        <button type="button" class="fane" data-ps-kat="status">Status og profil</button>
+        <button type="button" class="fane" data-ps-kat="feilsok">Feilsøking (ActiveStore)</button>
+        <button type="button" class="fane" data-ps-kat="reglar">Lag og endre reglar</button>
+    </div>
+
+    <div class="ps-liste" id="psListe"></div>
+
+    <div class="logg-boks">
+        <h3 style="margin-top:0;">Les ei ekte linje frå <code>pfirewall.log</code></h3>
+        <p style="font-size:14.5px; color:var(--muted); margin-bottom:8px;">Standard plassering er <code>%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log</code>. Logging er <strong>av som standard</strong> – du slår ho på per profil under <em>Eigenskapar → Logging → Loggfør droppa pakkar</em> i <code>wf.msc</code>. Klikk på felta under for å sjå kva dei tyder:</p>
+        <div class="logg-linje" id="loggLinje" role="group" aria-label="Felt i pfirewall.log"></div>
+        <div class="logg-forklaring" id="loggForklaring" aria-live="polite"></div>
+    </div>
+</section>
+
+<!-- 6. BRUKARSTØTTE-SAKER -->
+<section class="kort" id="saker">
+    <span class="seksjon-nr">Del 6 · Praktisk trening</span>
+    <h2>Brukarstøtte-saker: Løys oppgåvene som lærling</h2>
+    <p class="ingress">Åtte realistiske saker frå første- og andrelinje brukarstøtte på Windows 11. Les brukarmeldinga og loggutdraget nøye før du vel rett tiltak.</p>
+
+    <div class="sak-topp">
+        <span id="sakNr">Sak 1 av 8</span>
+        <span id="sakPoeng">Poeng: 0 · Beste resultat: –</span>
+    </div>
+    <div class="framdrift"><i id="sakBar" style="width:0%"></i></div>
+
+    <div id="sakVisning"></div>
+</section>
+
+<!-- 7. SJEKKLISTE -->
+<section class="kort" id="sjekkliste">
+    <span class="seksjon-nr">Del 7 · Hugseliste i kvardagen</span>
+    <h2>Seks steg når brukaren trur «brannmuren blokkerer»</h2>
+    <p class="ingress">Bruk same systematikk som i <a href="feilsoking.html">Feilsøkingsmetodikk</a>. Den dårlegaste løysinga i brukarstøtte er å slå av brannmuren og gløyme han av – gjer det slik i staden:</p>
+
+    <ol class="sjekkliste">
+        <li>
+            <div>
+                <h3>Avklar retning, protokoll og port – og test først</h3>
+                <p>Spør kva program som feilar og kva veg trafikken går. Test tilkoplinga med <code>Test-NetConnection &lt;vert&gt; -Port &lt;port&gt;</code> så du veit om feilen ligg i DNS, nettverk eller sjølve porten.</p>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h3>Sjekk nettverksprofilen</h3>
+                <p>Køyr <code>Get-NetConnectionProfile</code>. Står ei kontormaskin uforvarande på <em>Public</em>, blir fildeling, skrivarar og mange lokale reglar sperra med éin gong.</p>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h3>Sjekk kven som styrer brannmuren</h3>
+                <p>Sjå om Microsoft Intune, GPO eller eit tredjeparts antivirusprogram styrer innstillingane. Bruk alltid <code>-PolicyStore ActiveStore</code> i PowerShell for å sjå sanninga.</p>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h3>Leit etter aktive <code>Block</code>-reglar</h3>
+                <p>Hugs at <strong>Blokker vinn over Tillat</strong>. Ofte har brukaren tidlegare klikka «Avbryt» på brannmurvarselet, eller ein gammal regel blokkerer appen sjølv om du legg til ein ny Tillat-regel.</p>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h3>Bruk <code>pfirewall.log</code> i staden for å slå av brannmuren</h3>
+                <p>Slå på logging av droppa pakkar i <code>wf.msc</code>, gjenskap feilen og sjå etter <code>DROP</code> med rett IP og port. Då får du fasit utan å opne maskina vidopen.</p>
+            </div>
+        </li>
+        <li>
+            <div>
+                <h3>Opne minst mogleg – og dokumenter saka</h3>
+                <p>Avgrens alltid nye reglar til rett <strong>profil</strong>, rett <strong>port/program</strong> og strammast mogleg <strong>eksternt IP-omfang</strong> (<code>RemoteAddress</code>). Noter regelnamn og grunngjeving i saksbehandlingssystemet.</p>
+            </div>
+        </li>
+    </ol>
+</section>
+
+<details class="laerar">
+    <summary>For læraren (kompetansemål og bruk i undervisninga)</summary>
+    <p>Sida er laga for Vg2 Informasjonsteknologi (Brukarstøtte og Driftsstøtte) som førebuing til læretid i IT-driftsfaget med Microsoft-miljø. Ho utfyller <a href="brannmurknappen.html">Brannmur- og portknappen</a> ved å gå i djupna på Windows 11-spesifikk åtferd: nettverksprofilar (NLA), regelprioritet (<code>Block</code> overstyrer <code>Allow</code>), Intune/GPO (<code>ActiveStore</code>), <code>wf.msc</code>, <code>NetSecurity</code>-cmdletar og analyse av <code>pfirewall.log</code>.</p>
+    <p>Alt køyrer lokalt i nettlesaren. Ingen data blir sende til nokon server; berre beste poengsum og temaval blir lagra i <code>localStorage</code> på maskina til eleven.</p>
+</details>
+
+<footer>Frode · IM-Stord · Opplæring i Windows 11-brannmuren for Vg2 IT. Alt skjer lokalt i nettlesaren din.</footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ================= TEMAVAL ================= */
+const temaKnapp = $("temaKnapp");
+function brukTema(t) {
+    if (t === "dark" || t === "light") {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem("windows-brannmur-tema", t);
+    }
+    const erMork = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    temaKnapp.textContent = erMork ? "Lyst tema" : "Mørkt tema";
+}
+const lagraTema = localStorage.getItem("windows-brannmur-tema");
+if (lagraTema) brukTema(lagraTema); else brukTema(null);
+temaKnapp.addEventListener("click", () => {
+    const erMork = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.hasAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    brukTema(erMork ? "light" : "dark");
+});
+
+/* ================= AKTIV MENYLENKJE VED SKROLLING ================= */
+const menyLenkjer = [...document.querySelectorAll("nav.meny a")];
+const seksjonar = menyLenkjer.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            menyLenkjer.forEach(a => a.classList.toggle("aktiv", a.getAttribute("href") === "#" + e.target.id));
+        }
+    });
+}, { rootMargin: "-25% 0px -65% 0px" });
+seksjonar.forEach(s => obs.observe(s));
+
+/* ================= DEL 1: PRIORITETSSTIGE ================= */
+const prioData = [
+    {
+        nr: 1,
+        namn: "Windows Service Hardening",
+        merke: "System",
+        merkeKlasse: "nøytral",
+        tittel: "Låste reglar for Windows-systemtenester",
+        tekst: "Innebygde vernereglar som hindrar at viktige Windows-tenester blir misbrukte til uventa nettverkstrafikk, sjølv om dei skulle bli kompromitterte.",
+        dome: "Ei systemteneste som ikkje skal opne nettverkstilknytingar, kan ikkje brått begynne å sende trafikk ut på ein uventa port."
+    },
+    {
+        nr: 2,
+        namn: "Tilknytingssikkerheit (IPsec)",
+        merke: "IPsec",
+        merkeKlasse: "info",
+        tittel: "Connection Security Rules (kryptering og autentisering)",
+        tekst: "Reglar som krev at to maskiner autentiserer kvarandre (til dømes med Kerberos eller sertifikat) før trafikk slepp fram. Vanleg i strengt sikra bedriftsnett.",
+        dome: "Ein økonomiserver krev IPsec-autentisering frå godkjende bedrifts-PC-ar før tilkopling blir tillaten."
+    },
+    {
+        nr: 3,
+        namn: "Autentisert forbikøyring",
+        merke: "Unntak",
+        merkeKlasse: "info",
+        tittel: "Authenticated Bypass",
+        tekst: "Ein spesiell tillatelsesregel kombinert med IPsec som kan sleppe forbi ein Blokker-regel for godkjende brukarar eller datamaskiner.",
+        dome: "Sjølv om port 3389 er blokkert generelt, kan IT-driftsmaskiner som autentiserer seg via IPsec få lov til å kople til."
+    },
+    {
+        nr: 4,
+        namn: "Eksplisitt BLOKKER (Block)",
+        merke: "Vinn over Allow!",
+        merkeKlasse: "block",
+        tittel: "Blokker-reglar overstyrer alltid Tillat-reglar",
+        tekst: "Viss ein pakke matchar både ein aktiv Tillat-regel og ein aktiv Blokker-regel på gjeldande profil, blir pakken ALLTID blokkert – uansett kvar i lista reglane står.",
+        dome: "Klassisk brukarstøtte-felle: Du opnar port 8080 med ein ny Tillat-regel, men brukaren kjem framleis ikkje gjennom fordi det ligg ein gamal Blokker-regel for same program eller port."
+    },
+    {
+        nr: 5,
+        namn: "Eksplisitt TILLAT (Allow)",
+        merke: "Opnar port/app",
+        merkeKlasse: "allow",
+        tittel: "Vanlege tillatelsesreglar",
+        tekst: "Slepp gjennom trafikk som passar med retning, aktiv profil, program/port og eksternt IP-omfang – så lenge ingen Blokker-regel stoppar han først.",
+        dome: "Regelen «Remote Desktop - User Mode (TCP-In)» tillèt innkomande TCP 3389 på Domene- og Privat-profilen."
+    },
+    {
+        nr: 6,
+        namn: "Standardhandling for profilen",
+        merke: "Siste utveg",
+        merkeKlasse: "warn",
+        tittel: "Når ingen regel passar",
+        tekst: "Treffer pakken ingen reglar på nivå 1–5, avgjer standardinnstillinga for den aktive profilen: Innkomande blir blokkert, utgåande blir tillate.",
+        dome: "Ein framand PC prøver å kople til port 22 eller 445 på PC-en din på kafé-Wi-Fi. Ingen regel passar, så standardhandlinga blokkerer pakken stille."
+    }
+];
+
+let aktivPrio = 3; // Start på Blokker-regelen – den viktigaste å hugse!
+function teiknPrio() {
+    $("prioListe").innerHTML = prioData.map((p, i) => `
+        <button type="button" class="prio-steg" data-prio="${i}" aria-pressed="${i === aktivPrio}">
+            <span class="nr">${p.nr}</span>
+            <span class="namn">${esc(p.namn)}</span>
+            <span class="merke ${p.merkeKlasse}">${esc(p.merke)}</span>
+        </button>
+    `).join("");
+    const p = prioData[aktivPrio];
+    $("prioDetalj").innerHTML = `
+        <div class="tag">Prioritetsnivå ${p.nr} av 6</div>
+        <h3>${esc(p.tittel)}</h3>
+        <p>${esc(p.tekst)}</p>
+        <div class="døme"><strong>Frå brukarstøtte-kvardagen:</strong> ${esc(p.dome)}</div>
+    `;
+    $("prioListe").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            aktivPrio = Number(btn.dataset.prio);
+            teiknPrio();
+        });
+    });
+}
+teiknPrio();
+
+/* ================= DEL 2: PROFIL-UTFORSKAR ================= */
+const profilData = {
+    domain: {
+        tittel: "Domene-profilen (Domain)",
+        merke: "Automatisk via AD",
+        merkeKlasse: "info",
+        kort: "Blir vald automatisk når Windows-maskina er meldt inn i eit Active Directory-domene og får kontakt med domenekontrollaren (via NLA). Brukaren kan ikkje velje denne profilen manuelt.",
+        kvardag: "På kontoret eller over bedrifts-VPN som når domenekontrollaren. Her gjeld bedrifta sine eigne GPO-/Intune-reglar.",
+        tenester: [
+            ["Nettverksoppdaging (Network Discovery)", "Avhengig av GPO", "warn", "Ofte tillate internt på bedriftsnettet, eller avgrensa av IT-drift"],
+            ["Fil- og skrivardeling (SMB, TCP 445)", "Tillate (lokalnett)", "allow", "Brukarar når fellesområde og delte skrivarar på bedriftsnettet"],
+            ["Eksternt skrivebord (RDP, TCP 3389)", "Ofte avgrensa", "info", "Typisk tillate berre frå IT-driftsnett / administrasjons-IP"],
+            ["Ping (ICMPv4 Echo Request)", "Blokkert som standard", "block", "Kan vere opna av GPO for overvaking og feilsøking"],
+            ["Utgåande Microsoft 365 / Teams (HTTPS 443)", "Tillate", "allow", "Utgåande trafikk er tillaten som standard"]
+        ],
+        gui: "Kan ikkje bytast manuelt – styrast av om maskina når Active Directory-domenekontrollaren. Viss ei domene-PC hamnar på Privat/Offentleg på kontoret, sjekk DNS og kontakt med domenekontrollaren (prøv omstart av tenesta NlaSvc).",
+        ps: 'Get-NetConnectionProfile | Select-Object Name, InterfaceAlias, NetworkCategory'
+    },
+    private: {
+        tittel: "Privat-profilen (Private)",
+        merke: "Trygt lokalnett",
+        merkeKlasse: "allow",
+        kort: "For heimenett og mindre kontornett utan Active Directory der du stolar på dei andre einingane på nettverket. Gjer PC-en synleg for lokale einingar som skrivarar og delte mapper.",
+        kvardag: "Heimekontor eller lite kontornett utan lokalt AD. Ofte det du må byte til når ein brukar ikkje finn nettverksskrivaren eller ei lokal teneste.",
+        tenester: [
+            ["Nettverksoppdaging (Network Discovery)", "Tillate (valfritt)", "allow", "PC-en kan finne lokale skrivarar, skannarar og delte maskiner"],
+            ["Fil- og skrivardeling (SMB, TCP 445)", "Tillate ved aktivering", "allow", "Fungerer på lokalt subnett når deling er slått på"],
+            ["Eksternt skrivebord (RDP, TCP 3389)", "Tillate om RDP er på", "info", "Opnast når brukaren/admin slår på Eksternt skrivebord"],
+            ["Ping (ICMPv4 Echo Request)", "Blokkert som standard", "block", "Må aktiverast eksplisitt i wf.msc om maskina skal svare på ping"],
+            ["Utgåande Microsoft 365 / Teams (HTTPS 443)", "Tillate", "allow", "Utgåande trafikk er tillaten som standard"]
+        ],
+        gui: "Windows 11: Innstillingar → Nettverk og Internett → Wi-Fi (eller Ethernet) → klikk på nettverket → vel «Privat nettverk».",
+        ps: 'Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private'
+    },
+    public: {
+        tittel: "Offentleg-profilen (Public)",
+        merke: "Strengast · Standard på nytt nett!",
+        merkeKlasse: "warn",
+        kort: "Laga for usikre nettverk som kaféar, hotell og flyplassar – men er òg standardvalet kvar gong Windows 11 koplar til eit ukjent nettverk. Skjuler PC-en og blokkerer lokale delingstenester.",
+        kvardag: "Svært vanleg feilkjelde! Når eit nytt Wi-Fi eller ein ny ruter blir teken i bruk, legg Windows maskina i Offentleg. Då sluttar plutseleg lokal skrivar, delt mappe og lokale program å verke.",
+        tenester: [
+            ["Nettverksoppdaging (Network Discovery)", "Blokkert", "block", "PC-en er skjult så framande på same Wi-Fi ikkje ser han"],
+            ["Fil- og skrivardeling (SMB, TCP 445)", "Blokkert", "block", "Hindrar at ukjende på kafénettet når delte mapper"],
+            ["Eksternt skrivebord (RDP, TCP 3389)", "Blokkert (bør aldri opnast!)", "block", "Innkomande RDP på offentleg nett er ei stor sikkerheitsrisiko"],
+            ["Ping (ICMPv4 Echo Request)", "Blokkert", "block", "Maskina svarar ikkje på ping-skanning frå andre på nettet"],
+            ["Utgåande Microsoft 365 / Teams (HTTPS 443)", "Tillate", "allow", "Brukaren kan framleis surfe, lese e-post og vere i Teams-møte"]
+        ],
+        gui: "Behald alltid «Offentleg nettverk» på opne og framande nett. Bruk VPN for tilgang til interne bedriftstenester.",
+        ps: 'Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Public'
+    }
+};
+
+const profilScenario = {
+    ad: { profil: "domain", tekst: "Scenario: Kontor-PC kopla til bedriftsnettet. NLA kontaktar domenekontrollaren og vel automatisk Domene-profilen med bedrifta sine GPO-/Intune-reglar." },
+    nyttwifi: { profil: "public", tekst: "Scenario: Brukaren kopla til eit nytt Wi-Fi på kontoret og klagar over at nettverksskrivaren er borte. Windows sette nettverket til Offentleg som standard – og blokkerte lokal deling!" },
+    heime: { profil: "private", tekst: "Scenario: Brukaren sit på heimekontor og treng kontakt med lokal skrivar. Privat-profilen er rett val på eit trygt heimenett." },
+    kafe: { profil: "public", tekst: "Scenario: Brukaren sit på kafé-Wi-Fi. Her MÅ maskina stå i Offentleg-profilen, og eventuelt tilgang til kontoret skal gå gjennom kryptert VPN." }
+};
+
+let aktivProfil = "public";
+let scenarioNotat = "";
+
+function teiknProfil() {
+    document.querySelectorAll("[data-profil]").forEach(b => {
+        b.setAttribute("aria-pressed", b.dataset.profil === aktivProfil);
+    });
+    const p = profilData[aktivProfil];
+    const rader = p.tenester.map(([namn, status, kl, forkl]) => `
+        <tr>
+            <td><strong>${esc(namn)}</strong></td>
+            <td><span class="merke ${kl}">${esc(status)}</span></td>
+            <td style="color:var(--muted)">${esc(forkl)}</td>
+        </tr>
+    `).join("");
+
+    $("profilInnhald").innerHTML = `
+        ${scenarioNotat ? `<div class="merknad info" style="margin-top:0; margin-bottom:14px;"><strong>${esc(scenarioNotat)}</strong></div>` : ""}
+        <div class="profil-topp">
+            <h3>${esc(p.tittel)}</h3>
+            <span class="merke ${p.merkeKlasse}">${esc(p.merke)}</span>
+        </div>
+        <p class="full-bredde">${esc(p.kort)}</p>
+        <p class="full-bredde" style="font-size:14.5px; color:var(--muted);"><strong>I brukarstøtte:</strong> ${esc(p.kvardag)}</p>
+        <div class="tabell-ramme" style="margin:12px 0;">
+            <table class="teneste-tabell" style="margin:0; border:0;">
+                <thead><tr><th>Teneste / trafikk</th><th>Typisk status</th><th>Kva det tyder for brukaren</th></tr></thead>
+                <tbody>${rader}</tbody>
+            </table>
+        </div>
+        <p class="full-bredde" style="font-size:14.5px; margin-bottom:6px;"><strong>Slik gjer du i Windows 11:</strong> ${esc(p.gui)}</p>
+        <div class="kommando-stripe">
+            <code>${esc(p.ps)}</code>
+            <button type="button" class="knapp liten" id="kopierProfilPs">Kopier</button>
+        </div>
+    `;
+    $("kopierProfilPs").addEventListener("click", e => kopierTekst(p.ps, e.currentTarget));
+}
+
+document.querySelectorAll("[data-profil]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        aktivProfil = btn.dataset.profil;
+        scenarioNotat = "";
+        teiknProfil();
+    });
+});
+document.querySelectorAll("[data-profil-scenario]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const s = profilScenario[btn.dataset.profilScenario];
+        aktivProfil = s.profil;
+        scenarioNotat = s.tekst;
+        teiknProfil();
+    });
+});
+teiknProfil();
+
+/* ================= DEL 4: INTERAKTIV WF.MSC-LABB ================= */
+const startReglar = () => [
+    {
+        id: 1, enabled: true, name: "File and Printer Sharing (SMB-In)", direction: "Inbound",
+        profiles: ["Domain", "Private"], action: "Allow", proto: "TCP", port: "445",
+        scope: "LocalSubnet", source: "Lokal"
+    },
+    {
+        id: 2, enabled: true, name: "Remote Desktop - User Mode (TCP-In)", direction: "Inbound",
+        profiles: ["Domain", "Private"], action: "Allow", proto: "TCP", port: "3389",
+        scope: "LocalSubnet", source: "Lokal"
+    },
+    {
+        id: 3, enabled: false, name: "File and Printer Sharing (Echo Request - ICMPv4-In)", direction: "Inbound",
+        profiles: ["Domain", "Private"], action: "Allow", proto: "ICMPv4", port: "Any",
+        scope: "Any", source: "Lokal"
+    },
+    {
+        id: 4, enabled: true, name: "Lokal testserver (Node/IIS port 8080)", direction: "Inbound",
+        profiles: ["Private"], action: "Allow", proto: "TCP", port: "8080",
+        scope: "LocalSubnet", source: "Lokal"
+    },
+    {
+        id: 5, enabled: true, name: "Blokker uautorisert testserver (gammal regel)", direction: "Inbound",
+        profiles: ["Domain", "Private", "Public"], action: "Block", proto: "TCP", port: "8080",
+        scope: "Any", source: "Lokal"
+    },
+    {
+        id: 6, enabled: true, name: "Intune: Blokker utgåande SMB mot Internett", direction: "Outbound",
+        profiles: ["Domain", "Private", "Public"], action: "Block", proto: "TCP", port: "445",
+        scope: "Internet", source: "Intune"
+    },
+    {
+        id: 7, enabled: true, name: "Fakturaklient – lokal synkronisering", direction: "Inbound",
+        profiles: ["Domain"], action: "Allow", proto: "TCP", port: "5000",
+        scope: "10.20.30.15", source: "GPO"
+    }
+];
+
+let labReglar = startReglar();
+let nesteRegelId = 8;
+let labAktivProfil = "Private";
+let labFilter = "Alle";
+let sistTreff = {}; // id -> "allow" | "block" | "overstyrt"
+const oppdragStatus = { 1: false, 2: false, 3: false };
+
+function erLokalSubnett(ip) {
+    return /^192\.168\.10\.(\d{1,3})$/.test(ip.trim());
+}
+
+function ipMatcharOmfang(ip, scope) {
+    const rein = ip.trim();
+    if (scope === "Any") return true;
+    if (scope === "LocalSubnet") return erLokalSubnett(rein);
+    if (scope === "Internet") return !erLokalSubnett(rein) && !rein.startsWith("10.") && !rein.startsWith("127.");
+    return rein === scope;
+}
+
+function omfangTekst(scope) {
+    if (scope === "Any") return "Alle (Any)";
+    if (scope === "LocalSubnet") return "192.168.10.0/24";
+    if (scope === "Internet") return "Ekstern (ikkje LAN)";
+    return scope;
+}
+
+function profilTekst(arr) {
+    if (arr.length === 3) return "Alle";
+    const kart = { Domain: "Domene", Private: "Privat", Public: "Offentleg" };
+    return arr.map(p => kart[p] || p).join(", ");
+}
+
+function oppdaterOppdragUI() {
+    [1, 2, 3].forEach(n => {
+        const el = $("oppdrag-" + n);
+        el.classList.toggle("løyst", oppdragStatus[n]);
+        el.querySelector(".oppdrag-hake").textContent = oppdragStatus[n] ? "✓" : String(n);
+    });
+}
+
+function sjekkOppdrag3() {
+    const funne = labReglar.some(r =>
+        r.enabled &&
+        r.direction === "Inbound" &&
+        r.action === "Allow" &&
+        r.proto === "TCP" &&
+        String(r.port).trim() === "8443" &&
+        r.profiles.length === 1 && r.profiles[0] === "Domain" &&
+        r.scope === "LocalSubnet"
+    );
+    if (funne) {
+        oppdragStatus[3] = true;
+        oppdaterOppdragUI();
+    }
+}
+
+function teiknWfTabell() {
+    const synlege = labReglar.filter(r => labFilter === "Alle" || r.direction === labFilter);
+    $("wfTabellKropp").innerHTML = synlege.map(r => {
+        const låst = r.source === "Intune" || r.source === "GPO";
+        const kl = [];
+        if (!r.enabled) kl.push("deaktivert");
+        if (sistTreff[r.id]) kl.push("treff-" + sistTreff[r.id]);
+        const portVis = r.proto === "ICMPv4" ? "ICMPv4" : `${r.proto} ${r.port}`;
+        return `
+            <tr class="${kl.join(" ")}">
+                <td>
+                    <input type="checkbox" class="brytar" data-toggle="${r.id}" ${r.enabled ? "checked" : ""} ${låst ? "disabled title='Styrt av " + r.source + " – kan ikkje endrast lokalt'" : ""} aria-label="Aktiver eller deaktiver ${esc(r.name)}">
+                </td>
+                <td><strong>${esc(r.name)}</strong></td>
+                <td>${r.direction === "Inbound" ? "Innkomande" : "Utgåande"}</td>
+                <td>${esc(profilTekst(r.profiles))}</td>
+                <td><span class="merke ${r.action === "Allow" ? "allow" : "block"}">${r.action === "Allow" ? "Tillat" : "Blokker"}</span></td>
+                <td class="mono">${esc(portVis)}</td>
+                <td class="mono">${esc(omfangTekst(r.scope))}</td>
+                <td><span class="merke ${låst ? "warn" : "nøytral"}">${låst ? "🔒 " : ""}${esc(r.source)}</span></td>
+                <td>
+                    ${låst
+                        ? `<button type="button" class="knapp liten" data-laast="${esc(r.source)}" title="Styrt sentralt">Info</button>`
+                        : `<button type="button" class="knapp liten" data-slett="${r.id}" aria-label="Slett ${esc(r.name)}">Slett</button>`}
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    $("wfTabellKropp").querySelectorAll("[data-toggle]").forEach(cb => {
+        cb.addEventListener("change", () => {
+            const regel = labReglar.find(x => x.id === Number(cb.dataset.toggle));
+            if (regel) {
+                regel.enabled = cb.checked;
+                sistTreff = {};
+                $("labMelding").textContent = "";
+                teiknWfTabell();
+                sjekkOppdrag3();
+            }
+        });
+    });
+    $("wfTabellKropp").querySelectorAll("[data-slett]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            labReglar = labReglar.filter(x => x.id !== Number(btn.dataset.slett));
+            sistTreff = {};
+            $("labMelding").textContent = "";
+            teiknWfTabell();
+        });
+    });
+    $("wfTabellKropp").querySelectorAll("[data-laast]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            $("labMelding").textContent = `Denne regelen kjem frå ${btn.dataset.laast} (sentral policy) og kan ikkje slettast eller endrast lokalt på klienten.`;
+        });
+    });
+}
+
+/* Live PowerShell-generering i Ny regel-skjemaet */
+function lagLivePs() {
+    const namn = ($("nyNamn").value.trim() || "Ny regel").replace(/"/g, "'");
+    const retning = $("nyRetning").value;
+    const handling = $("nyHandling").value;
+    const proto = $("nyProto").value;
+    const port = $("nyPort").value.trim() || "Any";
+    const omfang = $("nyOmfang").value;
+    const prof = [];
+    if ($("pDomain").checked) prof.push("Domain");
+    if ($("pPrivate").checked) prof.push("Private");
+    if ($("pPublic").checked) prof.push("Public");
+    const profStr = prof.length ? prof.join(",") : "Domain";
+
+    const portDel = proto === "ICMPv4" ? "" : (port.toLowerCase() === "any" ? "" : ` -LocalPort ${port}`);
+    const scopeDel = omfang === "Any" ? "" : (omfang === "LocalSubnet" ? " -RemoteAddress LocalSubnet" : ` -RemoteAddress ${omfang}`);
+    const cmd = `New-NetFirewallRule -DisplayName "${namn}" -Direction ${retning} -Protocol ${proto}${portDel}${scopeDel} -Profile ${profStr} -Action ${handling}`;
+    $("psLive").innerHTML = `<span class="ps-label">Tilsvarande PowerShell-kommando:</span>${esc(cmd)}`;
+    return cmd;
+}
+
+["nyNamn", "nyRetning", "nyHandling", "nyProto", "nyPort", "nyOmfang", "pDomain", "pPrivate", "pPublic"].forEach(id => {
+    $(id).addEventListener("input", () => {
+        $("nyPort").disabled = $("nyProto").value === "ICMPv4";
+        if ($("nyProto").value === "ICMPv4") $("nyPort").value = "Any";
+        lagLivePs();
+    });
+    $(id).addEventListener("change", () => {
+        $("nyPort").disabled = $("nyProto").value === "ICMPv4";
+        if ($("nyProto").value === "ICMPv4") $("nyPort").value = "Any";
+        lagLivePs();
+    });
+});
+
+$("kopierLivePs").addEventListener("click", e => kopierTekst(lagLivePs(), e.currentTarget));
+
+$("leggTilRegel").addEventListener("click", () => {
+    const namn = $("nyNamn").value.trim();
+    const proto = $("nyProto").value;
+    const port = proto === "ICMPv4" ? "Any" : $("nyPort").value.trim();
+    const prof = [];
+    if ($("pDomain").checked) prof.push("Domain");
+    if ($("pPrivate").checked) prof.push("Private");
+    if ($("pPublic").checked) prof.push("Public");
+
+    if (!namn) { $("labMelding").textContent = "Skriv inn eit tydeleg regelnamn først."; return; }
+    if (!prof.length) { $("labMelding").textContent = "Vel minst éin nettverksprofil (Domene, Privat eller Offentleg)."; return; }
+    if (proto !== "ICMPv4" && port.toLowerCase() !== "any" && (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) {
+        $("labMelding").textContent = "Port må vere eit tal mellom 1 og 65535, eller Any.";
+        return;
+    }
+
+    labReglar.push({
+        id: nesteRegelId++,
+        enabled: true,
+        name: namn,
+        direction: $("nyRetning").value,
+        profiles: prof,
+        action: $("nyHandling").value,
+        proto,
+        port: port.toLowerCase() === "any" ? "Any" : String(Number(port)),
+        scope: $("nyOmfang").value,
+        source: "Lokal"
+    });
+    $("labMelding").textContent = "";
+    sistTreff = {};
+    teiknWfTabell();
+    sjekkOppdrag3();
+});
+
+$("labProfilVal").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+        labAktivProfil = btn.dataset.labProfil;
+        $("labProfilVal").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b === btn));
+        sistTreff = {};
+        teiknWfTabell();
+        if (!$("testResultat").classList.contains("skjult")) køyrPakkeTest();
+    });
+});
+
+$("labFilterVal").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+        labFilter = btn.dataset.labFilter;
+        $("labFilterVal").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b === btn));
+        teiknWfTabell();
+    });
+});
+
+$("nullstillLab").addEventListener("click", () => {
+    labReglar = startReglar();
+    nesteRegelId = 8;
+    labAktivProfil = "Private";
+    labFilter = "Alle";
+    sistTreff = {};
+    $("labProfilVal").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b.dataset.labProfil === "Private"));
+    $("labFilterVal").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b.dataset.labFilter === "Alle"));
+    $("labMelding").textContent = "";
+    $("testResultat").classList.add("skjult");
+    teiknWfTabell();
+});
+
+/* Pakketestar-motor (ekte Windows-prioritet: Block > Allow > Default) */
+const pakkePresets = {
+    node8080: { dir: "Inbound", proto: "TCP", port: "8080", ip: "192.168.10.42" },
+    ping: { dir: "Inbound", proto: "ICMPv4", port: "Any", ip: "192.168.10.42" },
+    smb: { dir: "Inbound", proto: "TCP", port: "445", ip: "192.168.10.42" },
+    "rdp-ekstern": { dir: "Inbound", proto: "TCP", port: "3389", ip: "198.51.100.77" },
+    "https-ut": { dir: "Outbound", proto: "TCP", port: "443", ip: "52.114.128.10" },
+    "smb-ut": { dir: "Outbound", proto: "TCP", port: "445", ip: "203.0.113.50" }
+};
+
+document.querySelectorAll("[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const pr = pakkePresets[btn.dataset.preset];
+        $("testRetning").value = pr.dir;
+        $("testProto").value = pr.proto;
+        $("testPort").value = pr.port;
+        $("testPort").disabled = pr.proto === "ICMPv4";
+        $("testIp").value = pr.ip;
+        køyrPakkeTest();
+    });
+});
+
+$("testProto").addEventListener("change", () => {
+    $("testPort").disabled = $("testProto").value === "ICMPv4";
+    if ($("testProto").value === "ICMPv4") $("testPort").value = "Any";
+});
+
+function køyrPakkeTest() {
+    const dir = $("testRetning").value;
+    const proto = $("testProto").value;
+    const port = proto === "ICMPv4" ? "Any" : ($("testPort").value.trim() || "Any");
+    const ip = $("testIp").value.trim() || "192.168.10.42";
+
+    const treffBlock = [];
+    const treffAllow = [];
+    const nesten = [];
+
+    labReglar.forEach(r => {
+        if (r.direction !== dir) return;
+        const protoOk = r.proto === proto;
+        const portOk = proto === "ICMPv4" || r.port === "Any" || String(r.port) === String(port);
+        if (!protoOk || !portOk) return;
+
+        // Regelen gjeld same teneste/port – sjekk kvifor han treffer eller ikkje
+        const grunnar = [];
+        if (!r.enabled) grunnar.push("deaktivert");
+        if (!r.profiles.includes(labAktivProfil)) grunnar.push(`gjeld ikkje på ${profilTekst([labAktivProfil])}-profilen`);
+        if (!ipMatcharOmfang(ip, r.scope)) grunnar.push(`ekstern IP ${ip} ligg utanfor omfanget (${omfangTekst(r.scope)})`);
+
+        if (grunnar.length > 0) {
+            nesten.push({ regel: r, grunnar });
+            return;
+        }
+        if (r.action === "Block") treffBlock.push(r);
+        else treffAllow.push(r);
+    });
+
+    sistTreff = {};
+    let dom = "";
+    let forklaring = "";
+
+    if (treffBlock.length > 0) {
+        dom = "Block";
+        treffBlock.forEach(r => sistTreff[r.id] = "block");
+        treffAllow.forEach(r => sistTreff[r.id] = "overstyrt");
+        forklaring = treffAllow.length > 0
+            ? `Sjølv om ${treffAllow.length} Tillat-regel passa, blei pakken stoppa fordi <strong>Blokker alltid vinn over Tillat i Windows</strong> (${esc(treffBlock[0].name)}).`
+            : `Pakken blei stoppa av ein aktiv Blokker-regel: <strong>${esc(treffBlock[0].name)}</strong> (${esc(treffBlock[0].source)}).`;
+    } else if (treffAllow.length > 0) {
+        dom = "Allow";
+        treffAllow.forEach(r => sistTreff[r.id] = "allow");
+        forklaring = `Pakken slapp gjennom fordi han passa med aktiv Tillat-regel <strong>${esc(treffAllow[0].name)}</strong>, og ingen Blokker-regel stoppa han.`;
+    } else {
+        if (dir === "Inbound") {
+            dom = "Block";
+            forklaring = `Ingen aktive reglar passa på <strong>${profilTekst([labAktivProfil])}</strong>-profilen. Standardhandlinga i Windows 11 er å <strong>blokkere all innkomande trafikk</strong>.`;
+        } else {
+            dom = "Allow";
+            forklaring = `Ingen Blokker-reglar passa på <strong>${profilTekst([labAktivProfil])}</strong>-profilen. Standardhandlinga i Windows 11 er å <strong>tillate utgåande trafikk</strong>.`;
+        }
+    }
+
+    // Sjekk oppdrag 1 og 2
+    if (dom === "Allow" && dir === "Inbound" && proto === "TCP" && String(port) === "8080" && labAktivProfil === "Private" && erLokalSubnett(ip)) {
+        oppdragStatus[1] = true;
+        oppdaterOppdragUI();
+    }
+    if (dom === "Allow" && dir === "Inbound" && proto === "ICMPv4" && labAktivProfil === "Private" && erLokalSubnett(ip)) {
+        oppdragStatus[2] = true;
+        oppdaterOppdragUI();
+    }
+
+    teiknWfTabell();
+
+    const detaljPunkt = [];
+    treffBlock.forEach(r => detaljPunkt.push(`<li><span class="merke block">BLOKKER</span> <strong>${esc(r.name)}</strong> matcha – avgjerande treff!</li>`));
+    treffAllow.forEach(r => detaljPunkt.push(`<li><span class="merke ${treffBlock.length ? "warn" : "allow"}">${treffBlock.length ? "OVERSTYRT" : "TILLAT"}</span> <strong>${esc(r.name)}</strong> matcha${treffBlock.length ? ", men tapte mot Blokker-regelen" : ""}.</li>`));
+    nesten.forEach(({ regel, grunnar }) => detaljPunkt.push(`<li><span class="merke nøytral">HOPPA OVER</span> <strong>${esc(regel.name)}</strong> (${grunnar.join(", ")}).</li>`));
+
+    const boks = $("testResultat");
+    boks.classList.remove("skjult", "allow", "block");
+    boks.classList.add(dom === "Allow" ? "allow" : "block");
+    boks.innerHTML = `
+        <div class="dom-overskrift">${dom === "Allow" ? "✓ TILLATE (ALLOW)" : "✕ BLOKKERT (BLOCK)"} – ${dir === "Inbound" ? "Innkomande" : "Utgåande"} ${esc(proto)}${proto === "ICMPv4" ? "" : " " + esc(port)} (${esc(ip)}) på ${profilTekst([labAktivProfil])}-profil</div>
+        <p style="margin-bottom:0;">${forklaring}</p>
+        ${detaljPunkt.length ? `<ul class="eval-liste">${detaljPunkt.join("")}</ul>` : ""}
+    `;
+}
+
+$("køyrTest").addEventListener("click", køyrPakkeTest);
+teiknWfTabell();
+lagLivePs();
+
+/* ================= DEL 5: POWERSHELL OG PFIREWALL.LOG ================= */
+const psKommandoar = [
+    {
+        kat: "status",
+        tittel: "Sjå status på alle tre brannmurprofilane",
+        cmd: "Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, DefaultOutboundAction",
+        forkl: "Første kommando du køyrer for å sjå om brannmuren faktisk er på, og kva standardhandling som gjeld for Domene, Privat og Offentleg."
+    },
+    {
+        kat: "status",
+        tittel: "Sjekk kva nettverksprofil Windows bruker akkurat no",
+        cmd: "Get-NetConnectionProfile",
+        forkl: "Viser NetworkCategory (DomainAuthenticated, Private eller Public) for kvart aktivt nettverkskort."
+    },
+    {
+        kat: "status",
+        tittel: "Byt nettverksprofil frå Offentleg til Privat",
+        cmd: 'Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private',
+        forkl: "Krev administrator-PowerShell. Løyser klassiske saker der skrivar eller delt mappe forsvann på nytt Wi-Fi."
+    },
+    {
+        kat: "feilsok",
+        tittel: "Finn ALLE aktive Blokker-reglar (inkludert GPO og Intune!)",
+        cmd: "Get-NetFirewallRule -PolicyStore ActiveStore -Enabled True -Action Block | Select-Object DisplayName, Direction, Profile",
+        forkl: "Parameteren -PolicyStore ActiveStore er gull verdt: utan denne ser du berre lokale reglar og går glipp av reglar frå Intune og Group Policy."
+    },
+    {
+        kat: "feilsok",
+        tittel: "Test om ein TCP-port svarar på ein tenar",
+        cmd: "Test-NetConnection -ComputerName 192.168.10.20 -Port 3389",
+        forkl: "Gir TcpTestSucceeded : True eller False. Beviser raskt om ein port er open frå brukaren si maskin."
+    },
+    {
+        kat: "feilsok",
+        tittel: "Finn reglar som gjeld ein bestemt port (t.d. 3389)",
+        cmd: "Get-NetFirewallPortFilter | Where-Object {$_.LocalPort -eq 3389} | Get-NetFirewallRule | Select-Object DisplayName, Enabled, Action, Profile",
+        forkl: "Sporar opp både Tillat- og Blokker-reglar for ein spesifikk port i staden for å leite manuelt blant hundrevis av reglar i wf.msc."
+    },
+    {
+        kat: "reglar",
+        tittel: "Lag ein trygg innkomande regel med avgrensa IP-omfang",
+        cmd: 'New-NetFirewallRule -DisplayName "Tillat RDP frå IT-drift" -Direction Inbound -Protocol TCP -LocalPort 3389 -RemoteAddress 10.20.30.0/24 -Profile Domain,Private -Action Allow',
+        forkl: "Best practice: tydeleg namn, rett protokoll/port, avgrensa RemoteAddress og aldri Public-profil for administrative portar."
+    },
+    {
+        kat: "reglar",
+        tittel: "Slå på logging av droppa pakkar på alle profilar",
+        cmd: "Set-NetFirewallProfile -Profile Domain,Private,Public -LogBlocked True -LogFileName %SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log",
+        forkl: "Aktiverer pfirewall.log raskt for feilsøking, slik at du kan sjå nøyaktig kva brannmuren stoppar utan å slå han av."
+    }
+];
+
+function teiknPs(kat) {
+    const utval = kat === "alle" ? psKommandoar : psKommandoar.filter(k => k.kat === kat);
+    $("psListe").innerHTML = utval.map((k, idx) => `
+        <div class="ps-kort">
+            <div class="ps-kort-topp">
+                <h4>${esc(k.tittel)}</h4>
+                <button type="button" class="knapp liten" data-kopier-ps="${idx}">Kopier</button>
+            </div>
+            <pre class="ps-kode">${esc(k.cmd)}</pre>
+            <p class="ps-forklaring">${esc(k.forkl)}</p>
+        </div>
+    `).join("");
+    $("psListe").querySelectorAll("[data-kopier-ps]").forEach(btn => {
+        btn.addEventListener("click", () => kopierTekst(utval[Number(btn.dataset.kopierPs)].cmd, btn));
+    });
+}
+$("psFilter").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+        $("psFilter").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b === btn));
+        teiknPs(btn.dataset.psKat);
+    });
+});
+teiknPs("alle");
+
+/* Interaktiv pfirewall.log-anatomi */
+const loggFelt = [
+    { tok: "2026-11-27", namn: "Dato (date)", tekst: "Datoen pakken trefte brannmuren. Nyttig for å sjå om problemet starta etter ei oppdatering eller regelendring." },
+    { tok: "09:14:22", namn: "Klokkeslett (time)", tekst: "Eksakt tidspunkt. Be brukaren gjenskape feilen «akkurat no» og sjå på tidspunktet i loggen." },
+    { tok: "DROP", namn: "Handling (action)", tekst: "DROP tyder at Windows-brannmuren blokkerte pakken! (ALLOW tyder sleppt gjennom, om logging av tillatne pakkar òg er på).", ekstra: "drop-tok" },
+    { tok: "TCP", namn: "Protokoll (protocol)", tekst: "Transportprotokollen – vanlegvis TCP, UDP eller ICMP. Hugs å opne rett protokoll viss du lagar ein regel." },
+    { tok: "192.168.10.55", namn: "Kjelde-IP (src-ip)", tekst: "IP-adressa til maskina som sende pakken. Ved innkomande trafikk (RECEIVE) er dette den eksterne maskina – kjekt å vite for RemoteAddress (Scope)!" },
+    { tok: "192.168.10.12", namn: "Mål-IP (dst-ip)", tekst: "IP-adressa som skulle ta imot pakken – i dette dømet PC-en du feilsøkjer på." },
+    { tok: "54321", namn: "Kjeldeport (src-port)", tekst: "Tilfeldig høg port på klienten som sende førespurnaden. Du skal nesten aldri filtrere på kjeldeport." },
+    { tok: "445", namn: "Målport (dst-port)", tekst: "Tenesteporten! Port 445 er SMB (Windows fil- og skrivardeling). Her ser du med éin gong at det er SMB som blir blokkert." },
+    { tok: "RECEIVE", namn: "Retning (path)", tekst: "RECEIVE tyder innkomande trafikk mot denne PC-en. SEND tyder utgåande trafikk som blir stoppa av ein utgåande Blokker-regel." }
+];
+
+let aktivLogg = 2; // Start på DROP
+function teiknLogg() {
+    $("loggLinje").innerHTML = loggFelt.map((f, i) => `
+        <button type="button" class="logg-token ${f.ekstra || ""} ${i === aktivLogg ? "aktiv" : ""}" data-logg="${i}">${esc(f.tok)}</button>
+    `).join("");
+    const f = loggFelt[aktivLogg];
+    $("loggForklaring").innerHTML = `<strong>${esc(f.namn)}</strong> — <code>${esc(f.tok)}</code><br>${esc(f.tekst)}`;
+    $("loggLinje").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            aktivLogg = Number(btn.dataset.logg);
+            teiknLogg();
+        });
+    });
+}
+teiknLogg();
+
+/* ================= DEL 6: BRUKARSTØTTE-SAKER ================= */
+const saker = [
+    {
+        id: "INC-1041",
+        innmeldar: "Maren (Rekneskap)",
+        tittel: "Finn ikkje nettverksskrivaren etter bytte av Wi-Fi",
+        skildring: "«Hei! Eg kopla meg til det nye kontor-Wi-Fi-et i etasjen over, og no finn ikkje PC-en min nettverksskrivaren eller delte mapper. Internett og Teams verkar heilt fint.»",
+        meta: [
+            ["OS", "Windows 11 Pro"],
+            ["Nettverk", "Wi-Fi (Kontor-5GHz)"],
+            ["Internettilgang", "OK (Teams og web verkar)"]
+        ],
+        konsoll: "PS> Get-NetConnectionProfile\nName             : Kontor-5GHz\nInterfaceAlias   : Wi-Fi\nNetworkCategory  : Public",
+        alternativ: [
+            { tekst: "Slå av Windows Defender-brannmuren på Offentleg-profilen så skrivaren dukkar opp.", rett: false },
+            { tekst: "Endre nettverksprofilen for Kontor-5GHz frå Public til Private (via Innstillingar eller Set-NetConnectionProfile).", rett: true },
+            { tekst: "Opne innkomande TCP 445 for alle IP-adresser på Offentleg-profilen.", rett: false },
+            { tekst: "Reinstallere skrivardrivaren og starte ruteren på nytt.", rett: false }
+        ],
+        fasit: "Når Windows 11 koplar til eit nytt nettverk utan AD-domene, set han profilen til <strong>Public</strong> som standard. Då blir nettverksoppdaging og lokal deling blokkert. Sidan dette er kontoret sitt eige trygge Wi-Fi, byter du profilen til <strong>Private</strong> – utan å svekkje sikkerheita på offentlege nett."
+    },
+    {
+        id: "INC-1048",
+        innmeldar: "Henrik (Utviklar)",
+        tittel: "Ny Tillat-regel for port 8080 verkar ikkje!",
+        skildring: "«Eg køyrer ein lokal testserver på TCP 8080 på PC-en min og laga ein ny innkomande Allow-regel i wf.msc for Privat nettverk. Likevel får kollegaen min tidsavbrot når han prøver å kople til!»",
+        meta: [
+            ["Aktiv profil", "Private"],
+            ["Teneste", "Lyttar på 0.0.0.0:8080"],
+            ["Nett", "Same subnett (192.168.10.0/24)"]
+        ],
+        konsoll: "PS> Get-NetFirewallPortFilter | ? LocalPort -eq 8080 | Get-NetFirewallRule | Select DisplayName,Enabled,Action,Profile\n\nDisplayName                  Enabled Action Profile\n-----------                  ------- ------ -------\nNode.js Dev Server 8080         True Allow  Private\nBlokker uautorisert 8080        True Block  Any",
+        alternativ: [
+            { tekst: "Flytte «Node.js Dev Server 8080» øvst i lista i wf.msc slik at han blir lesen først.", rett: false },
+            { tekst: "Undersøkje og deaktivere/fjerne den aktive Blokker-regelen (eller avklare kvifor han finst), fordi Block alltid vinn over Allow i Windows.", rett: true },
+            { tekst: "Endre protokollen på Tillat-regelen frå TCP til UDP.", rett: false },
+            { tekst: "Skifte nettverksprofilen til Public og tilbake til Private.", rett: false }
+        ],
+        fasit: "I Windows-brannmuren har rekkjefølgja i lista <strong>ingenting å seie</strong>. Ein aktiv <strong>Blokker-regel</strong> overstyrer alltid ein Tillat-regel. Sjekk alltid om det ligg ein Block-regel (og om han kjem lokalt eller frå GPO/Intune) før du endrar noko."
+    },
+    {
+        id: "INC-1053",
+        innmeldar: "Sander (Ny kollega i brukarstøtte)",
+        tittel: "«PC-en til brukaren svarar ikkje på ping – han må vere offline!»",
+        skildring: "«Eg prøver å feilsøkje ei maskin på kontoret. Når eg køyrer ping 192.168.10.44 får eg berre Request timed out, men brukaren seier han sit i Teams-møte og at eg får logga inn med fjernsupport!»",
+        meta: [
+            ["Kommando", "ping 192.168.10.44 → Timeout"],
+            ["Teams / web", "Verkar hos brukaren"],
+            ["Brannmur", "Standard Windows 11-reglar"]
+        ],
+        konsoll: "PS> Test-NetConnection 192.168.10.44 -Port 3389\nPingSucceeded    : False\nTcpTestSucceeded : True",
+        alternativ: [
+            { tekst: "Nettverkskortet på brukaren si maskin er øydelagt og må bytast.", rett: false },
+            { tekst: "Forklare at Windows 11 blokkerer innkomande ICMPv4 (ping) som standard, så manglande ping-svar tyder ikkje at maskina er nede.", rett: true },
+            { tekst: "Slå av brannmuren på maskina slik at ping alltid verkar i framtida.", rett: false },
+            { tekst: "Setje statisk IP-adresse på PC-en fordi DHCP blokkerer ICMP.", rett: false }
+        ],
+        fasit: "Windows 11 blokkerer innkomande <strong>ICMPv4 Echo Request</strong> som standard. Difor kan <code>PingSucceeded</code> vere <code>False</code> samstundes som maskina er heilt frisk og tenester (som TCP 3389) svarar fint. Bruk <code>Test-NetConnection -Port</code> for å teste sjølve tenesta!"
+    },
+    {
+        id: "INC-1062",
+        innmeldar: "Silje (Konsulent, bedrifts-PC)",
+        tittel: "Alle brannmurknappar er gråa ut i Windows-sikkerheit",
+        skildring: "«Eg prøver å opne ein port for eit nytt program i Windows-sikkerheit, men det står ein gul tekst om at innstillingane blir administrerte av systemadministratoren, og eg får ikkje klikka på noko.»",
+        meta: [
+            ["Eining", "Entra ID + Microsoft Intune"],
+            ["Rettar", "Lokal brukar / støtte"],
+            ["Symptom", "Gråa ut i Windows-sikkerheit"]
+        ],
+        konsoll: "PS> Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName '*FagApp*'\nDisplayName : Intune - Blokker ukjende lokale portar\nPolicyStore : MDM\nAction      : Block",
+        alternativ: [
+            { tekst: "Slette regelen i registeret (regedit) slik at brukaren kjem forbi Intune-sperra.", rett: false },
+            { tekst: "Avinstallere Microsoft Defender så Windows-brannmuren blir fri.", rett: false },
+            { tekst: "Bekrefte effektive reglar i ActiveStore, dokumentere behovet (program, port, protokoll) og eskalere til 2.-linje/Intune-admin etter endringsrutinen.", rett: true },
+            { tekst: "Lage ein ny lokal Allow-regel i wf.msc, fordi lokale reglar alltid overstyrer Intune.", rett: false }
+        ],
+        fasit: "På Intune-/GPO-styrte bedriftsmaskiner skal brukarstøtte <strong>aldri</strong> prøve å omgå sentrale sikkerheitspolicyar. Bruk <code>-PolicyStore ActiveStore</code> for å finne kva policy som blokkerer, og send ein tydeleg bestilling/eskalering med port, protokoll og grunngjeving til drift."
+    },
+    {
+        id: "INC-1070",
+        innmeldar: "Torbjørn (Lager)",
+        tittel: "Klikka «Avbryt» på brannmurvarselet ved første oppstart av nytt program",
+        skildring: "«Det spratt opp ei rute frå Windows-brannmuren første gong eg opna lagerappen. Eg blei usikker og klikka Avbryt. No får ikkje appen kontakt med skannaren på lokalnettet.»",
+        meta: [
+            ["Hendingsforløp", "Klikka Avbryt på brannmur-dialog"],
+            ["Profil", "Private"],
+            ["Program", "C:\\Program Files\\LagerApp\\lager.exe"]
+        ],
+        konsoll: "PS> Get-NetFirewallRule -DisplayName '*lager*' | Select DisplayName,Enabled,Action,Profile\nDisplayName : lager.exe\nEnabled     : True\nAction      : Block\nProfile     : Private, Public",
+        alternativ: [
+            { tekst: "Opne wf.msc, finne den automatisk oppretta Blokker-regelen for lager.exe og endre han til Tillat berre for den nødvendige profilen (Private/Domain).", rett: true },
+            { tekst: "Slå av heile Windows-brannmuren på lager-PC-en.", rett: false },
+            { tekst: "Køyre «Gjenopprett standardinnstillingar» på brannmuren utan å sjekke andre spesialreglar først.", rett: false },
+            { tekst: "Be brukaren klikke «Tillat tilgang» på alle framtidige varsel, òg på Offentleg nett.", rett: false }
+        ],
+        fasit: "Når brukaren klikkar «Avbryt» (eller manglar admin-rettar) på det kjende brannmurvarselet, opprettar Windows ofte ein <strong>Blokker-regel</strong> for programmet. Å rette eller byte ut den eine regelen i <code>wf.msc</code> løyser problemet kirurgisk utan å øydeleggje andre reglar på maskina."
+    },
+    {
+        id: "INC-1079",
+        innmeldar: "Ekstern leverandør (e-post til brukarstøtte)",
+        tittel: "«Opne port 3389 for alle profilar og alle IP-ar så eg kan kople til!»",
+        skildring: "«Hei brukarstøtte! Kan de opne Eksternt skrivebord (TCP 3389) på maskina til dagleg leiar for alle profilar (inkludert Offentleg) og alle IP-adresser? Då slepp eg å styre med VPN.»",
+        meta: [
+            ["Førespurnad", "Opne innkomande TCP 3389"],
+            ["Ønskt omfang", "Any IP + Public profile"],
+            ["Risiko", "Kritisk (RDP brute force / ransomware)"]
+        ],
+        konsoll: "# Foreslått (FARLEG!) kommando frå leverandør:\nNew-NetFirewallRule -DisplayName 'RDP' -Direction Inbound -Protocol TCP -LocalPort 3389 -Profile Any -RemoteAddress Any -Action Allow",
+        alternativ: [
+            { tekst: "Køyre kommandoen til leverandøren slik at dei blir nøgde så raskt som mogleg.", rett: false },
+            { tekst: "Avslå å opne RDP mot Any/Public. Krevje godkjend VPN-tilgang eller sikker fjernsupport, og berre tillate RDP på Domene/Privat frå avgrensa IP-omfang.", rett: true },
+            { tekst: "Opne port 3389 berre på UDP i staden for TCP.", rett: false },
+            { tekst: "Opne port 3389 mot Any, men skru av Ping så ingen finn maskina.", rett: false }
+        ],
+        fasit: "Ope RDP (TCP 3389) mot «Any» og spesielt på <strong>Offentleg</strong> profil er ein av dei vanlegaste inngangsportane for løysepengeskadevare (ransomware). Som lærling må du tørre å seie nei til usikre snarvegar og heller bruke godkjend VPN / fjernsupport og stramt IP-omfang (<code>RemoteAddress</code>)."
+    },
+    {
+        id: "INC-1085",
+        innmeldar: "Kari (HR)",
+        tittel: "Nettlesaren når ikkje ei ekstern nettside – «er det Windows-brannmuren?»",
+        skildring: "«Eg kjem ikkje inn på kursportalen vår (https://kurs.eksempel.no), men andre nettsider verkar. Kollegaen min sa at Windows-brannmuren sikkert blokkerer port 443 ut!»",
+        meta: [
+            ["Andre nettsider", "Verkar (port 443 ut er open)"],
+            ["Utgåande standard", "Allow"],
+            ["Krav", "Finn faktisk feilkjelde"]
+        ],
+        konsoll: "PS> Test-NetConnection kurs.eksempel.no -Port 443\nWARNING: Name resolution of kurs.eksempel.no failed\nTcpTestSucceeded : False",
+        alternativ: [
+            { tekst: "Lag ein ny utgåande Allow-regel for TCP 443 i Windows-brannmuren.", rett: false },
+            { tekst: "Slå av Windows-brannmuren i 10 minutt for å sjå om nettsida lastar.", rett: false },
+            { tekst: "Sjå på feilmeldinga: Utgåande port 443 er tillaten som standard, og konsollen viser DNS-feil (Name resolution failed) – ikkje brannmurfeil!", rett: true },
+            { tekst: "Byt nettverksprofil frå Domain til Private for å opne HTTPS.", rett: false }
+        ],
+        fasit: "Klassisk felle! Brukarar (og kollegaer) skuldar ofte på brannmuren for alt. Men Windows 11 tillèt <strong>utgåande trafikk som standard</strong>, og <code>Test-NetConnection</code> avslørte med éin gong at det er <strong>DNS-oppslaget</strong> som feilar, ikkje brannmuren. Sjekk <code>nslookup</code> og DNS-innstillingar i staden!"
+    },
+    {
+        id: "INC-1092",
+        innmeldar: "Øyvind (Økonomi)",
+        tittel: "Klient når ikkje SQL-tenaren på port 1433 – kva blokkerer?",
+        skildring: "«Økonomiprogrammet mitt får ikkje kontakt med databasen på 10.20.30.50 (TCP 1433). Eg vil vite sikkert om det er brannmuren på min PC eller på serveren som stoppar trafikken – utan å slå av brannmuren.»",
+        meta: [
+            ["Klient", "192.168.10.25 (Windows 11)"],
+            ["SQL-tenar", "10.20.30.50:1433"],
+            ["Krav", "Sikker feilsøking utan nedetid på vern"]
+        ],
+        konsoll: "PS> Test-NetConnection 10.20.30.50 -Port 1433\nTcpTestSucceeded : False\n# På SQL-tenaren (pfirewall.log):\n2026-11-27 10:05:11 DROP TCP 192.168.10.25 10.20.30.50 51902 1433 ... RECEIVE",
+        alternativ: [
+            { tekst: "Loggen på SQL-tenaren viser DROP på RECEIVE for TCP 1433 frå 192.168.10.25 – altså når pakken fram til serveren og blir blokkert av serverens innkomande brannmur.", rett: true },
+            { tekst: "Loggen viser at det er brukaren sin eigen PC som blokkerer utgåande trafikk.", rett: false },
+            { tekst: "Loggen viser at kjeldeport 51902 må opnast på klienten.", rett: false },
+            { tekst: "Loggen viser at SQL-tenaren er slått av.", rett: false }
+        ],
+        fasit: "Blinkskot! At pakken dukkar opp i <code>pfirewall.log</code> på serveren som <code>DROP ... RECEIVE</code> betyr at han kom seg både ut frå klienten og gjennom nettverket, men blei stoppa av <strong>innkomande brannmur på SQL-tenaren</strong>. No har du handfast bevis til serverdrifta!"
+    }
+];
+
+let sakIdx = 0;
+let sakPoeng = 0;
+let sakSvart = false;
+let bestePoeng = Number(localStorage.getItem("windows-brannmur-best") || 0);
+
+function teiknSakTopp() {
+    const besteVis = bestePoeng > 0 ? `${bestePoeng}/${saker.length}` : "–";
+    $("sakNr").textContent = sakIdx < saker.length ? `Sak ${sakIdx + 1} av ${saker.length}` : `Ferdig (${saker.length} av ${saker.length})`;
+    $("sakPoeng").textContent = `Poeng: ${sakPoeng} · Beste resultat: ${besteVis}`;
+    $("sakBar").style.width = `${Math.round((sakIdx / saker.length) * 100)}%`;
+}
+
+function teiknSak() {
+    teiknSakTopp();
+    if (sakIdx >= saker.length) {
+        if (sakPoeng > bestePoeng) {
+            bestePoeng = sakPoeng;
+            localStorage.setItem("windows-brannmur-best", String(bestePoeng));
+            teiknSakTopp();
+        }
+        const ros = sakPoeng === saker.length
+            ? "Strålande! Du handterer Windows 11-brannmuren som ein røynd brukarstøtte-lærling."
+            : sakPoeng >= 6
+                ? "Svært bra! Du har god kontroll på profilar, regelprioritet og sikker feilsøking."
+                : "God start! Sjå over del 1–5 og prøv sakene ein gong til – då sit dette i fingrane.";
+        $("sakVisning").innerHTML = `
+            <div class="merknad ${sakPoeng >= 6 ? "ok" : "info"}" style="text-align:center; padding:24px;">
+                <strong style="font-family:var(--display); font-size:2rem; display:block; margin-bottom:6px;">${sakPoeng} av ${saker.length} rette</strong>
+                <p style="margin:0 auto 16px;">${esc(ros)}</p>
+                <button type="button" class="knapp gron" id="prøvIgjen">Start sakene på nytt</button>
+            </div>
+        `;
+        $("prøvIgjen").addEventListener("click", () => {
+            sakIdx = 0;
+            sakPoeng = 0;
+            sakSvart = false;
+            teiknSak();
+        });
+        return;
+    }
+
+    const s = saker[sakIdx];
+    sakSvart = false;
+    const metaHtml = s.meta.map(([k, v]) => `<div class="meta-felt"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
+    const altHtml = s.alternativ.map((a, i) => `
+        <button type="button" class="svar-knapp" data-alt="${i}">${esc(a.tekst)}</button>
+    `).join("");
+
+    $("sakVisning").innerHTML = `
+        <div class="ticket">
+            <div class="ticket-hovud">
+                <span><strong>${esc(s.id)}</strong> · Innmeldar: ${esc(s.innmeldar)}</span>
+                <span class="merke info">Brukarstøtte · Windows 11</span>
+            </div>
+            <div class="ticket-kropp">
+                <div class="ticket-tittel">${esc(s.tittel)}</div>
+                <p class="full-bredde" style="margin-bottom:0;">${esc(s.skildring)}</p>
+                <div class="ticket-meta">${metaHtml}</div>
+                <pre class="ticket-konsoll">${esc(s.konsoll)}</pre>
+            </div>
+        </div>
+        <div class="svar-liste" id="svarListe">${altHtml}</div>
+        <div id="sakTilbakemelding"></div>
+    `;
+
+    $("svarListe").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (sakSvart) return;
+            sakSvart = true;
+            const valt = Number(btn.dataset.alt);
+            const erRett = s.alternativ[valt].rett;
+            if (erRett) sakPoeng++;
+
+            $("svarListe").querySelectorAll("button").forEach((b, i) => {
+                b.disabled = true;
+                if (s.alternativ[i].rett) b.classList.add("rett");
+                else if (i === valt) b.classList.add("feil");
+            });
+
+            $("sakTilbakemelding").innerHTML = `
+                <div class="tilbakemelding ${erRett ? "rett" : "feil"}">
+                    <h4>${erRett ? "✓ Rett vurdert!" : "✕ Ikkje heilt – sjå kvifor:"}</h4>
+                    <p class="full-bredde" style="margin-bottom:12px;">${s.fasit}</p>
+                    <button type="button" class="knapp gron" id="nesteSak">${sakIdx + 1 < saker.length ? "Neste sak →" : "Sjå resultat"}</button>
+                </div>
+            `;
+            teiknSakTopp();
+            $("nesteSak").addEventListener("click", () => {
+                sakIdx++;
+                teiknSak();
+            });
+        });
+    });
+}
+teiknSak();
+
+/* ================= KOPIERINGSHJELP ================= */
+function kopierTekst(tekst, knapp) {
+    const gammal = knapp.textContent;
+    const ferdig = () => {
+        knapp.textContent = "Kopiert!";
+        setTimeout(() => { knapp.textContent = gammal; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tekst).then(ferdig).catch(() => fallbackKopier(tekst, ferdig));
+    } else {
+        fallbackKopier(tekst, ferdig);
+    }
+}
+function fallbackKopier(tekst, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = tekst;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+}
+</script>
+</body>
+</html>
