@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interaktiv modell som viser korleis ei mekanisk klokke verkar: drivfjær, tannhjulstog, ganghjul, ankerhake, uro og hårfjær.">
+<title>Mekanisk klokke – slik verkar tikk-takk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #f3efe6;
+    --surface: #ffffff;
+    --surface-2: #f7f4ec;
+    --border: #ddd5c5;
+    --border-strong: #c7bda9;
+    --ink: #1a211e;
+    --muted: #58615d;
+    --accent: #1b5e20;
+    --accent-hover: #144918;
+    --brass: #b58124;
+    --brass-hi: #dfb052;
+    --brass-lo: #7f5712;
+    --steel: #4a647d;
+    --blued: #235796;
+    --ruby: #c42348;
+    --gold: #d49617;
+    --ok: #1b6e35;
+    --ok-bg: #e4f5ea;
+    --warn: #a63429;
+    --warn-bg: #fceae8;
+    --plate-top: #fbf8f1;
+    --plate-bot: #eae3d2;
+    --shadow: 0 2px 10px rgba(26, 33, 30, 0.06);
+    --display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #13171a;
+        --surface: #1b2126;
+        --surface-2: #222930;
+        --border: #2f3842;
+        --border-strong: #424e5b;
+        --ink: #ebe7df;
+        --muted: #9ba5ae;
+        --accent: #52b765;
+        --accent-hover: #6ad07d;
+        --brass: #d49e3a;
+        --brass-hi: #f0c56c;
+        --brass-lo: #8d6319;
+        --steel: #86a4c2;
+        --blued: #5a9ef0;
+        --ruby: #f0466c;
+        --gold: #f0b93b;
+        --ok: #5cd07e;
+        --ok-bg: #183424;
+        --warn: #f0746a;
+        --warn-bg: #3b1e1d;
+        --plate-top: #1a2027;
+        --plate-bot: #12161b;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+        color-scheme: dark;
+    }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 5px; }
+
+.wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 18px 48px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+.topbar a { text-decoration: none; font-weight: 600; }
+.topbar a:hover { text-decoration: underline; }
+.topbar-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+header { margin-bottom: 22px; }
+h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+}
+.lead {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.92fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+}
+.section-card { margin-top: 20px; }
+
+/* URVERK-SCENA */
+.stage-wrap {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--plate-top), var(--plate-bot));
+}
+#watchCanvas {
+    display: block;
+    width: 100%;
+    height: 465px;
+    touch-action: manipulation;
+}
+
+.stage-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+}
+.view-bar {
+    display: inline-flex;
+    gap: 4px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    pointer-events: auto;
+}
+.view-bar button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 600 12.5px var(--body);
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+.view-bar button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.view-bar button.on { background: var(--ink); color: var(--surface); }
+
+.phase-badge {
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.phase-badge.impulse { border-color: var(--ruby); color: var(--ruby); }
+.phase-badge.free { border-color: var(--warn); color: var(--warn); }
+
+.stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 600 13.5px var(--body);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+}
+.btn:hover { background: color-mix(in srgb, var(--ink) 7%, var(--surface-2)); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.btn.wind {
+    background: var(--brass);
+    border-color: var(--brass);
+    color: #fff;
+}
+.btn.wind:hover { background: var(--brass-lo); border-color: var(--brass-lo); }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.part-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 600 13px var(--body);
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.part-chip:hover, .part-chip.on { border-color: var(--ink); background: var(--surface); }
+.swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+
+.part-info {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border-left: 4px solid var(--brass);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 54px;
+}
+
+/* KONTROLLPANEL */
+.ctrl-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.wind-card {
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    margin-bottom: 13px;
+}
+.wind-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+.wind-head b { font-size: 14px; }
+.wind-pct {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+}
+.power-bar-bg {
+    height: 10px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 11%, transparent);
+    overflow: hidden;
+    margin-bottom: 9px;
+}
+.power-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--brass-lo), var(--brass-hi));
+    transition: width 0.12s ease-out;
+}
+.wind-actions { display: flex; gap: 6px; }
+.wind-actions .btn { flex: 1; text-align: center; }
+
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 14px;
+}
+.mode-btn {
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    padding: 8px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.mode-btn:hover { border-color: var(--border-strong); }
+.mode-btn.on {
+    background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+    border-color: var(--accent);
+}
+.mode-btn.danger.on {
+    background: var(--warn-bg);
+    border-color: var(--warn);
+}
+.mode-btn b { display: block; font-size: 13.5px; line-height: 1.25; }
+.mode-btn span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+.slider-block { margin-bottom: 12px; }
+.slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+.slider-val { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.slider-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.status-note {
+    font-size: 13.5px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    margin: 10px 0 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    line-height: 1.42;
+}
+.status-note.warn { background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 38%, transparent); }
+.status-note.ok { background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 38%, transparent); }
+
+/* URSKIVE + MÅLARAR */
+.dial-row {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+}
+#dialCanvas {
+    display: block;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+}
+.dial-metrics {
+    display: grid;
+    gap: 6px;
+}
+.dm {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+}
+.dm:last-child { border-bottom: 0; padding-bottom: 0; }
+.dm span { color: var(--muted); }
+.dm strong { font-family: var(--mono); font-size: 13.5px; }
+.dm strong.good { color: var(--ok); }
+.dm strong.bad { color: var(--warn); }
+
+/* 4 STEG I KVART TIKK */
+.section-h {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(22px, 3vw, 28px);
+    letter-spacing: -0.015em;
+    margin: 0 0 6px;
+}
+.section-sub { color: var(--muted); margin: 0 0 16px; max-width: 68ch; }
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.step-card {
+    padding: 12px 13px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    transition: border-color 0.15s, background 0.15s;
+}
+.step-card.active {
+    border-color: var(--ruby);
+    background: color-mix(in srgb, var(--ruby) 8%, var(--surface));
+}
+.step-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 3px;
+}
+.step-card.active .step-num { color: var(--ruby); }
+.step-card h3 { font-size: 15px; margin: 0 0 4px; }
+.step-card p { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.42; }
+
+/* FYSIKK-SEKSJON */
+.physics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+}
+.phys-box {
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+}
+.phys-box h3 { font-size: 15.5px; margin: 0 0 5px; }
+.phys-box p { font-size: 14px; color: var(--muted); margin: 0; }
+.formula-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* QUIZ */
+.quiz-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+.q-box {
+    padding: 14px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.q-box h3 { font-size: 15px; line-height: 1.35; margin: 0; }
+.q-opts { display: grid; gap: 6px; }
+.q-opt {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font: 500 13.5px var(--body);
+    cursor: pointer;
+}
+.q-opt:hover:not(:disabled) { border-color: var(--accent); }
+.q-opt.correct { background: var(--ok-bg); border-color: var(--ok); font-weight: 700; }
+.q-opt.wrong { background: var(--warn-bg); border-color: var(--warn); }
+.q-fb { font-size: 13px; line-height: 1.4; min-height: 1.4em; color: var(--muted); }
+.q-fb.ok { color: var(--ok); font-weight: 600; }
+.q-fb.bad { color: var(--warn); font-weight: 600; }
+.quiz-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+@media (max-width: 960px) {
+    .lab-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #watchCanvas { height: 400px; }
+}
+@media (max-width: 560px) {
+    .wrap { padding: 14px 12px 36px; }
+    .card { padding: 14px; }
+    #watchCanvas { height: 340px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .dial-row { grid-template-columns: 1fr; }
+    .phase-badge { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <nav class="topbar" aria-label="Navigasjon">
+        <a href="index.html">← Tilbake til sandkassa</a>
+        <div class="topbar-links">
+            <a href="mek.htm">Mekaniske prinsipp</a>
+            <a href="differensialgir.html">Differensialgir</a>
+            <a href="#tikkstega">Dei 4 stega</a>
+            <a href="#quiz">Test deg sjølv</a>
+        </div>
+    </nav>
+
+    <header>
+        <h1>Slik verkar ei mekanisk klokke</h1>
+        <p class="lead">Ei opptrekt fjær vil eigentleg rulle seg ut på eit blunk. Hemmelegheita bak ei mekanisk klokke er <strong>ankerhaka</strong> og <strong>uroa</strong>, som slepper energien ut i nøyaktige, jamne tikk-takk – heilt utan batteri eller elektronikk.</p>
+    </header>
+
+    <main>
+        <section class="lab-grid" aria-label="Interaktivt mekanisk urverk">
+            <!-- VENSTRE: URVERK -->
+            <div class="card">
+                <div class="stage-wrap">
+                    <canvas id="watchCanvas" aria-label="Animasjon av eit mekanisk urverk med drivfjær, ganghjul, ankerhake og uro"></canvas>
+                    <div class="stage-overlay">
+                        <div class="view-bar" role="group" aria-label="Visningsutsnitt">
+                            <button type="button" data-view="full" class="on">Heile urverket</button>
+                            <button type="button" data-view="escape">Nærbilete: ankerhaka</button>
+                        </div>
+                        <div class="phase-badge" id="phaseBadge">Låst · fri svinging</div>
+                    </div>
+                </div>
+
+                <div class="stage-toolbar">
+                    <div class="btn-row">
+                        <button type="button" class="btn primary" id="btnPlay">Pause</button>
+                        <button type="button" class="btn" id="btnSlow" aria-pressed="false">Sakte film</button>
+                        <button type="button" class="btn" id="btnSound" aria-pressed="false">Lyd: Av</button>
+                        <button type="button" class="btn on" id="btnLabels" aria-pressed="true">Namn på delar</button>
+                    </div>
+                </div>
+
+                <div class="legend" role="group" aria-label="Marker del i urverket">
+                    <button type="button" class="part-chip" data-part="barrel"><span class="swatch" style="background:var(--brass)"></span>Drivfjær</button>
+                    <button type="button" class="part-chip" data-part="train"><span class="swatch" style="background:var(--gold)"></span>Sekundhjul (4:1)</button>
+                    <button type="button" class="part-chip" data-part="escape"><span class="swatch" style="background:var(--steel)"></span>Ganghjul (15 t.)</button>
+                    <button type="button" class="part-chip" data-part="anchor"><span class="swatch" style="background:var(--ruby)"></span>Ankerhake og rubinar</button>
+                    <button type="button" class="part-chip" data-part="balance"><span class="swatch" style="background:var(--blued)"></span>Uro og hårfjær</button>
+                </div>
+
+                <div class="part-info" id="partInfo" aria-live="polite">
+                    <strong>Tips:</strong> Slå på <strong>Sakte film</strong> og klikk <strong>Nærbilete: ankerhaka</strong> for å sjå korleis dei raude rubinane låser og gir små dytt til kvart einaste tikk!
+                </div>
+            </div>
+
+            <!-- HØGRE: KONTROLLAR OG URSKIVE -->
+            <div class="card">
+                <h2 class="ctrl-title">Styr urverket</h2>
+
+                <div class="wind-card">
+                    <div class="wind-head">
+                        <b>Gangreserve (drivfjær)</b>
+                        <span class="wind-pct" id="powerPct">82 %</span>
+                    </div>
+                    <div class="power-bar-bg"><div class="power-bar" id="powerBar" style="width:82%"></div></div>
+                    <div class="wind-actions">
+                        <button type="button" class="btn wind" id="btnWind">Trekk opp fjæra (+20 %)</button>
+                        <button type="button" class="btn" id="btnEmpty">Tøm til 0 %</button>
+                    </div>
+                </div>
+
+                <div class="mode-grid" role="group" aria-label="Eksperiment">
+                    <button type="button" class="mode-btn on" data-mode="normal">
+                        <b>Normal drift</b>
+                        <span>Jamn tikk-takk (2 halvslag/s)</span>
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="slow">
+                        <b>Sakte film (steg)</b>
+                        <span>Sjå låsing og impuls tydeleg</span>
+                    </button>
+                    <button type="button" class="mode-btn danger" data-mode="freewheel">
+                        <b>Løft vekk ankerhaka!</b>
+                        <span>Sjå kva som skjer utan bremse</span>
+                    </button>
+                    <button type="button" class="mode-btn" data-mode="step">
+                        <b>Eitt tikk om gongen</b>
+                        <span>Klikk for neste halvslag</span>
+                    </button>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="regSlider">Regulator-arm (lengd på hårfjæra)</label>
+                        <span class="slider-val" id="regVal">0 (nøyaktig)</span>
+                    </div>
+                    <input type="range" id="regSlider" min="-30" max="30" step="1" value="0">
+                    <div class="slider-ends"><span>− Lengre fjær (saktare)</span><span>0</span><span>+ Kortare (fortare)</span></div>
+                </div>
+
+                <div class="slider-block">
+                    <div class="slider-head">
+                        <label for="massSlider">Vekt / tregleik på uroa (I)</label>
+                        <span class="slider-val" id="massVal">1,00×</span>
+                    </div>
+                    <input type="range" id="massSlider" min="60" max="160" step="5" value="100">
+                    <div class="slider-ends"><span>Lett uro (fortare)</span><span>Normal</span><span>Tung uro (saktare)</span></div>
+                </div>
+
+                <div class="status-note" id="statusNote"></div>
+
+                <div class="dial-row">
+                    <canvas id="dialCanvas" width="240" height="240" aria-label="Urskive driven av urverket"></canvas>
+                    <div class="dial-metrics">
+                        <div class="dm"><span>Takt (halvslag)</span><strong id="mBps">2,00 /sek</strong></div>
+                        <div class="dm"><span>Klokketid</span><strong id="mTime">10:09:00</strong></div>
+                        <div class="dm"><span>Avvik per døgn</span><strong id="mDrift" class="good">0 s/døgn</strong></div>
+                        <div class="dm"><span>Tikk talde</span><strong id="mTicks">0</strong></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSJON 2: DEI 4 STEGA I KVART TIKK -->
+        <section class="card section-card" id="tikkstega">
+            <h2 class="section-h">Dei fire stega i kvart einaste tikk</h2>
+            <p class="section-sub">Kvar gong uroa svingar forbi midtpunktet, skjer desse fire stega på brøkdelen av eit sekund – og den raude ramma følgjer med direkte i takt med urverket over:</p>
+            <div class="steps-grid">
+                <div class="step-card" id="st0">
+                    <div class="step-num">STEG 1</div>
+                    <h3>Opplåsing</h3>
+                    <p>Den vesle impulspinnen på uroa slår inn i gaffelen på ankerhaka og vrir den raude rubinen ut av ganghjulet.</p>
+                </div>
+                <div class="step-card" id="st1">
+                    <div class="step-num">STEG 2</div>
+                    <h3>Impuls (nytt dytt!)</h3>
+                    <p>Tanna på ganghjulet glir over skråflata på rubinen og gir ankerhaka – og dermed uroa – eit ørlite kraftdytt så ho ikkje stoppar.</p>
+                </div>
+                <div class="step-card" id="st2">
+                    <div class="step-num">STEG 3</div>
+                    <h3>Låsing (TIKK / TAKK)</h3>
+                    <p>Ganghjulet hoppar ei halv tann fram og smell mot rubinen på motsett side. Det er sjølve <em>tikk</em>-lyden du høyrer!</p>
+                </div>
+                <div class="step-card" id="st3">
+                    <div class="step-num">STEG 4</div>
+                    <h3>Fri svinging</h3>
+                    <p>No er ganghjulet låst bom fast, mens uroa svingar heilt fritt ut og tilbake – styrt berre av hårfjæra.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSJON 3: KVIFOR ER HO SÅ PRESIS? -->
+        <section class="card section-card">
+            <h2 class="section-h">Kvifor går klokka jamt sjølv om fjæra blir slappare?</h2>
+            <p class="section-sub">Ein skulle tru at klokka går fortare rett etter at ho er trekt opp og seinare om kvelden. Tre smarte fysiske prinsipp hindrar det:</p>
+            <div class="physics-grid">
+                <div class="phys-box">
+                    <h3>1. Harmonisk svinging (isokronisme)</h3>
+                    <p>Hårfjæra dreg hardare jo lenger uroa vrir seg ut (Hookes lov). Difor tek ei stor svinging og ei litt mindre svinging <strong>nøyaktig like lang tid</strong> – farten kjem berre an på fjærstivleik <em>k</em> og tregleik <em>I</em>:</p>
+                    <span class="formula-pill">f = (1 / 2π) · √(k / I)</span>
+                </div>
+                <div class="phys-box">
+                    <h3>2. Fri gang (detached escapement)</h3>
+                    <p>Uroa rører berre ved ankerhaka i ein ørliten del av svinginga rundt midtpunktet. Resten av tida svingar ho fritt utan å bli forstyrra av friksjon i tannhjulstoget.</p>
+                </div>
+                <div class="phys-box">
+                    <h3>3. Ekte rubinar mot slitasje</h3>
+                    <p>Ankerhaka slår mot ganghjulet over 170 000 gonger i døgnet (og 691 200 gonger i eit moderne 4 Hz-armbandsur!). Kunstige rubinar (korund) er nesten like harde som diamant og gir minimal friksjon.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKSJON 4: TEST DEG SJØLV -->
+        <section class="card section-card" id="quiz">
+            <h2 class="section-h">Test deg sjølv</h2>
+            <p class="section-sub">Fire kjappe spørsmål – bruk gjerne urverket over for å teste svaret!</p>
+            <div class="quiz-list" id="quizList"></div>
+            <div class="quiz-foot">
+                <span id="quizScore">0 av 4 rette så langt</span>
+                <button type="button" class="btn" id="quizReset">Start quizen på nytt</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div><a href="index.html">← Tilbake til Frode si sandkasse</a> · <a href="mek.htm">Mekaniske prinsipp</a> · <a href="differensialgir.html">Differensialgir</a></div>
+        <div>Urverk i modellen: 15-tenners ganghjul, 4:1 sekundhjul (60 s per runde)</div>
+    </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================================
+   TILSTAND OG HOROLOGISK FYSIKK
+   ============================================================================ */
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ESCAPE_TEETH = 15;
+const TOOTH_STEP = (Math.PI * 2) / ESCAPE_TEETH; // 24° per tann
+const HALF_STEP = TOOTH_STEP / 2;                // 12° per halvslag (tikk eller takk)
+
+const state = {
+    playing: !reducedMotion,
+    slowMo: false,
+    mode: 'normal',        // normal | slow | freewheel | step
+    view: 'full',          // full | escape
+    zoomAnim: 0,           // 0 = heile, 1 = nærbilete
+    showLabels: true,
+    soundOn: false,
+    highlight: null,
+
+    // Energi & oscillator
+    power: 0.82,           // 0..1 (gangreserve i drivfjæra)
+    regulator: 0,          // -30..+30 (kortare hårfjær -> stivare k -> fortare!)
+    inertiaPct: 100,       // 60..160 % (tregleik I på uroa)
+
+    // Kontinuerleg oscillatorfase phi (2*PI = eitt fullt sving = tikk + takk = 1 tann)
+    phi: 0.85,
+    amp: 1.0,              // Svingeamplitude 0..1 (døyr sakte ut når power == 0)
+    escapeAngle: 0,        // Kontinuerleg vinkel på ganghjulet (rad)
+    anchorAngle: 0.145,    // Vinkel på ankerhaka (-0.145 til +0.145 rad)
+    anchorLift: 0,         // 0 = normal, 1 = løfta vekk (friløp!)
+    freeSpeed: 0,          // Rotasjonsfart ved friløp
+    impulseFlash: 0,       // Visuelt lysglimt ved impuls (0..1)
+    stepTargetPhi: null,   // Brukt i "Eitt tikk om gongen"-modus
+
+    // Klokketid (startar på 10:09:00 – klassisk urmakar-stilling!)
+    watchSeconds: 10 * 3600 + 9 * 60,
+    tickCount: 0,
+    lastHalfBeat: 0,
+    phaseIdx: 3            // 0=opplåsing, 1=impuls, 2=låsing, 3=fri svinging
+};
+
+const PART_TEXT = {
+    barrel: '<strong>Drivfjær i fjærhuset:</strong> Ei lang, oppkveila stålfjær. Når du trekkjer opp klokka, strammar du spiralen og lagrar mekanisk energi – akkurat som eit oppladbart batteri av stål.',
+    train: '<strong>Sekundhjul (tannhjulstog, 4:1):</strong> Overfører kraft frå drivfjæra til ganghjulet. Med 32 tenner mot 8-tanns drevet på ganghjulet tek 1 runde nøyaktig 60 tenner på ganghjulet – altså 60 sekund!',
+    escape: '<strong>Ganghjul (15 tenner):</strong> Det siste tannhjulet i kjeda. Tennene er skråstilte slik at dei kan gli over rubinane og gi uroa eit bittelite dytt ved kvart halvslag.',
+    anchor: '<strong>Ankerhake med to rubinar:</strong> Hjartet i tikk-takk-mekanismen. Dei to raude rubinane slepper fram éi halv tann om gongen, låser hjulet bom stille mellom slaga og sender energi vidare opp i uroa.',
+    balance: '<strong>Uro (balansehjul) og hårfjær:</strong> Klokka sin «pendel». Den blå hårfjæra pustar inn og ut i heilt jamn takt. Regulatoren endrar den aktive lengda på hårfjæra for å finstille farten.'
+};
+
+/* ============================================================================
+   WEB AUDIO: SYNTETISK MEKANISK TIKK-TAKK OG OPPTREKK-KLIKK
+   ============================================================================ */
+let audioCtx = null;
+function ensureAudio() {
+    if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTick(isTikk) {
+    if (!state.soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    // Kort filtrert støyklikk (metallisk rubin-treff)
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.018);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.16));
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = isTikk ? 4100 : 3450;
+    filter.Q.value = 3.2;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+    src.connect(filter).connect(gain).connect(audioCtx.destination);
+    src.start(now);
+
+    // Ørliten høg metallisk klang
+    const osc = audioCtx.createOscillator();
+    const og = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = isTikk ? 2150 : 1850;
+    og.gain.setValueAtTime(0.045, now);
+    og.gain.exponentialRampToValueAtTime(0.0008, now + 0.016);
+    osc.connect(og).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.018);
+}
+
+function playWindClick() {
+    if (!state.soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    for (let k = 0; k < 4; k++) {
+        const t = now + k * 0.032;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = 1400 + k * 90;
+        g.gain.setValueAtTime(0.04, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.012);
+        osc.connect(g).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.014);
+    }
+}
+
+/* ============================================================================
+   FREKVENS OG KLOKKE-KINEMATIKK
+   ============================================================================ */
+function computeRate() {
+    // Normalt: 1,00 Hz full svinging = 2,00 halvslag/sek (1 tann/sek)
+    // Regulator endrar effektiv k med opptil ±25 %; tregleik I er 0,60..1,60
+    const kRel = 1 + state.regulator * 0.008;
+    const iRel = state.inertiaPct / 100;
+    const freqHz = Math.sqrt(kRel / iRel); // 1,00 ved reg=0, I=100%
+    const beatsPerSec = freqHz * 2;
+    const driftSecPerDay = Math.round((freqHz - 1) * 86400);
+    return { freqHz, beatsPerSec, driftSecPerDay };
+}
+
+function smoothstep(a, b, x) {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+}
+
+// Reknar ut nøyaktig vinkel på ganghjul, ankerhake og fase-steg frå phi
+function evaluateEscapement(phi) {
+    const cycles = Math.floor(phi / (Math.PI * 2));
+    const p = ((phi % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const maxAnchor = 0.145; // ±8,3°
+
+    // Overgangsvindauge rundt p = 0 (TIKK: anker svingar - -> +) og p = PI (TAKK: + -> -)
+    const W = 0.44;
+    let anchor = 0;
+    let toothProgress = 0; // 0..1 innanfor denne svinginga
+    let phaseIdx = 3;      // 3 = fri svinging
+
+    // Hjelpar for avstand til 0 (wrap-around)
+    const d0 = p > Math.PI ? p - Math.PI * 2 : p; // i (-PI, PI]
+    const dPi = p - Math.PI;                      // i [-PI, PI)
+
+    if (Math.abs(d0) <= W) {
+        const u = (d0 + W) / (2 * W); // 0..1
+        const s = smoothstep(0, 1, u);
+        anchor = -maxAnchor + 2 * maxAnchor * s;
+        // Ganghjulet slepp laus midt i rørsla (u frå 0,28 til 0,88) -> ein halv tann!
+        const jump = smoothstep(0.28, 0.88, u);
+        toothProgress = (d0 < 0 ? 0.5 : 0.5) * 0; // reknar direkte under
+        const base = (p > Math.PI ? cycles + 1 : cycles) * TOOTH_STEP;
+        const esc = base - HALF_STEP * 0.0 + (jump - 0.5) * HALF_STEP;
+        if (u < 0.30) phaseIdx = 0;
+        else if (u < 0.78) phaseIdx = 1;
+        else phaseIdx = 2;
+        return { anchor, escapeAngle: esc, phaseIdx, inImpulse: phaseIdx === 1 };
+    } else if (Math.abs(dPi) <= W) {
+        const u = (dPi + W) / (2 * W);
+        const s = smoothstep(0, 1, u);
+        anchor = maxAnchor - 2 * maxAnchor * s;
+        const jump = smoothstep(0.28, 0.88, u);
+        const esc = cycles * TOOTH_STEP + HALF_STEP * 0.5 + jump * HALF_STEP;
+        if (u < 0.30) phaseIdx = 0;
+        else if (u < 0.78) phaseIdx = 1;
+        else phaseIdx = 2;
+        return { anchor, escapeAngle: esc, phaseIdx, inImpulse: phaseIdx === 1 };
+    } else if (p < Math.PI) {
+        // Låst på høgre rubin (+maxAnchor), uro svingar fritt ut til +A
+        return {
+            anchor: maxAnchor,
+            escapeAngle: cycles * TOOTH_STEP + HALF_STEP * 0.5,
+            phaseIdx: 3,
+            inImpulse: false
+        };
+    } else {
+        // Låst på venstre rubin (-maxAnchor), uro svingar fritt ut til -A
+        return {
+            anchor: -maxAnchor,
+            escapeAngle: (cycles + 1) * TOOTH_STEP - HALF_STEP * 0.5,
+            phaseIdx: 3,
+            inImpulse: false
+        };
+    }
+}
+
+/* ============================================================================
+   TEIKNING AV URVERKET (2D CANVAS MED SVEITSISK PRESISJON)
+   ============================================================================ */
+const watchCanvas = document.getElementById('watchCanvas');
+const ctx = watchCanvas.getContext('2d');
+const dialCanvas = document.getElementById('dialCanvas');
+const dctx = dialCanvas.getContext('2d');
+
+function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+// Koordinatsenter i virtuelt 640 x 440 rom:
+const POS = {
+    B: { x: 386, y: 108 }, // Uro (balansehjul)
+    A: { x: 386, y: 200 }, // Ankeraksel
+    E: { x: 386, y: 318 }, // Ganghjul (15 tenner, d_EA = 118)
+    M: { x: 294, y: 318 }, // Sekundhjul (32 tenner mot 8-tanns ganghjulsdrev, d = 92)
+    F: { x: 162, y: 244 }  // Drivfjær / fjærhus (d til M = 151)
+};
+
+function drawGear(c, x, y, rOuter, rRoot, teeth, angle, fill, stroke, spokes = 5, hubR = 14) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+
+    const step = (Math.PI * 2) / teeth;
+    c.beginPath();
+    for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.16;
+        const a2 = a0 + step * 0.34;
+        const a3 = a0 + step * 0.50;
+        const a4 = a0 + step * 0.68;
+        if (i === 0) c.moveTo(Math.cos(a0) * rRoot, Math.sin(a0) * rRoot);
+        else c.lineTo(Math.cos(a0) * rRoot, Math.sin(a0) * rRoot);
+        c.lineTo(Math.cos(a1) * rOuter, Math.sin(a1) * rOuter);
+        c.lineTo(Math.cos(a2) * rOuter, Math.sin(a2) * rOuter);
+        c.lineTo(Math.cos(a3) * rRoot, Math.sin(a3) * rRoot);
+        c.lineTo(Math.cos(a4) * rRoot, Math.sin(a4) * rRoot);
+    }
+    c.closePath();
+
+    // Utskoringar mellom eikene
+    if (spokes > 0 && rRoot > hubR + 12) {
+        const rIn = rRoot - 7;
+        const rHubOut = hubR + 5;
+        const sStep = (Math.PI * 2) / spokes;
+        const halfGap = sStep * 0.34;
+        for (let i = 0; i < spokes; i++) {
+            const mid = i * sStep;
+            const aS = mid - halfGap;
+            const aE = mid + halfGap;
+            c.moveTo(Math.cos(aE) * rIn, Math.sin(aE) * rIn);
+            c.arc(0, 0, rIn, aE, aS, true);
+            c.lineTo(Math.cos(aS) * rHubOut, Math.sin(aS) * rHubOut);
+            c.arc(0, 0, rHubOut, aS, aE, false);
+            c.closePath();
+        }
+    }
+
+    c.fillStyle = fill;
+    c.fill('evenodd');
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.2;
+    c.stroke();
+
+    c.restore();
+}
+
+function drawJewel(c, x, y, r, rubyCol, brassCol) {
+    // Messingfatning (chaton) + raud rubin + speglglimt
+    c.fillStyle = brassCol;
+    c.beginPath();
+    c.arc(x, y, r + 2.2, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = rubyCol;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = 'rgba(255,255,255,0.55)';
+    c.beginPath();
+    c.arc(x - r * 0.28, y - r * 0.28, r * 0.34, 0, Math.PI * 2);
+    c.fill();
+}
+
+function drawMainspringBarrel(c, x, y, barrelAngle, power, dim) {
+    const brass = cssVar('--brass');
+    const brassLo = cssVar('--brass-lo');
+    const steel = cssVar('--steel');
+    const blued = cssVar('--blued');
+    const ruby = cssVar('--ruby');
+
+    c.save();
+    c.globalAlpha = dim ? 0.25 : 1;
+
+    // Ytre tannhjul på fjærhuset (48 tenner)
+    drawGear(c, x, y, 76, 69, 48, barrelAngle, brass, brassLo, 0, 12);
+
+    // Utskore vindauge inn til sjølve drivfjæra!
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = matchMedia('(prefers-color-scheme: dark)').matches ? '#14191f' : '#ece5d4';
+    c.beginPath();
+    c.arc(0, 0, 60, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = brassLo;
+    c.lineWidth = 2;
+    c.stroke();
+
+    // Oppkveila stålfjær: strammar seg mot midten når power er høg!
+    const turns = 3.6 + power * 2.8;
+    const rInner = 13;
+    const rOuter = 54 - power * 6;
+    const steps = 160;
+    c.beginPath();
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const a = barrelAngle + t * turns * Math.PI * 2;
+        // Stramare kveil mot midten når power er høg
+        const r = rInner + Math.pow(t, 0.72 + power * 0.65) * (rOuter - rInner);
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.strokeStyle = power > 0.12 ? blued : steel;
+    c.lineWidth = 3.2;
+    c.lineCap = 'round';
+    c.stroke();
+
+    // Fjærhus-bru (gjennomsiktig tverr-arm så fjæra er synleg)
+    c.strokeStyle = brassLo;
+    c.lineWidth = 5;
+    c.globalAlpha *= 0.35;
+    c.beginPath();
+    c.moveTo(-58, 0);
+    c.lineTo(58, 0);
+    c.stroke();
+    c.globalAlpha = dim ? 0.25 : 1;
+
+    // Sperrehake (click) øvst til venstre på fjærhuset
+    c.fillStyle = steel;
+    c.beginPath();
+    c.arc(0, 0, 11, 0, Math.PI * 2);
+    c.fill();
+    drawJewel(c, 0, 0, 4.5, ruby, brass);
+
+    c.restore();
+    c.restore();
+}
+
+function drawEscapeWheel(c, x, y, angle, dim) {
+    const steel = cssVar('--steel');
+    const brass = cssVar('--brass');
+    const ruby = cssVar('--ruby');
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const rOut = 74;
+    const rRoot = 54;
+
+    c.save();
+    c.globalAlpha = dim ? 0.25 : 1;
+    c.translate(x, y);
+    c.rotate(angle);
+
+    // 15 skråstilte, sveitsiske klubbetenner (peikar med klokka = +vinkel)
+    c.beginPath();
+    for (let i = 0; i < ESCAPE_TEETH; i++) {
+        const a = i * TOOTH_STEP;
+        const aBase0 = a - 0.16;
+        const aTip0  = a + 0.09;  // Frampunkt (låseflate / impuls)
+        const aTip1  = a + 0.14;  // Bakside av tanna sin klubbetopp
+        const aBase1 = a - 0.03;
+        if (i === 0) c.moveTo(Math.cos(aBase0) * rRoot, Math.sin(aBase0) * rRoot);
+        else c.lineTo(Math.cos(aBase0) * rRoot, Math.sin(aBase0) * rRoot);
+        c.lineTo(Math.cos(aTip0) * rOut, Math.sin(aTip0) * rOut);
+        c.lineTo(Math.cos(aTip1) * (rOut - 2), Math.sin(aTip1) * (rOut - 2));
+        c.lineTo(Math.cos(aBase1) * rRoot, Math.sin(aBase1) * rRoot);
+    }
+    c.closePath();
+
+    // 5 lette utskoringar i ganghjulet
+    const spokes = 5;
+    const sStep = (Math.PI * 2) / spokes;
+    for (let i = 0; i < spokes; i++) {
+        const m = i * sStep;
+        c.moveTo(Math.cos(m + 0.44) * 47, Math.sin(m + 0.44) * 47);
+        c.arc(0, 0, 47, m + 0.44, m - 0.44, true);
+        c.lineTo(Math.cos(m - 0.44) * 21, Math.sin(m - 0.44) * 21);
+        c.arc(0, 0, 21, m - 0.44, m + 0.44, false);
+        c.closePath();
+    }
+
+    c.fillStyle = dark ? '#7e9ab6' : '#536e8a';
+    c.fill('evenodd');
+    c.strokeStyle = dark ? '#b8cde0' : '#2c3d4f';
+    c.lineWidth = 1.25;
+    c.stroke();
+
+    // Tydelig kvit markør på éi eike så ein lett ser kvart steg
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(21, 0);
+    c.lineTo(48, 0);
+    c.stroke();
+
+    // Indre 8-tanns drev (pinjong) som grip inn i sekundhjulet
+    drawGear(c, 0, 0, 17, 12, 8, 0, brass, cssVar('--brass-lo'), 0, 6);
+    drawJewel(c, 0, 0, 4.5, ruby, brass);
+
+    c.restore();
+}
+
+function drawAnchor(c, ax, ay, angle, liftY, flash, dim) {
+    const steel = cssVar('--steel');
+    const ruby = cssVar('--ruby');
+    const brass = cssVar('--brass');
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+    c.save();
+    c.globalAlpha = dim ? 0.25 : 1;
+
+    // To små stopp-pinnar (banking pins) rundt gaffelstonga
+    c.fillStyle = brass;
+    c.beginPath();
+    c.arc(ax - 13, ay - 44, 3.2, 0, Math.PI * 2);
+    c.arc(ax + 13, ay - 44, 3.2, 0, Math.PI * 2);
+    c.fill();
+
+    c.translate(ax, ay - liftY);
+    c.rotate(angle);
+
+    // Ankerhake-kropp: gaffel oppover mot uroa + to boga ankerarmar ned mot ganghjulet
+    c.strokeStyle = dark ? '#d2dce6' : '#2d3740';
+    c.fillStyle = dark ? '#9bb0c4' : '#718496';
+    c.lineWidth = 1.6;
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+
+    // Gaffelstong oppover (lengd 68 -> endar ved y = ay - 68 = 128, rett ved impulspinnen!)
+    c.beginPath();
+    c.moveTo(-4, 0);
+    c.lineTo(-4, -56);
+    c.lineTo(-10, -68);
+    c.lineTo(-5.5, -72);
+    c.lineTo(-3.8, -62);
+    c.lineTo(3.8, -62);
+    c.lineTo(5.5, -72);
+    c.lineTo(10, -68);
+    c.lineTo(4, -56);
+    c.lineTo(4, 0);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Venstre og høgre ankerarm ned til (-49.5, +67) og (+49.5, +67)
+    c.beginPath();
+    c.moveTo(-4, -2);
+    c.quadraticCurveTo(-34, 6, -50, 52);
+    c.lineTo(-41, 56);
+    c.quadraticCurveTo(-24, 18, 0, 9);
+    c.quadraticCurveTo(24, 18, 41, 56);
+    c.lineTo(50, 52);
+    c.quadraticCurveTo(34, 6, 4, -2);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // TO RAUDGLØDANDE RUBIN-PALETTAR (inngang venstre og utgang høgre)
+    // Venstre palett (peikar mot (-49.5, 67))
+    c.save();
+    c.translate(-46, 56);
+    c.rotate(0.42);
+    c.fillStyle = ruby;
+    c.strokeStyle = '#6c0d24';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(-5, -4);
+    c.lineTo(4, -4);
+    c.lineTo(5, 13);
+    c.lineTo(-5, 16); // skrå impulsflate!
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // Høgre palett (peikar mot (+49.5, 67))
+    c.save();
+    c.translate(46, 56);
+    c.rotate(-0.42);
+    c.fillStyle = ruby;
+    c.strokeStyle = '#6c0d24';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(-4, -4);
+    c.lineTo(5, -4);
+    c.lineTo(5, 16);
+    c.lineTo(-5, 13); // skrå impulsflate!
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+
+    // Lysglimt på aktiv rubin akkurat ved impuls!
+    if (flash > 0.05) {
+        const side = angle >= 0 ? -1 : 1;
+        c.fillStyle = `rgba(255, 200, 55, ${(flash * 0.72).toFixed(3)})`;
+        c.beginPath();
+        c.arc(side * 48, 66, 13 * flash + 4, 0, Math.PI * 2);
+        c.fill();
+    }
+
+    drawJewel(c, 0, 0, 4.2, ruby, brass);
+    c.restore();
+}
+
+function drawBalanceWheel(c, bx, by, thetaB, regulator, massPct, dim) {
+    const brass = cssVar('--brass');
+    const brassHi = cssVar('--brass-hi');
+    const brassLo = cssVar('--brass-lo');
+    const blued = cssVar('--blued');
+    const ruby = cssVar('--ruby');
+
+    c.save();
+    c.globalAlpha = dim ? 0.25 : 1;
+    c.translate(bx, by);
+
+    // 1. PUSTANDE HÅRFJÆR (blåna stål-spiral som utvidar og trekkjer seg saman med thetaB!)
+    const turns = 4.7;
+    const r0 = 11;
+    const r1 = 44;
+    const steps = 150;
+    c.beginPath();
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        // Indre ende (t=0) roterer med thetaB, ytre ende (t=1) er fast i brua!
+        const localRot = thetaB * (1 - t);
+        const a = -Math.PI / 2 + t * turns * Math.PI * 2 + localRot;
+        // Subtil radiell pusting når fjæra spennast opp
+        const breathe = 1 + 0.095 * Math.sin(t * Math.PI) * (thetaB / 2.2);
+        const r = (r0 + t * (r1 - r0)) * breathe;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.strokeStyle = blued;
+    c.lineWidth = 2.0;
+    c.stroke();
+
+    // 2. SJØLVE BALANSEHJULET (uroa) – tjukkare ring når tregleik (massPct) er høg!
+    c.save();
+    c.rotate(thetaB);
+    const rimW = 5 + ((massPct - 60) / 100) * 5.5;
+    const R = 70;
+
+    // Tre eiker
+    c.strokeStyle = brass;
+    c.lineWidth = 4.2;
+    for (let i = 0; i < 3; i++) {
+        const a = i * (Math.PI * 2 / 3) - Math.PI / 2;
+        c.beginPath();
+        c.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+        c.lineTo(Math.cos(a) * (R - rimW / 2), Math.sin(a) * (R - rimW / 2));
+        c.stroke();
+    }
+
+    // Ytre messingring
+    c.strokeStyle = brassHi;
+    c.lineWidth = rimW;
+    c.beginPath();
+    c.arc(0, 0, R, 0, Math.PI * 2);
+    c.stroke();
+
+    c.strokeStyle = brassLo;
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(0, 0, R + rimW / 2, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.arc(0, 0, R - rimW / 2, 0, Math.PI * 2);
+    c.stroke();
+
+    // Små justeringsskruar langs ytterkanten (større når tung uro!)
+    const screwLen = 2.5 + ((massPct - 60) / 100) * 3.8;
+    c.fillStyle = brassLo;
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        c.save();
+        c.rotate(a);
+        c.fillRect(R + rimW / 2 - 0.5, -2.2, screwLen, 4.4);
+        c.restore();
+    }
+
+    // Rullskive + raud impulspinne nedover (ved thetaB = 0 peikar han rett ned til y = +20, i anker-gaffelen!)
+    c.fillStyle = matchMedia('(prefers-color-scheme: dark)').matches ? '#2e3844' : '#dfe4ea';
+    c.strokeStyle = cssVar('--steel');
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.arc(0, 0, 22, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Impulspinnen (rubin) ved (0, +20)
+    c.fillStyle = ruby;
+    c.beginPath();
+    c.arc(0, 20, 4.2, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#fff';
+    c.lineWidth = 1;
+    c.stroke();
+
+    c.restore();
+
+    // 3. REGULATOR-ARM (+ / −) som flyttar seg langs ytterste hårfjær-runde!
+    const regAngle = -0.35 + (regulator / 30) * 0.55;
+    c.save();
+    c.rotate(regAngle);
+    c.strokeStyle = cssVar('--steel');
+    c.lineWidth = 3.2;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(84, 0);
+    c.stroke();
+    // To små pinnar rundt hårfjæra (r = 44)
+    c.fillStyle = brass;
+    c.beginPath();
+    c.arc(44, -3.5, 2.2, 0, Math.PI * 2);
+    c.arc(44, 3.5, 2.2, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Skala (+ / -) til høgre for uroa
+    c.font = '700 12px IBM Plex Mono, monospace';
+    c.fillStyle = cssVar('--muted');
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText('−', 84, -46);
+    c.fillText('+', 86, 16);
+
+    // Senterrubin
+    drawJewel(c, 0, 0, 5.2, ruby, brass);
+
+    c.restore();
+}
+
+function renderWatch() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = watchCanvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (watchCanvas.width !== Math.round(w * dpr) || watchCanvas.height !== Math.round(h * dpr)) {
+        watchCanvas.width = Math.round(w * dpr);
+        watchCanvas.height = Math.round(h * dpr);
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Glatt kamera-zoom mellom "Heile urverket" og "Nærbilete: ankerhaka"
+    const z = state.zoomAnim;
+    const baseScale = Math.min(w / 620, h / 430);
+    const scale = baseScale * (1 + z * 0.85);
+    const cxWorld = 310 + z * 78;
+    const cyWorld = 224 - z * 6;
+
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.52);
+    ctx.scale(scale, scale);
+    ctx.translate(-cxWorld, -cyWorld);
+
+    const brass = cssVar('--brass');
+    const brassLo = cssVar('--brass-lo');
+    const gold = cssVar('--gold');
+    const ruby = cssVar('--ruby');
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+    // Rund urverk-botnplate (kaliber-skive med diskré børsta ring)
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(255,255,255,0.035)' : 'rgba(130,104,58,0.06)';
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.09)' : 'rgba(130,104,58,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(308, 224, 206, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Rotasjonsvinklar i tannhjulstoget:
+    // Ganghjul roterer +escapeAngle (med klokka).
+    // Sekundhjul (4:1, 32 tenner mot 8-tanns drev) roterer MOT klokka: -escapeAngle / 4.
+    // Drivfjærhus (48 tenner mot 32 tenner på sekundhjulet = 1,5:1) roterer MED klokka: +escapeAngle / 6.
+    const escA = state.escapeAngle;
+    const secA = -escA / 4;
+    const barA = escA / 6;
+
+    const hl = state.highlight;
+
+    // 1. DRIVFJÆR OG FJÆRHUS
+    drawMainspringBarrel(ctx, POS.F.x, POS.F.y, barA, state.power, hl && hl !== 'barrel');
+
+    // 2. SEKUNDHJUL (MELLOMHJUL, 4:1)
+    ctx.save();
+    ctx.globalAlpha = (hl && hl !== 'train') ? 0.25 : 1;
+    drawGear(ctx, POS.M.x, POS.M.y, 76, 69, 32, secA + 0.05, gold, brassLo, 5, 15);
+    // Drev i sentrum av sekundhjulet
+    drawGear(ctx, POS.M.x, POS.M.y, 24, 18, 12, secA, cssVar('--steel'), brassLo, 0, 8);
+    // Liten blå sekundvisar rett på sekundhjulet!
+    ctx.save();
+    ctx.translate(POS.M.x, POS.M.y);
+    ctx.rotate(secA - Math.PI / 2);
+    ctx.strokeStyle = cssVar('--blued');
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-10, 0);
+    ctx.lineTo(54, 0);
+    ctx.stroke();
+    ctx.restore();
+    drawJewel(ctx, POS.M.x, POS.M.y, 4.5, ruby, brass);
+    ctx.restore();
+
+    // 3. GANGHJUL (15 skrå tenner)
+    drawEscapeWheel(ctx, POS.E.x, POS.E.y, escA, hl && hl !== 'escape');
+
+    // 4. ANKERHAKE MED RUBIN-PALETTAR
+    drawAnchor(ctx, POS.A.x, POS.A.y, state.anchorAngle, state.anchorLift * 36, state.impulseFlash, hl && hl !== 'anchor');
+
+    // 5. URO (BALANSEHJUL) OG HÅRFJÆR
+    const thetaB = Math.sin(state.phi) * 1.95 * state.amp;
+    drawBalanceWheel(ctx, POS.B.x, POS.B.y, thetaB, state.regulator, state.inertiaPct, hl && hl !== 'balance');
+
+    ctx.restore();
+
+    // Namnelappar i skjerm-rom (alltid skarpe 12 px og klippetrygge sjølv ved zoom!)
+    if (state.showLabels) {
+        const toScreen = (wx, wy) => [
+            w * 0.5 + (wx - cxWorld) * scale,
+            h * 0.52 + (wy - cyWorld) * scale
+        ];
+        const labels = state.view === 'escape'
+            ? [
+                { ax: POS.B.x - 52, ay: POS.B.y + 4,  dx: -86, dy: -22, text: 'Uro og hårfjær', col: cssVar('--blued'),  part: 'balance' },
+                { ax: POS.B.x + 2,  ay: POS.B.y + 20, dx:  96, dy:  18, text: 'Impulspinne',    col: cssVar('--ruby'),   part: 'anchor' },
+                { ax: POS.A.x - 46, ay: POS.A.y + 60, dx: -82, dy: -26, text: 'Inngangsrubin',  col: cssVar('--ruby'),   part: 'anchor' },
+                { ax: POS.A.x + 46, ay: POS.A.y + 60, dx:  86, dy: -26, text: 'Utgangsrubin',   col: cssVar('--ruby'),   part: 'anchor' },
+                { ax: POS.E.x + 48, ay: POS.E.y + 34, dx:  86, dy:  28, text: 'Ganghjul (15 t.)', col: cssVar('--steel'), part: 'escape' }
+            ]
+            : [
+                { ax: POS.F.x - 10, ay: POS.F.y - 68, dx:  -6, dy: -36, text: 'Drivfjær',       col: cssVar('--brass'), part: 'barrel' },
+                { ax: POS.M.x - 24, ay: POS.M.y + 64, dx: -38, dy:  28, text: 'Sekundhjul',     col: cssVar('--gold'),  part: 'train' },
+                { ax: POS.E.x + 48, ay: POS.E.y + 52, dx:  72, dy:  20, text: 'Ganghjul',       col: cssVar('--steel'), part: 'escape' },
+                { ax: POS.A.x + 34, ay: POS.A.y + 18, dx:  88, dy:  -8, text: 'Ankerhake',      col: cssVar('--ruby'),  part: 'anchor' },
+                { ax: POS.B.x + 56, ay: POS.B.y - 42, dx:  74, dy: -14, text: 'Uro og hårfjær', col: cssVar('--blued'), part: 'balance' }
+            ];
+
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        labels.forEach(lb => {
+            const [sx, sy] = toScreen(lb.ax, lb.ay);
+            const tw = ctx.measureText(lb.text).width;
+            const bw = tw + 16;
+            const bh = 22;
+            const lx = Math.max(bw / 2 + 10, Math.min(w - bw / 2 - 10, sx + lb.dx));
+            const ly = Math.max(54, Math.min(h - 16, sy + lb.dy));
+            const dim = hl && hl !== lb.part;
+            ctx.globalAlpha = dim ? 0.22 : 0.95;
+
+            ctx.strokeStyle = lb.col;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(lx, ly);
+            ctx.stroke();
+
+            ctx.fillStyle = lb.col;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = dark ? 'rgba(22,27,32,0.92)' : 'rgba(255,255,255,0.95)';
+            ctx.strokeStyle = lb.col;
+            ctx.lineWidth = 1.4;
+            roundRect(ctx, lx - bw / 2, ly - bh / 2, bw, bh, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = cssVar('--ink');
+            ctx.fillText(lb.text, lx, ly + 0.5);
+        });
+        ctx.globalAlpha = 1;
+    }
+}
+
+function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+}
+
+/* ============================================================================
+   URSKIVE (DRIVEN DIREKTE AV TIKK-TALA I URVERKET)
+   ============================================================================ */
+function renderDial() {
+    const w = dialCanvas.width, h = dialCanvas.height;
+    const cx = w / 2, cy = h / 2, r = w * 0.44;
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const ink = cssVar('--ink');
+    const muted = cssVar('--muted');
+    const brass = cssVar('--brass');
+    const ruby = cssVar('--ruby');
+
+    dctx.clearRect(0, 0, w, h);
+
+    // Urkasse og skive
+    dctx.fillStyle = dark ? '#161b20' : '#ffffff';
+    dctx.strokeStyle = brass;
+    dctx.lineWidth = 7;
+    dctx.beginPath();
+    dctx.arc(cx, cy, r, 0, Math.PI * 2);
+    dctx.fill();
+    dctx.stroke();
+
+    // Timestrekar
+    for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+        const major = i % 5 === 0;
+        const r0 = r - (major ? 17 : 10);
+        const r1 = r - 6;
+        dctx.strokeStyle = major ? ink : muted;
+        dctx.lineWidth = major ? 3 : 1.4;
+        dctx.beginPath();
+        dctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        dctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        dctx.stroke();
+    }
+
+    const totalSec = state.watchSeconds;
+    const sec = ((totalSec % 60) + 60) % 60;
+    const min = ((totalSec / 60) % 60 + 60) % 60;
+    const hr  = ((totalSec / 3600) % 12 + 12) % 12;
+
+    const hand = (ang, len, width, col) => {
+        dctx.save();
+        dctx.translate(cx, cy);
+        dctx.rotate(ang - Math.PI / 2);
+        dctx.strokeStyle = col;
+        dctx.lineWidth = width;
+        dctx.lineCap = 'round';
+        dctx.beginPath();
+        dctx.moveTo(-len * 0.16, 0);
+        dctx.lineTo(len, 0);
+        dctx.stroke();
+        dctx.restore();
+    };
+
+    hand((hr / 12) * Math.PI * 2, r * 0.50, 6, ink);
+    hand((min / 60) * Math.PI * 2, r * 0.72, 4.2, ink);
+    hand((sec / 60) * Math.PI * 2, r * 0.80, 2.2, ruby);
+
+    dctx.fillStyle = brass;
+    dctx.beginPath();
+    dctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+    dctx.fill();
+}
+
+/* ============================================================================
+   UI OG KONTROLLAR
+   ============================================================================ */
+const $ = id => document.getElementById(id);
+
+function fmtTime(secTotal) {
+    const s = Math.floor(((secTotal % 86400) + 86400) % 86400);
+    const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+}
+
+function updateUI() {
+    const { beatsPerSec, driftSecPerDay } = computeRate();
+    const pct = Math.round(state.power * 100);
+    $('powerPct').textContent = pct + ' %';
+    $('powerBar').style.width = pct + '%';
+
+    $('regVal').textContent = state.regulator === 0
+        ? '0 (nøyaktig)'
+        : (state.regulator > 0 ? `+${state.regulator} (kortare)` : `${state.regulator} (lengre)`);
+    $('massVal').textContent = (state.inertiaPct / 100).toFixed(2).replace('.', ',') + '×';
+
+    $('mBps').textContent = state.mode === 'freewheel'
+        ? (state.power > 0.002 ? 'Friløp!' : '0,00 /sek')
+        : (state.power > 0.002 || state.amp > 0.08 ? beatsPerSec.toFixed(2).replace('.', ',') + ' /sek' : 'Stoppa');
+    $('mTime').textContent = fmtTime(state.watchSeconds);
+    $('mTicks').textContent = String(state.tickCount);
+
+    const driftEl = $('mDrift');
+    if (state.mode === 'freewheel') {
+        driftEl.textContent = 'Ukontrollert!';
+        driftEl.className = 'bad';
+    } else if (Math.abs(driftSecPerDay) < 15) {
+        driftEl.textContent = '0 s/døgn';
+        driftEl.className = 'good';
+    } else {
+        const sign = driftSecPerDay > 0 ? '+' : '−';
+        const abs = Math.abs(driftSecPerDay);
+        driftEl.textContent = abs >= 120
+            ? `${sign}${Math.round(abs / 60)} min/døgn`
+            : `${sign}${abs} s/døgn`;
+        driftEl.className = 'bad';
+    }
+
+    // Aktivt steg i dei 4 korta + badge
+    const badge = $('phaseBadge');
+    const phaseNames = ['1. Opplåsing', '2. Impuls (dytt!)', '3. Låsing (TIKK/TAKK)', '4. Låst · fri svinging'];
+    for (let i = 0; i < 4; i++) {
+        $('st' + i).classList.toggle('active', state.mode !== 'freewheel' && state.amp > 0.1 && state.phaseIdx === i);
+    }
+    if (state.mode === 'freewheel') {
+        badge.textContent = state.power > 0.002 ? 'FRILØP – ingen ankerhake!' : 'Fjæra er heilt tom (0 %)';
+        badge.className = 'phase-badge free';
+    } else if (state.power <= 0.001 && state.amp < 0.08) {
+        badge.textContent = 'Stoppa – trekk opp fjæra';
+        badge.className = 'phase-badge free';
+    } else {
+        badge.textContent = phaseNames[state.phaseIdx];
+        badge.className = state.phaseIdx === 1 ? 'phase-badge impulse' : 'phase-badge';
+    }
+
+    // Forklaringsboks
+    const note = $('statusNote');
+    note.className = 'status-note';
+    if (state.mode === 'freewheel') {
+        note.classList.add('warn');
+        note.innerHTML = state.power > 0.002
+            ? '<strong>Utan ankerhaka raser all energien ut!</strong> Drivfjæra spinn seg heilt tom på nokre få sekund, og visarane fyker ukontrollert rundt.'
+            : '<strong>Fjæra rulla seg heilt ut!</strong> Klikk <strong>Trekk opp fjæra</strong> og set på <strong>Normal drift</strong> for å sjå korleis ankerhaka held igjen energien.';
+    } else if (state.power <= 0.001) {
+        note.classList.add('warn');
+        note.innerHTML = '<strong>Tom drivfjær (0 %):</strong> Ganghjulet har ikkje lenger kraft til å gi uroa nye impuls-dytt, så ho svingar ut og stoppar. Trykk <strong>Trekk opp fjæra</strong>!';
+    } else if (state.mode === 'step') {
+        note.classList.add('ok');
+        note.innerHTML = '<strong>Eitt tikk om gongen:</strong> Klikk på «Eitt tikk om gongen» igjen for å køyre eitt enkelt halvslag (12° på ganghjulet = 0,5 sekund).';
+    } else if (Math.abs(driftSecPerDay) >= 15) {
+        note.innerHTML = driftSecPerDay > 0
+            ? '<strong>Klokka fortar seg:</strong> Kortare hårfjær eller lettare uro gir høgare svingefrekvens (f = 1/2π · √(k/I)).'
+            : '<strong>Klokka sakkar:</strong> Lengre hårfjær eller tyngre uro gir lågare svingefrekvens (f = 1/2π · √(k/I)).';
+    } else {
+        note.innerHTML = '<strong>Jamn gang:</strong> Kvart halvslag slepper fram éi halv tann på ganghjulet (12°) og gir uroa akkurat nok energi til å halde svinginga i gang.';
+    }
+}
+
+// Knappar
+$('btnWind').addEventListener('click', () => {
+    state.power = Math.min(1, state.power + 0.20);
+    if (state.amp < 0.35 && state.mode !== 'freewheel') state.amp = 0.75;
+    playWindClick();
+    updateUI();
+});
+
+$('btnEmpty').addEventListener('click', () => {
+    state.power = 0;
+    updateUI();
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const m = btn.dataset.mode;
+        if (m === 'step') {
+            state.mode = 'step';
+            state.slowMo = true;
+            $('btnSlow').classList.add('on');
+            $('btnSlow').setAttribute('aria-pressed', 'true');
+            if (state.power <= 0.01) state.power = 0.5;
+            if (state.amp < 0.5) state.amp = 1;
+            state.playing = true;
+            $('btnPlay').textContent = 'Pause';
+            // Siktar inn neste halvslag (neste multiplum av PI + 0.75)
+            const nextHalf = Math.floor(state.phi / Math.PI) + 1;
+            state.stepTargetPhi = nextHalf * Math.PI + 0.75;
+        } else {
+            state.mode = m;
+            state.stepTargetPhi = null;
+            if (m === 'slow') {
+                state.slowMo = true;
+                $('btnSlow').classList.add('on');
+                $('btnSlow').setAttribute('aria-pressed', 'true');
+            } else if (m === 'normal') {
+                state.slowMo = false;
+                $('btnSlow').classList.remove('on');
+                $('btnSlow').setAttribute('aria-pressed', 'false');
+            } else if (m === 'freewheel' && state.power < 0.25) {
+                state.power = 0.75;
+            }
+            if (!state.playing) {
+                state.playing = true;
+                $('btnPlay').textContent = 'Pause';
+            }
+        }
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === state.mode));
+        updateUI();
+    });
+});
+
+$('btnPlay').addEventListener('click', () => {
+    state.playing = !state.playing;
+    $('btnPlay').textContent = state.playing ? 'Pause' : 'Spel av';
+});
+
+$('btnSlow').addEventListener('click', () => {
+    state.slowMo = !state.slowMo;
+    $('btnSlow').classList.toggle('on', state.slowMo);
+    $('btnSlow').setAttribute('aria-pressed', String(state.slowMo));
+});
+
+$('btnSound').addEventListener('click', () => {
+    ensureAudio();
+    state.soundOn = !state.soundOn;
+    $('btnSound').textContent = state.soundOn ? 'Lyd: På' : 'Lyd: Av';
+    $('btnSound').classList.toggle('on', state.soundOn);
+    $('btnSound').setAttribute('aria-pressed', String(state.soundOn));
+});
+
+$('btnLabels').addEventListener('click', () => {
+    state.showLabels = !state.showLabels;
+    $('btnLabels').classList.toggle('on', state.showLabels);
+    $('btnLabels').setAttribute('aria-pressed', String(state.showLabels));
+});
+
+document.querySelectorAll('.view-bar button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        document.querySelectorAll('.view-bar button').forEach(b => b.classList.toggle('on', b === btn));
+    });
+});
+
+document.querySelectorAll('.part-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        const p = chip.dataset.part;
+        state.highlight = state.highlight === p ? null : p;
+        document.querySelectorAll('.part-chip').forEach(c => c.classList.toggle('on', c.dataset.part === state.highlight));
+        $('partInfo').innerHTML = state.highlight
+            ? PART_TEXT[state.highlight]
+            : '<strong>Tips:</strong> Slå på <strong>Sakte film</strong> og klikk <strong>Nærbilete: ankerhaka</strong> for å sjå korleis dei raude rubinane låser og gir små dytt til kvart einaste tikk!';
+    });
+});
+
+$('regSlider').addEventListener('input', e => {
+    state.regulator = Number(e.target.value);
+    updateUI();
+});
+
+$('massSlider').addEventListener('input', e => {
+    state.inertiaPct = Number(e.target.value);
+    updateUI();
+});
+
+/* ============================================================================
+   TEST DEG SJØLV (QUIZ)
+   ============================================================================ */
+const QUIZ = [
+    {
+        q: '1. Kva skjer dersom du fjernar ankerhaka frå ei opptrekt mekanisk klokke?',
+        opts: [
+            'Klokka stoppar heilt opp med ein gong',
+            'Drivfjæra spinn seg ukontrollert tom på nokre få sekund',
+            'Klokka går nøyaktig dobbelt så fort'
+        ],
+        ans: 1,
+        why: 'Utan ankerhaka som held igjen ganghjulet, slepper heile energien i drivfjæra ut på ein gong.'
+    },
+    {
+        q: '2. Kva kjem sjølve «tikk-takk»-lyden i ei mekanisk klokke frå?',
+        opts: [
+            'Drivfjæra som knirkar i fjærhuset',
+            'Visarane som slår mot glaset',
+            'Tennene på ganghjulet som slår mot rubinane i ankerhaka ved kvar låsing'
+        ],
+        ans: 2,
+        why: 'Kvar gong ganghjulet hoppar ei halv tann fram og blir stoppa av inngangs- eller utgangsrubinen, høyrer du eit tikk eller eit takk.'
+    },
+    {
+        q: '3. Klokka di sakkar (går litt for seint). Kva må du gjere med regulator-armen på hårfjæra?',
+        opts: [
+            'Flytte han mot + (gjere den aktive hårfjæra litt kortare og stivare)',
+            'Flytte han mot − (gjere den aktive hårfjæra lengre og mjukare)',
+            'Trekkje opp drivfjæra hardare'
+        ],
+        ans: 0,
+        why: 'Kortare hårfjær gir høgare fjærstivleik k, og dermed høgare svingefrekvens f = (1/2π)·√(k/I).'
+    },
+    {
+        q: '4. Kvifor brukar urmakarar kunstige rubinar på ankerhaka og i lagera?',
+        opts: [
+            'Berre for at klokka skal bli dyrare og penare',
+            'Fordi rubin (korund) er ekstremt hardt og gir svært liten friksjon og slitasje',
+            'Fordi rubinar er magnetiske og dreg uroa rundt'
+        ],
+        ans: 1,
+        why: 'Med hundretusenvis av slag kvar einaste dag ville vanleg stål slite seg ned fort. Syntetisk rubin held friksjonen låg i tiår.'
+    }
+];
+
+function buildQuiz() {
+    const list = $('quizList');
+    list.innerHTML = '';
+    const answered = new Array(QUIZ.length).fill(null);
+
+    const updateScore = () => {
+        const right = answered.filter(x => x === true).length;
+        $('quizScore').textContent = right === QUIZ.length
+            ? `Full pott! ${right} av ${QUIZ.length} rette!`
+            : `${right} av ${QUIZ.length} rette så langt`;
+    };
+
+    QUIZ.forEach((item, qi) => {
+        const box = document.createElement('div');
+        box.className = 'q-box';
+        const h3 = document.createElement('h3');
+        h3.textContent = item.q;
+        const opts = document.createElement('div');
+        opts.className = 'q-opts';
+        const fb = document.createElement('div');
+        fb.className = 'q-fb';
+
+        item.opts.forEach((txt, oi) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'q-opt';
+            b.textContent = txt;
+            b.addEventListener('click', () => {
+                const buttons = [...opts.querySelectorAll('button')];
+                buttons.forEach((x, idx) => {
+                    x.disabled = true;
+                    if (idx === item.ans) x.classList.add('correct');
+                });
+                if (oi === item.ans) {
+                    answered[qi] = true;
+                    fb.className = 'q-fb ok';
+                    fb.textContent = 'Rett! ' + item.why;
+                } else {
+                    answered[qi] = false;
+                    b.classList.add('wrong');
+                    fb.className = 'q-fb bad';
+                    fb.textContent = 'Ikkje heilt. ' + item.why;
+                }
+                updateScore();
+            });
+            opts.appendChild(b);
+        });
+
+        box.append(h3, opts, fb);
+        list.appendChild(box);
+    });
+    updateScore();
+}
+$('quizReset').addEventListener('click', buildQuiz);
+
+/* ============================================================================
+   HOVUDLØKKE
+   ============================================================================ */
+let lastTime = performance.now();
+
+function tick(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // Glatt zoom og ankerløft
+    const zTarget = state.view === 'escape' ? 1 : 0;
+    state.zoomAnim += (zTarget - state.zoomAnim) * Math.min(1, dt * 8);
+    const liftTarget = state.mode === 'freewheel' ? 1 : 0;
+    state.anchorLift += (liftTarget - state.anchorLift) * Math.min(1, dt * 10);
+    state.impulseFlash = Math.max(0, state.impulseFlash - dt * 3.8);
+
+    const { freqHz } = computeRate();
+    const timeScale = state.slowMo ? 0.16 : 1.0;
+
+    if (state.playing) {
+        if (state.mode === 'freewheel') {
+            // Utan ankerhaka raser drivfjæra ut på ~2 sekund!
+            if (state.power > 0) {
+                const drain = Math.min(state.power, dt * 0.42 * timeScale);
+                state.power -= drain;
+                state.freeSpeed = (4 + 28 * Math.sqrt(state.power + 0.05)) * timeScale;
+                const dA = state.freeSpeed * dt;
+                state.escapeAngle += dA;
+                // Kvar 15-tanns runde = 15 sekund på klokka
+                state.watchSeconds += (dA / TOOTH_STEP) * 1.0;
+            } else {
+                state.freeSpeed *= Math.max(0, 1 - dt * 6);
+                state.escapeAngle += state.freeSpeed * dt;
+            }
+            // Uroa svingar fritt og døyr sakte ut utan impuls
+            state.phi += freqHz * Math.PI * 2 * dt * timeScale;
+            state.amp = Math.max(0, state.amp - dt * 0.18 * timeScale);
+            state.anchorAngle *= 0.9;
+        } else {
+            // Normal / sakte / steg-for-steg drift med ankerhake!
+            if (state.power > 0.001) {
+                // Drivfjæra held full amplitude oppe (litt svakare under 8 %)
+                const targetAmp = state.power > 0.08 ? 1.0 : 0.45 + (state.power / 0.08) * 0.55;
+                state.amp += (targetAmp - state.amp) * Math.min(1, dt * 2.5);
+            } else {
+                // Tom fjær -> demping til full stopp
+                state.amp = Math.max(0, state.amp - dt * 0.32 * timeScale);
+            }
+
+            if (state.amp > 0.02) {
+                let dPhi = freqHz * Math.PI * 2 * dt * timeScale;
+                if (state.mode === 'step' && state.stepTargetPhi !== null) {
+                    if (state.phi + dPhi >= state.stepTargetPhi) {
+                        dPhi = Math.max(0, state.stepTargetPhi - state.phi);
+                        state.playing = false;
+                        $('btnPlay').textContent = 'Spel av';
+                    }
+                }
+                state.phi += dPhi;
+
+                // Sjekk om vi passerte eit halvslag (tikk ved 0, takk ved PI)
+                const halfBeat = Math.floor((state.phi + 0.15) / Math.PI);
+                if (halfBeat > state.lastHalfBeat) {
+                    state.lastHalfBeat = halfBeat;
+                    if (state.power > 0.001) {
+                        state.tickCount++;
+                        state.power = Math.max(0, state.power - 0.0022);
+                        state.impulseFlash = 1.0;
+                        playTick(halfBeat % 2 === 0);
+                    }
+                }
+
+                const ev = evaluateEscapement(state.phi);
+                if (state.power > 0.001 || state.amp > 0.25) {
+                    const prevEsc = state.escapeAngle;
+                    state.escapeAngle = ev.escapeAngle;
+                    const deltaTeeth = (state.escapeAngle - prevEsc) / TOOTH_STEP;
+                    if (deltaTeeth > 0 && deltaTeeth < 2) {
+                        state.watchSeconds += deltaTeeth; // 1 tann = 1 sekund (2 halvslag/sek)
+                    }
+                    state.anchorAngle = ev.anchor;
+                    state.phaseIdx = ev.phaseIdx;
+                }
+            }
+        }
+    }
+
+    updateUI();
+    renderWatch();
+    renderDial();
+
+    requestAnimationFrame(tick);
+}
+
+// Start
+if (reducedMotion) $('btnPlay').textContent = 'Spel av';
+const initEv = evaluateEscapement(state.phi);
+state.escapeAngle = initEv.escapeAngle;
+state.anchorAngle = initEv.anchor;
+state.lastHalfBeat = Math.floor((state.phi + 0.15) / Math.PI);
+
+buildQuiz();
+updateUI();
+requestAnimationFrame(tick);
+
+})();
+</script>
+</body>
+</html>
