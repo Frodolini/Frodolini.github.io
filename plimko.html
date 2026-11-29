@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <title>Plinko</title>
     <style>
         body {
@@ -86,9 +87,12 @@
             display: inline-block;
             margin-top: 16px;
         }
+        .heim { position: absolute; top: 12px; left: 14px; color: #1b5e20; font-weight: bold; text-decoration: none; background: rgba(255,255,255,.7); padding: 4px 10px; border-radius: 6px; }
+        .heim:hover, .heim:focus-visible { background: #fff; text-decoration: underline; }
     </style>
 </head>
 <body>
+<a class="heim" href="index.html">← Sandkassa</a>
 <h1>Plinko</h1>
 <div class="container">
     <div class="saldo">Poeng: <span id="saldo">100</span></div>

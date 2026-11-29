@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="#2e7d32"/>
+    <rect width="64" height="15" fill="#1b5e20"/>
+    <circle cx="11" cy="7.5" r="3" fill="#ffd54a"/>
+  </g>
+  <text x="32" y="53" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" fill="#ffffff">F</text>
+</svg>

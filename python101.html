@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Python 101</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
@@ -1152,7 +1153,12 @@ document.getElementById("knappNullstill").onclick = () => {
 
 
 /* ================== PYTHON-SIMULATOR ================== */
-const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
+// Reserve-CDN: om skulenettet blokkerer den første adressa, prøver vi neste (same versjon).
+const PYODIDE_URLAR = [
+    "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/",
+    "https://unpkg.com/pyodide@314.0.7/",
+    "https://fastly.jsdelivr.net/npm/pyodide@314.0.7/"
+];
 const HAR_JSPI = typeof WebAssembly !== "undefined" && typeof WebAssembly.Suspending === "function";
 const MAKS_KONSOLL = 120000;     // teikn i konsollen før gamle linjer blir fjerna
 const MAKS_UTDATA = 100000;      // teikn i ctx.utdata
@@ -1573,8 +1579,15 @@ async function startPython(paaNytt) {
     setStatus(paaNytt ? "Startar Python på nytt …" : "Lastar Python …", "");
     const minInstans = ++instans;
     try {
-        await lastSkript(PYODIDE_URL + "pyodide.js");
-        const p = await loadPyodide({ indexURL: PYODIDE_URL, stdout: s => console.log(s), stderr: s => console.log(s) });
+        let p = null, sisteFeil = null;
+        for (const url of PYODIDE_URLAR) {
+            try {
+                await lastSkript(url + "pyodide.js");
+                p = await loadPyodide({ indexURL: url, stdout: s => console.log(s), stderr: s => console.log(s) });
+                break;
+            } catch (e) { sisteFeil = e; console.warn("Pyodide frå " + url + " feila:", e); }
+        }
+        if (!p) throw sisteFeil;
         if (minInstans !== instans) return;
         p.registerJsModule("sim", lagSimModul(minInstans));
         p.runPython($("pyKjerne").textContent, { filename: "<kode101>" });

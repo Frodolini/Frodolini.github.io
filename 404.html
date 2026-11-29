@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2e7d32">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>Fann ikkje sida – Frode si Sandkasse</title>
+    <style>
+        :root {
+            --gron: #2e7d32; --gron-mork: #1b5e20;
+            --bakgrunn: #f3f7f1; --flate: #ffffff; --blekk: #16231a; --dempa: #56635a; --linje: #d5ded3; --lenke: #1b5e20;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root { --bakgrunn: #111a13; --flate: #19241c; --blekk: #e7eee7; --dempa: #a3b1a6; --linje: #2d3b30; --lenke: #93dc98; }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bakgrunn); color: var(--blekk);
+               font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+        header { background: var(--gron); color: #fff; padding: 14px 20px; font-weight: 700; font-size: 1.1rem; }
+        header a { color: #fff; text-decoration: none; }
+        main { flex: 1; display: grid; place-items: center; padding: 24px; }
+        .kort { background: var(--flate); border: 1px solid var(--linje); border-radius: 14px; padding: 32px 28px; max-width: 480px; text-align: center; }
+        .kode { font-size: 4rem; font-weight: 800; color: var(--gron); margin: 0; line-height: 1; font-family: Consolas, "Courier New", monospace; }
+        h1 { font-size: 1.4rem; margin: 12px 0 8px; }
+        p { color: var(--dempa); line-height: 1.5; }
+        code { background: var(--bakgrunn); padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+        .knapp { display: inline-block; margin-top: 12px; background: var(--gron); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; }
+        .knapp:hover, .knapp:focus-visible { background: var(--gron-mork); }
+    </style>
+</head>
+<body>
+    <header><a href="/">Frode si Sandkasse</a></header>
+    <main>
+        <div class="kort">
+            <p class="kode">404</p>
+            <h1>Fann ikkje sida</h1>
+            <p>Serveren svarte med statuskode 404 – adressa <code id="adr"></code> finst ikkje (lenger). Kanskje sida har fått nytt namn, eller det er ein skrivefeil i lenkja.</p>
+            <a class="knapp" href="/">← Tilbake til sandkassa</a>
+        </div>
+    </main>
+    <script>document.getElementById("adr").textContent = location.pathname;</script>
+</body>
+</html>

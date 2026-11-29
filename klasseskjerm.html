@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Klasseskjerm – IM-Stord</title>
 <!--
   Klasseskjerm for TV: lydmålar (venstre) + hjelpeliste (høgre).
@@ -15,7 +16,7 @@
     Berre den som har sendarnøkkelen kan sende. Denne sida kan berre lytte.
   Hjelpeliste – RPC hjelp_hent(kode), oppdateringsvarsel på kanal "hjelpeliste" (event "endra").
 -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
   :root { --tittel:#2e7d32; --gron:#34a853; --gul:#f9a825; --raud:#e53935; --av:#78909c;
@@ -70,6 +71,8 @@
   #kodeboks { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; }
   #kodeboks form { background:#fff; padding:30px; border-radius:16px; text-align:center; }
   #kodeboks input { font-size:2rem; width:8em; text-align:center; letter-spacing:.2em; margin:12px 0; }
+  #kodefeil { color:#c62828; font-weight:600; margin:12px 0 0; max-width:18em; }
+  #kodefeil:empty { display:none; }
   #feil { color:var(--raud); font-weight:700; }
 </style>
 </head>
@@ -110,7 +113,8 @@
 <div id="kodeboks"><form id="kodeform">
   <h2>Skriv inn romkode</h2>
   <input id="kodeinput" inputmode="numeric" maxlength="6" autofocus><br>
-  <button>Start</button>
+  <button id="kodestart">Start</button>
+  <p id="kodefeil" role="alert"></p>
 </form></div>
 
 <script>
@@ -129,8 +133,16 @@ let kode = param || (() => { try { return localStorage.getItem("klasseskjerm-kod
 let hjelpStarta = false;
 
 async function startHjelp() {
-  const { data: ok } = await klient.rpc("hjelp_sjekk_kode", { p_kode: kode });
-  if (!ok) { $("kodeboks").style.display = "flex"; return; }
+  $("kodefeil").textContent = "";
+  const { data: ok, error } = await klient.rpc("hjelp_sjekk_kode", { p_kode: kode });
+  if (!ok) {
+    $("kodeboks").style.display = "flex";
+    $("kodefeil").textContent = error
+      ? "Får ikkje kontakt med serveren. Sjekk nettet og prøv igjen."
+      : `Fann ikkje romkoden «${kode}». Sjekk koden og prøv igjen.`;
+    $("kodeinput").select();
+    return;
+  }
   try { localStorage.setItem("klasseskjerm-kode", kode); } catch {}
   $("kodeboks").style.display = "none";
   lagQR();
@@ -140,11 +152,18 @@ async function startHjelp() {
   klient.channel("hjelpeliste").on("broadcast", { event: "endra" }, hentListe).subscribe();
   setInterval(hentListe, 20000); // reserve om eit varsel skulle gå tapt
 }
-$("kodeform").onsubmit = e => { e.preventDefault(); kode = $("kodeinput").value.trim(); startHjelp(); };
+$("kodeform").onsubmit = async e => {
+  e.preventDefault();
+  kode = $("kodeinput").value.trim();
+  if (!kode) { $("kodefeil").textContent = "Skriv inn romkoden."; return; }
+  $("kodestart").disabled = true;
+  await startHjelp();
+  $("kodestart").disabled = false;
+};
 
 function lagQR() {
   const url = new URL("hjelp.html", location.href);
-  url.search = "?kode=" + kode;
+  url.searchParams.set("kode", kode);
   const qr = qrcode(0, "M");
   qr.addData(url.href); qr.make();
   $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
@@ -192,7 +211,9 @@ function teiknListe() {
 setInterval(teiknListe, 30000); // oppdater ventetid
 
 // ================= Klokke =================
-setInterval(() => $("klokke").textContent = new Date().toLocaleTimeString("nn-NO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), 1000);
+const visKlokke = () => $("klokke").textContent = new Date().toLocaleTimeString("nn-NO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+visKlokke();   // vis klokka med ein gong, ikkje først etter eitt sekund
+setInterval(visKlokke, 1000);
 
 // ================= Lydmålar =================
 // punkt[].t er klokka på TELEFONEN. klokkeAvvik = (klokka her) − (klokka på telefonen) + nettforseinking,
@@ -238,11 +259,18 @@ function teiknGraf(no) {
   }
 }
 
+// Når lydmålaren er på, teiknar vi kvar skjermoppdatering (requestAnimationFrame).
+// Når han er av, sjekkar vi berre fire gonger i sekundet og skriv ikkje til sida
+// før tilstanden endrar seg – det sparer CPU (og viftestøy) på klasseroms-TV-en.
+let varLive = null;
 function tikk() {
-  const naa = performance.now(), dtMs = naa - sistTikk; sistTikk = naa;
+  const naa = performance.now();
   const live = klokkeAvvik !== null && Date.now() - sistMotteke < TIDSAVBROT_MS;
-  $("lydstatus").classList.toggle("live", live);
-  $("lydstatustekst").textContent = live ? "LIVE" : "Lydmålar av";
+  const dtMs = varLive ? naa - sistTikk : 0; sistTikk = naa;   // ikkje tel pausetid som raud tid
+  if (live !== varLive) {
+    $("lydstatus").classList.toggle("live", live);
+    $("lydstatustekst").textContent = live ? "LIVE" : "Lydmålar av";
+  }
   const panel = $("panel");
   if (live) {
     const avspel = Date.now() - klokkeAvvik - FORSEINKING_MS;   // i telefonen si klokke
@@ -259,11 +287,12 @@ function tikk() {
     $("grense").textContent = Math.round(grense) + " dB";
     $("raudtid").textContent = fmtTid(tidIRaudtApp ?? lokalRaudMs / 1000);
     teiknGraf(avspel);
-  } else {
+  } else if (varLive !== false) {
     panel.className = ""; panel.style.background = "var(--av)";
     $("tal").textContent = "–"; $("melding").textContent = "Lydmålaren er av";
   }
-  requestAnimationFrame(tikk);
+  varLive = live;
+  if (live) requestAnimationFrame(tikk); else setTimeout(tikk, 250);
 }
 requestAnimationFrame(tikk);
 

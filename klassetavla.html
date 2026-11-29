@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Klassetavla</title>
 <!-- Klassetavla: felles meldingstavle i sanntid med Supabase (Postgres + RLS + Realtime).
      Nøkkelen under er OFFENTLEG med vilje. Tryggleiken ligg i RLS-reglane i databasen:
@@ -10,7 +11,7 @@
      - innlegging (berre namn og tekst) er lov berre når innstillingar.open = true
      - ingen kan endre eller slette frå nettsida
      Brytaren slår læraren av og på i Supabase-dashbordet (Table Editor → innstillingar). -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <style>
 :root {
     --gron: #2e7d32;
@@ -222,12 +223,19 @@ async function hentAlt() {
 }
 
 // Sanntid: nye meldingar og endringar på brytaren
+let henta = false;
 db.channel("klassetavla")
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "meldingar" }, p => leggTil(p.new, true))
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "innstillingar" }, p => visStatus(p.new.open))
-    .subscribe(status => { if (status === "SUBSCRIBED") hentAlt(); });
+    .subscribe(status => {
+        // Hent alt når sanntidskanalen er klar (også etter at nettet har vore borte),
+        // slik at ingen meldingar som kom i mellomtida blir borte.
+        if (status === "SUBSCRIBED") { henta = true; hentAlt(); }
+        else if ((status === "CHANNEL_ERROR" || status === "TIMED_OUT") && !henta) { henta = true; hentAlt(); }
+    });
 
-hentAlt();
+// Reserve: om sanntid er blokkert (t.d. på skulenettet), hent likevel etter 3 sekund.
+setTimeout(() => { if (!henta) { henta = true; hentAlt(); } }, 3000);
 
 // Skjema
 el("tekst").addEventListener("input", e => el("teljar").textContent = e.target.value.length);

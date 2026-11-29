@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2e7d32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Treng du hjelp? – IM-Stord</title>
 <!-- Elevside for hjelpelista. Opnast via QR-koden på klasseskjermen: hjelp.html?kode=123456 -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <style>
   :root { --tittel:#2e7d32; --gron:#34a853; --gul:#f9a825; --raud:#e53935; --bg:#f4f6f4; --kort:#fff; --tekst:#1c1b1f; --grå:#6b6b70; }
   @media (prefers-color-scheme: dark) { :root { --bg:#121612; --kort:#1e241e; --tekst:#e6ece6; --grå:#9aa59a; } }
@@ -40,7 +41,8 @@
   .tekst { color:var(--grå); font-size:.92rem; overflow:hidden; text-overflow:ellipsis; }
   .chip { color:var(--tittel); font-size:.85rem; font-weight:700; }
   .tom { color:var(--grå); text-align:center; padding:10px 0; }
-  #feil { color:var(--raud); font-weight:600; margin-top:10px; min-height:1.2em; }
+  #feil, .feiltekst { color:var(--raud); font-weight:600; margin-top:10px; min-height:1.2em; }
+  .feiltekst:empty { min-height:0; margin:0; }
   .skjult { display:none !important; }
 </style>
 </head>
@@ -51,6 +53,7 @@
     <label for="kode">Romkode (står på klasseskjermen)</label>
     <input id="kode" inputmode="numeric" maxlength="6" placeholder="123456">
     <button class="stor" id="kodeknapp">OK</button>
+    <div class="feiltekst" id="kodefeil" role="alert"></div>
   </div>
 
   <div class="kort" id="mi">
@@ -75,6 +78,7 @@
   <div class="kort">
     <h2>Desse ventar på hjelp – kan du hjelpe nokon?</h2>
     <ul id="liste"><li class="tom">Lastar …</li></ul>
+    <div class="feiltekst" id="listefeil" role="alert"></div>
   </div>
 </main>
 
@@ -97,13 +101,31 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&
 const mittNamn = () => $("namn").value.trim();
 
 async function sjekkKode() {
-  const { data: ok } = await klient.rpc("hjelp_sjekk_kode", { p_kode: kode });
-  if (!ok) { $("kodekort").classList.remove("skjult"); $("liste").innerHTML = `<li class="tom">Skriv inn romkoden først</li>`; return false; }
+  $("kodefeil").textContent = "";
+  if (!kode) { $("kodekort").classList.remove("skjult"); $("liste").innerHTML = `<li class="tom">Skriv inn romkoden først</li>`; return false; }
+  const { data: ok, error } = await klient.rpc("hjelp_sjekk_kode", { p_kode: kode });
+  if (!ok) {
+    $("kodekort").classList.remove("skjult");
+    $("liste").innerHTML = `<li class="tom">Skriv inn romkoden først</li>`;
+    $("kodefeil").textContent = error
+      ? "Får ikkje kontakt med serveren. Sjekk nettet og prøv igjen."
+      : `Fann ikkje rommet «${kode}». Sjekk koden på klasseskjermen.`;
+    $("kode").select();
+    return false;
+  }
   lager.set("hjelp-kode", kode);
   $("kodekort").classList.add("skjult");
   return true;
 }
-$("kodeknapp").onclick = async () => { kode = $("kode").value.trim(); if (await sjekkKode()) start(); };
+let starta = false;
+$("kodeknapp").onclick = async () => {
+  kode = $("kode").value.trim();
+  $("kodeknapp").disabled = true;
+  const ok = await sjekkKode();
+  $("kodeknapp").disabled = false;
+  if (ok) start();
+};
+$("kode").onkeydown = e => { if (e.key === "Enter") $("kodeknapp").click(); };
 
 async function hent() {
   const { data, error } = await klient.rpc("hjelp_hent", { p_kode: kode });
@@ -157,14 +179,21 @@ function teikn() {
 }
 
 $("liste").onclick = async e => {
-  const hjelpId = e.target.dataset.hjelp, ferdigId = e.target.dataset.ferdig;
+  const knapp = e.target.closest("button[data-hjelp], button[data-ferdig]");
+  if (!knapp) return;   // klikk utanfor knappane gjer ingenting
+  const hjelpId = knapp.dataset.hjelp, ferdigId = knapp.dataset.ferdig;
+  $("listefeil").textContent = "";
+  let svar;
   if (hjelpId) {
-    if (!mittNamn()) { $("namn").focus(); $("feil").textContent = "Skriv namnet ditt først, så ser dei kven som kjem."; return; }
+    if (!mittNamn()) { $("namn").focus(); $("listefeil").textContent = "Skriv namnet ditt først, så ser dei kven som kjem."; return; }
     lager.set("hjelp-namn", mittNamn());
-    await klient.rpc("hjelp_sett_status", { p_kode: kode, p_id: +hjelpId, p_status: "hjelper", p_hjelpar: mittNamn() });
-  } else if (ferdigId) {
-    await klient.rpc("hjelp_sett_status", { p_kode: kode, p_id: +ferdigId, p_status: "ferdig" });
+    knapp.disabled = true;
+    svar = await klient.rpc("hjelp_sett_status", { p_kode: kode, p_id: +hjelpId, p_status: "hjelper", p_hjelpar: mittNamn() });
+  } else {
+    knapp.disabled = true;
+    svar = await klient.rpc("hjelp_sett_status", { p_kode: kode, p_id: +ferdigId, p_status: "ferdig" });
   }
+  if (svar.error) { knapp.disabled = false; $("listefeil").textContent = "Det gjekk ikkje. Kanskje nokon andre kom først – prøv igjen."; }
   hent();
 };
 
@@ -191,13 +220,15 @@ $("loyst").onclick = ferdigMed;
 $("avbryt").onclick = ferdigMed;
 
 function start() {
+  if (starta) return;   // ikkje abonner to gonger
+  starta = true;
   hent();
   klient.channel("hjelpeliste").on("broadcast", { event: "endra" }, hent).subscribe();
   setInterval(hent, 20000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) hent(); });
 }
 
-(async () => { if (kode && await sjekkKode()) start(); else { $("kodekort").classList.remove("skjult"); } })();
+(async () => { if (await sjekkKode()) start(); })();
 </script>
 </body>
 </html>
