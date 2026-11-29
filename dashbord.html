@@ -325,6 +325,14 @@ function oslo(d) {
   p.ukedag = p.dag.getUTCDay();
   return p;
 }
+function osloOffset(d) {
+  const m = new Date(Math.floor(d.getTime() / 6e4) * 6e4);
+  const p = oslo(m);
+  const diffMin = Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - m.getTime()) / 6e4);
+  const forteikn = diffMin >= 0 ? '+' : '-';
+  const a = Math.abs(diffMin);
+  return forteikn + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
+}
 const klokke = d => { const p = oslo(d); return String(p.hour).padStart(2,'0') + ':' + String(p.minute).padStart(2,'0'); };
 const kortDato = d => { const p = oslo(d); return p.day + '. ' + MANADER[p.month-1].slice(0,3); };
 const dagarTil = d => Math.round((oslo(d).dag - oslo(new Date()).dag) / 864e5);
@@ -634,11 +642,13 @@ const STADER = [
 const ORETNING = ['nord','nordaust','aust','søraust','sør','sørvest','vest','nordvest'];
 const vaerCache = {};
 del('vaer', 'vaer', 30 * MIN, 'MET Norge', async () => {
-  const dato = isoDag(oslo(new Date()).dag);
+  const noTid = new Date();
+  const dato = isoDag(oslo(noTid).dag);
+  const offset = encodeURIComponent(osloOffset(noTid));
   const res = await Promise.all(STADER.map(async s => {
     const [f, sol, al] = await Promise.all([
       json(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${s.lat}&lon=${s.lon}`),
-      json(`https://api.met.no/weatherapi/sunrise/3.0/sun?lat=${s.lat}&lon=${s.lon}&date=${dato}&offset=%2B01:00`).catch(() => null),
+      json(`https://api.met.no/weatherapi/sunrise/3.0/sun?lat=${s.lat}&lon=${s.lon}&date=${dato}&offset=${offset}`).catch(() => null),
       json(`https://api.met.no/weatherapi/metalerts/2.0/current.json?lat=${s.lat}&lon=${s.lon}`).catch(() => null)
     ]);
     return {s, f, sol, al};

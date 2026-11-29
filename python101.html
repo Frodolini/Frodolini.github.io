@@ -1566,11 +1566,18 @@ function hjelpForStderr(s) {
 }
 
 /* ---------- Last Pyodide ---------- */
+let pyodideUrl = null;
 function lastSkript(url) {
     return new Promise((ok, feil) => {
         if (typeof loadPyodide === "function") return ok();
         const s = document.createElement("script");
-        s.src = url; s.onload = () => ok(); s.onerror = () => feil(new Error("Fekk ikkje lasta " + url));
+        s.src = url;
+        s.onload = () => {
+            if (typeof loadPyodide === "function") return ok();
+            s.remove();
+            feil(new Error("Ugyldig svar frå " + url));
+        };
+        s.onerror = () => { s.remove(); feil(new Error("Fekk ikkje lasta " + url)); };
         document.head.appendChild(s);
     });
 }
@@ -1578,12 +1585,14 @@ async function startPython(paaNytt) {
     pyKlar = false; oppdaterKnappar();
     setStatus(paaNytt ? "Startar Python på nytt …" : "Lastar Python …", "");
     const minInstans = ++instans;
+    const rekkje = pyodideUrl ? [pyodideUrl, ...PYODIDE_URLAR.filter(u => u !== pyodideUrl)] : PYODIDE_URLAR;
     try {
         let p = null, sisteFeil = null;
-        for (const url of PYODIDE_URLAR) {
+        for (const url of rekkje) {
             try {
                 await lastSkript(url + "pyodide.js");
                 p = await loadPyodide({ indexURL: url, stdout: s => console.log(s), stderr: s => console.log(s) });
+                pyodideUrl = url;
                 break;
             } catch (e) { sisteFeil = e; console.warn("Pyodide frå " + url + " feila:", e); }
         }
@@ -1602,7 +1611,7 @@ async function startPython(paaNytt) {
         console.warn(e);
         setStatus("Fekk ikkje lasta Python", "feil");
         if (konsoll.querySelector(".tom")) tomKonsoll();
-        hjelpBoks("Klarte ikkje å laste Python frå nettet. Sjekk at du er kopla til Internett, og last sida om att. Skulenettet kan av og til blokkere <code>cdn.jsdelivr.net</code>.");
+        hjelpBoks("Klarte ikkje å laste Python frå nettet. Sjekk at du er kopla til Internett, og last sida om att. Skulenettet kan av og til blokkere <code>cdn.jsdelivr.net</code> og reserve-CDN-ane.");
     }
     oppdaterKnappar();
 }

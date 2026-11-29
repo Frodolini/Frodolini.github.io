@@ -7,7 +7,7 @@ Sida ligg ute på **https://frodolini.github.io** via GitHub Pages.
 
 - **Alt er handskriven HTML.** Kvar side er éi sjølvstendig fil med eigen CSS og JavaScript, slik at ho kan opnast, kopierast og endrast utan å røre dei andre sidene. Det er ingen byggjesteg og ingen Jekyll (`.nojekyll`).
 - **`index.html`** er framsida og lenkjer til alt. Ei ny side skal ha ei lenkje her, og datoen i «Sist oppdatert» nedst på framsida skal oppdaterast.
-- **Alle sider** skal ha `lang="nn"`, `<meta name="viewport">`, `favicon.svg` og ei lenkje tilbake til `index.html`.
+- **Alle sider** skal ha `lang="nn"`, `<meta name="viewport">`, `favicon.svg` og ei lenkje tilbake til `index.html` (utanom `hjelp.html` og `klasseskjerm.html`, som er lagde for QR-kø og klasseromsskjerm).
 - **`404.html`** blir vist når nokon går til ei adresse som ikkje finst.
 
 ## Seriar
@@ -30,5 +30,5 @@ Sida ligg ute på **https://frodolini.github.io** via GitHub Pages.
 
 ## Mediefiler
 
-- `musikk/` – lyd og noter til `radio.html`
+- `musikk/` – lyd og noter til *Fjordlys* (lenkja frå `index.html`)
 - `pod/` – lydfiler til `pod1.html` og `pod2.html`
