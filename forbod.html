@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forbodsmaskina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kjepphøg, byråkratisk alvor brukt på tull
+   IDEA: eit demonstrasjonsskilt / offentleg forbodsplakat
+   PICTURE: stor plakat med «Forby ord!» som kjem fram med eit stempel
+   COLOUR and TYPE: grøn tittellinje (Frode sitt kjenneteikn), kvit plakat, svart blekk, raudt forbodsstempel; Anton + Archivo
+   LAYOUT: tittellinje, plakat i midten, knapp under, siste forbod i ei rad nedst */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9ece6,#121512);
+  --ink:light-dark(#111,#f1f1ec);
+  --card:light-dark(#fff,#1d211d);
+  --edge:light-dark(#111,#f1f1ec);
+  --red:light-dark(#d4161c,#ff4b4f);
+  --green:#1f7a3a;--green2:#16602d;
+  --muted:light-dark(#555,#a8ada6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--green);color:#fff;padding:14px max(5vw,16px);display:flex;align-items:center;gap:12px;box-shadow:0 2px 0 var(--green2)}
+header .heim{color:#fff;text-decoration:none;font:800 22px/1 Archivo,sans-serif;padding:6px 4px}
+header .heim:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header h1{margin:0;font:800 20px/1.1 Archivo,sans-serif;letter-spacing:.01em}
+header .count{margin-left:auto;font-size:14px;opacity:.9;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:clamp(24px,5vw,64px) max(5vw,16px)}
+.sign{position:relative;width:min(100%,900px);background:var(--card);border:6px solid var(--edge);border-radius:6px;padding:clamp(28px,6vw,72px) clamp(18px,4vw,56px);text-align:center;box-shadow:12px 12px 0 var(--edge)}
+.sign::before,.sign::after{content:"";position:absolute;top:14px;width:14px;height:14px;border-radius:50%;background:var(--edge)}
+.sign::before{left:14px}.sign::after{right:14px}
+.ban{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.02;text-wrap:balance;overflow-wrap:anywhere;hyphens:auto}
+.ban .verb{display:block;font-size:clamp(28px,6vw,56px);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ban .word{font-size:clamp(40px,11vw,120px)}
+.stamp{position:absolute;right:clamp(8px,4vw,40px);bottom:clamp(-22px,-2vw,-14px);transform:rotate(-8deg);border:4px solid var(--red);color:var(--red);background:var(--card);font:400 clamp(16px,2.6vw,24px)/1 Anton,Impact,sans-serif;letter-spacing:.12em;padding:8px 14px;border-radius:4px;text-transform:uppercase}
+.pop .word,.pop .stamp{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg);opacity:0}100%{opacity:1}}
+.pop .word{display:inline-block;animation-name:popw}
+@keyframes popw{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop .word,.pop .stamp{animation:none}}
+.controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+button{font:800 18px/1 Archivo,sans-serif;min-height:52px;padding:0 28px;border-radius:6px;border:3px solid var(--edge);cursor:pointer;transition:transform .08s}
+button:active{transform:translate(2px,2px)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#ny{background:var(--green);color:#fff;border-color:var(--green2);box-shadow:4px 4px 0 var(--green2)}
+#kopier{background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--edge)}
+.hint{margin:0;font-size:14px;color:var(--muted)}
+.hist{width:min(100%,900px)}
+.hist h2{font:600 15px/1.2 Archivo,sans-serif;margin:0 0 8px;color:var(--muted)}
+.hist ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.hist li{background:var(--card);border:2px solid var(--edge);border-radius:4px;padding:4px 10px;font-size:15px}
+.hist li s{text-decoration-color:var(--red);text-decoration-thickness:2px}
+footer{padding:16px max(5vw,16px);font-size:13px;color:var(--muted);text-align:center}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><a class="heim" href="index.html" title="Til Sandkassa" aria-label="Til Sandkassa">←</a><h1>Forbodsmaskina</h1><span class="count" id="count">Lastar ord …</span></header>
+<main>
+  <div class="sign" id="sign" aria-live="polite">
+    <p class="ban"><span class="verb">Forby</span><span class="word" id="word">…</span></p>
+    <div class="stamp" id="stamp">Forbode</div>
+  </div>
+  <div class="controls">
+    <button id="ny" type="button" disabled>Nytt forbod</button>
+    <button id="kopier" type="button" disabled>Kopier</button>
+  </div>
+  <p class="hint">Tips: trykk mellomrom for nytt forbod.</p>
+  <section class="hist" id="histbox" hidden>
+    <h2>Nyleg forbode</h2>
+    <ol id="hist"></ol>
+  </section>
+</main>
+<footer>Ord frå <a href="https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-41/">Norsk ordbank – nynorsk 2012</a> (Språkbanken, CC-BY). Berre normerte substantiv.</footer>
+<script>
+{
+  const wordEl=document.getElementById('word'),sign=document.getElementById('sign'),
+        ny=document.getElementById('ny'),kop=document.getElementById('kopier'),
+        count=document.getElementById('count'),hist=document.getElementById('hist'),
+        histbox=document.getElementById('histbox');
+  let ord=[],cur='',recent=[];
+  const pick=()=>ord[Math.floor(Math.random()*ord.length)];
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const show=()=>{
+    if(cur){recent.unshift(cur);recent=recent.slice(0,8);
+      hist.innerHTML='';for(const r of recent){const li=document.createElement('li');const s=document.createElement('s');s.textContent=r;li.appendChild(s);hist.appendChild(li)}
+      histbox.hidden=false}
+    cur=pick();wordEl.textContent=' '+cur;
+    sign.classList.remove('pop');void sign.offsetWidth;sign.classList.add('pop');
+    kop.textContent='Kopier';
+  };
+  ny.addEventListener('click',show);
+  kop.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText('Forby '+cur);kop.textContent='Kopiert!'}
+    catch(e){kop.textContent='Fekk ikkje kopiert'}
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Space'&&!ny.disabled&&e.target.tagName!=='BUTTON'){e.preventDefault();show()}
+  });
+  fetch('forbod-ord.json').then(r=>r.json()).then(a=>{
+    ord=a;count.textContent=a.length.toLocaleString('nn-NO')+' ord å forby';
+    ny.disabled=false;kop.disabled=false;show();
+  }).catch(()=>{wordEl.textContent=' feilmeldingar';count.textContent='Fann ikkje ordlista'});
+}
+</script>
+</body>
