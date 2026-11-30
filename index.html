@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="IMSTORD si sandkasse: kurs, verktøy og spel til IT-undervisninga på Stord vidaregåande skule. Vevkjerring er Frode">
+    <meta name="description" content="IMSTORD si sandkasse: kurs, labbar og øvingsoppgåver til IT-undervisninga på Stord vidaregåande skule. Vevkjerring er Frode">
     <meta name="theme-color" content="#2e7d32">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <title>Frode si Sandkasse</title>
@@ -11,6 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
     <style>
+        /* Oppbygging: grøn tittellinje med søk og fagfilter øvst, temameny under.
+           Lærestoffet ligg fremst delt i ryddige temabolkar, der kvar oppføring er merkt med data-fag
+           (drift, brukarstotte, utvikling, tek, mekanikk). Hobbyprosjekt, spel og klasseromsverktøy
+           ligg pakka saman i «Sandkasse, spel og diverse» nedst (eller via filterknappen «Diverse»). */
         :root {
             --gron: #2e7d32;
             --gron-mork: #1b5e20;
@@ -59,22 +63,22 @@
 
         /* Grøn tittellinje – varemerket */
         header { background: var(--gron); color: #fff; }
-        header .innhald { padding-top: 34px; padding-bottom: 26px; }
+        header .innhald { padding-top: 30px; padding-bottom: 22px; }
         h1 {
             font-family: var(--overskrift);
             font-weight: 800;
-            font-size: clamp(38px, 7.5vw, 76px);
-            line-height: .95;
+            font-size: clamp(36px, 7vw, 70px);
+            line-height: .96;
             letter-spacing: -.025em;
             margin: 0;
         }
-        .ingress { margin: 14px 0 22px; max-width: 34em; font-size: 18px; color: #e6f3e6; }
+        .ingress { margin: 12px 0 20px; max-width: 40em; font-size: 18px; color: #e6f3e6; }
         .sokefelt { position: relative; max-width: 620px; }
         #sok {
             width: 100%;
             font: inherit;
             font-size: 18px;
-            padding: 15px 52px 15px 18px;
+            padding: 14px 52px 14px 18px;
             border: 0;
             border-radius: 12px;
             background: #fff;
@@ -89,8 +93,53 @@
             pointer-events: none;
         }
         @media (hover: none) { .sokefelt kbd { display: none; } #sok { padding-right: 18px; } }
-        #status { min-height: 1.45em; margin: 16px 0 0; font-size: 14px; color: #e6f3e6; }
 
+        /* Fagfilter-knappar */
+        .fagfilter {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin: 20px 0 0;
+        }
+        .fagfilter button {
+            font: 600 14.5px var(--tekst);
+            color: #fff;
+            background: rgba(0, 0, 0, .12);
+            border: 1.5px solid rgba(255, 255, 255, .52);
+            border-radius: 999px;
+            padding: 7px 14px;
+            cursor: pointer;
+            transition: background .12s, border-color .12s;
+        }
+        .fagfilter button:hover { background: rgba(255, 255, 255, .18); border-color: #fff; }
+        .fagfilter button[aria-pressed="true"] {
+            background: #fff;
+            color: var(--gron-mork);
+            border-color: #fff;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, .18);
+        }
+        .fagfilter button .tal {
+            font-weight: 500;
+            font-size: 12.5px;
+            opacity: .78;
+            margin-left: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .fagfilter button[aria-pressed="true"] .tal { opacity: .85; }
+        .fagfilter button.utanfor {
+            border-style: dashed;
+            background: transparent;
+        }
+        .fagfilter button.utanfor[aria-pressed="true"] {
+            border-style: solid;
+            background: var(--sol);
+            border-color: var(--sol);
+            color: var(--sol-tekst);
+        }
+        #status { min-height: 1.45em; margin: 14px 0 0; font-size: 14px; color: #e6f3e6; }
+
+        /* Temameny for rask hopping */
         nav { background: var(--gron-mork); }
         nav .innhald { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: thin; }
         nav a {
@@ -103,22 +152,27 @@
             border-radius: 8px;
         }
         nav a:hover { background: rgba(255,255,255,.16); }
-        nav a span { font-weight: 400; opacity: .75; margin-left: 5px; }
-        nav a.tom { opacity: .4; }
+        nav a span { font-weight: 400; opacity: .75; margin-left: 5px; font-variant-numeric: tabular-nums; }
+        nav a.tom { display: none; }
 
-        main { padding-top: 8px; padding-bottom: 40px; }
-        section { padding: 30px 0 26px; border-bottom: 1px solid var(--linje); }
+        main { padding-top: 8px; padding-bottom: 44px; }
+        section { padding: 28px 0 24px; border-bottom: 1px solid var(--linje); }
         section:last-of-type { border-bottom: 0; }
-        h2 {
+        .sidehovud h2 {
             font-family: var(--overskrift);
             font-weight: 700;
-            font-size: 27px;
-            line-height: 1.1;
+            font-size: 26px;
+            line-height: 1.12;
             letter-spacing: -.01em;
-            margin: 0 0 12px;
+            margin: 0;
         }
-        h3 { font-size: 14px; font-weight: 600; color: var(--dempa); margin: 18px 0 0; }
-        h2 + h3 { margin-top: 0; }
+        .sidehovud .ingress-liten {
+            color: var(--dempa);
+            font-size: 14px;
+            margin: 5px 0 14px;
+        }
+        h3 { font-size: 14px; font-weight: 700; color: var(--dempa); text-transform: uppercase; letter-spacing: .04em; margin: 22px 0 6px; }
+        .innhald-kolonne > h3:first-child { margin-top: 4px; }
         ul {
             list-style: none; margin: 0; padding: 0;
             display: grid;
@@ -132,6 +186,19 @@
         li > a::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
         li:hover > a { text-decoration: underline; text-underline-offset: 3px; }
         .forklaring { display: block; color: var(--dempa); font-size: 14.5px; margin-top: 2px; }
+        .fagmerking {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gron);
+            opacity: .85;
+            margin-top: 4px;
+        }
+        @media (prefers-color-scheme: dark) {
+            .fagmerking { color: var(--lenke); opacity: .78; }
+        }
+        body.filtrert-fag .fagmerking { display: none; }
+
         .utgaver { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; vertical-align: 2px; position: relative; z-index: 1; }
         .utgaver .eldre { font-size: 13px; color: var(--dempa); }
         .utgaver a {
@@ -146,6 +213,13 @@
             font-size: 12px; font-weight: 700;
             background: var(--sol); color: var(--sol-tekst);
             border-radius: 5px; padding: 1px 7px; margin-left: 8px; vertical-align: 2px;
+            white-space: nowrap;
+        }
+        .merke.ekstern {
+            background: transparent;
+            color: var(--dempa);
+            box-shadow: inset 0 0 0 1.5px var(--linje);
+            font-weight: 600;
         }
         mark { background: var(--treff); color: inherit; border-radius: 3px; }
 
@@ -162,15 +236,72 @@
         .kurs li > a { font-family: var(--overskrift); font-size: 22px; letter-spacing: -.01em; }
         .kurs li > a::after { border-radius: 10px; }
 
+        /* Sandkasse, spel og diverse – pakka saman nedst i standardvising */
+        .sandkasse-ramme { margin-top: 28px; }
+        details.sandkasse-boks {
+            background: var(--flate);
+            border: 1.5px dashed var(--linje);
+            border-radius: 14px;
+            padding: 16px 22px;
+        }
+        details.sandkasse-boks[open] {
+            border-style: solid;
+            padding-bottom: 24px;
+        }
+        details.sandkasse-boks > summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 6px 16px;
+        }
+        details.sandkasse-boks > summary::-webkit-details-marker { display: none; }
+        .sandkasse-tittel {
+            font-family: var(--overskrift);
+            font-weight: 700;
+            font-size: 22px;
+            color: var(--lenke);
+        }
+        details.sandkasse-boks > summary::before {
+            content: "▸ ";
+            font-weight: 700;
+            color: var(--lenke);
+            margin-right: 4px;
+        }
+        details.sandkasse-boks[open] > summary::before { content: "▾ "; }
+        .sandkasse-hint {
+            flex: 1 1 260px;
+            font-size: 14.5px;
+            color: var(--dempa);
+        }
+        .sandkasse-innhald {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--linje);
+        }
+        /* Når brukaren vel «Diverse og moro» direkte i filteret, vis boksen heilt ope utan ramme-preg */
+        body.vis-diverse .sandkasse-ramme { margin-top: 12px; }
+        body.vis-diverse details.sandkasse-boks {
+            background: transparent;
+            border: 0;
+            padding: 8px 0 0;
+        }
+        body.vis-diverse details.sandkasse-boks > summary { cursor: default; pointer-events: none; }
+        body.vis-diverse details.sandkasse-boks > summary::before { display: none; }
+        body.vis-diverse .sandkasse-tittel { color: var(--blekk); font-size: 27px; }
+
         @media (min-width: 900px) {
-            section { display: grid; grid-template-columns: 210px 1fr; column-gap: 36px; align-items: start; }
-            section > h2 { grid-column: 1; grid-row: 1 / span 20; margin: 8px 0 0; position: sticky; top: 16px; }
-            section > :not(h2) { grid-column: 2; }
+            section { display: grid; grid-template-columns: 220px 1fr; column-gap: 36px; align-items: start; }
+            .sidehovud { grid-column: 1; position: sticky; top: 16px; margin-top: 6px; }
+            .sidehovud .ingress-liten { margin: 6px 0 0; }
+            section > :not(.sidehovud) { grid-column: 2; }
         }
 
-        #ingen { display: none; padding: 40px 0; font-size: 18px; }
+        #ingen { display: none; padding: 36px 0; font-size: 18px; }
         #ingen button {
-            font: inherit; color: var(--lenke); background: none; border: 0; padding: 0;
+            font: inherit; font-weight: 600; color: var(--lenke); background: none; border: 0; padding: 0;
             text-decoration: underline; cursor: pointer;
         }
         footer { border-top: 1px solid var(--linje); color: var(--dempa); font-size: 14px; }
@@ -185,229 +316,279 @@
 <header>
     <div class="innhald">
         <h1>IMSTORD si sandkasse</h1>
-        <p class="ingress">Kurs, verktøy og spel laga mellom anna til IT-undervisninga på Stord vgs – og litt berre for moro skuld.</p>
+        <p class="ingress">Kurs, labbar og øvingsoppgåver til undervisninga på Stord vgs – sorter på faget ditt eller søk direkte.</p>
         <div class="sokefelt">
-            <input id="sok" type="search" placeholder="Søk, t.d. passord eller piano" aria-label="Søk i sandkassa" autocomplete="off">
+            <input id="sok" type="search" placeholder="Søk i kurs, labbar og verktøy (t.d. subnett, powershell eller passord)" aria-label="Søk i innhaldet" autocomplete="off">
             <kbd title="Trykk / for å søkje">/</kbd>
+        </div>
+        <div class="fagfilter" role="group" aria-label="Sorter på fag">
+            <button type="button" data-fag="alle" aria-pressed="true">Alle fag<span class="tal"></span></button>
+            <button type="button" data-fag="drift" aria-pressed="false">Vg2 Driftsstøtte<span class="tal"></span></button>
+            <button type="button" data-fag="brukarstotte" aria-pressed="false">Vg2 Brukarstøtte<span class="tal"></span></button>
+            <button type="button" data-fag="utvikling" aria-pressed="false">Vg2 Utvikling<span class="tal"></span></button>
+            <button type="button" data-fag="tek" aria-pressed="false">Vg1 Teknologiforståing<span class="tal"></span></button>
+            <button type="button" data-fag="mekanikk" aria-pressed="false">Mekanikk / TIF<span class="tal"></span></button>
+            <button type="button" data-fag="diverse" class="utanfor" aria-pressed="false">Diverse og moro<span class="tal"></span></button>
         </div>
         <p id="status" aria-live="polite"></p>
     </div>
 </header>
 
-<nav aria-label="Kategoriar">
+<nav aria-label="Tema">
     <div class="innhald">
-        <a href="#laering">Læring</a>
         <a href="#kode101">Kode 101</a>
+        <a href="#nettverk">Nettverk og drift</a>
+        <a href="#brukarstotte">Brukarstøtte og feilsøking</a>
         <a href="#krypto">Kryptografi</a>
         <a href="#innlogging">Innlogging og tillit</a>
-        <a href="#verktoy">Verktøy</a>
-        <a href="#anna">Programvare og lyd</a>
-        <a href="#spel">Spel</a>
+        <a href="#teknologi">KI og personvern</a>
+        <a href="#mekanikk">Mekanikk</a>
+        <a href="#diverse" id="nav-diverse">Sandkasse</a>
     </div>
 </nav>
 
 <main class="innhald" id="innhald">
 
-    <section id="laering">
-        <h2>Læring</h2>
+    <section id="kode101" class="kurs">
+        <div class="sidehovud">
+            <h2>Kode 101</h2>
+            <p class="ingress-liten">Interaktive minikurs rett i nettlesaren</p>
+        </div>
         <ul>
-            <li><a href="oppstart.html">Oppstart på skulenettet</a>
-                <span class="forklaring">Kva skjer når ei BYOD-maskin med Windows blir slått på – med animasjon</span></li>
-            <li><a href="ping.html">Ping til verda</a>
-                <span class="forklaring">Ekte ping og traceroute til andre sida av jorda, med kart, DNS og AS-nummer</span></li>
-            <li><a href="subnettknappen.html">Subnettknappen</a><span class="merke">Test</span>
-                <span class="forklaring">Binær, hex, IP-adresser, nettmasker og subnett – øv i labben og ta knappen i bronse, sølv og gull</span></li>
-            <li><a href="brannmurknappen.html">Brannmur- og portknappen</a><span class="merke">Test</span>
-                <span class="forklaring">Tenesteportar, TCP/UDP, regelrekkjefølgje og brannmur-konfigurator utan lockout – ta knappen i bronse, sølv og gull</span></li>
-            <li><a href="windows-brannmur.html">Windows 11-brannmuren</a><span class="merke">Ny</span>
-                <span class="forklaring">Opplæring for Vg2 IT og komande Microsoft-lærlingar: profilar, regelprioritet, wf.msc-labb, PowerShell, pfirewall.log og brukarstøtte-saker</span></li>
-            <li><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a><span class="merke">Ny</span>
-                <span class="forklaring">Frå «Skriv ut» til papir for Vg2 IT og lærlingar: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb og brukarstøtte-saker</span></li>
-            <li><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a><span class="merke">Ny</span>
-                <span class="forklaring">Øv på førstelinje-brukarstøtte: øvingssak + 8 realistiske Vg2-saker med brukardialog, diagnoseverktøy, kunnskapsbase, SLA og skiftbevis (Vg2 Brukarstøtte)</span></li>
-            <li><a href="qam.html">QAM-labben</a>
-                <span class="forklaring">Korleis Wi-Fi brukar imaginære tal til å sende bit, med støy</span></li>
-            <li><a href="blokkjede.html">Blokkjeder</a>
-                <span class="forklaring">Prøv å jukse i klassekassa: hash, utvinning, nettverk og 51 %-angrep (Vg1 Teknologiforståing)</span></li>
-            <li><a href="sprakmodell.html">Slik verkar ein språkmodell</a>
-                <span class="forklaring">Token, gjetting av neste ord og temperatur – prøv ein bitte liten språkmodell og sjå kvifor KI kan dikte opp svar (Vg1 Teknologiforståing)</span></li>
-            <li><a href="testing.html">Test, feilsøk og dokumenter</a>
-                <span class="forklaring">Finn feilen i billettprisane: testtilfelle, grenseverdiar, feilsøking steg for steg og README (Vg2 Utvikling)</span></li>
-            <li><a href="feilsoking.html">Feilsøkingsmetodikk</a>
-                <span class="forklaring">Seks faste steg, lagvis feilsøking etter OSI-modellen, ping-trappa og øvingsoppgåver (Vg2 Brukarstøtte og Driftsstøtte)</span></li>
-            <li><a href="ressursar.html">Ressursar for Vg2 IT</a>
-                <span class="forklaring">Kvar finn du hjelp på nettet? Dei beste nettstadene og aktuelle subreddit for Brukarstøtte, Driftsstøtte og Utvikling, med søk</span></li>
-            <li><a href="hypervlab.html">Hyper-V-lab: rekkjefølgja</a>
-                <span class="forklaring">Drill stega i nettverkslaben: Hyper-V, privat svitsj, server, klient, fast IP, AD og DNS – trykk på rett neste steg, på tid (Vg2 Driftsstøtte)</span></li>
-            <li><a href="roslabben.html">Trusselbiletet og ROS-labben</a>
-                <span class="forklaring">Kven står bak angrepa? Fyll ut ei risikomatrise for nettverket til ein liten tannklinikk, vel tiltak og skriv ut ROS-analysen (Vg2 Driftsstøtte)</span></li>
-            <li><a href="personvernknappen.html">Personvernknappen</a><span class="merke">Test</span>
-                <span class="forklaring">GDPR og innebygd personvern: kva data treng ein app eigentleg? Øv i labben og ta knappen i bronse, sølv og gull (Vg1 Teknologiforståing og Vg2 Utvikling)</span></li>
-            <li><a href="klassetavla.html">Klassetavla</a>
-                <span class="forklaring">Felles meldingstavle i sanntid med Supabase – læraren opnar og stengjer, databasen (RLS) seier nei resten av tida</span></li>
-            <li><a href="klasseskjerm.html">Klasseskjerm</a>
-                <span class="forklaring">Storskjerm for klasserommet: lydmålar frå Sensorlab-appen til venstre og hjelpeliste til høgre – elevane skannar QR-koden og ber om hjelp frå mobilen (treng romkode)</span></li>
-            <li><a href="mek.htm">Mekaniske prinsipp</a>
-                <span class="forklaring">Vektstang og talje, interaktivt med utrekningar</span></li>
-            <li><a href="differensialgir.html">Differensialgir</a><span class="merke">Ny</span>
-                <span class="forklaring">Korleis ytterhjulet kan gå fortare enn innerhjulet i sving – interaktiv 3D-modell med isføre, differensialsperre og vektstang-trikset</span></li>
-            <li><a href="mekanisk-klokke.html">Mekanisk klokke</a><span class="merke">Ny</span>
-                <span class="forklaring">Korleis drivfjær, ganghjul, ankerhake og uro lagar jamne tikk-takk – med opptrekk, sakte film, friløp og regulator</span></li>
-            <li><a href="imstord/">VM i prompting</a>
-                <span class="forklaring">Seks elevgrupper lagar nettsider med KI om IP, 2FA, DNS og PowerShell</span></li>
-            <li><a href="https://ndla.no/nn/utdanning/informasjonsteknologi-og-medieproduksjon/23f18a24131e">IM på NDLA</a>
-                <span class="forklaring">Fagstoff for informasjonsteknologi og medieproduksjon, Vg1 og Vg2 (ekstern, NDLA)</span></li>
-            <li><a href="https://ki.sikt.no/MWUF">Brukarstøtte-Bjørn</a>
-                <span class="forklaring">KI-assistent for brukarstøtte (ekstern, Sikt)</span></li>
+            <li data-fag="drift brukarstotte tek"><a href="cmd101.html">CMD 101</a>
+                <span class="forklaring">Kommandolinja i Windows: mapper, filer, nettverk og batch-filer</span></li>
+            <li data-fag="drift brukarstotte"><a href="powershell101.html">PowerShell 101</a>
+                <span class="forklaring">Cmdletar, objekt i røyrleidningen, skript og Active Directory</span></li>
+            <li data-fag="drift utvikling tek"><a href="linux101.html">Linux 101</a>
+                <span class="forklaring">Terminalen på ein Linux-server: filer, rettar, sudo, pakkar, tenester, nettverk og SSH</span></li>
+            <li data-fag="drift utvikling"><a href="docker101.html">Docker 101</a>
+                <span class="forklaring">Containerar på ein Linux-server med levande teikning: image, portar, volum, Dockerfile og Compose</span></li>
+            <li data-fag="utvikling tek"><a href="python101.html">Python 101</a>
+                <span class="forklaring">Ekte Python i nettlesaren: variablar, input, løkker, lister og funksjonar</span></li>
+            <li data-fag="utvikling tek"><a href="htmlcss101.html">HTML og CSS 101</a>
+                <span class="forklaring">Lag di eiga nettside med direktevising: taggar, lenker, bilete, farge, boksar og flexbox</span></li>
+            <li data-fag="utvikling"><a href="javascript101.html">JavaScript 101</a>
+                <span class="forklaring">Ekte JavaScript i nettlesaren: variablar, prompt, vilkår, løkker, arrays og funksjonar</span></li>
+            <li data-fag="utvikling"><a href="typescript101.html">TypeScript 101</a>
+                <span class="forklaring">Ekte TypeScript-kompilator i nettlesaren: typar, interface, union-typar, null-sikkerheit og generics</span></li>
+            <li data-fag="utvikling"><a href="csharp101.html">C# 101</a>
+                <span class="forklaring">Første steg i C#: typar, Console, vilkår, løkker, tabellar og metodar</span></li>
+            <li data-fag="utvikling drift"><a href="sql101.html">SQL 101</a>
+                <span class="forklaring">Ekte SQLite i nettlesaren: SELECT, WHERE, JOIN, GROUP BY, endre data – og vidare til Supabase</span></li>
+            <li data-fag="utvikling drift"><a href="git101.html">Git 101</a>
+                <span class="forklaring">Versjonskontroll i Git Bash med levande teikning: commit, staging, greiner, merge, konfliktar og GitHub</span></li>
         </ul>
     </section>
 
-    <section id="kode101" class="kurs">
-        <h2>Kode 101</h2>
+    <section id="nettverk">
+        <div class="sidehovud">
+            <h2>Nettverk og drift</h2>
+            <p class="ingress-liten">IP, subnett, brannmur, serverlab og risiko</p>
+        </div>
         <ul>
-            <li><a href="cmd101.html">CMD 101</a>
-                <span class="forklaring">Kommandolinja i Windows: mapper, filer, nettverk og batch-filer</span></li>
-            <li><a href="powershell101.html">PowerShell 101</a>
-                <span class="forklaring">Cmdletar, objekt i røyrleidningen, skript og Active Directory</span></li>
-            <li><a href="linux101.html">Linux 101</a>
-                <span class="forklaring">Terminalen på ein Linux-server: filer, rettar, sudo, pakkar, tenester, nettverk og SSH</span></li>
-            <li><a href="python101.html">Python 101</a>
-                <span class="forklaring">Ekte Python i nettlesaren: variablar, input, løkker, lister og funksjonar</span></li>
-            <li><a href="htmlcss101.html">HTML og CSS 101</a>
-                <span class="forklaring">Lag di eiga nettside med direktevising: taggar, lenker, bilete, farge, boksar og flexbox</span></li>
-            <li><a href="javascript101.html">JavaScript 101</a>
-                <span class="forklaring">Ekte JavaScript i nettlesaren: variablar, prompt, vilkår, løkker, arrays og funksjonar</span></li>
-            <li><a href="typescript101.html">TypeScript 101</a>
-                <span class="forklaring">Ekte TypeScript-kompilator i nettlesaren: typar, interface, union-typar, null-sikkerheit og generics</span></li>
-            <li><a href="csharp101.html">C# 101</a>
-                <span class="forklaring">Første steg i C#: typar, Console, vilkår, løkker, tabellar og metodar</span></li>
-            <li><a href="sql101.html">SQL 101</a>
-                <span class="forklaring">Ekte SQLite i nettlesaren: SELECT, WHERE, JOIN, GROUP BY, endre data – og vidare til Supabase</span></li>
-            <li><a href="git101.html">Git 101</a>
-                <span class="forklaring">Versjonskontroll i Git Bash med levande teikning: commit, staging, greiner, merge, konfliktar og GitHub</span></li>
-            <li><a href="docker101.html">Docker 101</a>
-                <span class="forklaring">Containerar på ein Linux-server med levande teikning: image, portar, volum, Dockerfile og Compose</span></li>
+            <li data-fag="drift brukarstotte tek"><a href="oppstart.html">Oppstart på skulenettet</a>
+                <span class="forklaring">Kva skjer når ei BYOD-maskin med Windows blir slått på – med animasjon</span></li>
+            <li data-fag="drift brukarstotte tek"><a href="ping.html">Ping til verda</a>
+                <span class="forklaring">Ekte ping og traceroute til andre sida av jorda, med kart, DNS og AS-nummer</span></li>
+            <li data-fag="drift tek"><a href="subnettknappen.html">Subnettknappen</a><span class="merke">Test</span>
+                <span class="forklaring">Binær, hex, IP-adresser, nettmasker og subnett – øv i labben og ta knappen i bronse, sølv og gull</span></li>
+            <li data-fag="drift tek"><a href="brannmurknappen.html">Brannmur- og portknappen</a><span class="merke">Test</span>
+                <span class="forklaring">Tenesteportar, TCP/UDP, regelrekkjefølgje og brannmur-konfigurator utan lockout – ta knappen i bronse, sølv og gull</span></li>
+            <li data-fag="drift brukarstotte"><a href="windows-brannmur.html">Windows 11-brannmuren</a><span class="merke">Ny</span>
+                <span class="forklaring">Profilar, regelprioritet, wf.msc-labb, PowerShell, pfirewall.log og brukarstøtte-saker for Vg2 IT og lærlingar</span></li>
+            <li data-fag="drift"><a href="hypervlab.html">Hyper-V-lab: rekkjefølgja</a>
+                <span class="forklaring">Drill stega i nettverkslaben: Hyper-V, privat svitsj, server, klient, fast IP, AD og DNS – trykk på rett neste steg, på tid</span></li>
+            <li data-fag="drift tek"><a href="roslabben.html">Trusselbiletet og ROS-labben</a>
+                <span class="forklaring">Kven står bak angrepa? Fyll ut ei risikomatrise for nettverket til ein liten tannklinikk, vel tiltak og skriv ut ROS-analysen</span></li>
+            <li data-fag="drift tek"><a href="qam.html">QAM-labben</a>
+                <span class="forklaring">Korleis Wi-Fi brukar imaginære tal til å sende bit, med konstellasjon og støy</span></li>
+        </ul>
+    </section>
+
+    <section id="brukarstotte">
+        <div class="sidehovud">
+            <h2>Brukarstøtte og feilsøking</h2>
+            <p class="ingress-liten">Førstelinje, metodikk, testing og fagkjelder</p>
+        </div>
+        <ul>
+            <li data-fag="brukarstotte"><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a><span class="merke">Ny</span>
+                <span class="forklaring">Øv på førstelinje-brukarstøtte: øvingssak + 8 realistiske saker med brukardialog, diagnoseverktøy, kunnskapsbase, SLA og skiftbevis</span></li>
+            <li data-fag="brukarstotte drift"><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a><span class="merke">Ny</span>
+                <span class="forklaring">Frå «Skriv ut» til papir: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb og brukarstøtte-saker</span></li>
+            <li data-fag="brukarstotte drift"><a href="feilsoking.html">Feilsøkingsmetodikk</a>
+                <span class="forklaring">Seks faste steg, lagvis feilsøking etter OSI-modellen, ping-trappa og øvingsoppgåver</span></li>
+            <li data-fag="utvikling"><a href="testing.html">Test, feilsøk og dokumenter</a>
+                <span class="forklaring">Finn feilen i billettprisane: testtilfelle, grenseverdiar, feilsøking steg for steg og README</span></li>
+            <li data-fag="brukarstotte drift utvikling"><a href="ressursar.html">Ressursar for Vg2 IT</a>
+                <span class="forklaring">Kvar finn du hjelp på nettet? Dei beste nettstadene og aktuelle subreddit for Brukarstøtte, Driftsstøtte og Utvikling</span></li>
+            <li data-fag="brukarstotte drift utvikling tek"><a href="https://ndla.no/nn/utdanning/informasjonsteknologi-og-medieproduksjon/23f18a24131e">IM på NDLA</a><span class="merke ekstern">NDLA</span>
+                <span class="forklaring">Fagstoff for informasjonsteknologi og medieproduksjon på Vg1 og Vg2</span></li>
+            <li data-fag="brukarstotte"><a href="https://ki.sikt.no/MWUF">Brukarstøtte-Bjørn</a><span class="merke ekstern">Sikt</span>
+                <span class="forklaring">KI-assistent til trening på brukarstøtte</span></li>
         </ul>
     </section>
 
     <section id="krypto">
-        <h2>Kryptografi</h2>
+        <div class="sidehovud">
+            <h2>Kryptografi</h2>
+            <p class="ingress-liten">Frå ROT13 til AES, RSA og hash</p>
+        </div>
         <ul>
-            <li><a href="rot13.html">ROT-chiffer</a>
+            <li data-fag="tek"><a href="rot13.html">ROT-chiffer</a>
                 <span class="forklaring">Flytt bokstavar, sjå kvifor ROT13 er spesielt, og knekk koden</span></li>
-            <li><a href="hash.html">Hashfunksjonar</a>
+            <li data-fag="tek utvikling drift"><a href="hash.html">Hashfunksjonar</a>
                 <span class="forklaring">MD5, SHA-1, SHA-256 og SHA-512, skredeffekt, salt og filsjekk</span></li>
-            <li><a href="symmetrisk.html">Symmetrisk kryptering</a>
+            <li data-fag="tek drift"><a href="symmetrisk.html">Symmetrisk kryptering</a>
                 <span class="forklaring">AES med passord: same nøkkel låser og låser opp</span></li>
-            <li><a href="asymmetrisk.html">Asymmetrisk kryptering</a>
+            <li data-fag="tek drift utvikling"><a href="asymmetrisk.html">Asymmetrisk kryptering</a>
                 <span class="forklaring">RSA med offentleg og privat nøkkel, signatur og leike-RSA</span></li>
-            <li><a href="krypteringsknappen.html">Krypteringsknappen</a><span class="merke">Test</span>
+            <li data-fag="tek drift"><a href="krypteringsknappen.html">Krypteringsknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Test deg sjølv og ta knappen i bronse, sølv og gull</span></li>
         </ul>
     </section>
 
     <section id="innlogging">
-        <h2>Innlogging og tillit</h2>
+        <div class="sidehovud">
+            <h2>Innlogging og tillit</h2>
+            <p class="ingress-liten">Passord, tofaktor, sertifikat, TPM og phishing</p>
+        </div>
         <ul>
-            <li><a href="passord.html">Passord og passordknekking</a>
+            <li data-fag="tek brukarstotte drift utvikling"><a href="passord.html">Passord og passordknekking</a>
                 <span class="forklaring">Kor lenge held passordet ditt, og eit ekte brute force-angrep</span></li>
-            <li><a href="totp.html">Tofaktor med kodeapp</a>
+            <li data-fag="tek brukarstotte drift"><a href="totp.html">Tofaktor med kodeapp</a>
                 <span class="forklaring">Skann QR-koden med mobilen og sjå korleis koden blir rekna ut</span></li>
-            <li><a href="passkeys.html">Passkeys</a>
+            <li data-fag="tek brukarstotte utvikling"><a href="passkeys.html">Passkeys</a>
                 <span class="forklaring">Innlogging utan passord, og kvifor phishing ikkje verkar</span></li>
-            <li><a href="diffie-hellman.html">Diffie-Hellman</a>
+            <li data-fag="tek drift"><a href="diffie-hellman.html">Diffie-Hellman</a>
                 <span class="forklaring">Bli einige om ein hemmeleg nøkkel med fargeblanding og tal</span></li>
-            <li><a href="sertifikat.html">Sertifikat og HTTPS</a>
+            <li data-fag="tek drift utvikling"><a href="sertifikat.html">Sertifikat og HTTPS</a>
                 <span class="forklaring">Tillitskjeda, hengelåsen og feilmeldingane i nettlesaren</span></li>
-            <li><a href="tpm.html">TPM-brikka</a>
+            <li data-fag="drift brukarstotte tek"><a href="tpm.html">TPM-brikka</a>
                 <span class="forklaring">Målt oppstart, BitLocker og gjenopprettingsskjermen</span></li>
-            <li><a href="innloggingsknappen.html">Innloggingsknappen</a><span class="merke">Test</span>
+            <li data-fag="tek brukarstotte drift"><a href="innloggingsknappen.html">Innloggingsknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Test deg sjølv og ta knappen i bronse, sølv og gull</span></li>
-            <li><a href="phishingknappen.html">Phishing-detektiven</a><span class="merke">Test</span>
+            <li data-fag="tek brukarstotte"><a href="phishingknappen.html">Phishing-detektiven</a><span class="merke">Test</span>
                 <span class="forklaring">Ekte eller phishing? Peik på teiknet som avslører meldinga, og ta knappen i bronse, sølv og gull</span></li>
         </ul>
     </section>
 
-    <section id="verktoy">
-        <h2>Verktøy</h2>
+    <section id="teknologi">
+        <div class="sidehovud">
+            <h2>KI, data og personvern</h2>
+            <p class="ingress-liten">Språkmodellar, GDPR, blokkjeder og pikslar</p>
+        </div>
         <ul>
-            <li><a href="dashbord.html">Dashbord</a><span class="merke">Direkte</span>
-                <span class="forklaring">Marknader, vêr på Stord og Golsfjellet, Brann, teknologi, NRK og avgangar – oppdaterer seg sjølv</span></li>
-            <li><a href="radio.html">Indieradio</a>
-                <span class="forklaring">Små og sjølvstendige radiostasjonar frå heile verda, no òg klassisk</span></li>
-            <li><a href="svartkvitt.html">Svart-kvitt</a>
+            <li data-fag="tek utvikling"><a href="sprakmodell.html">Slik verkar ein språkmodell</a>
+                <span class="forklaring">Token, gjetting av neste ord og temperatur – prøv ein bitte liten språkmodell og sjå kvifor KI kan dikte opp svar</span></li>
+            <li data-fag="tek utvikling"><a href="personvernknappen.html">Personvernknappen</a><span class="merke">Test</span>
+                <span class="forklaring">GDPR og innebygd personvern: kva data treng ein app eigentleg? Øv i labben og ta knappen i bronse, sølv og gull</span></li>
+            <li data-fag="tek"><a href="blokkjede.html">Blokkjeder</a>
+                <span class="forklaring">Prøv å jukse i klassekassa: hash, utvinning, nettverk og 51 %-angrep</span></li>
+            <li data-fag="tek utvikling"><a href="svartkvitt.html">Svart-kvitt</a>
                 <span class="forklaring">Gjer fargebilete om til gråtonar, terskel eller dithering – sjå utrekninga per piksel</span></li>
-            <li><a href="enkelbod.html">Enkelbod</a>
-                <span class="forklaring">Teikn utebod eller utedo, få PDF og materialliste</span></li>
         </ul>
     </section>
 
-    <section id="anna">
-        <h2>Programvare og lyd</h2>
-        <h3>Programvare (GitHub)</h3>
+    <section id="mekanikk">
+        <div class="sidehovud">
+            <h2>Mekanikk og fysikk</h2>
+            <p class="ingress-liten">Interaktive modellar av mekaniske prinsipp</p>
+        </div>
         <ul>
-            <li><a href="https://github.com/Frodolini/Froditor">Froditor</a>
-                <span class="forklaring">Enkel tekstredigerar i Notepad-stil for Linux</span></li>
-            <li><a href="https://github.com/Frodolini/Froditor-Android">Froditor Android</a>
-                <span class="forklaring">Notatapp for Android</span></li>
-            <li><a href="https://github.com/Frodolini/Podspelar-Android">Podspelar</a>
-                <span class="forklaring">Podcastspelar for Android med søk, favorittar, nedlasting og speleliste</span></li>
-            <li><a href="https://github.com/Frodolini/Flyradar-Android">Flyradar Stord</a>
-                <span class="forklaring">Android-app med kart over fly (ADS-B) og båtar (AIS) rundt Stord</span></li>
-            <li><a href="https://github.com/Frodolini/Sensorlab-Android">Frodes Sensorlab</a>
-                <span class="forklaring">Android-app for klasserommet: sensordashbord, lydmålar og nettverksinfo – kan sende lyd til klasseskjermen</span></li>
-        </ul>
-        <h3>Podcast</h3>
-        <ul>
-            <li><a href="pod1.html">Rente på tvers</a>
-                <span class="forklaring">Amerikanske 10- og 30-års statsobligasjonar (3 min)</span></li>
-            <li><a href="pod2.html">Skulepraten</a>
-                <span class="forklaring">Om Stord vidaregåande skule (2 min)</span></li>
-        </ul>
-        <h3>Musikk</h3>
-        <ul>
-            <li><span class="tittel">Fjordlys</span>
-                <span class="utgaver">
-                    <a href="musikk/fjordlys.pdf">Notar</a>
-                    <a href="musikk/fjordlys.mp3">Lyd</a>
-                </span>
-                <span class="forklaring">Nokturne for flygel, D-moll med dorisk farge (PDF og 1 min MP3)</span></li>
+            <li data-fag="mekanikk"><a href="mek.htm">Mekaniske prinsipp</a>
+                <span class="forklaring">Vektstang og talje, interaktivt med utrekningar</span></li>
+            <li data-fag="mekanikk"><a href="differensialgir.html">Differensialgir</a><span class="merke">Ny</span>
+                <span class="forklaring">Korleis ytterhjulet kan gå fortare enn innerhjulet i sving – interaktiv 3D-modell med isføre, differensialsperre og vektstang-trikset</span></li>
+            <li data-fag="mekanikk"><a href="mekanisk-klokke.html">Mekanisk klokke</a><span class="merke">Ny</span>
+                <span class="forklaring">Korleis drivfjær, ganghjul, ankerhake og uro lagar jamne tikk-takk – med opptrekk, sakte film, friløp og regulator</span></li>
         </ul>
     </section>
 
-    <section id="spel">
-        <h2>Spel</h2>
-        <ul>
-            <li><a href="https://claude.ai/public/artifacts/727a28f1-d76a-4e1f-bcc2-cfef1f28949e">MineSweeper Stord</a>
-                <span class="forklaring">Oppdrag frå 1940 – sveip miner rundt Stord</span></li>
-            <li><a href="aksjespel_v2.html">Aksjespelet</a>
-                <span class="utgaver"><span class="eldre">Eldre:</span>
-                    <a href="aksjespel.html" title="Første utgåve: éin klasse, handel heile døgnet">1</a>
-                </span>
-                <span class="forklaring">Klassar investerer liksompengar på Oslo Børs og i New York, med toppliste, klassekamp og handel i børsen si opningstid</span></li>
-            <li><a href="snake3d.html">IM-Stord 3D Snake</a>
-                <span class="forklaring">Slangen kryp gjennom fem kjellarrom fram til alle edderkoppars mor</span></li>
-            <li><a href="fagdactle.html">FAGDACTLE</a>
-                <span class="forklaring">Gjett den sladda IT-artikkelen frå norsk Wikipedia</span></li>
-            <li><a href="plimko3.html">Plinko</a>
-                <span class="utgaver"><span class="eldre">Eldre:</span>
-                    <a href="plimko.html" title="Klassisk, vel innsats sjølv">1</a>
-                    <a href="plimko2.html" title="Kor lenge held pengane?">2</a>
-                </span>
-                <span class="forklaring">Pass deg for tjuven! Pausekonk for 2ITKA</span></li>
-            <li><a href="piano4.html">Piano</a>
-                <span class="utgaver"><span class="eldre">Eldre:</span>
-                    <a href="piano.html" title="Spel fritt med mus, fingrar eller tastatur">1</a>
-                    <a href="piano2.html" title="Spel inn, lagre og del låtar">2</a>
-                    <a href="piano3.html" title="Fallande notar">3</a>
-                </span>
-                <span class="forklaring">Fallande notar med felles toppliste for klassen</span></li>
-            <li><a href="https://learningcontent.cisco.com/games/binary/index.html">Cisco Binary Game</a>
-                <span class="forklaring">Øv på å rekne mellom binært og desimalt (ekstern, Cisco)</span></li>
-        </ul>
-    </section>
+    <div class="sandkasse-ramme" id="diverse">
+        <details class="sandkasse-boks" id="diverse-boks">
+            <summary>
+                <span class="sandkasse-tittel">Sandkasse, spel og diverse</span>
+                <span class="sandkasse-hint" id="diverse-hint">Klasseromsverktøy, småspel, hobbyprosjekt, apper og musikk – klikk for å opne</span>
+            </summary>
+            <div class="sandkasse-innhald innhald-kolonne">
+                <h3>Klasserom og fellesverktøy</h3>
+                <ul>
+                    <li data-fag="diverse"><a href="klassetavla.html">Klassetavla</a>
+                        <span class="forklaring">Felles meldingstavle i sanntid med Supabase – læraren opnar og stengjer, databasen (RLS) seier nei resten av tida</span></li>
+                    <li data-fag="diverse"><a href="klasseskjerm.html">Klasseskjerm</a>
+                        <span class="forklaring">Storskjerm for klasserommet: lydmålar frå Sensorlab-appen til venstre og hjelpeliste til høgre med QR-kø</span></li>
+                    <li data-fag="diverse"><a href="https://github.com/Frodolini/Sensorlab-Android">Frodes Sensorlab</a>
+                        <span class="forklaring">Android-app for klasserommet: sensordashbord, lydmålar og nettverksinfo – kan sende lyd til klasseskjermen</span></li>
+                    <li data-fag="diverse"><a href="imstord/">VM i prompting</a>
+                        <span class="forklaring">Seks elevgrupper lagar nettsider med KI om IP, 2FA, DNS og PowerShell</span></li>
+                </ul>
 
-    <p id="ingen">Fann ingenting som passa søket. Prøv eit kortare ord, eller <button type="button" id="nullstill">vis alt</button>.</p>
+                <h3>Spel og pausekonk</h3>
+                <ul>
+                    <li data-fag="diverse"><a href="fagdactle.html">FAGDACTLE</a>
+                        <span class="forklaring">Gjett den sladda IT-artikkelen frå norsk Wikipedia</span></li>
+                    <li data-fag="diverse"><a href="https://learningcontent.cisco.com/games/binary/index.html">Cisco Binary Game</a><span class="merke ekstern">Cisco</span>
+                        <span class="forklaring">Øv på å rekne mellom binært og desimalt</span></li>
+                    <li data-fag="diverse"><a href="aksjespel_v2.html">Aksjespelet</a>
+                        <span class="utgaver"><span class="eldre">Eldre:</span>
+                            <a href="aksjespel.html" title="Første utgåve: éin klasse, handel heile døgnet">1</a>
+                        </span>
+                        <span class="forklaring">Klassar investerer liksompengar på Oslo Børs og i New York, med toppliste, klassekamp og handel i børsen si opningstid</span></li>
+                    <li data-fag="diverse"><a href="piano4.html">Piano</a>
+                        <span class="utgaver"><span class="eldre">Eldre:</span>
+                            <a href="piano.html" title="Spel fritt med mus, fingrar eller tastatur">1</a>
+                            <a href="piano2.html" title="Spel inn, lagre og del låtar">2</a>
+                            <a href="piano3.html" title="Fallande notar">3</a>
+                        </span>
+                        <span class="forklaring">Fallande notar med felles toppliste for klassen</span></li>
+                    <li data-fag="diverse"><a href="plimko3.html">Plinko</a>
+                        <span class="utgaver"><span class="eldre">Eldre:</span>
+                            <a href="plimko.html" title="Klassisk, vel innsats sjølv">1</a>
+                            <a href="plimko2.html" title="Kor lenge held pengane?">2</a>
+                        </span>
+                        <span class="forklaring">Pass deg for tjuven! Pausekonk for 2ITKA</span></li>
+                    <li data-fag="diverse"><a href="snake3d.html">IM-Stord 3D Snake</a>
+                        <span class="forklaring">Slangen kryp gjennom fem kjellarrom fram til alle edderkoppars mor</span></li>
+                    <li data-fag="diverse"><a href="https://claude.ai/public/artifacts/727a28f1-d76a-4e1f-bcc2-cfef1f28949e">MineSweeper Stord</a>
+                        <span class="forklaring">Oppdrag frå 1940 – sveip miner rundt Stord</span></li>
+                </ul>
+
+                <h3>Hobbyverktøy og apper (GitHub)</h3>
+                <ul>
+                    <li data-fag="diverse"><a href="dashbord.html">Dashbord</a><span class="merke">Direkte</span>
+                        <span class="forklaring">Marknader, vêr på Stord og Golsfjellet, Brann, teknologi, NRK og avgangar – oppdaterer seg sjølv</span></li>
+                    <li data-fag="diverse"><a href="radio.html">Indieradio</a>
+                        <span class="forklaring">Små og sjølvstendige radiostasjonar frå heile verda, no òg klassisk</span></li>
+                    <li data-fag="diverse"><a href="enkelbod.html">Enkelbod</a>
+                        <span class="forklaring">Teikn utebod eller utedo, få PDF og materialliste</span></li>
+                    <li data-fag="diverse"><a href="https://github.com/Frodolini/Froditor">Froditor</a>
+                        <span class="forklaring">Enkel tekstredigerar i Notepad-stil for Linux</span></li>
+                    <li data-fag="diverse"><a href="https://github.com/Frodolini/Froditor-Android">Froditor Android</a>
+                        <span class="forklaring">Notatapp for Android</span></li>
+                    <li data-fag="diverse"><a href="https://github.com/Frodolini/Podspelar-Android">Podspelar</a>
+                        <span class="forklaring">Podcastspelar for Android med søk, favorittar, nedlasting og speleliste</span></li>
+                    <li data-fag="diverse"><a href="https://github.com/Frodolini/Flyradar-Android">Flyradar Stord</a>
+                        <span class="forklaring">Android-app med kart over fly (ADS-B) og båtar (AIS) rundt Stord</span></li>
+                </ul>
+
+                <h3>Podcast og musikk</h3>
+                <ul>
+                    <li data-fag="diverse"><a href="pod1.html">Rente på tvers</a>
+                        <span class="forklaring">Amerikanske 10- og 30-års statsobligasjonar (3 min)</span></li>
+                    <li data-fag="diverse"><a href="pod2.html">Skulepraten</a>
+                        <span class="forklaring">Om Stord vidaregåande skule (2 min)</span></li>
+                    <li data-fag="diverse"><span class="tittel">Fjordlys</span>
+                        <span class="utgaver">
+                            <a href="musikk/fjordlys.pdf">Notar</a>
+                            <a href="musikk/fjordlys.mp3">Lyd</a>
+                        </span>
+                        <span class="forklaring">Nokturne for flygel, D-moll med dorisk farge (PDF og 1 min MP3)</span></li>
+                </ul>
+            </div>
+        </details>
+    </div>
+
+    <p id="ingen"></p>
 </main>
 
 <footer>
@@ -418,15 +599,55 @@
 </footer>
 
 <script>
+    const FAGNAMN = {
+        drift: 'Vg2 Driftsstøtte',
+        brukarstotte: 'Vg2 Brukarstøtte',
+        utvikling: 'Vg2 Utvikling',
+        tek: 'Vg1 Teknologiforståing',
+        mekanikk: 'Mekanikk / TIF',
+        diverse: 'Diverse og moro'
+    };
+    const KORTNAMN = {
+        drift: 'Driftsstøtte',
+        brukarstotte: 'Brukarstøtte',
+        utvikling: 'Utvikling',
+        tek: 'Teknologiforståing',
+        mekanikk: 'Mekanikk / TIF'
+    };
+
     const sok = document.getElementById('sok');
     const status = document.getElementById('status');
     const ingen = document.getElementById('ingen');
-    const seksjonar = [...document.querySelectorAll('main section')];
-    const totalt = document.querySelectorAll('main li').length;
+    const fagKnappar = [...document.querySelectorAll('.fagfilter button')];
+    const seksjonar = [...document.querySelectorAll('main > section')];
+    const diverseRamme = document.getElementById('diverse');
+    const diverseBoks = document.getElementById('diverse-boks');
+    const diverseHint = document.getElementById('diverse-hint');
+    const alleLi = [...document.querySelectorAll('main li')];
 
-    // Tal på ting i kvar kategori, vist i menyen
+    let aktivtFag = 'alle';
+    let brukarOpnaDiverse = false;
+
+    // Klargjer data og diskret fagmerking på kvart lærestoff-element
+    alleLi.forEach(li => {
+        const fagListe = (li.dataset.fag || 'diverse').trim().split(/\s+/);
+        li._fag = fagListe;
+        li._erDiverse = fagListe.includes('diverse');
+        li._sokeTekst = li.textContent.toLowerCase();
+        if (!li._erDiverse) {
+            const etikettar = fagListe.map(f => KORTNAMN[f]).filter(Boolean);
+            if (etikettar.length) {
+                const span = document.createElement('span');
+                span.className = 'fagmerking';
+                span.textContent = etikettar.join(' · ');
+                li.append(span);
+            }
+        }
+    });
+
+    // Tal på ting i kvar temaseksjon i menyen
     const menyTal = {};
-    seksjonar.forEach(s => {
+    [...seksjonar, diverseRamme].forEach(s => {
         const lenke = document.querySelector('nav a[href="#' + s.id + '"]');
         if (!lenke) return;
         const tal = document.createElement('span');
@@ -448,38 +669,184 @@
         });
     }
 
-    function filtrer() {
-        const ord = sok.value.trim().toLowerCase();
-        let treff = 0;
-        seksjonar.forEach(seksjon => {
-            const heileSeksjonen = seksjon.querySelector('h2').textContent.toLowerCase().includes(ord);
-            let synlege = 0;
-            seksjon.querySelectorAll('li').forEach(li => {
-                const passar = !ord || heileSeksjonen || li.textContent.toLowerCase().includes(ord);
-                li.classList.toggle('skjult', !passar);
-                if (passar) synlege++;
-            });
-            seksjon.querySelectorAll('h3').forEach(h3 => {
-                h3.classList.toggle('skjult', !h3.nextElementSibling.querySelector('li:not(.skjult)'));
-            });
-            seksjon.classList.toggle('skjult', synlege === 0);
-            const m = menyTal[seksjon.id];
-            if (m) { m.tal.textContent = synlege; m.lenke.classList.toggle('tom', synlege === 0); }
-            treff += synlege;
-        });
-        marker(ord);
-        ingen.style.display = treff ? 'none' : 'block';
-        status.textContent = ord
-            ? (treff === 1 ? '1 treff' : treff + ' treff') + ' av ' + totalt
-            : totalt + ' ting å utforske';
+    function passarSokeord(li, ord, seksjonTittelTreff) {
+        if (!ord) return true;
+        return seksjonTittelTreff || li._sokeTekst.includes(ord);
     }
 
-    sok.addEventListener('input', filtrer);
-    document.getElementById('nullstill').addEventListener('click', () => { sok.value = ''; filtrer(); sok.focus(); });
-    document.addEventListener('keydown', e => {
-        if (e.key === '/' && document.activeElement !== sok) { e.preventDefault(); sok.focus(); sok.select(); }
-        else if (e.key === 'Escape' && document.activeElement === sok && sok.value) { sok.value = ''; filtrer(); }
+    function oppdaterFagKnappar(ord) {
+        fagKnappar.forEach(knapp => {
+            const fag = knapp.dataset.fag;
+            knapp.setAttribute('aria-pressed', String(fag === aktivtFag));
+            const talSpan = knapp.querySelector('.tal');
+            const n = alleLi.filter(li => {
+                const rettFag = fag === 'alle' ? !li._erDiverse : li._fag.includes(fag);
+                return rettFag && (!ord || li._sokeTekst.includes(ord));
+            }).length;
+            talSpan.textContent = n;
+        });
+    }
+
+    function filtrer() {
+        const ord = sok.value.trim().toLowerCase();
+        document.body.classList.toggle('filtrert-fag', aktivtFag !== 'alle');
+        document.body.classList.toggle('vis-diverse', aktivtFag === 'diverse');
+
+        oppdaterFagKnappar(ord);
+
+        let treff = 0;
+
+        // 1. Fagseksjonane
+        seksjonar.forEach(seksjon => {
+            const seksjonTittel = seksjon.querySelector('h2').textContent.toLowerCase();
+            const tittelTreff = Boolean(ord && seksjonTittel.includes(ord));
+            let synlege = 0;
+
+            seksjon.querySelectorAll('li').forEach(li => {
+                const rettFag = aktivtFag === 'alle'
+                    ? true
+                    : (aktivtFag !== 'diverse' && li._fag.includes(aktivtFag));
+                const vis = rettFag && passarSokeord(li, ord, tittelTreff);
+                li.classList.toggle('skjult', !vis);
+                if (vis) synlege++;
+            });
+
+            seksjon.classList.toggle('skjult', synlege === 0);
+            const m = menyTal[seksjon.id];
+            if (m) {
+                m.tal.textContent = synlege;
+                m.lenke.classList.toggle('tom', synlege === 0);
+            }
+            treff += synlege;
+        });
+
+        // 2. Sandkasse / Diverse-delen
+        let diverseSynlege = 0;
+        const visDiverseDel = aktivtFag === 'diverse' || aktivtFag === 'alle';
+        diverseBoks.querySelectorAll('li').forEach(li => {
+            const vis = visDiverseDel && passarSokeord(li, ord, false);
+            li.classList.toggle('skjult', !vis);
+            if (vis) diverseSynlege++;
+        });
+        diverseBoks.querySelectorAll('h3').forEach(h3 => {
+            h3.classList.toggle('skjult', !h3.nextElementSibling.querySelector('li:not(.skjult)'));
+        });
+
+        const skjulDiverseRamme = !visDiverseDel || (ord && diverseSynlege === 0);
+        diverseRamme.classList.toggle('skjult', skjulDiverseRamme);
+
+        if (aktivtFag === 'diverse') {
+            diverseBoks.open = true;
+            diverseHint.textContent = 'Klasseromsverktøy, småspel, hobbyprosjekt, apper og musikk';
+            treff += diverseSynlege;
+        } else if (aktivtFag === 'alle') {
+            if (ord && diverseSynlege > 0) {
+                diverseBoks.open = true;
+                treff += diverseSynlege;
+                diverseHint.textContent = diverseSynlege === 1 ? '1 treff i sandkassa' : diverseSynlege + ' treff i sandkassa';
+            } else {
+                if (!ord) diverseBoks.open = brukarOpnaDiverse;
+                diverseHint.textContent = 'Klasseromsverktøy, småspel, hobbyprosjekt, apper og musikk (' + diverseSynlege + ' ting)';
+            }
+        }
+
+        const mDiv = menyTal.diverse;
+        if (mDiv) {
+            mDiv.tal.textContent = diverseSynlege;
+            mDiv.lenke.classList.toggle('tom', skjulDiverseRamme || diverseSynlege === 0);
+        }
+
+        marker(ord);
+
+        // Tom-tilstand med smart hjelp dersom treff finst i andre fag / sandkassa
+        if (treff === 0) {
+            const treffTotalt = ord ? alleLi.filter(li => li._sokeTekst.includes(ord)).length : 0;
+            ingen.replaceChildren();
+            if (aktivtFag !== 'alle' && treffTotalt > 0) {
+                ingen.append('Fann ingen treff i ' + FAGNAMN[aktivtFag] + ', men fann ' + treffTotalt + ' treff elles på sida: ');
+                const visAlleKnapp = document.createElement('button');
+                visAlleKnapp.type = 'button';
+                visAlleKnapp.textContent = 'vis alle treff';
+                visAlleKnapp.addEventListener('click', () => velFag('alle'));
+                ingen.append(visAlleKnapp, '.');
+            } else {
+                ingen.append('Fann ingenting som passa søket. Prøv eit kortare ord, eller ');
+                const nullstillKnapp = document.createElement('button');
+                nullstillKnapp.type = 'button';
+                nullstillKnapp.textContent = 'nullstill søk og filter';
+                nullstillKnapp.addEventListener('click', () => { sok.value = ''; velFag('alle'); sok.focus(); });
+                ingen.append(nullstillKnapp, '.');
+            }
+            ingen.style.display = 'block';
+        } else {
+            ingen.style.display = 'none';
+        }
+
+        // Statuslinje
+        const fagTotalt = alleLi.filter(li => !li._erDiverse).length;
+        if (ord) {
+            const rammeTekst = aktivtFag === 'alle' ? 'heile sida' : FAGNAMN[aktivtFag];
+            status.textContent = (treff === 1 ? '1 treff' : treff + ' treff') + ' i ' + rammeTekst;
+        } else if (aktivtFag === 'alle') {
+            status.textContent = 'Viser ' + fagTotalt + ' læringsressursar fordelt på fag (pluss sandkassa nedst)';
+        } else {
+            status.textContent = FAGNAMN[aktivtFag] + ': ' + treff + (treff === 1 ? ' ressurs' : ' ressursar');
+        }
+    }
+
+    function velFag(fag, oppdaterUrl = true) {
+        aktivtFag = fag;
+        if (oppdaterUrl) {
+            const url = new URL(window.location.href);
+            if (fag === 'alle') url.searchParams.delete('fag');
+            else url.searchParams.set('fag', fag);
+            history.replaceState(null, '', url);
+        }
+        filtrer();
+    }
+
+    fagKnappar.forEach(knapp => {
+        knapp.addEventListener('click', () => {
+            const nyttFag = knapp.dataset.fag === aktivtFag && aktivtFag !== 'alle' ? 'alle' : knapp.dataset.fag;
+            velFag(nyttFag);
+        });
     });
+
+    diverseBoks.addEventListener('toggle', () => {
+        if (aktivtFag === 'diverse' && !diverseBoks.open) {
+            diverseBoks.open = true;
+            return;
+        }
+        if (aktivtFag === 'alle' && !sok.value.trim()) {
+            brukarOpnaDiverse = diverseBoks.open;
+        }
+    });
+
+    document.getElementById('nav-diverse').addEventListener('click', () => {
+        brukarOpnaDiverse = true;
+        diverseBoks.open = true;
+    });
+
+    sok.addEventListener('input', filtrer);
+    document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement !== sok) {
+            e.preventDefault();
+            sok.focus();
+            sok.select();
+        } else if (e.key === 'Escape' && document.activeElement === sok && sok.value) {
+            sok.value = '';
+            filtrer();
+        }
+    });
+
+    // Les ?fag=... frå nettadressa slik at ein kan dele direkte lenkje til eit fag
+    const startFag = new URLSearchParams(window.location.search).get('fag');
+    if (startFag && (startFag === 'alle' || FAGNAMN[startFag])) {
+        aktivtFag = startFag;
+    } else if (window.location.hash === '#diverse') {
+        brukarOpnaDiverse = true;
+        diverseBoks.open = true;
+    }
     filtrer();
 </script>
 </body>
