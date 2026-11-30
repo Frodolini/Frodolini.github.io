@@ -23,6 +23,21 @@
     --font: system-ui, "Segoe UI", Arial, sans-serif;
     --mono: Consolas, "Cascadia Mono", "Cascadia Code", Menlo, monospace;
 }
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #111614;
+        --kort: #18201c;
+        --tekst: #e7eee8;
+        --grå: #9eb0a5;
+        --linje: #2d3b33;
+        --lenke: #7ec4ff;
+        --gron-lys: #1a3320;
+        --gul: #362c0e;
+        --gul-kant: #c9a227;
+        --kode-bg: #222c27;
+    }
+}
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--tekst); font-family: var(--font); font-size: 15px; display: flex; flex-direction: column; }
@@ -138,9 +153,10 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
     body { display: block !important; }
     body > *:not(#bevisbakgrunn) { display: none !important; }
     #bevisbakgrunn { position: static !important; inset: auto; background: none !important; display: block !important; padding: 0 !important; }
-    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
+    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: #fff !important; color: #24302a !important; }
     #bevisboks .namnrad, #bevisboks .bevisknappar { display: none !important; }
-    #bevis { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #bevis { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; color: #24302a !important; --grå: #5f6b64; --tekst: #24302a; --linje: #dfe6e1; }
+    #bevis h2 { color: #1b5e20 !important; }
 }
 
 /* ---------- Felles 💡-hjelpetekst (bruk i simulatoren) ---------- */
@@ -259,6 +275,61 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 #editor .ek .info { font-size: 12px; color: #666; margin-right: auto; }
 #editor .ek button { padding: 6px 14px; font: inherit; font-size: 13.5px; border-radius: 6px; border: 1px solid var(--gron); background: #fff; color: var(--gron-mork); cursor: pointer; }
 #editor .ek button.hoved { background: var(--gron); color: #fff; }
+
+/* ---------- Mørkt tema ---------- */
+@media (prefers-color-scheme: dark) {
+    .kort { box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+    #leksjonsliste li button:hover { background: #1f3324; }
+    #leksjonsliste .ferdig .status { color: #7cd98e; }
+    #leksjon a { color: var(--lenke); }
+    #leksjon .laerer b, #leksjon h3 { color: #7cd98e; }
+    #leksjon button.handling.lys { background: var(--kode-bg); color: #93dc98; border-color: #3d7a47; }
+    #leksjon button.handling.lys:hover { background: #1f3324; }
+    .oppgave.loyst { background: #18301e; border-color: #2f6b3c; }
+    .oppgave.loyst .ikon { color: #7cd98e; }
+    .oppgave .hintknapp { background: var(--kode-bg); border-color: var(--linje); color: var(--tekst); }
+    .oppgave .hintknapp:hover { border-color: var(--gron); color: #93dc98; }
+    .oppgave .bra { color: #7cd98e; }
+    .navknappar button { background: var(--kort); color: #93dc98; border-color: #3d7a47; }
+    .navknappar button:hover:not(:disabled) { background: var(--gron); color: #fff; }
+    details.laerar { background: #141c18; border-color: var(--linje); }
+    #bevisboks { background: var(--kort); color: var(--tekst); }
+    .namnrad input { background: var(--kode-bg); color: var(--tekst); border-color: var(--linje); }
+    #bevis h2 { color: #93dc98; }
+    .bevisknappar button { background: var(--kode-bg); color: #93dc98; border-color: #3d7a47; }
+    .bevisknappar button.hoved { background: var(--gron); color: #fff; border-color: var(--gron); }
+    /* Figur: VM mot container i mørkt tema */
+    .vmfig h5 { color: #7cd98e; }
+    .vmfig .app { background: #18301e; border-color: #2f6b3c; }
+    .vmfig .gos { background: #3b2814; border-color: #9a6526; }
+    .vmfig .hv { background: #1e2842; border-color: #4a6199; }
+    .vmfig .dk { background: #172d47; border-color: #3b76b8; }
+    .vmfig .os { background: #3b2814; border-color: #9a6526; }
+    .vmfig .mv { background: #232c27; border-color: #3d4d44; }
+    /* Docker-modell og simulert nettlesar i mørkt tema */
+    #modell { background: #141b17; color: var(--tekst); border-top-color: #0b0e0c; }
+    .dk .kol { background: var(--kort); border-color: var(--linje); }
+    .bil, .ko, .vo { background: #1e2722; border-color: var(--linje); }
+    .ko.pa { border-left-color: #3fc85a; background: #172b1d; }
+    .ko.feil { border-left-color: #f87171; background: #33191a; }
+    .ko.her { box-shadow: 0 0 0 2px #56b0ff; }
+    .ko .port { background: var(--kode-bg); border-color: #56b0ff; color: #7ec4ff; }
+    .ko .port:hover:not(:disabled) { background: #1d63ed; color: #fff; }
+    .ko .port:disabled { border-color: var(--linje); color: var(--grå); }
+    .ko .mo { color: #f2c94c; }
+    .vo { background: #2b2412; border-color: #6e5923; }
+    .nettlesar { border-color: var(--linje); background: var(--kort); }
+    .nettlesar .adr { background: #222c27; }
+    .nettlesar .url { background: #141b17; color: var(--tekst); }
+    .nettlesar iframe { background: #fff; color-scheme: light; }
+    /* Editor i mørkt tema */
+    #editor { background: var(--kort); color: var(--tekst); }
+    #editorTekst { background: #161b18; color: var(--tekst); }
+    #editor .ek { background: #222a26; border-top-color: var(--linje); }
+    #editor .ek .info { color: var(--grå); }
+    #editor .ek button { background: var(--kode-bg); color: #93dc98; border-color: #3d7a47; }
+    #editor .ek button.hoved { background: var(--gron); color: #fff; }
+}
 </style>
 </head>
 <body>

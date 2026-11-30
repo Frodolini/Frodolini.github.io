@@ -24,6 +24,7 @@
     --linje: #dfe6e1;
     --raud: #c62828;
     --raud-lys: #fdecea;
+    --rad-bg: #ffffff;
     --font: system-ui, "Segoe UI", Arial, sans-serif;
     --mono: Consolas, "Cascadia Mono", Menlo, monospace;
 }
@@ -66,9 +67,9 @@ body.er-stengd .stengd-boks { display: block; }
 
 h2 { margin: 0 0 10px; font-size: 18px; }
 .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.liste li { border: 1px solid var(--linje); border-radius: 8px; padding: 10px 12px; background: #fff; }
+.liste li { border: 1px solid var(--linje); border-radius: 8px; padding: 10px 12px; background: var(--rad-bg); }
 .liste li.ny { animation: ny 1.6s ease-out; }
-@keyframes ny { from { background: var(--gron-lys); transform: translateY(-4px); } to { background: #fff; transform: none; } }
+@keyframes ny { from { background: var(--gron-lys); transform: translateY(-4px); } to { background: var(--rad-bg); transform: none; } }
 .liste .hovud { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--gra); margin-bottom: 3px; }
 .liste .namn { font-weight: 700; color: var(--gron-mork); }
 .liste .tekst { white-space: pre-wrap; word-wrap: break-word; }
@@ -86,6 +87,28 @@ body.storskjerm #skjemakort, body.storskjerm #forklaring { display: none; }
 body.storskjerm .liste { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
 body.storskjerm .liste .hovud { font-size: 16px; }
 body.storskjerm h2 { font-size: 26px; }
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #111614;
+        --kort: #18201c;
+        --tekst: #e7eee8;
+        --gra: #9eb0a5;
+        --linje: #2d3b33;
+        --gron-lys: #1a3320;
+        --raud: #f87171;
+        --raud-lys: #3a191a;
+        --rad-bg: #141b18;
+    }
+    .kort { box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+    input, textarea { background: var(--bg); color: var(--tekst); border-color: var(--linje); }
+    button.send:disabled { background: #3b4a41; color: var(--gra); }
+    .melding-ut.ok { color: #74c67a; }
+    .stengd-boks { background: var(--raud-lys); border-left-color: var(--raud); color: var(--tekst); }
+    .liste li { border-color: var(--linje); background: var(--rad-bg); }
+    .liste .namn { color: #74c67a; }
+    details pre { background: var(--bg); border: 1px solid var(--linje); }
+}
 </style>
 </head>
 <body class="er-stengd">

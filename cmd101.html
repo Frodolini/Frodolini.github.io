@@ -23,6 +23,21 @@
     --font: system-ui, "Segoe UI", Arial, sans-serif;
     --mono: Consolas, "Cascadia Mono", "Cascadia Code", Menlo, monospace;
 }
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #111614;
+        --kort: #18201c;
+        --tekst: #e7eee8;
+        --grå: #9eb0a5;
+        --linje: #2d3b33;
+        --lenke: #7ec4ff;
+        --gron-lys: #1a3320;
+        --gul: #362c0e;
+        --gul-kant: #c9a227;
+        --kode-bg: #222c27;
+    }
+}
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--tekst); font-family: var(--font); font-size: 15px; display: flex; flex-direction: column; }
@@ -138,9 +153,10 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
     body { display: block !important; }
     body > *:not(#bevisbakgrunn) { display: none !important; }
     #bevisbakgrunn { position: static !important; inset: auto; background: none !important; display: block !important; padding: 0 !important; }
-    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
+    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: #fff !important; color: #24302a !important; }
     #bevisboks .namnrad, #bevisboks .bevisknappar { display: none !important; }
-    #bevis { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #bevis { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; color: #24302a !important; --grå: #5f6b64; --tekst: #24302a; --linje: #dfe6e1; }
+    #bevis h2 { color: #1b5e20 !important; }
 }
 
 /* ---------- Felles 💡-hjelpetekst (bruk i simulatoren) ---------- */
@@ -202,6 +218,46 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .np-dialog .dk button { min-width: 76px; padding: 5px 12px; border: 1px solid #bbb; background: #fff; border-radius: 5px; font: inherit; font-size: 13px; cursor: pointer; }
 .np-dialog .dk button.hoved { background: var(--gron); border-color: var(--gron); color: #fff; }
 @media (max-width: 600px) { #notisblokk { left: 2%; right: 2%; top: 38px; bottom: 2%; } }
+
+/* ---------- Mørkt tema ---------- */
+@media (prefers-color-scheme: dark) {
+    .kort { box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+    #leksjonsliste li button:hover { background: #1f3324; }
+    #leksjonsliste .ferdig .status { color: #7cd98e; }
+    #leksjon a { color: var(--lenke); }
+    #leksjon .laerer b, #leksjon h3 { color: #7cd98e; }
+    .oppgave.loyst { background: #18301e; border-color: #2f6b3c; }
+    .oppgave.loyst .ikon { color: #7cd98e; }
+    .oppgave .hintknapp { background: var(--kode-bg); border-color: var(--linje); color: var(--tekst); }
+    .oppgave .hintknapp:hover { border-color: var(--gron); color: #93dc98; }
+    .oppgave .bra { color: #7cd98e; }
+    .navknappar button { background: var(--kort); color: #93dc98; border-color: #3d7a47; }
+    .navknappar button:hover:not(:disabled) { background: var(--gron); color: #fff; }
+    details.laerar { background: #141c18; border-color: var(--linje); }
+    #bevisboks { background: var(--kort); color: var(--tekst); }
+    .namnrad input { background: var(--kode-bg); color: var(--tekst); border-color: var(--linje); }
+    #bevis h2 { color: #93dc98; }
+    .bevisknappar button { background: var(--kode-bg); color: #93dc98; border-color: #3d7a47; }
+    .bevisknappar button.hoved { background: var(--gron); color: #fff; border-color: var(--gron); }
+    /* Notisblokk i mørkt tema */
+    #notisblokk { background: #1e2421; color: var(--tekst); border-color: #3a4a41; }
+    .np-tittel { background: #262e2a; border-bottom-color: var(--linje); }
+    .np-tittel .npikon { background: #2d3732; }
+    .np-tittel button { color: var(--tekst); }
+    .np-meny { border-bottom-color: var(--linje); }
+    .np-meny button { background: var(--kode-bg); color: var(--tekst); border-color: var(--linje); }
+    .np-meny button.hoved { background: var(--gron); border-color: var(--gron); color: #fff; }
+    .np-meny .npfilnamn input { background: var(--kode-bg); color: var(--tekst); border-color: var(--linje); }
+    .np-meny .npinfo { color: var(--grå); }
+    #npTekst { background: #161b18; color: #e7eee8; }
+    .np-status { background: #262e2a; color: var(--grå); border-top-color: var(--linje); }
+    .np-feil { background: #3e191a; color: #fca5a5; border-bottom-color: #6b2b2c; }
+    .np-dialog { background: #1e2421; color: var(--tekst); border-color: #3a4a41; }
+    .np-dialog .dt { background: #262e2a; border-bottom-color: var(--linje); }
+    .np-dialog .dk { background: #222a26; }
+    .np-dialog .dk button { background: var(--kode-bg); color: var(--tekst); border-color: var(--linje); }
+    .np-dialog .dk button.hoved { background: var(--gron); border-color: var(--gron); color: #fff; }
+}
 </style>
 </head>
 <body>

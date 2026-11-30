@@ -23,6 +23,21 @@
     --font: system-ui, "Segoe UI", Arial, sans-serif;
     --mono: Consolas, "Cascadia Mono", "Cascadia Code", Menlo, monospace;
 }
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #111614;
+        --kort: #18201c;
+        --tekst: #e7eee8;
+        --grå: #9eb0a5;
+        --linje: #2d3b33;
+        --lenke: #7ec4ff;
+        --gron-lys: #1a3320;
+        --gul: #362c0e;
+        --gul-kant: #c9a227;
+        --kode-bg: #222c27;
+    }
+}
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--tekst); font-family: var(--font); font-size: 15px; display: flex; flex-direction: column; }
@@ -138,9 +153,10 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
     body { display: block !important; }
     body > *:not(#bevisbakgrunn) { display: none !important; }
     #bevisbakgrunn { position: static !important; inset: auto; background: none !important; display: block !important; padding: 0 !important; }
-    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
+    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: #fff !important; color: #24302a !important; }
     #bevisboks .namnrad, #bevisboks .bevisknappar { display: none !important; }
-    #bevis { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #bevis { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; color: #24302a !important; --grå: #5f6b64; --tekst: #24302a; --linje: #dfe6e1; }
+    #bevis h2 { color: #1b5e20 !important; }
 }
 
 /* ---------- Felles 💡-hjelpetekst (bruk i simulatoren) ---------- */
@@ -224,6 +240,66 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 #editor .ek .info { font-size: 12px; color: #666; margin-right: auto; }
 #editor .ek button { padding: 6px 14px; font: inherit; font-size: 13.5px; border-radius: 6px; border: 1px solid var(--gron); background: #fff; color: var(--gron-mork); cursor: pointer; }
 #editor .ek button.hoved { background: var(--gron); color: #fff; }
+#modell .merging { color: #b3261e; font-weight: bold; }
+.forklaring-graf .lbl-gron { color: #1b5e20; }
+.forklaring-graf .lbl-raud { color: #b3261e; }
+
+/* ---------- Mørkt tema ---------- */
+@media (prefers-color-scheme: dark) {
+    .kort { box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+    #leksjonsliste li button:hover { background: #1f3324; }
+    #leksjonsliste .ferdig .status { color: #7cd98e; }
+    #leksjon a { color: var(--lenke); }
+    #leksjon .laerer b, #leksjon h3 { color: #7cd98e; }
+    #leksjon button.handling.lys { background: var(--kode-bg); color: #93dc98; border-color: #3d7a47; }
+    #leksjon button.handling.lys:hover { background: #1f3324; }
+    .oppgave.loyst { background: #18301e; border-color: #2f6b3c; }
+    .oppgave.loyst .ikon { color: #7cd98e; }
+    .oppgave .hintknapp { background: var(--kode-bg); border-color: var(--linje); color: var(--tekst); }
+    .oppgave .hintknapp:hover { border-color: var(--gron); color: #93dc98; }
+    .oppgave .bra { color: #7cd98e; }
+    .navknappar button { background: var(--kort); color: #93dc98; border-color: #3d7a47; }
+    .navknappar button:hover:not(:disabled) { background: var(--gron); color: #fff; }
+    details.laerar { background: #141c18; border-color: var(--linje); }
+    #bevisboks { background: var(--kort); color: var(--tekst); }
+    .namnrad input { background: var(--kode-bg); color: var(--tekst); border-color: var(--linje); }
+    #bevis h2 { color: #93dc98; }
+    .bevisknappar button { background: var(--kode-bg); color: #93dc98; border-color: #3d7a47; }
+    .bevisknappar button.hoved { background: var(--gron); color: #fff; border-color: var(--gron); }
+    /* Git-modell og graf i mørkt tema */
+    #modell { background: #141b17; color: var(--tekst); border-top-color: #0b0e0c; }
+    #modell .merging { color: #f87171; }
+    .omraade .boks { background: var(--kort); border-color: var(--linje); }
+    .fil.u .merke { background: #441c1d; color: #fca5a5; }
+    .fil.m .merke { background: #422b0e; color: #fdba74; }
+    .fil.s .merke { background: #1a3a22; color: #86efac; }
+    .fil.u { color: #fca5a5; }
+    .fil.m { color: #fdba74; }
+    .fil.s { color: #86efac; }
+    .boks .commitinfo .sha { color: #f2c94c; }
+    .forklaring-graf .lbl-gron { color: #7cd98e; }
+    .forklaring-graf .lbl-raud { color: #f87171; }
+    .grafboks svg .head-ring { stroke: #e7eee8; }
+    .grafboks svg .sha-txt { fill: #f2c94c; }
+    .grafboks svg .msg-txt { fill: var(--grå); }
+    .grafboks svg g.etik-r rect { fill: #3e191a; stroke: #f87171; }
+    .grafboks svg g.etik-r text { fill: #fca5a5; }
+    .grafboks svg g.etik-head rect { fill: #26302a; stroke: #7cd98e; }
+    .grafboks svg g.etik-head text { fill: #e7eee8; }
+    .grafboks svg g.etik-gh rect { fill: #24292f; stroke: #6e7681; }
+    .grafboks svg g.etik-gh text { fill: #f0f6fc; }
+    .grafboks svg g.etik-aktiv rect { fill: #2e7d32; stroke: #4caf50; }
+    .grafboks svg g.etik-aktiv text { fill: #fff; }
+    .grafboks svg g.etik-grein rect { fill: #1a3320; stroke: #3d7a47; }
+    .grafboks svg g.etik-grein text { fill: #93dc98; }
+    /* Editor i mørkt tema */
+    #editor { background: var(--kort); color: var(--tekst); }
+    #editorTekst { background: #161b18; color: var(--tekst); }
+    #editor .ek { background: #222a26; border-top-color: var(--linje); }
+    #editor .ek .info { color: var(--grå); }
+    #editor .ek button { background: var(--kode-bg); color: #93dc98; border-color: #3d7a47; }
+    #editor .ek button.hoved { background: var(--gron); color: #fff; }
+}
 </style>
 </head>
 <body>
@@ -2794,7 +2870,7 @@ function teiknModell() {
     const uendraIndex = Object.keys(repo.index).filter(p => !stagedSet.has(p)).length;
     const c = h ? commit(h) : null;
     const repoBoks = c ? `<div class="commitinfo"><span class="sha">${kort(h)}</span> ${E(c.m.split("\n")[0])}</div><div class="ingen" style="font-style:normal">${Object.keys(c.tre).length} filer · ${E(c.a)}</div>` : `<div class="ingen">Ingen commitar enno</div>`;
-    let html = `<div class="mtopp"><b>Git-modell</b><span class="repo">${E(visSti(root))}</span>${repo.merge ? `<span style="color:#b3261e;font-weight:bold">MERGING</span>` : ""}</div>
+    let html = `<div class="mtopp"><b>Git-modell</b><span class="repo">${E(visSti(root))}</span>${repo.merge ? `<span class="merging">MERGING</span>` : ""}</div>
     <div class="omraade">
         <div class="boks"><h4>Arbeidsmappe</h4>${arb || '<div class="ingen">(tom)</div>'}</div>
         <div class="pil">git add<span>→</span></div>
@@ -2814,12 +2890,12 @@ function teiknModell() {
         html += `<div class="graftittel"><span><b>GitHub</b> · ${E(ghNokkel(origin))}</span><span>remote: origin</span></div>`;
         html += `<div class="grafboks" id="grafGh">${Object.keys(gh.refs).length ? svgGraf(Object.values(gh.refs), ghRefs, null, null, null, true) : '<div class="ingen" style="padding:4px 6px 8px;color:#9aa59f;font-style:italic">Tomt repo – ingen commitar enno. Bruk <code>git push</code>.</div>'}</div>`;
     }
-    html += `<div class="forklaring-graf">● = commit · <span style="color:#1b5e20">grøn</span> merkelapp = grein · <span style="color:#b3261e">raud</span> = slik GitHub var sist (origin/…) · <b>HEAD</b> = her står du</div>`;
+    html += `<div class="forklaring-graf">● = commit · <span class="lbl-gron">grøn</span> merkelapp = grein · <span class="lbl-raud">raud</span> = slik GitHub var sist (origin/…) · <b>HEAD</b> = her står du</div>`;
     modellEl.innerHTML = html;
     modellEl.querySelectorAll(".fil[data-fil]").forEach(f => f.onclick = () => { if (!editorOpen) { leggTil("$ " + E("nano " + relSti(st.cwd, f.dataset.fil))); opneEditor(f.dataset.fil); } });
     modellEl.querySelectorAll(".grafboks").forEach(b => b.scrollLeft = b.scrollWidth);
 }
-const LANE_FARGAR = ["#2e7d32", "#1565c0", "#c2185b", "#ef6c00", "#6a1b9a", "#00838f"];
+const LANE_FARGAR = ["#388e3c", "#1e88e5", "#d81b60", "#ef6c00", "#ab47bc", "#0097a7"];
 function svgGraf(starter, refs, repo, h, g, erGh) {
     const sett = new Set(); starter.filter(Boolean).forEach(s => forfedrar(s).forEach(x => sett.add(x)));
     if (!sett.size) return `<div style="padding:4px 6px 8px;color:#9aa59f;font-style:italic;font-size:12px">Ingen commitar enno. Den første commiten blir ein sirkel her.</div>`;
@@ -2875,10 +2951,10 @@ function svgGraf(starter, refs, repo, h, g, erGh) {
         const ny = !kjendeCommitar.has(s);
         const tittel = `${kort(s)} – ${c.m.split("\n")[0]}\n${c.a}, ${datoGit(c.tid, c.tz)}${c.p.length > 1 ? "\nMerge-commit (to foreldre)" : ""}`;
         noder += `<g class="${ny ? "ny" : ""}"><title>${E(tittel)}</title>` +
-            (erHead ? `<circle cx="${cx}" cy="${cy}" r="${R + 4}" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="3 2"/>` : "") +
-            `<circle class="c" cx="${cx}" cy="${cy}" r="${R}" fill="${c.p.length > 1 ? "#fff" : farge}" stroke="${farge}" stroke-width="3"/>` +
-            `<text x="${cx}" y="${cy + R + 13}" text-anchor="middle" font-size="10.5" fill="#7a6200">${kort(s)}</text>` +
-            `<text x="${cx}" y="${cy + R + 25}" text-anchor="middle" font-size="10" fill="#5f6b64">${E(kortMelding(c.m))}</text></g>`;
+            (erHead ? `<circle class="head-ring" cx="${cx}" cy="${cy}" r="${R + 4}" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="3 2"/>` : "") +
+            `<circle class="c" cx="${cx}" cy="${cy}" r="${R}" fill="${c.p.length > 1 ? "var(--kort)" : farge}" stroke="${farge}" stroke-width="3"/>` +
+            `<text class="sha-txt" x="${cx}" y="${cy + R + 13}" text-anchor="middle" font-size="10.5" fill="#7a6200">${kort(s)}</text>` +
+            `<text class="msg-txt" x="${cx}" y="${cy + R + 25}" text-anchor="middle" font-size="10" fill="#5f6b64">${E(kortMelding(c.m))}</text></g>`;
         // merkelappar
         const l = (refs[s] || []).slice().sort((a, b) => (a.t === "g" && a.n === g ? -1 : 0) - (b.t === "g" && b.n === g ? -1 : 0) || (a.t === "r") - (b.t === "r"));
         if (!erGh && s === h && !g) l.unshift({ n: "HEAD", t: "head" });
@@ -2886,8 +2962,9 @@ function svgGraf(starter, refs, repo, h, g, erGh) {
             const erAktiv = !erGh && m.t === "g" && m.n === g;
             const tekst = erAktiv ? "HEAD → " + m.n : m.n;
             const w = tekst.length * 6.6 + 10, ey = cy - R - 8 - i * 15;
+            const kl = m.t === "r" ? "r" : m.t === "head" ? "head" : m.t === "gh" ? "gh" : erAktiv ? "aktiv" : "grein";
             const stil = m.t === "r" ? ["#fdecea", "#b3261e", "#b3261e"] : m.t === "head" ? ["#111", "#111", "#fff"] : m.t === "gh" ? ["#24292f", "#24292f", "#fff"] : erAktiv ? ["#1b5e20", "#1b5e20", "#fff"] : ["#e8f5e9", "#2e7d32", "#1b5e20"];
-            etik += `<g><rect x="${cx - w / 2}" y="${ey - 11}" width="${w}" height="14" rx="4" fill="${stil[0]}" stroke="${stil[1]}"/><text x="${cx}" y="${ey}" text-anchor="middle" font-size="10.5" font-weight="${erAktiv || m.t === "head" ? "bold" : "normal"}" fill="${stil[2]}">${E(tekst)}</text></g>`;
+            etik += `<g class="etik-${kl}"><rect x="${cx - w / 2}" y="${ey - 11}" width="${w}" height="14" rx="4" fill="${stil[0]}" stroke="${stil[1]}"/><text x="${cx}" y="${ey}" text-anchor="middle" font-size="10.5" font-weight="${erAktiv || m.t === "head" ? "bold" : "normal"}" fill="${stil[2]}">${E(tekst)}</text></g>`;
         });
     }
     liste.forEach(s => kjendeCommitar.add(s));

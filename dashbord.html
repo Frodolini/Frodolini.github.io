@@ -24,6 +24,8 @@
     --ned: #c0301c;
     --brann: #c8102e;
     --lenke: #0b5cad;
+    --graf: #1b5e20;
+    --gitter: #e6ece9;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -187,6 +189,35 @@
     .rad { grid-template-columns: minmax(0, 1fr) 80px 58px; }
     .rad svg { display: none; }
     .stadinfo { min-height: 0; }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --fjord: #111816;
+      --papir: #18221e;
+      --blekk: #e6eee9;
+      --dempa: #9cb0a6;
+      --linje: #2b3a34;
+      --lenke: #7cc0ff;
+      --opp: #5cd479;
+      --ned: #ff7a6b;
+      --regn: #60b4f5;
+      --hoh: #d9a066;
+      --graf: #5cd479;
+      --gitter: #23302b;
+    }
+    .ark { border-color: var(--linje); }
+    .rad:hover { background: #1f2d27; }
+    .rad[aria-pressed="true"] { border-left-color: var(--opp); background: #1c3525; }
+    .brytarar button { border-color: #3c6e46; color: #8ad697; }
+    .brytarar button[aria-pressed="true"] { background: var(--gron); border-color: var(--gron); color: #fff; }
+    .tips { background: #26352e; color: var(--blekk); border: 1px solid var(--linje); }
+    .varsel { background: #362c0e; border-left-color: #d9a026; color: var(--blekk); }
+    .form .S { background: #257a35; color: #fff; }
+    .form .U { background: #5c6a65; color: #fff; }
+    .form .T { background: #b82c1a; color: #fff; }
+    tr.vaar td { background: #3b1c22; }
+    footer { color: var(--dempa); }
   }
 </style>
 </head>
@@ -485,20 +516,20 @@ function profilGraf(el, data, fmt) {
   const y0 = lo - pad, y1 = hi + pad, t0 = data[0].t, t1 = data[data.length-1].t;
   const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
   let s = '';
-  for (const v of fin(y0, y1, 4)) s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d3dfda"/><text x="${W-R+6}" y="${Y(v)+4}">${esc(fmt(v))}</text>`;
+  for (const v of fin(y0, y1, 4)) s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linje)"/><text x="${W-R+6}" y="${Y(v)+4}">${esc(fmt(v))}</text>`;
   const nx = W < 460 ? 3 : 5;
   for (let i = 0; i < nx; i++) {
     const t = t0 + (t1 - t0) * i / (nx - 1), a = i === 0 ? 'start' : i === nx - 1 ? 'end' : 'middle';
     s += `<text x="${X(t)}" y="${H-6}" text-anchor="${a}">${esc(kortDato(new Date(t)))}</text>`;
   }
   const line = data.map(d => X(d.t).toFixed(1) + ',' + Y(d.v).toFixed(1)).join(' ');
-  s += `<polyline points="${line}" fill="none" stroke="#1b5e20" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<polyline points="${line}" fill="none" stroke="var(--graf)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
   const merk = (d, over, ord) => {
     const x = X(d.t), y = Y(d.v), a = x < 70 ? 'start' : x > W - R - 60 ? 'end' : 'middle';
-    return `<circle cx="${x}" cy="${y}" r="4" fill="${over ? '#8a5a2b' : '#2b7bb9'}" stroke="#fcfdf9" stroke-width="2"/><text class="merk" x="${x}" y="${over ? y-9 : y+17}" text-anchor="${a}">${esc(ord + ' ' + fmt(d.v))}</text>`;
+    return `<circle cx="${x}" cy="${y}" r="4" fill="${over ? 'var(--hoh)' : 'var(--regn)'}" stroke="var(--papir)" stroke-width="2"/><text class="merk" x="${x}" y="${over ? y-9 : y+17}" text-anchor="${a}">${esc(ord + ' ' + fmt(d.v))}</text>`;
   };
   s += merk(data[vs.indexOf(hi)], true, 'Topp') + merk(data[vs.indexOf(lo)], false, 'Botn');
-  s += `<g class="hk" style="display:none"><line y1="${T}" y2="${H-B}" stroke="#566660"/><circle r="4" fill="#1b5e20" stroke="#fcfdf9" stroke-width="2"/></g>`;
+  s += `<g class="hk" style="display:none"><line y1="${T}" y2="${H-B}" stroke="var(--dempa)"/><circle r="4" fill="var(--graf)" stroke="var(--papir)" stroke-width="2"/></g>`;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Kursutvikling frå ${esc(fmt(data[0].v))} til ${esc(fmt(vs[vs.length-1]))}, høgaste ${esc(fmt(hi))}, lågaste ${esc(fmt(lo))}">${s}</svg>`;
   const svg = el.querySelector('svg'), hk = svg.querySelector('.hk');
   svg.onpointermove = e => {
@@ -515,7 +546,7 @@ function spark(vs) {
   const lo = Math.min(...vs), hi = Math.max(...vs), W = 70, H = 24;
   const x = i => 1 + i / (vs.length - 1) * (W - 5), y = v => 3 + (hi - v) / (hi - lo || 1) * (H - 6);
   const n = vs.length - 1;
-  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${vs.map((v,i) => x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="#566660" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${x(n)}" cy="${y(vs[n])}" r="2.5" fill="#1b5e20"/></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${vs.map((v,i) => x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--dempa)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${x(n)}" cy="${y(vs[n])}" r="2.5" fill="var(--graf)"/></svg>`;
 }
 function vaerGraf(el, rader) {
   const W = Math.max(280, el.clientWidth), H = 176, L = 30, R = 6, T = 10, TB = 92, PT = 112, PB = 152;
@@ -524,17 +555,17 @@ function vaerGraf(el, rader) {
   const X = i => L + i / (rader.length - 1) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (TB - T), P = v => (PB - PT) * v / pmax;
   const bar = Math.max(2, (W - L - R) / rader.length - 2);
   let s = '';
-  for (const v of fin(lo, hi, 3)) s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? '#566660' : '#d3dfda'}"${v === 0 ? ' stroke-dasharray="3 3"' : ''}/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${esc(tal(v,0))}°</text>`;
-  s += `<line x1="${L}" x2="${W-R}" y1="${PB}" y2="${PB}" stroke="#b4cbc6"/><text x="${L-5}" y="${PT+9}" text-anchor="end">${esc(tal(pmax,0))}</text><text x="${L-5}" y="${PB}" text-anchor="end">mm</text>`;
+  for (const v of fin(lo, hi, 3)) s += `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? 'var(--dempa)' : 'var(--linje)'}"${v === 0 ? ' stroke-dasharray="3 3"' : ''}/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${esc(tal(v,0))}°</text>`;
+  s += `<line x1="${L}" x2="${W-R}" y1="${PB}" y2="${PB}" stroke="var(--linje)"/><text x="${L-5}" y="${PT+9}" text-anchor="end">${esc(tal(pmax,0))}</text><text x="${L-5}" y="${PB}" text-anchor="end">mm</text>`;
   rader.forEach((r, i) => {
-    if (r.regn > 0) { const h = Math.max(1.5, P(r.regn)); s += `<rect x="${X(i)-bar/2}" y="${PB-h}" width="${bar}" height="${h}" rx="1" fill="#2b7bb9"/>`; }
+    if (r.regn > 0) { const h = Math.max(1.5, P(r.regn)); s += `<rect x="${X(i)-bar/2}" y="${PB-h}" width="${bar}" height="${h}" rx="1" fill="var(--regn)"/>`; }
     const p = oslo(r.t);
     if (p.hour === 0 || p.hour === 12) {
-      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${PB}" stroke="#e6ece9"/><text x="${X(i)}" y="${H-6}" text-anchor="middle">${p.hour === 0 ? esc(VEKEDAGAR[p.ukedag].slice(0,3)) : 'kl. 12'}</text>`;
+      s += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${PB}" stroke="var(--gitter)"/><text x="${X(i)}" y="${H-6}" text-anchor="middle">${p.hour === 0 ? esc(VEKEDAGAR[p.ukedag].slice(0,3)) : 'kl. 12'}</text>`;
     }
   });
-  s += `<polyline points="${rader.map((r,i) => X(i).toFixed(1)+','+Y(r.temp).toFixed(1)).join(' ')}" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>`;
-  s += `<g class="hk" style="display:none"><line y1="${T}" y2="${PB}" stroke="#566660"/></g>`;
+  s += `<polyline points="${rader.map((r,i) => X(i).toFixed(1)+','+Y(r.temp).toFixed(1)).join(' ')}" fill="none" stroke="var(--hoh)" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<g class="hk" style="display:none"><line y1="${T}" y2="${PB}" stroke="var(--dempa)"/></g>`;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Temperatur frå ${esc(tal(lo0,0))} til ${esc(tal(hi0,0))} grader dei neste 48 timane">${s}</svg>`;
   const svg = el.querySelector('svg'), hk = svg.querySelector('.hk'), ln = hk.querySelector('line');
   svg.onpointermove = e => {

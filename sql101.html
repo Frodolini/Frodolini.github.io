@@ -147,9 +147,52 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
     body { display: block !important; }
     body > *:not(#bevisbakgrunn) { display: none !important; }
     #bevisbakgrunn { position: static !important; inset: auto; background: none !important; display: block !important; padding: 0 !important; }
-    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
+    #bevisboks { box-shadow: none; max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; background: #fff !important; color: #24302a !important; }
     #bevisboks .namnrad, #bevisboks .bevisknappar { display: none !important; }
     #bevis { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #bevis h2 { color: #1b5e20 !important; }
+    #bevis .skule, #bevis .delvis, #bevis .manglar { color: #5f6b64 !important; }
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #111614;
+        --kort: #18201c;
+        --tekst: #e7eee8;
+        --grå: #9eb0a5;
+        --linje: #2d3b33;
+        --lenke: #7ec4ff;
+        --gron-lys: #1a3320;
+        --gul: #362c0e;
+        --gul-kant: #c9a227;
+        --kode-bg: #222c27;
+    }
+    .kort { box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+    #leksjon a { color: var(--lenke); }
+    #leksjonsliste li button:hover { background: var(--gron-lys); }
+    #leksjonsliste li.aktiv button:hover { background: var(--gron); }
+    #leksjonsliste .ferdig .status { color: #74c67a; }
+    #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
+    #leksjon .laerer b, #leksjon h3 { color: #74c67a; }
+    .oppgave .ikon { color: var(--grå); }
+    .oppgave.loyst { border-color: #2e7d32; }
+    .oppgave.loyst .ikon { color: #74c67a; }
+    .oppgave .hintknapp { background: var(--kode-bg); color: var(--grå); border-color: var(--linje); }
+    .oppgave .hintknapp:hover { border-color: #74c67a; color: #81c784; }
+    .oppgave .bra { color: #81c784; }
+    .fullfort button { background: var(--kort); color: #81c784; }
+    .navknappar button { background: var(--kort); border-color: var(--gron); color: #81c784; }
+    .navknappar button:hover:not(:disabled) { background: var(--gron); color: #fff; }
+    details.laerar { background: var(--kode-bg); }
+    #bevisboks { background: var(--kort); color: var(--tekst); }
+    .namnrad input { background: var(--bg); color: var(--tekst); border-color: var(--linje); }
+    #bevis h2 { color: #81c784; }
+    #bevis .bnamn { border-bottom-color: var(--grå); }
+    .bevisknappar button { background: var(--kort); border-color: var(--gron); color: #81c784; }
+    .bevisknappar button.hoved { background: var(--gron); color: #fff; }
+    .CodeMirror-hints { background: #252526; border-color: #454545; }
+    .CodeMirror-hint { color: #e7eee8; }
+    li.CodeMirror-hint-active { background: var(--gron); color: #fff; }
 }
 
 /* ---------- Felles 💡-hjelpetekst (bruk i simulatoren) ---------- */
