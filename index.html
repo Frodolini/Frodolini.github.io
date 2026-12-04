@@ -193,6 +193,17 @@
             background: var(--sol); color: var(--sol-tekst);
             border-radius: 5px; padding: 1px 7px; margin-left: 8px; vertical-align: 2px;
         }
+        .merke.prototype {
+            background: #ffedd5;
+            color: #9a3412;
+            border: 1px solid #fb923c;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            font-size: 11px;
+        }
+        @media (prefers-color-scheme: dark) {
+            .merke.prototype { background: #431407; color: #fdba74; border-color: #c2410c; }
+        }
         mark { background: var(--treff); color: inherit; border-radius: 3px; }
 
         /* Kode 101: kursa er hovudsaka, og får eigne fliser */
@@ -280,6 +291,10 @@
                 <span class="forklaring">Frå «Skriv ut» til papir for Vg2 IT og lærlingar: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb og brukarstøtte-saker</span></li>
             <li data-fag="brukarstotte"><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a><span class="merke">Ny</span>
                 <span class="forklaring">Øv på førstelinje-brukarstøtte: øvingssak + 8 realistiske Vg2-saker med brukardialog, diagnoseverktøy, kunnskapsbase, SLA og skiftbevis</span></li>
+            <li data-fag="drift brukarstotte"><a href="intune-simulator.html">Microsoft Intune-simulator</a><span class="merke prototype">Prototype</span>
+                <span class="forklaring">Lær om MDM/MAM og prøv deg på 8 praktiske oppgåver: einingar, BitLocker-nøkkel, samsvarspolicyar, appar, Retire vs. Wipe og Windows Autopilot</span></li>
+            <li data-fag="drift brukarstotte"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a><span class="merke prototype">Prototype</span>
+                <span class="forklaring">Lær å administrere bedriftsløysingar av M365 med 8 praktiske oppgåver: brukarar, lisensar, MFA, delte postboksar, offboarding, RBAC-rollar, Teams-grupper og tenestestatus</span></li>
             <li data-fag="drift tek"><a href="qam.html">QAM-labben</a>
                 <span class="forklaring">Korleis Wi-Fi brukar imaginære tal til å sende bit, med støy</span></li>
             <li data-fag="tek"><a href="blokkjede.html">Blokkjeder</a>
@@ -472,7 +487,7 @@
 <footer>
     <div class="innhald">
         <a href="https://www.stord.vgs.no">Stord vidaregåande skule</a>
-        <span>Sist oppdatert 01.12.2026</span>
+        <span>Sist oppdatert 04.12.2026</span>
     </div>
 </footer>
 

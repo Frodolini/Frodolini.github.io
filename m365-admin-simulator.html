@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Microsoft 365 Admin-simulator (Prototype) – IM-Stord</title>
+<meta name="description" content="Interaktiv simulator og opplæring for Microsoft 365 Admin Center for Vg2 IT: brukarar, lisensar, MFA, offboarding, delte postboksar, RBAC-rollar, Teams-grupper, tenestestatus og 8 praktiske oppgåver.">
+<meta name="theme-color" content="#2e7d32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --gron: #2e7d32;
+    --gron-mork: #1b5e20;
+    --bg: #f3f6f4;
+    --surface: #ffffff;
+    --surface2: #f1f5f2;
+    --surface3: #e4ebe6;
+    --ink: #16211a;
+    --muted: #526158;
+    --line: #d2dcd5;
+    --accent: #0078d4;
+    --accent-hover: #106ebe;
+    --accent-soft: #e6f2fc;
+    --ok: #107c10;
+    --ok-bg: #dff6dd;
+    --bad: #c50f1f;
+    --bad-bg: #fde7e9;
+    --warn: #8a5100;
+    --warn-bg: #fff4ce;
+    --proto-bg: #ffedd5;
+    --proto-ink: #9a3412;
+    --proto-line: #fb923c;
+    --code-bg: #eef2f0;
+    --shadow: 0 1px 3px rgba(16, 32, 22, 0.06), 0 6px 20px rgba(16, 32, 22, 0.04);
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, Menlo, monospace;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #101413;
+        --surface: #181e1c;
+        --surface2: #202825;
+        --surface3: #2a3430;
+        --ink: #e8efe9;
+        --muted: #9eb0a5;
+        --line: #2e3b35;
+        --accent: #4aa8ff;
+        --accent-hover: #6cbaff;
+        --accent-soft: #132d45;
+        --ok: #54d168;
+        --ok-bg: #13351c;
+        --bad: #ff7b82;
+        --bad-bg: #3e171b;
+        --warn: #fbbf24;
+        --warn-bg: #36290c;
+        --proto-bg: #431407;
+        --proto-ink: #fdba74;
+        --proto-line: #c2410c;
+        --code-bg: #222b27;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+        color-scheme: dark;
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #101413;
+    --surface: #181e1c;
+    --surface2: #202825;
+    --surface3: #2a3430;
+    --ink: #e8efe9;
+    --muted: #9eb0a5;
+    --line: #2e3b35;
+    --accent: #4aa8ff;
+    --accent-hover: #6cbaff;
+    --accent-soft: #132d45;
+    --ok: #54d168;
+    --ok-bg: #13351c;
+    --bad: #ff7b82;
+    --bad-bg: #3e171b;
+    --warn: #fbbf24;
+    --warn-bg: #36290c;
+    --proto-bg: #431407;
+    --proto-ink: #fdba74;
+    --proto-line: #c2410c;
+    --code-bg: #222b27;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 14.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--mono); }
+p code, li code, td code {
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+}
+
+/* Toppbanner – IM-Stord Sandkasse */
+header.topp {
+    background: var(--gron);
+    color: #fff;
+    border-bottom: 3px solid var(--gron-mork);
+}
+.topp-innhald {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px 20px 16px;
+}
+.topp-rad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.topp-venstre, .topp-hogre {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.tilbake, .topp-lenke {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 999px;
+    transition: background .15s;
+}
+.tilbake:hover, .topp-lenke:hover { background: var(--gron-mork); }
+.tema-knapp, .reset-knapp {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.38);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: 600 13px var(--body);
+    cursor: pointer;
+    transition: background .15s;
+}
+.tema-knapp:hover, .reset-knapp:hover { background: var(--gron-mork); }
+.proto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--proto-bg);
+    color: var(--proto-ink);
+    border: 1.5px solid var(--proto-line);
+    border-radius: 999px;
+    padding: 3px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+header.topp h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(1.45rem, 3vw, 2.05rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+header.topp .under {
+    margin: 5px 0 0;
+    font-size: 14.5px;
+    color: #e6f4e7;
+    max-width: 78ch;
+}
+
+/* Modus-fane */
+.modusbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+.modusbar-innhald {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.modus-faner { display: flex; gap: 6px; flex-wrap: wrap; }
+.modus-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: 600 14px var(--body);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+}
+.modus-btn:hover { background: var(--surface2); color: var(--ink); }
+.modus-btn.aktiv {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.modus-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+}
+.progress-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.progress-bar-mini {
+    width: 72px;
+    height: 7px;
+    background: var(--surface3);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.progress-bar-mini > span {
+    display: block;
+    height: 100%;
+    background: var(--ok);
+    width: 0%;
+    transition: width .25s ease;
+}
+
+.wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 20px 44px;
+}
+.sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 375px;
+    gap: 16px;
+    align-items: start;
+}
+.sim-grid.skjul-oppgaver { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1080px) { .sim-grid { grid-template-columns: 1fr; } }
+
+/* M365 Portal-skal */
+.portal-shell {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 690px;
+}
+.portal-topbar {
+    background: #106ebe;
+    color: #fff;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.portal-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 14px;
+}
+.ms-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 7px);
+    gap: 2px;
+}
+.ms-grid span { width: 7px; height: 7px; display: block; border-radius: 1px; }
+.portal-tenant { font-size: 12.5px; opacity: 0.94; }
+.portal-body {
+    display: grid;
+    grid-template-columns: 226px minmax(0, 1fr);
+    flex: 1;
+}
+@media (max-width: 780px) { .portal-body { grid-template-columns: 1fr; } }
+.portal-nav {
+    background: var(--surface2);
+    border-right: 1px solid var(--line);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+@media (max-width: 780px) {
+    .portal-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+}
+.nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 500 13.5px var(--body);
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    white-space: nowrap;
+}
+.nav-item:hover { background: var(--surface3); }
+.nav-item.aktiv {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    border-left-color: var(--accent);
+}
+.nav-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--surface3);
+    color: var(--muted);
+}
+.nav-item.aktiv .nav-count {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+}
+
+.portal-main { padding: 18px 20px; min-width: 0; }
+.view-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.view-head h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.35rem;
+    line-height: 1.15;
+}
+.view-sub { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: 600 13px var(--body);
+    padding: 7px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+}
+.btn:hover { background: var(--surface2); }
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn-warn {
+    background: var(--warn-bg);
+    border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+    color: var(--warn);
+}
+.btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.input, .select {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 13.5px;
+}
+.input { min-width: 210px; flex: 1; }
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.kpi {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+.kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.kpi .val { font-family: var(--display); font-size: 1.55rem; font-weight: 800; margin-top: 2px; }
+.kpi .sub { font-size: 12px; color: var(--muted); }
+
+.card {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+.card h3 { margin: 0 0 8px; font-size: 15px; }
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td {
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+th {
+    background: var(--surface2);
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+tr:last-child td { border-bottom: 0; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--surface2); }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok); }
+.badge-bad { background: var(--bad-bg); color: var(--bad); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-info { background: var(--accent-soft); color: var(--accent); }
+.badge-muted { background: var(--surface3); color: var(--muted); }
+
+/* Oppgåvepanel til høgre */
+.mission-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: sticky;
+    top: 62px;
+    max-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+}
+.mission-head {
+    padding: 13px 15px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.mission-head h2 { margin: 0; font-family: var(--display); font-size: 1.08rem; }
+.mission-list {
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.task-card {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 10px 11px;
+    background: var(--surface);
+}
+.task-card.done {
+    border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+    background: color-mix(in srgb, var(--ok-bg) 38%, var(--surface));
+}
+.task-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+}
+.task-title { font-weight: 700; font-size: 13.5px; line-height: 1.3; }
+.task-body {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    font-size: 13px;
+}
+.task-body p { margin: 0 0 8px; }
+.task-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.task-feedback {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+.task-feedback.ok { background: var(--ok-bg); color: var(--ok); }
+.task-feedback.bad { background: var(--bad-bg); color: var(--bad); }
+.task-hint {
+    margin-top: 7px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+}
+
+/* Modal + Subtabs inne i modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.52);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 2;
+}
+.modal-head h3 { margin: 0; font-family: var(--display); font-size: 1.15rem; }
+.modal-body { padding: 16px 18px; }
+.modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: var(--surface2);
+}
+
+.blade-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+}
+.blade-tab {
+    border: 1px solid var(--line);
+    background: var(--surface2);
+    color: var(--ink);
+    font: 600 13px var(--body);
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+.blade-tab.aktiv {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+.field { margin-bottom: 12px; }
+.field label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.check-list { display: flex; flex-direction: column; gap: 6px; }
+.check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface2);
+    cursor: pointer;
+}
+
+.callout {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 11px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0;
+    font-size: 13.5px;
+}
+.callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+.callout.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+
+/* Læring & Referanse */
+.learn-wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.learn-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+}
+.learn-card h2 { margin: 0 0 10px; font-family: var(--display); font-size: 1.4rem; }
+.pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+.pillar {
+    background: var(--surface2);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: 9px;
+    padding: 13px;
+}
+.pillar h4 { margin: 0 0 6px; font-size: 14.5px; }
+.pillar p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+.toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #16211a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13.5px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    z-index: 200;
+    display: none;
+}
+.toast.show { display: block; }
+.skjult { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topp">
+    <div class="topp-innhald">
+        <div class="topp-rad">
+            <div class="topp-venstre">
+                <a class="tilbake" href="index.html">← Tilbake til sandkassa</a>
+                <a class="topp-lenke" href="intune-simulator.html">Byt til Intune-simulator →</a>
+                <span class="proto-badge" title="Tidleg utgåve under utprøving">Prototype</span>
+            </div>
+            <div class="topp-hogre">
+                <button type="button" class="reset-knapp" id="btnReset">Nullstill simulator</button>
+                <button type="button" class="tema-knapp" id="btnTema">Mørkt / Lyst tema</button>
+            </div>
+        </div>
+        <h1>Microsoft 365 Admin-simulator</h1>
+        <p class="under">Lær å administrere bedriftsløysingar i <strong>FjordTech AS</strong> (admin.microsoft.com): brukarar, lisensar, MFA, delte postboksar, komplett offboarding, minste privilegium (RBAC), Teams-grupper og tenestestatus.</p>
+    </div>
+</header>
+
+<div class="modusbar">
+    <div class="modusbar-innhald">
+        <div class="modus-faner" role="tablist" aria-label="Visningsmodus">
+            <button type="button" class="modus-btn aktiv" data-mode="portal" role="tab" aria-selected="true">M365 Admin Center &amp; Oppgåver</button>
+            <button type="button" class="modus-btn" data-mode="learn" role="tab" aria-selected="false">Lær om M365 Admin</button>
+            <button type="button" class="modus-btn" data-mode="ref" role="tab" aria-selected="false">Lisens- og rolleoversikt</button>
+        </div>
+        <div class="modus-status">
+            <div class="progress-pill">
+                <span id="progressLabel">0 / 8 oppgåver løyst</span>
+                <div class="progress-bar-mini"><span id="progressFill"></span></div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnToggleTasks">Skjul oppgåver</button>
+            <button type="button" class="btn btn-sm btn-primary skjult" id="btnCertificate">Vis øvingsbevis</button>
+        </div>
+    </div>
+</div>
+
+<div class="wrap">
+    <!-- MODUS 1: PORTAL + OPPGÅVER -->
+    <div id="mode-portal" class="sim-grid">
+        <section class="portal-shell" aria-label="Simulert Microsoft 365 Admin Center">
+            <div class="portal-topbar">
+                <div class="portal-brand">
+                    <div class="ms-grid" aria-hidden="true">
+                        <span style="background:#f25022"></span><span style="background:#7fba00"></span>
+                        <span style="background:#00a4ef"></span><span style="background:#ffb900"></span>
+                    </div>
+                    <span>Microsoft 365 admin center <span style="opacity:.75;font-weight:400">(admin.microsoft.com – simulert)</span></span>
+                </div>
+                <div class="portal-tenant">
+                    <span>Organisasjon: <strong>FjordTech AS</strong> (fjordtech.no)</span>
+                </div>
+            </div>
+            <div class="portal-body">
+                <nav class="portal-nav" aria-label="M365 Admin-meny">
+                    <button type="button" class="nav-item aktiv" data-view="home">Heim (Oversikt)</button>
+                    <button type="button" class="nav-item" data-view="users">Aktive brukarar <span class="nav-count" id="cnt-users">8</span></button>
+                    <button type="button" class="nav-item" data-view="groups">Grupper og Teams <span class="nav-count" id="cnt-groups">4</span></button>
+                    <button type="button" class="nav-item" data-view="mailboxes">Delte postboksar <span class="nav-count" id="cnt-mailboxes">2</span></button>
+                    <button type="button" class="nav-item" data-view="billing">Fakturering &amp; lisensar</button>
+                    <button type="button" class="nav-item" data-view="roles">Roller og tilgang (RBAC)</button>
+                    <button type="button" class="nav-item" data-view="health">Tenestestatus &amp; domene</button>
+                    <button type="button" class="nav-item" data-view="audit">Revisjonslogg <span class="nav-count" id="cnt-audit">1</span></button>
+                </nav>
+                <main class="portal-main" id="portalMain"></main>
+            </div>
+        </section>
+
+        <aside class="mission-panel" id="missionPanel" aria-label="Praktiske oppgåver">
+            <div class="mission-head">
+                <h2>Praktiske oppgåver (8)</h2>
+                <button type="button" class="btn btn-sm" id="btnCheckAll">Sjekk alle</button>
+            </div>
+            <div class="mission-list" id="missionList"></div>
+        </aside>
+    </div>
+
+    <!-- MODUS 2: LÆR OM M365 ADMIN -->
+    <div id="mode-learn" class="learn-wrap skjult">
+        <div class="learn-card">
+            <h2>Kva er Microsoft 365 Admin Center?</h2>
+            <p><strong>Microsoft 365 Admin Center</strong> (<code>admin.microsoft.com</code>) er hovudportalen for IT-drift og brukarstøtte når ei bedrift brukar Microsoft 365 (Outlook/Exchange, Teams, SharePoint, OneDrive og Office-appane). Her styrer du kven som har tilgang, kva lisensar bedrifta betaler for, og kva tenester som har driftsproblem.</p>
+
+            <div class="pillar-grid">
+                <div class="pillar">
+                    <h4>M365 Admin Center</h4>
+                    <p>Dagleg brukarstøtte: opprette brukarar, nullstille passord, tildele lisensar, opprette delte postboksar og sjekke Service Health.</p>
+                </div>
+                <div class="pillar">
+                    <h4>Microsoft Entra ID</h4>
+                    <p>Identitet og sikkerheit bak kulissane: pålogging, MFA (tofaktor), blokkering av økter, sikkerheitsgrupper og RBAC-rollar.</p>
+                </div>
+                <div class="pillar">
+                    <h4>Exchange Online &amp; Teams</h4>
+                    <p>E-postflyt, delte postboksar (t.d. <code>post@</code>), e-postdelegering og Microsoft 365-grupper som automatisk gir eit Teams-rom.</p>
+                </div>
+                <div class="pillar">
+                    <h4>Microsoft Intune</h4>
+                    <p>Styrer sjølve PC-ane og mobilane: BitLocker, appar og Autopilot. Sjå <a href="intune-simulator.html">Intune-simulatoren</a>.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="learn-card">
+            <h2>5-stegs oppskrift for trygg Offboarding (når ein tilsett sluttar)</h2>
+            <p>Ein klassisk eksamens- og lærlingoppgåve: Ein tilsett sluttar, men bedrifta må ikkje miste viktige kunde-e-postar – samstundes vil me sleppe å betale 260 kr/mnd for ein tom lisens.</p>
+            <ol>
+                <li><strong>Blokker innlogging</strong> (<em>Block sign-in</em>) slik at personen ikkje kjem inn på nye einingar.</li>
+                <li><strong>Logg ut frå alle økter</strong> (<em>Revoke sessions</em>) slik at opne sesjonar på mobil/PC blir kasta ut straks.</li>
+                <li><strong>Gjer om postboksen til Delt postboks</strong> (<em>Convert to shared mailbox</em>). Ein delt postboks under 50 GB treng <strong>ingen lisens</strong>!</li>
+                <li><strong>Gi ein kollega eller leiar tilgang</strong> (<em>Read and manage</em>) slik at bedrifta kan lese gamle e-postar og svare kundar.</li>
+                <li><strong>Fjern den betalte lisensen</strong> slik at lisensen blir ledig for neste nytilsette.</li>
+            </ol>
+            <div class="callout warn">
+                <strong>Hugs minste privilegium (Least Privilege):</strong> Gi aldri ein IT-lærling eller hjelpedesk-tilsett <em>Global Administrator</em> viss dei berre skal nullstille passord og hjelpe brukarar. Bruk <em>Helpdesk Administrator</em> eller <em>User Administrator</em>!
+            </div>
+            <button type="button" class="btn btn-primary" id="btnStartFromLearn">Start praktiske oppgåver i M365 Admin →</button>
+        </div>
+    </div>
+
+    <!-- MODUS 3: LISENS- OG ROLLEOVERSIKT -->
+    <div id="mode-ref" class="learn-wrap skjult">
+        <div class="learn-card">
+            <h2>Microsoft 365-lisensar for SMB (opptil 300 brukarar)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Lisens</th><th>Pris (ca./mnd)</th><th>Innhald</th><th>Typisk bruk</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Business Basic</strong></td>
+                            <td>70 kr</td>
+                            <td>E-post (Exchange), Teams, OneDrive, Office berre i nettlesar (Web).</td>
+                            <td>Lager-/butikktilsette utan eigen PC</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Business Standard</strong></td>
+                            <td>145 kr</td>
+                            <td>Alt i Basic + installerte Office-appar på PC/Mac (Word, Excel, Outlook).</td>
+                            <td>Kontorarbeidarar utan Intune-krav</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Business Premium</strong></td>
+                            <td>260 kr</td>
+                            <td>Alt i Standard + <strong>Microsoft Intune</strong>, Defender for Business og Conditional Access.</td>
+                            <td>Standard i moderne bedrifter med PC/mobil-drift</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Delt postboks (Shared mailbox)</strong></td>
+                            <td>0 kr</td>
+                            <td>Felles innboks (t.d. <code>support@</code>), opptil 50 GB, krev ingen lisens.</td>
+                            <td>Fellespostboksar og tidlegare tilsette etter offboarding</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 style="margin-top:22px;">Admin-rollar (RBAC – Role-Based Access Control)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Rolle</th><th>Kva kan rolla gjere?</th><th>Bør tildelast til</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Global Administrator</strong></td><td>Full tilgang til absolutt alt i M365, Entra ID, fakturering og sikkerheit.</td><td>Maksimalt 2–4 personar (inkludert naudkonto).</td></tr>
+                        <tr><td><strong>Helpdesk Administrator</strong></td><td>Nullstille passord for vanlege brukarar, tvinge utlogging, sjå tenestestatus.</td><td>Førstelinje-brukarstøtte og IT-lærlingar.</td></tr>
+                        <tr><td><strong>User Administrator</strong></td><td>Opprette/slette brukarar og grupper, tildele lisensar, nullstille passord.</td><td>IT-drift / HR-onboarding.</td></tr>
+                        <tr><td><strong>Exchange Administrator</strong></td><td>Administrere postboksar, delte postboksar, e-postflyt og spamfilter.</td><td>E-postansvarleg.</td></tr>
+                        <tr><td><strong>Intune Administrator</strong></td><td>Administrere einingar, samsvarspolicyar, appar og Autopilot.</td><td>Klient- og mobildrift.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL / BLADE -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="modalTitle">Detaljar</h3>
+            <button type="button" class="btn btn-sm" id="modalClose">Lukk ✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot" id="modalFoot"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    const STORAGE_KEY = 'imstord_m365_sim_v1';
+
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function nowTime() {
+        return new Date().toTimeString().slice(0, 8);
+    }
+
+    const LICENSES = {
+        business_premium: { id: 'business_premium', name: 'Microsoft 365 Business Premium', price: 260 },
+        business_standard: { id: 'business_standard', name: 'Microsoft 365 Business Standard', price: 145 },
+        business_basic: { id: 'business_basic', name: 'Microsoft 365 Business Basic', price: 70 }
+    };
+
+    const ADMIN_ROLES = [
+        { id: 'Helpdesk Administrator', desc: 'Nullstille passord, tvinge utlogging og sjå tenestestatus.' },
+        { id: 'User Administrator', desc: 'Opprette brukarar og grupper, tildele lisensar og nullstille passord.' },
+        { id: 'Exchange Administrator', desc: 'Administrere postboksar, delte postboksar og e-postflyt.' },
+        { id: 'Intune Administrator', desc: 'Administrere einingar, BitLocker, samsvar og appar i Intune.' },
+        { id: 'Global Administrator', desc: 'Uavgrensa tilgang til heile Microsoft 365-tenanten (bruk sparsamt!).' }
+    ];
+
+    function createInitialState() {
+        return {
+            activeView: 'home',
+            userSearch: '',
+            userFilter: 'all',
+            groupFilter: 'all',
+            incidentConfirmedId: '',
+            purchasedSeats: {
+                business_premium: 10,
+                business_standard: 5,
+                business_basic: 5
+            },
+            users: [
+                {
+                    id: 'u-ingrid',
+                    name: 'Ingrid Solberg',
+                    upn: 'ingrid.solberg@fjordtech.no',
+                    dept: 'Økonomi / Leiing',
+                    licenses: ['business_premium'],
+                    mfa: true,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: [],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                },
+                {
+                    id: 'u-torstein',
+                    name: 'Torstein Bø',
+                    upn: 'torstein.bo@fjordtech.no',
+                    dept: 'Salg',
+                    licenses: ['business_premium'],
+                    mfa: false,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: [],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                },
+                {
+                    id: 'u-kari',
+                    name: 'Kari Haugen',
+                    upn: 'kari.haugen@fjordtech.no',
+                    dept: 'Administrasjon',
+                    licenses: ['business_standard'],
+                    mfa: true,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: [],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                },
+                {
+                    id: 'u-jonas',
+                    name: 'Jonas Bakke',
+                    upn: 'jonas.bakke@fjordtech.no',
+                    dept: 'Konsulent',
+                    licenses: ['business_premium'],
+                    mfa: true,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: [],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                },
+                {
+                    id: 'u-marte',
+                    name: 'Marte Solheim',
+                    upn: 'marte.solheim@fjordtech.no',
+                    dept: 'Salg',
+                    licenses: ['business_premium'],
+                    mfa: true,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: [],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                },
+                {
+                    id: 'u-anders',
+                    name: 'Anders Lie',
+                    upn: 'anders.lie@fjordtech.no',
+                    dept: 'Utvikling',
+                    licenses: ['business_premium'],
+                    mfa: true,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: [],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                },
+                {
+                    id: 'u-sander',
+                    name: 'Sander Moe',
+                    upn: 'sander.moe@fjordtech.no',
+                    dept: 'IT-drift (Lærling)',
+                    licenses: ['business_premium'],
+                    mfa: true,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: [],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                },
+                {
+                    id: 'u-frode',
+                    name: 'Frode Admin',
+                    upn: 'frode.admin@fjordtech.no',
+                    dept: 'IT-drift',
+                    licenses: ['business_premium'],
+                    mfa: true,
+                    blocked: false,
+                    sessionsRevoked: false,
+                    passwordReset: false,
+                    forcePasswordChange: false,
+                    roles: ['Global Administrator'],
+                    mailboxType: 'Vanleg postboks',
+                    delegates: []
+                }
+            ],
+            groups: [
+                {
+                    id: 'grp-it',
+                    name: 'IT-drift',
+                    type: 'Sikkerheitsgruppe',
+                    email: '',
+                    members: ['frode.admin@fjordtech.no', 'sander.moe@fjordtech.no']
+                },
+                {
+                    id: 'grp-salg',
+                    name: 'Salg-avdeling',
+                    type: 'Sikkerheitsgruppe',
+                    email: '',
+                    members: ['torstein.bo@fjordtech.no', 'marte.solheim@fjordtech.no']
+                },
+                {
+                    id: 'grp-utv',
+                    name: 'Utvikling',
+                    type: 'Microsoft 365-gruppe (Teams)',
+                    email: 'utvikling@fjordtech.no',
+                    members: ['anders.lie@fjordtech.no']
+                },
+                {
+                    id: 'grp-alle',
+                    name: 'Alle tilsette',
+                    type: 'Distribusjonsliste',
+                    email: 'alle@fjordtech.no',
+                    members: ['ingrid.solberg@fjordtech.no', 'torstein.bo@fjordtech.no', 'kari.haugen@fjordtech.no', 'marte.solheim@fjordtech.no', 'anders.lie@fjordtech.no', 'sander.moe@fjordtech.no', 'frode.admin@fjordtech.no']
+                }
+            ],
+            sharedMailboxes: [
+                {
+                    id: 'smb-post',
+                    name: 'Fellespost FjordTech',
+                    email: 'post@fjordtech.no',
+                    members: ['kari.haugen@fjordtech.no', 'ingrid.solberg@fjordtech.no'],
+                    convertedFromUser: null
+                },
+                {
+                    id: 'smb-faktura',
+                    name: 'Faktura',
+                    email: 'faktura@fjordtech.no',
+                    members: ['ingrid.solberg@fjordtech.no'],
+                    convertedFromUser: null
+                }
+            ],
+            services: [
+                {
+                    name: 'Exchange Online',
+                    status: 'Advisory',
+                    incidentId: 'EX942108',
+                    title: 'Forseinka levering av e-post i Nord-Europa',
+                    updated: 'I dag 07:38',
+                    detail: 'Microsoft undersøkjer forseinkingar på opptil 15 minutt for innkomande og utgåande e-post i Exchange Online (Nord-Europa). Brukarar treng ikkje endre lokale Outlook-innstillingar.'
+                },
+                { name: 'Microsoft Teams', status: 'Frisk', incidentId: '', title: 'Ingen aktive hendingar', updated: 'I dag 07:55', detail: '' },
+                { name: 'SharePoint Online & OneDrive', status: 'Frisk', incidentId: '', title: 'Ingen aktive hendingar', updated: 'I dag 07:55', detail: '' },
+                { name: 'Microsoft Intune', status: 'Frisk', incidentId: '', title: 'Ingen aktive hendingar', updated: 'I dag 07:55', detail: '' }
+            ],
+            audit: [
+                { time: '07:38:04', actor: 'Service Health', text: 'Ny Microsoft 365-hending registrert: EX942108 (Exchange Online – forseinka e-post).' }
+            ],
+            tasks: {
+                openId: 1,
+                solved: {},
+                feedback: {},
+                hints: {}
+            }
+        };
+    }
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return createInitialState();
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.users)) return createInitialState();
+            return parsed;
+        } catch (e) {
+            return createInitialState();
+        }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore */ }
+    }
+
+    function logAudit(text) {
+        state.audit.unshift({ time: nowTime(), actor: 'Frode Admin', text: text });
+        if (state.audit.length > 60) state.audit.length = 60;
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function countAssignedLicense(licId) {
+        return state.users.filter(u => u.licenses.includes(licId)).length;
+    }
+
+    function getTotalMonthlyBill() {
+        let total = 0;
+        Object.keys(LICENSES).forEach(id => {
+            total += countAssignedLicense(id) * LICENSES[id].price;
+        });
+        return total;
+    }
+
+    /* ==================== OPPGÅVER (8 STK) ==================== */
+    const TASKS = [
+        {
+            id: 1,
+            title: '1. Onboarding av nytilsett (Nora Lind)',
+            scenario: 'Nora Lind startar som lærling i IT-drift i dag og treng konto, PC-lisens og gruppetilgang.',
+            goal: 'Opprett brukaren «Nora Lind» (nora.lind@fjordtech.no), tildel Microsoft 365 Business Premium og legg henne inn i gruppa «IT-drift».',
+            hint: '1) Aktive brukarar → «+ Legg til brukar». 2) Huk av for Business Premium. 3) Gå til Grupper og Teams → opne IT-drift og legg til Nora Lind.',
+            check: function () {
+                const u = state.users.find(x => x.upn.toLowerCase() === 'nora.lind@fjordtech.no');
+                const grp = state.groups.find(g => g.name === 'IT-drift');
+                const inGrp = !!(u && grp && grp.members.map(m => m.toLowerCase()).includes('nora.lind@fjordtech.no'));
+                const hasLic = !!(u && u.licenses.includes('business_premium'));
+                if (u && hasLic && inGrp) {
+                    return { ok: true, msg: 'Kjempeflott! Nora Lind er oppretta med Business Premium og lagt i gruppa IT-drift.' };
+                }
+                const miss = [];
+                if (!u) miss.push('brukar nora.lind@fjordtech.no manglar');
+                if (u && !hasLic) miss.push('Business Premium-lisens manglar');
+                if (!inGrp) miss.push('ikkje medlem i gruppa IT-drift');
+                return { ok: false, msg: 'Manglar: ' + miss.join(', ') + '.' };
+            }
+        },
+        {
+            id: 2,
+            title: '2. Sikre konto med MFA (Torstein Bø)',
+            scenario: 'Sikkerheitsvarsel: Salsleiar Torstein Bø (torstein.bo@fjordtech.no) har framleis MFA avskrudd.',
+            goal: 'Slå på MFA (Påkravd) for Torstein Bø og køyr «Logg ut frå alle økter» (Revoke sessions).',
+            hint: 'Aktive brukarar → klikk Torstein Bø → fana Konto → slå på MFA og trykk «Logg ut frå alle økter».',
+            check: function () {
+                const u = state.users.find(x => x.id === 'u-torstein');
+                if (u && u.mfa && u.sessionsRevoked) {
+                    return { ok: true, msg: 'Rett! MFA er påkravd og gamle økter er avslutta så han må stadfeste med MFA ved neste innlogging.' };
+                }
+                const miss = [];
+                if (!u || !u.mfa) miss.push('MFA er ikkje slått på');
+                if (!u || !u.sessionsRevoked) miss.push('økter er ikkje logga ut (Revoke sessions)');
+                return { ok: false, msg: 'Manglar: ' + miss.join(' og ') + '.' };
+            }
+        },
+        {
+            id: 3,
+            title: '3. Passordnullstilling for brukar (Kari Haugen)',
+            scenario: 'Kari Haugen (kari.haugen@fjordtech.no) har gløymt passordet sitt og sit fast før eit møte.',
+            goal: 'Nullstill passordet for Kari Haugen med krav om at ho må byte passord ved neste innlogging, og sjå til at kontoen ikkje er blokkert.',
+            hint: 'Aktive brukarar → klikk Kari Haugen → fana Konto → trykk «Nullstill passord» og hald avhuka for passordbyte ved neste innlogging.',
+            check: function () {
+                const u = state.users.find(x => x.id === 'u-kari');
+                if (u && u.passwordReset && u.forcePasswordChange && !u.blocked) {
+                    return { ok: true, msg: 'Flott! Kari har fått mellombels passord og må lage eige passord ved første innlogging.' };
+                }
+                if (u && u.blocked) return { ok: false, msg: 'Kontoen til Kari er blokkert – opphev blokkeringa!' };
+                if (u && u.passwordReset && !u.forcePasswordChange) {
+                    return { ok: false, msg: 'Du nullstilte passordet, men gløymde å krevje passordbyte ved neste innlogging.' };
+                }
+                return { ok: false, msg: 'Passordet til Kari Haugen er ikkje nullstilt enno.' };
+            }
+        },
+        {
+            id: 4,
+            title: '4. Komplett Offboarding (Jonas Bakke)',
+            scenario: 'Jonas Bakke (jonas.bakke@fjordtech.no) sluttar i dag. Leiaren Ingrid Solberg treng tilgang til gamle kunde-e-postar, men me vil ikkje betale for lisens vidare.',
+            goal: 'Utfør alle 5 stega på Jonas Bakke: (1) Blokker innlogging, (2) Logg ut frå alle økter, (3) Gjer om postboksen til Delt postboks, (4) Gi Ingrid Solberg «Read and manage»-tilgang, (5) Fjern betalt lisens.',
+            hint: 'Opne Jonas Bakke i Aktive brukarar. Jobb deg gjennom fanene Konto → E-post → Lisensar.',
+            check: function () {
+                const j = state.users.find(x => x.id === 'u-jonas');
+                if (!j) return { ok: false, msg: 'Fann ikkje Jonas Bakke.' };
+                const smb = state.sharedMailboxes.find(m => m.email.toLowerCase() === 'jonas.bakke@fjordtech.no');
+                const hasIngrid = j.delegates.includes('ingrid.solberg@fjordtech.no') ||
+                                  (smb && smb.members.includes('ingrid.solberg@fjordtech.no'));
+                const steps = [
+                    { ok: j.blocked, txt: 'Blokker innlogging' },
+                    { ok: j.sessionsRevoked, txt: 'Logg ut frå alle økter' },
+                    { ok: j.mailboxType === 'Delt postboks', txt: 'Gjer om til Delt postboks' },
+                    { ok: hasIngrid, txt: 'Gi Ingrid Solberg tilgang' },
+                    { ok: j.licenses.length === 0, txt: 'Fjern betalt lisens' }
+                ];
+                const rem = steps.filter(s => !s.ok).map(s => s.txt);
+                if (rem.length === 0) {
+                    return { ok: true, msg: 'Meisterleg offboarding! Alle 5 steg er utførte: sikkerheit sikra, e-post teken vare på og 260 kr/mnd spart.' };
+                }
+                return { ok: false, msg: 'Gjenstår (' + rem.length + '/5): ' + rem.join(' · ') };
+            }
+        },
+        {
+            id: 5,
+            title: '5. Opprett delt postboks for kundeservice',
+            scenario: 'Kundeservice treng ei felles e-postadresse utan eigen lisenskostnad.',
+            goal: 'Opprett ein ny Delt postboks med adressa support@fjordtech.no og legg til Marte Solheim og Anders Lie som medlemmar.',
+            hint: 'Gå til Delte postboksar → trykk «+ Opprett delt postboks» → skriv «support» og huk av for Marte Solheim og Anders Lie.',
+            check: function () {
+                const smb = state.sharedMailboxes.find(m => m.email.toLowerCase() === 'support@fjordtech.no');
+                if (!smb) return { ok: false, msg: 'Fann ingen delt postboks med adressa support@fjordtech.no.' };
+                const hasMarte = smb.members.includes('marte.solheim@fjordtech.no');
+                const hasAnders = smb.members.includes('anders.lie@fjordtech.no');
+                if (hasMarte && hasAnders) {
+                    return { ok: true, msg: 'Rett! support@fjordtech.no er oppretta med både Marte og Anders – til 0 kr/mnd i lisens.' };
+                }
+                return { ok: false, msg: 'support@fjordtech.no finst, men manglar medlemmar (Marte Solheim og/eller Anders Lie).' };
+            }
+        },
+        {
+            id: 6,
+            title: '6. Minste privilegium (RBAC) for IT-lærling',
+            scenario: 'Den nye lærlingen Sander Moe (sander.moe@fjordtech.no) skal kunne nullstille passord og hjelpe brukarar i førstelinje.',
+            goal: 'Gi Sander Moe rolla «Helpdesk Administrator» – og pass på at han IKKJE får Global Administrator.',
+            hint: 'Aktive brukarar → klikk Sander Moe → fana Konto → huk av berre for Helpdesk Administrator → Lagre.',
+            check: function () {
+                const u = state.users.find(x => x.id === 'u-sander');
+                if (!u) return { ok: false, msg: 'Fann ikkje Sander Moe.' };
+                if (u.roles.includes('Global Administrator')) {
+                    return { ok: false, msg: 'Brudd på minste privilegium! Sander Moe har fått Global Administrator – fjern denne og bruk berre Helpdesk Administrator.' };
+                }
+                if (u.roles.includes('Helpdesk Administrator')) {
+                    return { ok: true, msg: 'Perfekt! Sander har fått Helpdesk Administrator etter prinsippet om minste privilegium.' };
+                }
+                return { ok: false, msg: 'Sander Moe har ikkje fått rolla Helpdesk Administrator enno.' };
+            }
+        },
+        {
+            id: 7,
+            title: '7. Opprett Microsoft 365-gruppe (Teams)',
+            scenario: 'Prosjektgruppa for Fjordkraft skal ha eit eige Teams-rom og felles SharePoint-område.',
+            goal: 'Opprett ei ny Microsoft 365-gruppe (Teams) med namnet «Prosjekt Fjordkraft» og legg til Ingrid Solberg og Torstein Bø som medlemmar.',
+            hint: 'Gå til Grupper og Teams → trykk «+ Legg til gruppe» → vel type «Microsoft 365-gruppe (Teams)», namn «Prosjekt Fjordkraft» og huk av for Ingrid og Torstein.',
+            check: function () {
+                const grp = state.groups.find(g => g.name.trim().toLowerCase() === 'prosjekt fjordkraft');
+                if (!grp) return { ok: false, msg: 'Fann inga gruppe med namnet «Prosjekt Fjordkraft».' };
+                if (grp.type.indexOf('Microsoft 365') !== 0) {
+                    return { ok: false, msg: 'Gruppa finst, men feil gruppetype! Vel «Microsoft 365-gruppe (Teams)» for å få Teams og SharePoint.' };
+                }
+                const hasIngrid = grp.members.includes('ingrid.solberg@fjordtech.no');
+                const hasTorstein = grp.members.includes('torstein.bo@fjordtech.no');
+                if (hasIngrid && hasTorstein) {
+                    return { ok: true, msg: 'Flott! Microsoft 365-gruppa Prosjekt Fjordkraft er klar med Teams-rom for Ingrid og Torstein.' };
+                }
+                return { ok: false, msg: 'Gruppa manglar Ingrid Solberg og/eller Torstein Bø som medlemmar.' };
+            }
+        },
+        {
+            id: 8,
+            title: '8. Sjekk tenestestatus før lokal feilsøking',
+            scenario: 'Fleire tilsette melder om at e-post kjem seint fram i Outlook. Før du feilsøkjer PC-ar lokalt, sjekk om Microsoft har ein aktiv driftsfeil.',
+            goal: 'Gå til «Tenestestatus & domene», finn den aktive hendinga for Exchange Online og registrer hendings-ID-en (t.d. EX942108).',
+            hint: 'Gå til Tenestestatus & domene → klikk på Exchange Online-hendinga og trykk «Registrer hendings-ID for brukarstøtte».',
+            check: function () {
+                if (state.incidentConfirmedId.trim().toUpperCase() === 'EX942108') {
+                    return { ok: true, msg: 'Rett! Du fann EX942108 i Service Health og unngjekk unødig feilsøking på lokale klientar.' };
+                }
+                return { ok: false, msg: 'Du har ikkje registrert rett hendings-ID frå Exchange Online-hendinga enno.' };
+            }
+        }
+    ];
+
+    /* ==================== RENDERING ==================== */
+    function renderCounts() {
+        document.getElementById('cnt-users').textContent = state.users.length;
+        document.getElementById('cnt-groups').textContent = state.groups.length;
+        document.getElementById('cnt-mailboxes').textContent = state.sharedMailboxes.length;
+        document.getElementById('cnt-audit').textContent = state.audit.length;
+
+        const solvedCount = TASKS.filter(t => state.tasks.solved[t.id]).length;
+        document.getElementById('progressLabel').textContent = solvedCount + ' / ' + TASKS.length + ' oppgåver løyst';
+        document.getElementById('progressFill').style.width = Math.round((solvedCount / TASKS.length) * 100) + '%';
+        document.getElementById('btnCertificate').classList.toggle('skjult', solvedCount < TASKS.length);
+    }
+
+    function renderNav() {
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.classList.toggle('aktiv', btn.dataset.view === state.activeView);
+        });
+    }
+
+    function renderPortalMain() {
+        const main = document.getElementById('portalMain');
+        const view = state.activeView;
+
+        if (view === 'home') {
+            const totalUsers = state.users.length;
+            const mfaCount = state.users.filter(u => u.mfa).length;
+            const mfaPct = totalUsers ? Math.round((mfaCount / totalUsers) * 100) : 0;
+            const bill = getTotalMonthlyBill();
+            const activeIncident = state.services.find(s => s.status !== 'Frisk');
+
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Heim – FjordTech AS</h2>
+                        <p class="view-sub">Sentral administrasjon av brukarar, Microsoft 365-lisensar, e-post og tenestestatus.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="homeAddUser">+ Legg til brukar</button>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi"><div class="label">Aktive brukarar</div><div class="val">${totalUsers}</div><div class="sub">${state.users.filter(u => u.blocked).length} blokkerte</div></div>
+                    <div class="kpi"><div class="label">MFA-dekning</div><div class="val" style="color:${mfaPct === 100 ? 'var(--ok)' : 'var(--warn)'}">${mfaPct} %</div><div class="sub">${mfaCount} av ${totalUsers} med MFA</div></div>
+                    <div class="kpi"><div class="label">Månadleg lisenskostnad</div><div class="val">${bill} kr</div><div class="sub">Fakturerast FjordTech AS</div></div>
+                    <div class="kpi"><div class="label">Tenestestatus</div><div class="val" style="color:${activeIncident ? 'var(--warn)' : 'var(--ok)'}">${activeIncident ? '1 varsel' : 'Frisk'}</div><div class="sub">${activeIncident ? esc(activeIncident.name) : 'Alle tenester OK'}</div></div>
+                </div>
+                ${activeIncident ? `
+                <div class="callout warn">
+                    <strong>Aktiv tenestehending (${esc(activeIncident.incidentId)}):</strong> ${esc(activeIncident.name)} – ${esc(activeIncident.title)}.
+                    <a href="#" data-goto="health" style="margin-left:6px;font-weight:700;">Sjå detaljar →</a>
+                </div>` : ''}
+                <div class="card">
+                    <h3>Snarvegar for IT-drift</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn" data-goto="users">Administrer brukarar</button>
+                        <button type="button" class="btn" data-goto="groups">Grupper og Teams</button>
+                        <button type="button" class="btn" data-goto="mailboxes">Delte postboksar</button>
+                        <button type="button" class="btn" data-goto="billing">Sjå lisensar og kostnad</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('homeAddUser').addEventListener('click', openAddUserModal);
+            main.querySelectorAll('[data-goto]').forEach(el => {
+                el.addEventListener('click', e => {
+                    e.preventDefault();
+                    state.activeView = el.dataset.goto;
+                    saveState();
+                    renderAll();
+                });
+            });
+            return;
+        }
+
+        if (view === 'users') {
+            const q = state.userSearch.trim().toLowerCase();
+            const f = state.userFilter;
+            const list = state.users.filter(u => {
+                const matchQ = !q || u.name.toLowerCase().includes(q) || u.upn.toLowerCase().includes(q) || u.dept.toLowerCase().includes(q);
+                const matchF = f === 'all' ||
+                    (f === 'nomfa' && !u.mfa) ||
+                    (f === 'blocked' && u.blocked) ||
+                    (f === 'admins' && u.roles.length > 0);
+                return matchQ && matchF;
+            });
+
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Aktive brukarar (Active users)</h2>
+                        <p class="view-sub">Klikk på ein brukar for passord, MFA, lisensar, admin-rollar og offboarding.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btnAddUser">+ Legg til brukar</button>
+                </div>
+                <div class="toolbar">
+                    <input type="search" class="input" id="userSearch" placeholder="Søk på namn, e-post eller avdeling..." value="${esc(state.userSearch)}">
+                    <select class="select" id="userFilter" aria-label="Filtrer brukarar">
+                        <option value="all" ${f === 'all' ? 'selected' : ''}>Alle brukarar</option>
+                        <option value="nomfa" ${f === 'nomfa' ? 'selected' : ''}>Utan MFA</option>
+                        <option value="blocked" ${f === 'blocked' ? 'selected' : ''}>Blokkerte</option>
+                        <option value="admins" ${f === 'admins' ? 'selected' : ''}>Med admin-rolle</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Namn</th>
+                                <th>Brukarnamn (UPN)</th>
+                                <th>Lisens</th>
+                                <th>MFA</th>
+                                <th>Innlogging</th>
+                                <th>Rollar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${list.map(u => {
+                                const licNames = u.licenses.map(id => LICENSES[id] ? LICENSES[id].name.replace('Microsoft 365 ', '') : id);
+                                return `
+                                    <tr class="clickable" data-user="${esc(u.id)}">
+                                        <td><strong>${esc(u.name)}</strong><br><span style="font-size:12px;color:var(--muted)">${esc(u.dept)}</span></td>
+                                        <td><code>${esc(u.upn)}</code></td>
+                                        <td>${licNames.length ? licNames.map(n => `<span class="badge badge-info">${esc(n)}</span>`).join(' ') : '<span class="badge badge-muted">Ingen lisens</span>'}</td>
+                                        <td><span class="badge ${u.mfa ? 'badge-ok' : 'badge-bad'}">${u.mfa ? 'Påkravd' : 'AV'}</span></td>
+                                        <td><span class="badge ${u.blocked ? 'badge-bad' : 'badge-ok'}">${u.blocked ? 'Blokkert' : 'Tillaten'}</span></td>
+                                        <td>${u.roles.length ? u.roles.map(r => `<span class="badge ${r === 'Global Administrator' ? 'badge-warn' : 'badge-info'}">${esc(r)}</span>`).join(' ') : '<span style="color:var(--muted)">Brukar</span>'}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                            ${list.length === 0 ? '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Ingen brukarar passar filteret.</td></tr>' : ''}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('btnAddUser').addEventListener('click', openAddUserModal);
+            document.getElementById('userSearch').addEventListener('input', e => {
+                state.userSearch = e.target.value;
+                renderPortalMain();
+                const inp = document.getElementById('userSearch');
+                if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+            });
+            document.getElementById('userFilter').addEventListener('change', e => {
+                state.userFilter = e.target.value;
+                renderPortalMain();
+            });
+            main.querySelectorAll('[data-user]').forEach(row => {
+                row.addEventListener('click', () => openUserModal(row.dataset.user, 'account'));
+            });
+            return;
+        }
+
+        if (view === 'groups') {
+            const f = state.groupFilter;
+            const list = state.groups.filter(g => {
+                if (f === 'all') return true;
+                if (f === 'm365') return g.type.indexOf('Microsoft 365') === 0;
+                if (f === 'sec') return g.type.indexOf('Sikkerheits') === 0;
+                if (f === 'dist') return g.type.indexOf('Distribusjon') === 0;
+                return true;
+            });
+
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Grupper og Teams</h2>
+                        <p class="view-sub">Microsoft 365-grupper opprettar Teams-rom og SharePoint. Sikkerheitsgrupper styrer rettar og Intune.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btnAddGroup">+ Legg til gruppe</button>
+                </div>
+                <div class="toolbar">
+                    <select class="select" id="grpFilter" aria-label="Filtrer grupper">
+                        <option value="all" ${f === 'all' ? 'selected' : ''}>Alle gruppetypar</option>
+                        <option value="m365" ${f === 'm365' ? 'selected' : ''}>Microsoft 365-grupper (Teams)</option>
+                        <option value="sec" ${f === 'sec' ? 'selected' : ''}>Sikkerheitsgrupper</option>
+                        <option value="dist" ${f === 'dist' ? 'selected' : ''}>Distribusjonslister</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Gruppenamn</th><th>Type</th><th>E-post</th><th>Medlemmar</th></tr>
+                        </thead>
+                        <tbody>
+                            ${list.map(g => `
+                                <tr class="clickable" data-grp="${esc(g.id)}">
+                                    <td><strong>${esc(g.name)}</strong></td>
+                                    <td><span class="badge ${g.type.indexOf('Microsoft 365') === 0 ? 'badge-info' : 'badge-muted'}">${esc(g.type)}</span></td>
+                                    <td>${g.email ? `<code>${esc(g.email)}</code>` : '—'}</td>
+                                    <td>${g.members.length} medlemmar</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('btnAddGroup').addEventListener('click', openAddGroupModal);
+            document.getElementById('grpFilter').addEventListener('change', e => {
+                state.groupFilter = e.target.value;
+                renderPortalMain();
+            });
+            main.querySelectorAll('[data-grp]').forEach(row => {
+                row.addEventListener('click', () => openGroupModal(row.dataset.grp));
+            });
+            return;
+        }
+
+        if (view === 'mailboxes') {
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Delte postboksar (Shared mailboxes)</h2>
+                        <p class="view-sub">Felles innboksar som fleire kan lese og svare frå – utan å bruke betalt M365-lisens.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btnAddSmb">+ Opprett delt postboks</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Namn</th><th>E-postadresse</th><th>Medlemmar (Read &amp; manage)</th><th>Lisenskostnad</th></tr>
+                        </thead>
+                        <tbody>
+                            ${state.sharedMailboxes.map(m => `
+                                <tr class="clickable" data-smb="${esc(m.id)}">
+                                    <td><strong>${esc(m.name)}</strong></td>
+                                    <td><code>${esc(m.email)}</code></td>
+                                    <td>${m.members.length ? m.members.map(e => `<span class="badge badge-info">${esc(e)}</span>`).join(' ') : '<span class="badge badge-warn">Ingen medlemmar</span>'}</td>
+                                    <td><span class="badge badge-ok">0 kr/mnd</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('btnAddSmb').addEventListener('click', openAddSharedMailboxModal);
+            main.querySelectorAll('[data-smb]').forEach(row => {
+                row.addEventListener('click', () => openSharedMailboxModal(row.dataset.smb));
+            });
+            return;
+        }
+
+        if (view === 'billing') {
+            const bill = getTotalMonthlyBill();
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Fakturering og lisensar</h2>
+                        <p class="view-sub">Oversikt over innkjøpte abonnement, ledige plassar og månadleg kostnad for FjordTech AS.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Total månadskostnad (tildelte lisensar): <span style="color:var(--accent)">${bill} kr / mnd</span></h3>
+                    <p style="margin:0;color:var(--muted);font-size:13px;">Når du fjernar ein lisens frå ein brukar som sluttar, fell kostnaden eller plassen blir ledig for ein nytilsett.</p>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Produkt</th><th>Pris/brukar</th><th>Tildelt / Totalt</th><th>Ledige</th><th>Handling</th></tr>
+                        </thead>
+                        <tbody>
+                            ${Object.values(LICENSES).map(lic => {
+                                const used = countAssignedLicense(lic.id);
+                                const total = state.purchasedSeats[lic.id];
+                                const free = total - used;
+                                return `
+                                    <tr>
+                                        <td><strong>${esc(lic.name)}</strong></td>
+                                        <td>${lic.price} kr/mnd</td>
+                                        <td><strong>${used}</strong> / ${total}</td>
+                                        <td><span class="badge ${free > 0 ? 'badge-ok' : 'badge-bad'}">${free} ledige</span></td>
+                                        <td><button type="button" class="btn btn-sm" data-buy-lic="${esc(lic.id)}">+ Kjøp 5 lisensar</button></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            main.querySelectorAll('[data-buy-lic]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.buyLic;
+                    state.purchasedSeats[id] += 5;
+                    logAudit('Kjøpte 5 ekstra lisensar av ' + LICENSES[id].name + '.');
+                    saveState();
+                    renderAll();
+                    showToast('Kjøpte 5 ekstra lisensar');
+                });
+            });
+            return;
+        }
+
+        if (view === 'roles') {
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Roller og tilgang (RBAC)</h2>
+                        <p class="view-sub">Prinsippet om <strong>minste privilegium</strong>: gi berre den administrative rolla personen faktisk treng.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Admin-rolle</th><th>Tilgangsområde</th><th>Kven har rolla no?</th></tr>
+                        </thead>
+                        <tbody>
+                            ${ADMIN_ROLES.map(r => {
+                                const holders = state.users.filter(u => u.roles.includes(r.id));
+                                return `
+                                    <tr>
+                                        <td><strong>${esc(r.id)}</strong></td>
+                                        <td>${esc(r.desc)}</td>
+                                        <td>${holders.length ? holders.map(h => `<span class="badge badge-info">${esc(h.name)}</span>`).join(' ') : '<span style="color:var(--muted)">Ingen</span>'}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="callout" style="margin-top:14px;">
+                    Tips: For å endre admin-rollar for ein brukar, gå til <strong>Aktive brukarar</strong>, klikk på brukaren og vel rollar under fana <strong>Konto</strong>.
+                </div>
+            `;
+            return;
+        }
+
+        if (view === 'health') {
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Tenestestatus (Service Health) &amp; Domene</h2>
+                        <p class="view-sub">Sjekk alltid Service Health før du brukar timar på lokal feilsøking.</p>
+                    </div>
+                </div>
+                <div class="table-wrap" style="margin-bottom:16px;">
+                    <table>
+                        <thead>
+                            <tr><th>Teneste</th><th>Status</th><th>Hending</th><th>Oppdatert</th></tr>
+                        </thead>
+                        <tbody>
+                            ${state.services.map((s, idx) => `
+                                <tr class="${s.incidentId ? 'clickable' : ''}" ${s.incidentId ? `data-svc="${idx}"` : ''}>
+                                    <td><strong>${esc(s.name)}</strong></td>
+                                    <td><span class="badge ${s.status === 'Frisk' ? 'badge-ok' : 'badge-warn'}">${esc(s.status)}</span></td>
+                                    <td>${s.incidentId ? `<strong class="mono">${esc(s.incidentId)}</strong> – ${esc(s.title)} <span style="color:var(--accent);font-weight:600">(Klikk for detaljar)</span>` : esc(s.title)}</td>
+                                    <td>${esc(s.updated)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>Registrerte domene i Microsoft 365</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Domenenamn</th><th>Status</th><th>DNS-oppføringar (E-post &amp; tryggleik)</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>fjordtech.no</strong> <span class="badge badge-ok">Standard</span></td>
+                                    <td><span class="badge badge-ok">Stadfestet (Healthy)</span></td>
+                                    <td><code>MX</code> (Exchange Online) · <code>SPF</code> · <code>DKIM</code> · <code>DMARC</code></td>
+                                </tr>
+                                <tr>
+                                    <td><code>fjordtech.onmicrosoft.com</code></td>
+                                    <td><span class="badge badge-info">Reserve-domene</span></td>
+                                    <td>Standard tenant-domene frå oppretting</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            main.querySelectorAll('[data-svc]').forEach(row => {
+                row.addEventListener('click', () => openServiceModal(Number(row.dataset.svc)));
+            });
+            return;
+        }
+
+        if (view === 'audit') {
+            main.innerHTML = `
+                <div class="view-head">
+                    <div>
+                        <h2>Revisjonslogg (Audit logs)</h2>
+                        <p class="view-sub">Kronologisk oversikt over alle endringar utført i M365 Admin-simulatoren.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Tid</th><th>Aktør</th><th>Hending</th></tr></thead>
+                        <tbody>
+                            ${state.audit.map(a => `
+                                <tr>
+                                    <td class="mono">${esc(a.time)}</td>
+                                    <td>${esc(a.actor)}</td>
+                                    <td>${esc(a.text)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+    }
+
+    /* ==================== MODALS / BLADES ==================== */
+    const backdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalFoot = document.getElementById('modalFoot');
+
+    function openModal(title, bodyHtml, footHtml) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = bodyHtml;
+        modalFoot.innerHTML = footHtml || '<button type="button" class="btn" id="mDone">Lukk</button>';
+        backdrop.classList.add('open');
+        const done = document.getElementById('mDone');
+        if (done) done.addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+        backdrop.classList.remove('open');
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+
+    function openAddUserModal() {
+        openModal(
+            'Legg til ny brukar',
+            `
+            <div class="field"><label for="nuName">Visingsnamn (Fornamn Etternamn)</label><input id="nuName" class="input" style="width:100%" placeholder="t.d. Nora Lind"></div>
+            <div class="field"><label for="nuUpn">Brukarnamn / E-post</label><input id="nuUpn" class="input" style="width:100%" placeholder="t.d. nora.lind@fjordtech.no"></div>
+            <div class="field"><label for="nuDept">Avdeling</label><input id="nuDept" class="input" style="width:100%" placeholder="t.d. IT-drift" value="IT-drift"></div>
+            <div class="field">
+                <label>Tildel produktlisens:</label>
+                <div class="check-list">
+                    ${Object.values(LICENSES).map(l => {
+                        const free = state.purchasedSeats[l.id] - countAssignedLicense(l.id);
+                        return `
+                            <label class="check-item">
+                                <input type="checkbox" class="nu-lic" value="${esc(l.id)}">
+                                <span><strong>${esc(l.name)}</strong> (${free} ledige, ${l.price} kr/mnd)</span>
+                            </label>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            <label class="check-item"><input type="checkbox" id="nuMfa" checked> Krev MFA ved første innlogging</label>
+            `,
+            '<button type="button" class="btn" id="mDone">Avbryt</button><button type="button" class="btn btn-primary" id="saveNewUser">Opprett brukar</button>'
+        );
+
+        const nameInp = document.getElementById('nuName');
+        const upnInp = document.getElementById('nuUpn');
+        nameInp.addEventListener('input', () => {
+            if (!upnInp.dataset.touched) {
+                const slug = nameInp.value.trim().toLowerCase()
+                    .replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+                    .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+                upnInp.value = slug ? slug + '@fjordtech.no' : '';
+            }
+        });
+        upnInp.addEventListener('input', () => { upnInp.dataset.touched = '1'; });
+
+        document.getElementById('saveNewUser').addEventListener('click', () => {
+            const name = nameInp.value.trim();
+            const upn = upnInp.value.trim().toLowerCase();
+            if (!name || !upn || !upn.includes('@')) {
+                showToast('Fyll inn namn og gyldig e-postadresse');
+                return;
+            }
+            if (state.users.some(u => u.upn.toLowerCase() === upn)) {
+                showToast('Det finst allereie ein brukar med denne e-posta');
+                return;
+            }
+            const lics = [...document.querySelectorAll('.nu-lic:checked')].map(x => x.value);
+            state.users.push({
+                id: 'u-' + Date.now(),
+                name: name,
+                upn: upn,
+                dept: document.getElementById('nuDept').value.trim() || 'Tilsett',
+                licenses: lics,
+                mfa: document.getElementById('nuMfa').checked,
+                blocked: false,
+                sessionsRevoked: false,
+                passwordReset: false,
+                forcePasswordChange: true,
+                roles: [],
+                mailboxType: 'Vanleg postboks',
+                delegates: []
+            });
+            logAudit('Oppretta brukaren ' + name + ' (' + upn + ') med ' + (lics.length ? lics.join(', ') : 'ingen lisens') + '.');
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('Oppretta brukar: ' + name);
+        });
+    }
+
+    function openUserModal(userId, activeTab) {
+        const u = state.users.find(x => x.id === userId);
+        if (!u) return;
+        const tab = activeTab || 'account';
+
+        let tabHtml = '';
+        if (tab === 'account') {
+            tabHtml = `
+                <div class="card">
+                    <h3>Pålogging og sikkerheit</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <button type="button" class="btn ${u.blocked ? 'btn-primary' : 'btn-danger'}" id="btnToggleBlock">
+                            ${u.blocked ? 'Tillat innlogging (Opphev blokkering)' : 'Blokker innlogging (Block sign-in)'}
+                        </button>
+                        <button type="button" class="btn btn-warn" id="btnRevoke">Logg ut frå alle økter (Revoke sessions)</button>
+                        <button type="button" class="btn" id="btnResetPw">Nullstill passord</button>
+                    </div>
+                    <div style="font-size:13px;color:var(--muted);">
+                        Status: <strong>${u.blocked ? 'Innlogging blokkert' : 'Innlogging tillaten'}</strong> ·
+                        Økter avslutta: <strong>${u.sessionsRevoked ? 'Ja ✓' : 'Nei'}</strong> ·
+                        Passord nullstilt: <strong>${u.passwordReset ? (u.forcePasswordChange ? 'Ja (må bytast)' : 'Ja') : 'Nei'}</strong>
+                    </div>
+                    <div id="pwBox" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Tofaktorautentisering (MFA)</h3>
+                    <p style="margin:0 0 8px;font-size:13px;">Gjeldande MFA-status: <span class="badge ${u.mfa ? 'badge-ok' : 'badge-bad'}">${u.mfa ? 'Påkravd (Aktivert)' : 'Av (Usikra)'}</span></p>
+                    <button type="button" class="btn ${u.mfa ? '' : 'btn-primary'}" id="btnToggleMfa">
+                        ${u.mfa ? 'Deaktiver MFA' : 'Aktiver MFA (Påkravd)'}
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h3>Admin-rollar (RBAC)</h3>
+                    <div class="check-list">
+                        ${ADMIN_ROLES.map(r => `
+                            <label class="check-item">
+                                <input type="checkbox" class="u-role" value="${esc(r.id)}" ${u.roles.includes(r.id) ? 'checked' : ''}>
+                                <span><strong>${esc(r.id)}</strong><br><span style="font-size:12px;color:var(--muted)">${esc(r.desc)}</span></span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="globalWarn" class="callout bad skjult" style="margin-top:8px;">
+                        <strong>Åtvaring (Minste privilegium):</strong> Global Administrator gir uavgrensa tilgang til heile bedrifta. Vurder <em>Helpdesk Administrator</em> eller <em>User Administrator</em> i staden!
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btnSaveRoles" style="margin-top:10px;">Lagre admin-rollar</button>
+                </div>
+            `;
+        } else if (tab === 'licenses') {
+            tabHtml = `
+                <div class="card">
+                    <h3>Produkttildeling for ${esc(u.name)}</h3>
+                    <p style="margin-top:0;color:var(--muted);font-size:13px;">Huk av eller fjern lisensar. Ved offboarding bør betalte lisensar fjernast.</p>
+                    <div class="check-list">
+                        ${Object.values(LICENSES).map(l => {
+                            const has = u.licenses.includes(l.id);
+                            const free = state.purchasedSeats[l.id] - countAssignedLicense(l.id);
+                            return `
+                                <label class="check-item">
+                                    <input type="checkbox" class="u-lic" value="${esc(l.id)}" ${has ? 'checked' : ''} ${!has && free <= 0 ? 'disabled' : ''}>
+                                    <span><strong>${esc(l.name)}</strong> – ${l.price} kr/mnd (${free} ledige)</span>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btnSaveLics" style="margin-top:12px;">Lagre lisensar</button>
+                </div>
+            `;
+        } else if (tab === 'mail') {
+            const isShared = u.mailboxType === 'Delt postboks';
+            tabHtml = `
+                <div class="card">
+                    <h3>Postboks-type</h3>
+                    <p>Gjeldande type: <span class="badge ${isShared ? 'badge-info' : 'badge-muted'}">${esc(u.mailboxType)}</span></p>
+                    ${isShared
+                        ? `<p style="font-size:13px;color:var(--ok);">Postboksen er konvertert til <strong>Delt postboks</strong> og ligg også under <em>Delte postboksar</em>. Den krev ingen betalt lisens.</p>`
+                        : `<button type="button" class="btn btn-primary" id="btnConvertShared">Gjer om til delt postboks (Convert to shared mailbox)</button>`}
+                </div>
+                <div class="card">
+                    <h3>E-postdelegering (Read and manage)</h3>
+                    <p style="margin-top:0;font-size:13px;color:var(--muted);">Vel kva tilsette som skal kunne lese og sende e-post frå <code>${esc(u.upn)}</code>:</p>
+                    <div class="check-list">
+                        ${state.users.filter(other => other.id !== u.id).map(other => `
+                            <label class="check-item">
+                                <input type="checkbox" class="u-del" value="${esc(other.upn)}" ${u.delegates.includes(other.upn) ? 'checked' : ''}>
+                                <span><strong>${esc(other.name)}</strong> (<code>${esc(other.upn)}</code>)</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <button type="button" class="btn btn-primary" id="btnSaveDelegates" style="margin-top:10px;">Lagre delegering</button>
+                </div>
+            `;
+        }
+
+        openModal(
+            u.name + ' (' + u.upn + ')',
+            `
+            <div class="blade-tabs" role="tablist">
+                <button type="button" class="blade-tab ${tab === 'account' ? 'aktiv' : ''}" data-utab="account">Konto &amp; Sikkerheit</button>
+                <button type="button" class="blade-tab ${tab === 'licenses' ? 'aktiv' : ''}" data-utab="licenses">Lisensar og appar</button>
+                <button type="button" class="blade-tab ${tab === 'mail' ? 'aktiv' : ''}" data-utab="mail">E-post &amp; Offboarding</button>
+            </div>
+            ${tabHtml}
+            `,
+            '<button type="button" class="btn" id="mDone">Lukk</button>'
+        );
+
+        document.querySelectorAll('[data-utab]').forEach(b => {
+            b.addEventListener('click', () => openUserModal(u.id, b.dataset.utab));
+        });
+
+        if (tab === 'account') {
+            document.getElementById('btnToggleBlock').addEventListener('click', () => {
+                u.blocked = !u.blocked;
+                logAudit((u.blocked ? 'Blokkerte innlogging for ' : 'Oppheva blokkering for ') + u.upn + '.');
+                saveState();
+                renderAll();
+                openUserModal(u.id, 'account');
+                showToast(u.blocked ? 'Innlogging blokkert' : 'Innlogging tillaten');
+            });
+
+            document.getElementById('btnRevoke').addEventListener('click', () => {
+                u.sessionsRevoked = true;
+                logAudit('Logga ut frå alle aktive økter (Revoke sessions) for ' + u.upn + '.');
+                saveState();
+                renderAll();
+                openUserModal(u.id, 'account');
+                showToast('Alle økter avslutta for ' + u.name);
+            });
+
+            document.getElementById('btnToggleMfa').addEventListener('click', () => {
+                u.mfa = !u.mfa;
+                logAudit((u.mfa ? 'Aktiverte MFA (Påkravd) for ' : 'Deaktiverte MFA for ') + u.upn + '.');
+                saveState();
+                renderAll();
+                openUserModal(u.id, 'account');
+                showToast('MFA ' + (u.mfa ? 'aktivert' : 'deaktivert'));
+            });
+
+            document.getElementById('btnResetPw').addEventListener('click', () => {
+                document.getElementById('pwBox').innerHTML = `
+                    <div class="callout">
+                        <strong>Nullstill passord for ${esc(u.name)}</strong><br>
+                        <label style="display:flex;align-items:center;gap:6px;margin:8px 0;">
+                            <input type="checkbox" id="chkForcePw" checked> Krev at brukaren byter passord ved neste innlogging
+                        </label>
+                        <button type="button" class="btn btn-primary btn-sm" id="confirmPwReset">Stadfest nullstilling</button>
+                    </div>
+                `;
+                document.getElementById('confirmPwReset').addEventListener('click', () => {
+                    u.passwordReset = true;
+                    u.forcePasswordChange = document.getElementById('chkForcePw').checked;
+                    logAudit('Nullstilte passord for ' + u.upn + (u.forcePasswordChange ? ' (passordbyte påkravd ved neste innlogging).' : '.'));
+                    saveState();
+                    renderAll();
+                    openUserModal(u.id, 'account');
+                    showToast('Passord nullstilt! Mellombels passord: Fjord!' + Math.floor(1000 + Math.random() * 8999));
+                });
+            });
+
+            const roleChecks = [...document.querySelectorAll('.u-role')];
+            const warnEl = document.getElementById('globalWarn');
+            function updateRoleWarn() {
+                const hasGlob = roleChecks.some(c => c.value === 'Global Administrator' && c.checked);
+                warnEl.classList.toggle('skjult', !hasGlob);
+            }
+            updateRoleWarn();
+            roleChecks.forEach(c => c.addEventListener('change', updateRoleWarn));
+
+            document.getElementById('btnSaveRoles').addEventListener('click', () => {
+                u.roles = roleChecks.filter(c => c.checked).map(c => c.value);
+                logAudit('Oppdaterte admin-rollar for ' + u.upn + ': ' + (u.roles.join(', ') || 'Ingen (vanleg brukar)') + '.');
+                saveState();
+                renderAll();
+                showToast('Admin-rollar lagra for ' + u.name);
+            });
+        } else if (tab === 'licenses') {
+            document.getElementById('btnSaveLics').addEventListener('click', () => {
+                u.licenses = [...document.querySelectorAll('.u-lic:checked')].map(c => c.value);
+                logAudit('Oppdaterte lisensar for ' + u.upn + ': ' + (u.licenses.join(', ') || 'Ingen lisens') + '.');
+                saveState();
+                renderAll();
+                openUserModal(u.id, 'licenses');
+                showToast('Lisensar oppdatert for ' + u.name);
+            });
+        } else if (tab === 'mail') {
+            const conv = document.getElementById('btnConvertShared');
+            if (conv) {
+                conv.addEventListener('click', () => {
+                    u.mailboxType = 'Delt postboks';
+                    if (!state.sharedMailboxes.some(m => m.email.toLowerCase() === u.upn.toLowerCase())) {
+                        state.sharedMailboxes.push({
+                            id: 'smb-' + Date.now(),
+                            name: u.name + ' (Tidlegare tilsett)',
+                            email: u.upn,
+                            members: [...u.delegates],
+                            convertedFromUser: u.id
+                        });
+                    }
+                    logAudit('Konverterte postboksen til ' + u.upn + ' til Delt postboks.');
+                    saveState();
+                    renderAll();
+                    openUserModal(u.id, 'mail');
+                    showToast('Postboks konvertert til Delt postboks');
+                });
+            }
+            document.getElementById('btnSaveDelegates').addEventListener('click', () => {
+                u.delegates = [...document.querySelectorAll('.u-del:checked')].map(c => c.value);
+                const smb = state.sharedMailboxes.find(m => m.email.toLowerCase() === u.upn.toLowerCase());
+                if (smb) {
+                    smb.members = [...new Set([...smb.members, ...u.delegates])];
+                }
+                logAudit('Oppdaterte Read & manage-delegering for ' + u.upn + ': ' + (u.delegates.join(', ') || 'Ingen') + '.');
+                saveState();
+                renderAll();
+                openUserModal(u.id, 'mail');
+                showToast('E-postdelegering lagra');
+            });
+        }
+    }
+
+    function openAddGroupModal() {
+        openModal(
+            'Legg til gruppe',
+            `
+            <div class="field">
+                <label for="ngType">Gruppetype</label>
+                <select id="ngType" class="select" style="width:100%">
+                    <option value="Microsoft 365-gruppe (Teams)">Microsoft 365-gruppe (Teams + SharePoint)</option>
+                    <option value="Sikkerheitsgruppe">Sikkerheitsgruppe (Tilgang &amp; Intune)</option>
+                    <option value="Distribusjonsliste">Distribusjonsliste (E-postliste)</option>
+                </select>
+            </div>
+            <div class="field"><label for="ngName">Gruppenamn</label><input id="ngName" class="input" style="width:100%" placeholder="t.d. Prosjekt Fjordkraft"></div>
+            <div class="field"><label for="ngEmail">Gruppe-e-post (valfri for sikkerheitsgruppe)</label><input id="ngEmail" class="input" style="width:100%" placeholder="t.d. prosjekt.fjordkraft@fjordtech.no"></div>
+            <div class="field">
+                <label>Medlemmar:</label>
+                <div class="check-list">
+                    ${state.users.map(u => `<label class="check-item"><input type="checkbox" class="ng-mem" value="${esc(u.upn)}"> ${esc(u.name)} (<code>${esc(u.upn)}</code>)</label>`).join('')}
+                </div>
+            </div>
+            `,
+            '<button type="button" class="btn" id="mDone">Avbryt</button><button type="button" class="btn btn-primary" id="saveNewGrp">Opprett gruppe</button>'
+        );
+        document.getElementById('saveNewGrp').addEventListener('click', () => {
+            const name = document.getElementById('ngName').value.trim();
+            if (!name) { showToast('Skriv inn eit gruppenamn'); return; }
+            const type = document.getElementById('ngType').value;
+            const email = document.getElementById('ngEmail').value.trim();
+            const members = [...document.querySelectorAll('.ng-mem:checked')].map(x => x.value);
+            state.groups.push({ id: 'grp-' + Date.now(), name: name, type: type, email: email, members: members });
+            logAudit('Oppretta ' + type + ' «' + name + '» med ' + members.length + ' medlemmar.');
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('Gruppe oppretta: ' + name);
+        });
+    }
+
+    function openGroupModal(grpId) {
+        const g = state.groups.find(x => x.id === grpId);
+        if (!g) return;
+        openModal(
+            g.name + ' (' + g.type + ')',
+            `
+            <p style="margin-top:0;color:var(--muted);">Vel kva brukarar som skal vere medlemmar i <strong>${esc(g.name)}</strong>:</p>
+            <div class="check-list">
+                ${state.users.map(u => `
+                    <label class="check-item">
+                        <input type="checkbox" class="eg-mem" value="${esc(u.upn)}" ${g.members.includes(u.upn) ? 'checked' : ''}>
+                        <span><strong>${esc(u.name)}</strong> (<code>${esc(u.upn)}</code>)</span>
+                    </label>
+                `).join('')}
+            </div>
+            `,
+            '<button type="button" class="btn" id="mDone">Avbryt</button><button type="button" class="btn btn-primary" id="saveGrpMem">Lagre medlemmar</button>'
+        );
+        document.getElementById('saveGrpMem').addEventListener('click', () => {
+            g.members = [...document.querySelectorAll('.eg-mem:checked')].map(x => x.value);
+            logAudit('Oppdaterte medlemslista til gruppa ' + g.name + '.');
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('Lagra medlemmar i ' + g.name);
+        });
+    }
+
+    function openAddSharedMailboxModal() {
+        openModal(
+            'Opprett delt postboks',
+            `
+            <div class="field"><label for="nsName">Namn</label><input id="nsName" class="input" style="width:100%" placeholder="t.d. Kundeservice / Support"></div>
+            <div class="field"><label for="nsPrefix">E-postprefiks (foran @fjordtech.no)</label>
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <input id="nsPrefix" class="input" placeholder="t.d. support">
+                    <span class="mono">@fjordtech.no</span>
+                </div>
+            </div>
+            <div class="field">
+                <label>Medlemmar (Read and manage):</label>
+                <div class="check-list">
+                    ${state.users.map(u => `<label class="check-item"><input type="checkbox" class="ns-mem" value="${esc(u.upn)}"> ${esc(u.name)} (<code>${esc(u.upn)}</code>)</label>`).join('')}
+                </div>
+            </div>
+            `,
+            '<button type="button" class="btn" id="mDone">Avbryt</button><button type="button" class="btn btn-primary" id="saveNewSmb">Opprett delt postboks</button>'
+        );
+        document.getElementById('saveNewSmb').addEventListener('click', () => {
+            const rawPrefix = document.getElementById('nsPrefix').value.trim().toLowerCase();
+            if (!rawPrefix) { showToast('Skriv inn e-postadressa'); return; }
+            const email = rawPrefix.includes('@') ? rawPrefix : rawPrefix + '@fjordtech.no';
+            const name = document.getElementById('nsName').value.trim() || email;
+            if (state.sharedMailboxes.some(m => m.email.toLowerCase() === email)) {
+                showToast('Det finst allereie ein delt postboks med denne adressa');
+                return;
+            }
+            const members = [...document.querySelectorAll('.ns-mem:checked')].map(x => x.value);
+            state.sharedMailboxes.push({ id: 'smb-' + Date.now(), name: name, email: email, members: members, convertedFromUser: null });
+            logAudit('Oppretta delt postboks ' + email + ' med ' + members.length + ' medlemmar.');
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('Oppretta delt postboks: ' + email);
+        });
+    }
+
+    function openSharedMailboxModal(smbId) {
+        const m = state.sharedMailboxes.find(x => x.id === smbId);
+        if (!m) return;
+        openModal(
+            m.name + ' (' + m.email + ')',
+            `
+            <p style="margin-top:0;color:var(--muted);">Administrer brukarar som har <strong>Read and manage</strong>-tilgang til denne delte postboksen:</p>
+            <div class="check-list">
+                ${state.users.map(u => `
+                    <label class="check-item">
+                        <input type="checkbox" class="es-mem" value="${esc(u.upn)}" ${m.members.includes(u.upn) ? 'checked' : ''}>
+                        <span><strong>${esc(u.name)}</strong> (<code>${esc(u.upn)}</code>)</span>
+                    </label>
+                `).join('')}
+            </div>
+            `,
+            '<button type="button" class="btn" id="mDone">Avbryt</button><button type="button" class="btn btn-primary" id="saveSmbMem">Lagre medlemmar</button>'
+        );
+        document.getElementById('saveSmbMem').addEventListener('click', () => {
+            m.members = [...document.querySelectorAll('.es-mem:checked')].map(x => x.value);
+            logAudit('Oppdaterte medlemmar på delt postboks ' + m.email + '.');
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('Lagra medlemmar for ' + m.email);
+        });
+    }
+
+    function openServiceModal(idx) {
+        const s = state.services[idx];
+        if (!s) return;
+        const registered = state.incidentConfirmedId.toUpperCase() === s.incidentId;
+        openModal(
+            s.incidentId + ' – ' + s.name,
+            `
+            <div class="callout warn">
+                <strong>Status:</strong> ${esc(s.status)}<br>
+                <strong>Hending:</strong> ${esc(s.title)}<br>
+                <strong>Sist oppdatert:</strong> ${esc(s.updated)}
+            </div>
+            <p>${esc(s.detail)}</p>
+            ${registered
+                ? `<span class="badge badge-ok">Hendings-ID ${esc(s.incidentId)} er registrert for brukarstøtte ✓</span>`
+                : `<button type="button" class="btn btn-primary" id="btnRegisterIncident">Registrer hendings-ID (${esc(s.incidentId)}) for brukarstøtte</button>`}
+            `,
+            '<button type="button" class="btn" id="mDone">Lukk</button>'
+        );
+        const btn = document.getElementById('btnRegisterIncident');
+        if (btn) {
+            btn.addEventListener('click', () => {
+                state.incidentConfirmedId = s.incidentId;
+                logAudit('Registrerte aktiv M365-hending ' + s.incidentId + ' frå Service Health.');
+                saveState();
+                openServiceModal(idx);
+                renderMissionList();
+                showToast('Registrerte hendings-ID ' + s.incidentId);
+            });
+        }
+    }
+
+    /* ==================== OPPGÅVELISTE ==================== */
+    function renderMissionList() {
+        const container = document.getElementById('missionList');
+        container.innerHTML = TASKS.map(t => {
+            const solved = !!state.tasks.solved[t.id];
+            const open = state.tasks.openId === t.id;
+            const fb = state.tasks.feedback[t.id];
+            const showHint = !!state.tasks.hints[t.id];
+            return `
+                <div class="task-card ${solved ? 'done' : ''}">
+                    <div class="task-top" data-toggle-task="${t.id}">
+                        <div class="task-title">${esc(t.title)}</div>
+                        <span class="badge ${solved ? 'badge-ok' : 'badge-muted'}">${solved ? 'Løyst ✓' : 'Ikkje løyst'}</span>
+                    </div>
+                    ${open ? `
+                        <div class="task-body">
+                            <p style="color:var(--muted)"><em>${esc(t.scenario)}</em></p>
+                            <p><strong>Oppgåve:</strong> ${esc(t.goal)}</p>
+                            ${t.id === 8 ? `
+                                <div class="field" style="margin-top:8px;">
+                                    <label for="incInput" style="font-size:12px;">Eller lim inn hendings-ID her:</label>
+                                    <input id="incInput" class="input" style="width:100%;min-width:0;" placeholder="t.d. EX..." value="${esc(state.incidentConfirmedId)}">
+                                </div>` : ''}
+                            <div class="task-actions">
+                                <button type="button" class="btn btn-sm btn-primary" data-check-task="${t.id}">Kontroller oppgåve</button>
+                                <button type="button" class="btn btn-sm" data-hint-task="${t.id}">${showHint ? 'Skjul hint' : 'Hint'}</button>
+                            </div>
+                            ${showHint ? `<div class="task-hint"><strong>Hint:</strong> ${esc(t.hint)}</div>` : ''}
+                            ${fb ? `<div class="task-feedback ${fb.ok ? 'ok' : 'bad'}">${esc(fb.msg)}</div>` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        const incInp = document.getElementById('incInput');
+        if (incInp) {
+            incInp.addEventListener('input', e => {
+                state.incidentConfirmedId = e.target.value.trim();
+                saveState();
+            });
+        }
+
+        container.querySelectorAll('[data-toggle-task]').forEach(el => {
+            el.addEventListener('click', () => {
+                const id = Number(el.dataset.toggleTask);
+                state.tasks.openId = state.tasks.openId === id ? null : id;
+                saveState();
+                renderMissionList();
+            });
+        });
+        container.querySelectorAll('[data-hint-task]').forEach(el => {
+            el.addEventListener('click', () => {
+                const id = Number(el.dataset.hintTask);
+                state.tasks.hints[id] = !state.tasks.hints[id];
+                saveState();
+                renderMissionList();
+            });
+        });
+        container.querySelectorAll('[data-check-task]').forEach(el => {
+            el.addEventListener('click', () => runTaskCheck(Number(el.dataset.checkTask)));
+        });
+    }
+
+    function runTaskCheck(id) {
+        const task = TASKS.find(t => t.id === id);
+        if (!task) return;
+        const res = task.check();
+        state.tasks.solved[id] = res.ok;
+        state.tasks.feedback[id] = res;
+        saveState();
+        renderCounts();
+        renderMissionList();
+        showToast(res.ok ? 'Oppgåve ' + id + ' godkjend!' : 'Oppgåve ' + id + ' er ikkje ferdig enno.');
+    }
+
+    document.getElementById('btnCheckAll').addEventListener('click', () => {
+        let solved = 0;
+        TASKS.forEach(t => {
+            const res = t.check();
+            state.tasks.solved[t.id] = res.ok;
+            state.tasks.feedback[t.id] = res;
+            if (res.ok) solved++;
+        });
+        saveState();
+        renderCounts();
+        renderMissionList();
+        showToast('Sjekka alle: ' + solved + ' av ' + TASKS.length + ' oppgåver løyst.');
+    });
+
+    document.getElementById('btnCertificate').addEventListener('click', () => {
+        openModal(
+            'Øvingsbevis – Microsoft 365 Admin (Prototype)',
+            `
+            <div class="card" style="border-left:5px solid var(--ok);">
+                <h3 style="margin-top:0;">Alle 8 praktiske oppgåver i M365 Admin-simulatoren er løyste!</h3>
+                <p>Du har vist at du meistrar:</p>
+                <ul>
+                    <li>Onboarding av nytilsette med lisens og gruppemedlemskap</li>
+                    <li>Aktivering av MFA og avslutning av aktive brukarøkter</li>
+                    <li>Passordnullstilling med tvunge passordbyte ved neste innlogging</li>
+                    <li>Komplett 5-stegs offboarding (blokker, logg ut, delt postboks, delegering, frigjer lisens)</li>
+                    <li>Delte postboksar, minste privilegium (RBAC), Microsoft 365-grupper og Service Health</li>
+                </ul>
+                <p class="mono" style="font-size:12.5px;color:var(--muted);margin-bottom:0;">FjordTech AS Lab • IM-Stord • Fullført ${new Date().toLocaleDateString('nn-NO')}</p>
+            </div>
+            `
+        );
+    });
+
+    /* ==================== NAVIGASJON & VERKTØY ==================== */
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.activeView = btn.dataset.view;
+            saveState();
+            renderAll();
+        });
+    });
+
+    function switchMode(mode) {
+        document.querySelectorAll('.modus-btn').forEach(b => {
+            const active = b.dataset.mode === mode;
+            b.classList.toggle('aktiv', active);
+            b.setAttribute('aria-selected', String(active));
+        });
+        document.getElementById('mode-portal').classList.toggle('skjult', mode !== 'portal');
+        document.getElementById('mode-learn').classList.toggle('skjult', mode !== 'learn');
+        document.getElementById('mode-ref').classList.toggle('skjult', mode !== 'ref');
+    }
+
+    document.querySelectorAll('.modus-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+    });
+    document.getElementById('btnStartFromLearn').addEventListener('click', () => switchMode('portal'));
+
+    document.getElementById('btnToggleTasks').addEventListener('click', () => {
+        const grid = document.getElementById('mode-portal');
+        const panel = document.getElementById('missionPanel');
+        const hidden = panel.classList.toggle('skjult');
+        grid.classList.toggle('skjul-oppgaver', hidden);
+        document.getElementById('btnToggleTasks').textContent = hidden ? 'Vis oppgåver' : 'Skjul oppgåver';
+    });
+
+    document.getElementById('btnTema').addEventListener('click', () => {
+        const root = document.documentElement;
+        root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+        state = createInitialState();
+        saveState();
+        renderAll();
+        showToast('M365 Admin-simulatoren er nullstilt');
+    });
+
+    function renderAll() {
+        renderCounts();
+        renderNav();
+        renderPortalMain();
+        renderMissionList();
+    }
+
+    renderAll();
+})();
+</script>
+</body>
+</html>
