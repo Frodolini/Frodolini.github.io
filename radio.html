@@ -131,8 +131,13 @@ input[type=range]{width:90px;accent-color:var(--amber)}
 <script>
 const SERVERS = ["https://de1.api.radio-browser.info","https://de2.api.radio-browser.info","https://fi1.api.radio-browser.info"];
 // [Radio Browser-tag, namn på knappen]
-const TAGS = [["indie","indie"],["alternative","alternative"],["community","community"],["college","college"],["lo-fi","lo-fi"],["jazz","jazz"],["folk","folk"],["electronic","electronic"],["classical","klassisk"],["opera","opera"],["baroque","barokk"],["piano","piano"]];
+const TAGS = [["indie","indie"],["alternative","alternative"],["community","community"],["college","college"],["lo-fi","lo-fi"],["jazz","jazz"],["folk","folk"],["electronic","electronic"],["classical","klassisk"],["opera","opera"],["baroque","barokk"],["piano","piano"],["schubert","Schubert"]];
 const label = t => (TAGS.find(x => x[0] === t) || [t, t])[1];
+// Knappar som søkjer på stasjonsnamn i staden for tagg (få Schubert-kanalar har taggen med https-straum)
+const NAME_SEARCH = new Set(["schubert"]);
+// Stasjonar som oppgir http, men som òg sender over https – vi byter til https så dei spelar på sida
+const HTTPS_HOSTS = ["air.radioart.com"];
+const fixUrl = s => { const u = s.url_resolved || ""; if (HTTPS_HOSTS.some(h => u.startsWith("http://" + h + "/"))) s.url_resolved = "https://" + u.slice(7); return s; };
 const COUNTRIES = [["","Heile verda"],["NO","Noreg"],["SE","Sverige"],["DK","Danmark"],["IS","Island"],["FI","Finland"],["GB","Storbritannia"],["IE","Irland"],["DE","Tyskland"],["NL","Nederland"],["FR","Frankrike"],["ES","Spania"],["PT","Portugal"],["IT","Italia"],["PL","Polen"],["US","USA"],["CA","Canada"],["MX","Mexico"],["BR","Brasil"],["AR","Argentina"],["JP","Japan"],["KR","Sør-Korea"],["AU","Australia"],["NZ","New Zealand"],["ZA","Sør-Afrika"],["NG","Nigeria"]];
 
 const $ = id => document.getElementById(id);
@@ -226,7 +231,7 @@ async function refreshFavs(id) {
     const data = await api("/json/stations/byuuid?uuids=" + favs.map(f => f.stationuuid).join(","));
     if (!Array.isArray(data)) return;
     let changed = false;
-    data.forEach(d => {
+    data.map(fixUrl).forEach(d => {
       const i = favs.findIndex(f => f.stationuuid === d.stationuuid);
       if (i > -1 && d.url_resolved && d.url_resolved.startsWith("https://") && !d.hls) { favs[i] = pick(d); changed = true; }
     });
@@ -249,14 +254,14 @@ function showExplore() {
 async function load() {
   const id = ++reqId, cc = $("country").value;
   statusEl.textContent = "Hentar stasjonar …"; list.innerHTML = "";
-  const q = new URLSearchParams({ tag, hidebroken: "true", order: "clickcount", reverse: "true", limit: "120" });
+  const q = new URLSearchParams({ [NAME_SEARCH.has(tag) ? "name" : "tag"]: tag, hidebroken: "true", order: "clickcount", reverse: "true", limit: "120" });
   if (cc) q.set("countrycode", cc);
   try {
     const data = await api("/json/stations/search?" + q);
     if (id !== reqId) return;
     // Berre https-straumar og ikkje HLS, så dei spelar i vanlege nettlesarar
     const seen = new Set();
-    stations = data.filter(s => s.url_resolved && s.url_resolved.startsWith("https://") && !s.hls && !seen.has(s.name.trim().toLowerCase()) && seen.add(s.name.trim().toLowerCase())).slice(0, 60);
+    stations = data.map(fixUrl).filter(s => s.url_resolved && s.url_resolved.startsWith("https://") && !s.hls && !seen.has(s.name.trim().toLowerCase()) && seen.add(s.name.trim().toLowerCase())).slice(0, 60);
     cache = { key: tag + "|" + cc, stations };
     exploreStatus();
     render();
