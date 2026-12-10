@@ -49,6 +49,13 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #ny{background:var(--green);color:#fff;border-color:var(--green2);box-shadow:4px 4px 0 var(--green2)}
 #kopier{background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--edge)}
 .hint{margin:0;font-size:14px;color:var(--muted)}
+.stats{margin:0;display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;text-align:center}
+.stats div{display:flex;flex-direction:column;align-items:center}
+.stats b{font:400 clamp(30px,5vw,44px)/1 Anton,Impact,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--muted)}
+.stats .tikk{animation:tikk .3s ease-out}
+@keyframes tikk{0%{color:var(--red);transform:scale(1.12)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.stats .tikk{animation:none}}
 .hist{width:min(100%,900px)}
 .hist h2{font:600 15px/1.2 Archivo,sans-serif;margin:0 0 8px;color:var(--muted)}
 .hist ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -69,9 +76,13 @@ footer a{color:inherit}
     <button id="ny" type="button" disabled>Nytt forbod</button>
     <button id="kopier" type="button" disabled>Kopier</button>
   </div>
+  <div class="stats" id="stats" hidden>
+    <div><b id="totalt">0</b><span>ord forbodne til saman</span></div>
+    <div><b id="nettlesarar">0</b><span>nettlesarar har vore med</span></div>
+  </div>
   <p class="hint">Tips: trykk mellomrom for nytt forbod.</p>
   <section class="hist" id="histbox" hidden>
-    <h2>Nyleg forbode</h2>
+    <h2 id="histtittel">Nyleg forbode</h2>
     <ol id="hist"></ol>
   </section>
 </main>
@@ -83,15 +94,49 @@ footer a{color:inherit}
         count=document.getElementById('count'),hist=document.getElementById('hist'),
         histbox=document.getElementById('histbox');
   let ord=[],cur='',recent=[];
-  const pick=()=>ord[Math.floor(Math.random()*ord.length)];
-  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+  // --- Felles teljar i Supabase (prosjektet «klassetavla») ---
+  // Sida sender berre ein anonym nettlesar-ID og nummeret på ordet i forbod-ord.json.
+  // Ingen fritekst blir lagra, så ingen kan få eigne ord opp på andre sine skjermar.
+  const SB_URL='https://jweqcrfxcfwknthwafiy.supabase.co/rest/v1/rpc/';
+  const SB_KEY='sb_publishable_AVk07xriWcOERP6DBPpoQw_3NCktPNP';
+  const statsEl=document.getElementById('stats'),totaltEl=document.getElementById('totalt'),
+        nettEl=document.getElementById('nettlesarar'),histtittel=document.getElementById('histtittel');
+  let felles=false;
+  const nettlesar=(()=>{
+    const ny=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+    try{let id=localStorage.getItem('forbod-nettlesar');if(!id){id=ny();localStorage.setItem('forbod-nettlesar',id)}return id}
+    catch(e){return ny()}
+  })();
+  const rpc=(fn,body)=>fetch(SB_URL+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+  const setTal=(el,n)=>{
+    const t=Number(n).toLocaleString('nn-NO');
+    if(el.textContent!==t){el.textContent=t;el.classList.remove('tikk');void el.offsetWidth;el.classList.add('tikk')}
+  };
+  const teikn=list=>{
+    hist.innerHTML='';
+    for(const r of list){const li=document.createElement('li');const s=document.createElement('s');s.textContent=r;li.appendChild(s);hist.appendChild(li)}
+    histbox.hidden=!list.length;
+  };
+  const visStatus=s=>{
+    if(!s||!ord.length)return;
+    felles=true;
+    setTal(totaltEl,s.ord_tal);setTal(nettEl,s.nettlesarar);statsEl.hidden=false;
+    histtittel.textContent='Nyleg forbode – av alle';
+    teikn((s.siste||[]).map(i=>ord[i]).filter(Boolean));
+  };
+  const hentStatus=()=>rpc('forbod_status').then(visStatus).catch(()=>{});
+  setInterval(()=>{if(!document.hidden&&ord.length)hentStatus()},15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ord.length)hentStatus()});
+
   const show=()=>{
-    if(cur){recent.unshift(cur);recent=recent.slice(0,8);
-      hist.innerHTML='';for(const r of recent){const li=document.createElement('li');const s=document.createElement('s');s.textContent=r;li.appendChild(s);hist.appendChild(li)}
-      histbox.hidden=false}
-    cur=pick();wordEl.textContent=' '+cur;
+    if(cur&&!felles){recent.unshift(cur);recent=recent.slice(0,8);teikn(recent)}
+    const i=Math.floor(Math.random()*ord.length);
+    cur=ord[i];wordEl.textContent=' '+cur;
     sign.classList.remove('pop');void sign.offsetWidth;sign.classList.add('pop');
     kop.textContent='Kopier';
+    rpc('forbod_registrer',{p_nettlesar:nettlesar,p_ord_indeks:i}).then(visStatus).catch(()=>{});
   };
   ny.addEventListener('click',show);
   kop.addEventListener('click',async()=>{
@@ -99,7 +144,7 @@ footer a{color:inherit}
     catch(e){kop.textContent='Fekk ikkje kopiert'}
   });
   document.addEventListener('keydown',e=>{
-    if(e.code==='Space'&&!ny.disabled&&e.target.tagName!=='BUTTON'){e.preventDefault();show()}
+    if(e.code==='Space'&&!ny.disabled&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)show()}
   });
   fetch('forbod-ord.json').then(r=>r.json()).then(a=>{
     ord=a;count.textContent=a.length.toLocaleString('nn-NO')+' ord å forby';
