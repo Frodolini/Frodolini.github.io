@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Hakk og fiks – Applikasjonssikkerheit – IM-Stord</title>
+<meta name="description" content="Praktisk sikkerheitslabb for Vg2 Utvikling og Driftsstøtte: test 5 klassiske sårbarheiter (XSS, IDOR, klartekst-passord, eksponert API-nøkkel og innloggings-injeksjon) og bygg inn fiksen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --gron: #2e7d32;
+    --gron-mork: #1b5e20;
+    --bg: #f3f6f4;
+    --surface: #ffffff;
+    --surface2: #f1f5f2;
+    --ink: #16211a;
+    --muted: #526158;
+    --line: #d2dcd5;
+    --accent: #1b5e20;
+    --accent-soft: #e2f2e5;
+    --ok: #1b6e2a;
+    --ok-bg: #dcfce7;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+    --warn: #8a5a00;
+    --warn-bg: #fef3c7;
+    --code-bg: #18201b;
+    --code-ink: #e5efe7;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #111814;
+        --surface: #19221d;
+        --surface2: #222d27;
+        --ink: #e5ede7;
+        --muted: #9eb0a5;
+        --line: #303f36;
+        --accent: #74d982;
+        --accent-soft: #1b3823;
+        --ok: #6ee787;
+        --ok-bg: #15351e;
+        --bad: #f87171;
+        --bad-bg: #451c1c;
+        --warn: #fbbf24;
+        --warn-bg: #3b2e11;
+        --code-bg: #0c120f;
+        --code-ink: #e5efe7;
+        color-scheme: dark;
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #111814;
+    --surface: #19221d;
+    --surface2: #222d27;
+    --ink: #e5ede7;
+    --muted: #9eb0a5;
+    --line: #303f36;
+    --accent: #74d982;
+    --accent-soft: #1b3823;
+    --ok: #6ee787;
+    --ok-bg: #15351e;
+    --bad: #f87171;
+    --bad-bg: #451c1c;
+    --warn: #fbbf24;
+    --warn-bg: #3b2e11;
+    --code-bg: #0c120f;
+    --code-ink: #e5efe7;
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+header.topp { background: var(--gron); color: #fff; border-bottom: 3px solid var(--gron-mork); padding: 14px 16px 18px; }
+.topp-in { max-width: 980px; margin: 0 auto; }
+.topp-rad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.tilbake { color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 5px 12px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; }
+.tilbake:hover { background: var(--gron-mork); }
+.topp-knappar { display: flex; gap: 8px; flex-wrap: wrap; }
+.topp-btn { background: rgba(0,0,0,.18); color: #fff; border: 1px solid rgba(255,255,255,.45); border-radius: 8px; padding: 5px 11px; font: 600 13.5px var(--body); cursor: pointer; }
+.topp-btn:hover { background: rgba(255,255,255,.18); }
+header h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 4.5vw, 2.3rem); margin: 0 0 4px; line-height: 1.1; }
+header .under { margin: 0; font-size: 15px; opacity: .92; max-width: 68ch; }
+
+.navrad { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.navrad-in { max-width: 980px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.fane { flex: none; font: 600 13.5px var(--body); background: var(--surface2); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.fane:hover { border-color: var(--gron); }
+.fane.aktiv { background: var(--gron); border-color: var(--gron); color: #fff; }
+.prikk { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: inline-block; }
+.prikk.hakk { background: var(--warn); }
+.prikk.sikra { background: #22c55e; }
+.fane.aktiv .prikk.sikra { background: #fff; }
+
+main { max-width: 980px; margin: 0 auto; padding: 18px 16px 56px; }
+.kort { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+h2 { font-family: var(--display); font-weight: 800; font-size: 1.4rem; margin: 0 0 6px; }
+h3 { font-family: var(--display); font-weight: 700; font-size: 1.08rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.dempa { color: var(--muted); font-size: 14.5px; }
+.mono { font-family: var(--mono); }
+
+.status-rad { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.badge { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface2); }
+.badge.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.badge.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.badge.warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+
+.grid2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
+@media (max-width: 780px) { .grid2 { grid-template-columns: 1fr; } }
+
+.app-boks { border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface2); }
+.app-bar { background: var(--surface); border-bottom: 1px solid var(--line); padding: 9px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.app-url { flex: 1; font-family: var(--mono); font-size: 12.5px; background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; color: var(--ink); min-width: 0; }
+.app-kropp { padding: 14px; }
+
+.kode { background: var(--code-bg); color: var(--code-ink); font-family: var(--mono); font-size: 13px; padding: 12px 14px; border-radius: 8px; overflow-x: auto; line-height: 1.5; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
+
+label { display: block; font-size: 13.5px; font-weight: 600; margin: 8px 0 4px; }
+input[type=text], input[type=password], textarea {
+    width: 100%; padding: 8px 10px; font: inherit; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px;
+}
+.btn { font: 600 14px var(--body); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--gron); }
+.btn.gron { background: var(--gron); border-color: var(--gron); color: #fff; }
+.btn.gron:hover:not(:disabled) { background: var(--gron-mork); }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+.rad { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+.msg { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 14px; border: 1px solid transparent; }
+.msg.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.msg.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.msg.warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+
+.val-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.val-knapp { text-align: left; font: 500 13.5px var(--body); background: var(--surface2); color: var(--ink); border: 1.5px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.val-knapp:hover:not(:disabled) { border-color: var(--gron); }
+.val-knapp.rett { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.val-knapp.feil { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.val-knapp code { font-family: var(--mono); font-size: 12.5px; }
+
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; background: var(--surface); border-radius: 8px; overflow: hidden; }
+table.tbl th, table.tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+table.tbl th { background: var(--surface2); }
+
+.bevis-boks { border: 2px solid var(--gron); border-radius: 12px; background: var(--surface); padding: 20px; }
+.felt { margin: 10px 0 14px; max-width: 380px; }
+
+@media print {
+    body { background: #fff !important; color: #111 !important; }
+    header.topp, .navrad, .bevis-skjul { display: none !important; }
+    .bevis-boks { border: 2px solid #2e7d32 !important; background: #fff !important; color: #111 !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topp">
+    <div class="topp-in">
+        <div class="topp-rad">
+            <a class="tilbake" href="index.html">← Frode si Sandkasse</a>
+            <div class="topp-knappar">
+                <button type="button" class="topp-btn" id="btnNullstill">Nullstill labb</button>
+                <button type="button" class="topp-btn" id="btnTema">Mørkt / Lyst tema</button>
+            </div>
+        </div>
+        <h1>Hakk og fiks – Applikasjonssikkerheit</h1>
+        <p class="under">Lær å byggje inn sikkerheit i <strong>SkulePortal</strong> (trygg sandkasse). I kvar oppgåve skal du <strong>1) teste korleis sårbarheita kan misbrukast</strong>, og <strong>2) fikse koden og stadfeste at angrepet blir stoppa</strong>.</p>
+    </div>
+</header>
+
+<nav class="navrad" aria-label="Sikkerheitslabbar">
+    <div class="navrad-in" id="tabBar"></div>
+</nav>
+
+<main id="appMain"></main>
+
+<script>
+"use strict";
+const KEY = "hakk-og-fiks-v1";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+const LABS = [
+    { id: "xss", kort: "1. XSS", tittel: "1. XSS i oppslagstavla (Cross-Site Scripting)" },
+    { id: "idor", kort: "2. IDOR", tittel: "2. IDOR – Manglande tilgangskontroll" },
+    { id: "pass", kort: "3. Passord", tittel: "3. Passord i klartekst ved datalekkasje" },
+    { id: "apikey", kort: "4. API-nøkkel", tittel: "4. Eksponert API-nøkkel i nettlesaren" },
+    { id: "inj", kort: "5. Innlogging", tittel: "5. Innloggings-injeksjon (Inputvalidering)" },
+    { id: "bevis", kort: "6. Øvingsbevis", tittel: "Øvingsbevis – Applikasjonssikkerheit" }
+];
+
+function loadState() {
+    try {
+        const d = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (d && typeof d === "object") return {
+            tab: d.tab || "xss",
+            hacked: d.hacked || {},
+            fixed: d.fixed || {},
+            verified: d.verified || {}
+        };
+    } catch (_) {}
+    return { tab: "xss", hacked: {}, fixed: {}, verified: {} };
+}
+let state = loadState();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
+const isDone = id => !!(state.hacked[id] && state.fixed[id] && state.verified[id]);
+
+function renderTabs() {
+    const securedCount = ["xss", "idor", "pass", "apikey", "inj"].filter(isDone).length;
+    document.getElementById("tabBar").innerHTML = LABS.map(l => {
+        if (l.id === "bevis") {
+            return `<button type="button" class="fane ${state.tab === "bevis" ? "aktiv" : ""}" data-tab="bevis">${esc(l.kort)} (${securedCount}/5)</button>`;
+        }
+        const cls = isDone(l.id) ? "sikra" : (state.hacked[l.id] ? "hakk" : "");
+        return `<button type="button" class="fane ${state.tab === l.id ? "aktiv" : ""}" data-tab="${l.id}"><span class="prikk ${cls}"></span>${esc(l.kort)}</button>`;
+    }).join("");
+    document.querySelectorAll(".fane").forEach(b => {
+        b.addEventListener("click", () => { state.tab = b.dataset.tab; save(); renderAll(); });
+    });
+}
+
+function statusBadges(id) {
+    const h = state.hacked[id], f = state.fixed[id], v = state.verified[id];
+    return `
+        <div class="status-rad">
+            <span class="badge ${h ? "ok" : "warn"}">1. Test angrep: ${h ? "Utført ✓" : "Ventar"}</span>
+            <span class="badge ${f ? "ok" : ""}">2. Rett kode: ${f ? "Fiksa ✓" : "Ikkje fiksa"}</span>
+            <span class="badge ${v ? "ok" : ""}">3. Verifiser etter fiks: ${v ? "Stoppa ✓" : "Ikkje testa"}</span>
+        </div>
+    `;
+}
+
+function renderFixChoices(id, options) {
+    const f = !!state.fixed[id];
+    return `
+        <h3>Steg 2: Fiks sårbarheita i koden</h3>
+        <p class="dempa">Vel den sikre løysinga, og test deretter angrepet på nytt i simulatoren til venstre.</p>
+        <div class="val-liste" id="fixChoices">
+            ${options.map((o, i) => `
+                <button type="button" class="val-knapp ${f && o.ok ? "rett" : ""}" data-idx="${i}" ${f ? "disabled" : ""}>${o.label}</button>
+            `).join("")}
+        </div>
+        <div id="fixFeedback">${f ? `<div class="msg ok"><strong>Fiksen er aktiv!</strong> Test angrepet ein gong til i appen for å sjå at det blir stoppa.</div>` : ""}</div>
+    `;
+}
+
+function wireFixChoices(id, options) {
+    document.querySelectorAll("#fixChoices .val-knapp").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const opt = options[Number(btn.dataset.idx)];
+            if (opt.ok) {
+                state.fixed[id] = true;
+                save();
+                renderAll();
+            } else {
+                btn.classList.add("feil");
+                document.getElementById("fixFeedback").innerHTML = `<div class="msg bad"><strong>Ikkje trygt nok:</strong> ${esc(opt.why)}</div>`;
+            }
+        });
+    });
+}
+
+/* ==================== LAB 1: XSS ==================== */
+function renderXSS(main) {
+    const fixed = !!state.fixed.xss;
+    main.innerHTML = `
+        <div class="kort">
+            <h2>${LABS[0].tittel}</h2>
+            <p class="dempa">Oppslagstavla i SkulePortal tek imot kommentarar og set dei rett inn på sida. Dersom nettlesaren tolkar teksten som HTML-kode, kan ein angripar køyre eige skript hos alle som les tavla.</p>
+            ${statusBadges("xss")}
+        </div>
+        <div class="grid2">
+            <div class="app-boks">
+                <div class="app-bar">
+                    <span class="mono">SkulePortal</span>
+                    <span class="app-url">https://skuleportal.no/oppslagstavle</span>
+                </div>
+                <div class="app-kropp">
+                    <h3 style="margin-top:0;">Klassemeldingar</h3>
+                    <div id="xssBoard" style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;font-size:14px;">
+                        <div><strong>Lærar:</strong> Hugs innlevering innan kl. 15:00!</div>
+                        <div id="xssPosted" style="margin-top:6px;"></div>
+                    </div>
+                    <label for="xssInput">Skriv ny melding:</label>
+                    <input type="text" id="xssInput" placeholder="Skriv kommentar eller HTML-payload …">
+                    <div class="rad">
+                        <button type="button" class="btn gron" id="xssSubmit">Legg ut melding</button>
+                        <button type="button" class="btn sm" id="xssHintBtn">Sett inn test-payload</button>
+                    </div>
+                    <div id="xssResult"></div>
+                </div>
+            </div>
+            <div class="kort" style="margin-bottom:0;">
+                <h3>Koden som viser meldinga</h3>
+                <div class="kode">${fixed
+                    ? `// SIKKER KODE:\nconst div = document.createElement("div");\ndiv.textContent = brukarTekst;\ntavle.appendChild(div);`
+                    : `// SÅRBAR KODE:\ntavle.innerHTML += "&lt;div&gt;" + brukarTekst + "&lt;/div&gt;";`}</div>
+                ${renderFixChoices("xss", [
+                    { ok: false, label: "<code>brukarTekst.trim()</code> før <code>innerHTML</code>", why: "trim() fjernar berre mellomrom i starten og slutten – HTML-taggar og onerror blir framleis køyrde." },
+                    { ok: true, label: "Bruk <code>textContent</code> (eller HTML-escaping av <code>&lt; &gt; &amp; &quot;</code>) i staden for <code>innerHTML</code>", why: "" },
+                    { ok: false, label: "Fjern ordet <code>&lt;script&gt;</code> med <code>replace('&lt;script&gt;', '')</code>", why: "Angriparar brukar lett &lt;img src=x onerror=...&gt; eller &lt;SCRIPT&gt; med store bokstavar." }
+                ])}
+            </div>
+        </div>
+    `;
+    const fixOpts = [
+        { ok: false, why: "trim() fjernar berre mellomrom i starten og slutten – HTML-taggar og onerror blir framleis køyrde." },
+        { ok: true, why: "" },
+        { ok: false, why: "Angriparar brukar lett <img src=x onerror=...> eller <SCRIPT> med store bokstavar." }
+    ];
+    wireFixChoices("xss", fixOpts);
+
+    document.getElementById("xssHintBtn").addEventListener("click", () => {
+        document.getElementById("xssInput").value = '<img src=x onerror="alert(document.cookie)">';
+    });
+    document.getElementById("xssSubmit").addEventListener("click", () => {
+        const val = document.getElementById("xssInput").value.trim();
+        if (!val) return;
+        const isXss = /<\s*script|on\w+\s*=|javascript:/i.test(val);
+        const posted = document.getElementById("xssPosted");
+        // Alltid trygg DOM-tekst i verkeleg DOM!
+        posted.innerHTML = `<strong>Elev:</strong> <span>${esc(val)}</span>`;
+        const res = document.getElementById("xssResult");
+        if (!fixed && isXss) {
+            state.hacked.xss = true;
+            save();
+            renderTabs();
+            res.innerHTML = `<div class="msg bad"><strong>SIMULERT XSS UTLOYST!</strong> Nettlesaren tolka koden din og køyrde JavaScript!<br><span class="mono">Sesjonskapsel stolen: sid=skule_8841f9a</span><br>Gå til <strong>Steg 2</strong> til høgre for å sikre koden.</div>`;
+        } else if (fixed && isXss) {
+            state.verified.xss = true;
+            save();
+            renderTabs();
+            res.innerHTML = `<div class="msg ok"><strong>ANGREP STOPPA!</strong> Nettlesaren viste <code>${esc(val)}</code> som vanleg tekst utan å køyre skript. Lab 1 er sikra!</div>`;
+        } else {
+            res.innerHTML = `<div class="msg warn">Vanleg tekst lagt ut. Prøv ein HTML/JS-payload (t.d. klikk «Sett inn test-payload») for å teste sårbarheita!</div>`;
+        }
+    });
+}
+
+/* ==================== LAB 2: IDOR ==================== */
+function renderIDOR(main) {
+    const fixed = !!state.fixed.idor;
+    const students = {
+        "1042": { namn: "Maja Solberg (Deg)", fag: "Vg2 Informasjonsteknologi", snitt: "5,1", merknad: "Jobbar sjølvstendig og hjelper medelevar." },
+        "1001": { namn: "Lukas Eide", fag: "Vg2 Informasjonsteknologi", snitt: "3,4", merknad: "KONFIDENSIELT: Tilrettelagd eksamen grunna dysleksi og fråværsmelding." },
+        "1043": { namn: "Sofie Bakke", fag: "Vg2 Informasjonsteknologi", snitt: "4,8", merknad: "KONFIDENSIELT: Søkt om utvida tid og særskilt vurdering." }
+    };
+    main.innerHTML = `
+        <div class="kort">
+            <h2>${LABS[1].tittel}</h2>
+            <p class="dempa">Du er innlogga som <strong>Maja (elevId = 1042)</strong>. Sida hentar karakterane dine basert på talet i adressefeltet. Kva skjer om du berre endrar talet?</p>
+            ${statusBadges("idor")}
+        </div>
+        <div class="grid2">
+            <div class="app-boks">
+                <div class="app-bar">
+                    <span class="mono">Logga inn: Maja (1042)</span>
+                </div>
+                <div class="app-kropp">
+                    <label for="idorId">Endre <code>elevId</code> i URL-en: <code>skuleportal.no/karakterar?elevId=</code></label>
+                    <div class="rad">
+                        <input type="text" id="idorId" value="1042" style="max-width:140px;" class="mono">
+                        <button type="button" class="btn gron" id="idorGo">Opne URL</button>
+                        <button type="button" class="btn sm" id="idorHint">Prøv elevId 1001</button>
+                    </div>
+                    <div id="idorOut" style="margin-top:12px;"></div>
+                </div>
+            </div>
+            <div class="kort" style="margin-bottom:0;">
+                <h3>Serverkoden for <code>/karakterar</code></h3>
+                <div class="kode">${fixed
+                    ? `// SIKKER KODE:\nconst id = req.query.elevId;\nif (req.innloggaBrukar.id !== id && !req.innloggaBrukar.erLaerar) {\n  return res.status(403).send("Ingen tilgang");\n}\nreturn db.hentKarakter(id);`
+                    : `// SÅRBAR KODE:\nconst id = req.query.elevId;\n// Ingen sjekk på kven som spør!\nreturn db.hentKarakter(id);`}</div>
+                ${renderFixChoices("idor", [
+                    { ok: false, label: "Gøyme lenkja til andre elevar i HTML-menyen", why: "Ein angripar kan framleis skrive URL-en eller endre parameteret rett i adressefeltet." },
+                    { ok: false, label: "Bytte ut tal med tilfeldige tal i nettlesaren utan server-sjekk", why: "Vanskelegare å gjette, men utan tilgangssjekk på serveren er sårbarheita der framleis." },
+                    { ok: true, label: "Kontrollere på serveren (eller med RLS i databasen) at innlogga brukar faktisk eig <code>elevId</code>", why: "" }
+                ])}
+            </div>
+        </div>
+    `;
+    wireFixChoices("idor", [
+        { ok: false, why: "Ein angripar kan framleis skrive URL-en eller endre parameteret rett i adressefeltet." },
+        { ok: false, why: "Vanskelegare å gjette, men utan tilgangssjekk på serveren er sårbarheita der framleis." },
+        { ok: true, why: "" }
+    ]);
+
+    function runIdor(id) {
+        const out = document.getElementById("idorOut");
+        const rec = students[id];
+        if (!rec) {
+            out.innerHTML = `<div class="msg warn">404 – Fann ingen elev med ID ${esc(id)}. Prøv <code>1042</code>, <code>1001</code> eller <code>1043</code>.</div>`;
+            return;
+        }
+        if (id === "1042") {
+            out.innerHTML = `<div class="kort" style="margin:0;"><strong>${esc(rec.namn)}</strong><br>Snitt: ${esc(rec.snitt)}<br><span class="dempa">${esc(rec.merknad)}</span></div>`;
+            return;
+        }
+        if (!fixed) {
+            state.hacked.idor = true;
+            save(); renderTabs();
+            out.innerHTML = `
+                <div class="msg bad"><strong>IDOR-LEKKASJE!</strong> Du fekk opp ein annan elev sine private data utan å vere lærar!<br>
+                <strong>${esc(rec.namn)}</strong> · Snitt: ${esc(rec.snitt)}<br>
+                <em>${esc(rec.merknad)}</em></div>`;
+        } else {
+            state.verified.idor = true;
+            save(); renderTabs();
+            out.innerHTML = `<div class="msg ok"><strong>HTTP 403 – INGEN TILGANG!</strong> Serveren såg at du er logga inn som 1042, ikkje ${esc(id)}, og stoppa førespurnaden. Lab 2 er sikra!</div>`;
+        }
+    }
+    document.getElementById("idorHint").addEventListener("click", () => {
+        document.getElementById("idorId").value = "1001";
+        runIdor("1001");
+    });
+    document.getElementById("idorGo").addEventListener("click", () => runIdor(document.getElementById("idorId").value.trim()));
+}
+
+/* ==================== LAB 3: PASSORD I KLARTEKST ==================== */
+function renderPass(main) {
+    const fixed = !!state.fixed.pass;
+    main.innerHTML = `
+        <div class="kort">
+            <h2>${LABS[2].tittel}</h2>
+            <p class="dempa">Ein angripar har fått tak i ei kopi av brukardatabasen til SkulePortal. Sjå kva som skjer når passorda ligg lagra utan skikkeleg hashing og salt.</p>
+            ${statusBadges("pass")}
+        </div>
+        <div class="grid2">
+            <div class="app-boks">
+                <div class="app-bar"><span class="mono">Lekka dump: brukarar.csv</span></div>
+                <div class="app-kropp">
+                    <table class="tbl">
+                        <thead><tr><th>Brukarnamn</th><th>Rolle</th><th>Lagra passord</th></tr></thead>
+                        <tbody id="passDump">
+                            ${fixed ? `
+                                <tr><td>admin_per</td><td>Admin</td><td class="mono">$argon2id$m=65536$s8kP2...</td></tr>
+                                <tr><td>ola_elev</td><td>Elev</td><td class="mono">$argon2id$m=65536$q9Lm1...</td></tr>
+                                <tr><td>kari_elev</td><td>Elev</td><td class="mono">$argon2id$m=65536$zX4vR...</td></tr>
+                            ` : `
+                                <tr><td>admin_per</td><td>Admin</td><td class="mono">Sommar2026!</td></tr>
+                                <tr><td>ola_elev</td><td>Elev</td><td class="mono">Stord123</td></tr>
+                                <tr><td>kari_elev</td><td>Elev</td><td class="mono">Stord123</td></tr>
+                            `}
+                        </tbody>
+                    </table>
+                    <div class="rad">
+                        <button type="button" class="btn gron" id="passAttackBtn">Prøv innlogging som admin med lekka data</button>
+                    </div>
+                    <div id="passOut"></div>
+                </div>
+            </div>
+            <div class="kort" style="margin-bottom:0;">
+                <h3>Lagring ved registrering</h3>
+                <div class="kode">${fixed
+                    ? `// SIKKER KODE:\n// Unikt salt + treg passordhash (Argon2 / bcrypt)\nconst hash = await argon2.hash(passord);\ndb.lagre(brukarnamn, hash);`
+                    : `// SÅRBAR KODE:\ndb.lagre(brukarnamn, passord); // Klartekst!`}</div>
+                ${renderFixChoices("pass", [
+                    { ok: false, label: "Lagre passorda med <code>MD5(passord)</code> utan salt", why: "MD5 er lynrask å brute-force, og to brukarar med same passord (ola og kari) får identisk hash!" },
+                    { ok: false, label: "Kryptere passorda med <code>Base64(passord)</code>", why: "Base64 er ikkje kryptering – kven som helst dekodar det på eitt sekund." },
+                    { ok: true, label: "Hash med treg passordfunksjon (<code>Argon2</code> eller <code>bcrypt</code>) som lagar unikt <strong>salt</strong> per brukar", why: "" }
+                ])}
+            </div>
+        </div>
+    `;
+    wireFixChoices("pass", [
+        { ok: false, why: "MD5 er lynrask å brute-force, og to brukarar med same passord (ola og kari) får identisk hash!" },
+        { ok: false, why: "Base64 er ikkje kryptering – kven som helst dekodar det på eitt sekund." },
+        { ok: true, why: "" }
+    ]);
+    document.getElementById("passAttackBtn").addEventListener("click", () => {
+        const out = document.getElementById("passOut");
+        if (!fixed) {
+            state.hacked.pass = true;
+            save(); renderTabs();
+            out.innerHTML = `<div class="msg bad"><strong>ADMIN-KONTO KAPRA!</strong> Angriparen las <code>Sommar2026!</code> rett frå tabellen og logga inn som <code>admin_per</code>.</div>`;
+        } else {
+            state.verified.pass = true;
+            save(); renderTabs();
+            out.innerHTML = `<div class="msg ok"><strong>MISLYKKA ANGREP!</strong> Sjølv om ola og kari hadde same passord, har dei ulike salta Argon2-hashar som ikkje kan reverserast. Lab 3 er sikra!</div>`;
+        }
+    });
+}
+
+/* ==================== LAB 4: API-NØKKEL ==================== */
+function renderApiKey(main) {
+    const fixed = !!state.fixed.apikey;
+    main.innerHTML = `
+        <div class="kort">
+            <h2>${LABS[3].tittel}</h2>
+            <p class="dempa">SkulePortal har fått ein KI-studiehjelpar. Alt som ligg i nettlesaren (HTML, CSS og frontend-JS) kan kven som helst lese med F12 (DevTools).</p>
+            ${statusBadges("apikey")}
+        </div>
+        <div class="grid2">
+            <div class="app-boks">
+                <div class="app-bar"><span class="mono">Nettlesar DevTools → Sources → app.js</span></div>
+                <div class="app-kropp">
+                    <div class="kode" style="margin-top:0;">${fixed
+                        ? `// Køyrt i nettlesaren (app.js):\nasync function sporHjelp(tekst) {\n  const r = await fetch("/api/hjelp", {\n    method: "POST", body: JSON.stringify({ tekst })\n  });\n  return r.json();\n}`
+                        : `// Køyrt i nettlesaren (app.js):\nconst AI_KEY = "sk_live_fjordtech_99a8b7c6d5";\nasync function sporHjelp(tekst) {\n  return fetch("https://api.ekstern.no/v1/chat", {\n    headers: { Authorization: "Bearer " + AI_KEY }\n  });\n}`}</div>
+                    <button type="button" class="btn gron" id="apiScanBtn">Skann nettlesarkode for hemmelege nøklar</button>
+                    <div id="apiOut"></div>
+                </div>
+            </div>
+            <div class="kort" style="margin-bottom:0;">
+                <h3>Kvar skal hemmelege nøklar liggje?</h3>
+                ${renderFixChoices("apikey", [
+                    { ok: false, label: "Snakke med ein funksjon som set saman strengen: <code>'sk_live_' + 'fjordtech...'</code>", why: "Ein angripar ser framleis nøkkelen i Network-fana når nettlesaren sender Authorization-headeren." },
+                    { ok: true, label: "Flytte nøkkelen til miljøvariabel på server/backend (<code>process.env.AI_KEY</code>) bak eige endepunkt <code>/api/hjelp</code>", why: "" },
+                    { ok: false, label: "Lagre API-nøkkelen i <code>localStorage</code> i staden for i koden", why: "Alt i nettlesaren kan lesast av brukaren og skript på sida." }
+                ])}
+            </div>
+        </div>
+    `;
+    wireFixChoices("apikey", [
+        { ok: false, why: "Ein angripar ser framleis nøkkelen i Network-fana når nettlesaren sender Authorization-headeren." },
+        { ok: true, why: "" },
+        { ok: false, why: "Alt i nettlesaren kan lesast av brukaren og skript på sida." }
+    ]);
+    document.getElementById("apiScanBtn").addEventListener("click", () => {
+        const out = document.getElementById("apiOut");
+        if (!fixed) {
+            state.hacked.apikey = true;
+            save(); renderTabs();
+            out.innerHTML = `<div class="msg bad"><strong>NØKKEL FUNNEN I DEVTOOLS!</strong> Ein bot fann <code>sk_live_fjordtech_99a8b7c6d5</code> i <code>app.js</code> og brukte opp 14 200 kr på skulen si rekning på ei helg!</div>`;
+        } else {
+            state.verified.apikey = true;
+            save(); renderTabs();
+            out.innerHTML = `<div class="msg ok"><strong>INGEN HEMMELEGHEITER FUNNE!</strong> Nettlesaren kallar berre <code>/api/hjelp</code>, og serveren legg på nøkkelen frå miljøvariablar (<code>.env</code>) med brukar-sjekk og grense. Lab 4 er sikra!</div>`;
+        }
+    });
+}
+
+/* ==================== LAB 5: INNLOGGINGS-INJEKSJON ==================== */
+function renderInj(main) {
+    const fixed = !!state.fixed.inj;
+    main.innerHTML = `
+        <div class="kort">
+            <h2>${LABS[4].tittel}</h2>
+            <p class="dempa">Når innloggingsskjemaet limer brukarnamnet rett inn i eit søk utan å skilje mellom <em>kommando</em> og <em>data</em>, kan ein angripar lure systemet til å sleppe han inn utan passord.</p>
+            ${statusBadges("inj")}
+        </div>
+        <div class="grid2">
+            <div class="app-boks">
+                <div class="app-bar"><span class="mono">skuleportal.no/logginn</span></div>
+                <div class="app-kropp">
+                    <label for="injUser">Brukarnamn:</label>
+                    <input type="text" id="injUser" placeholder="t.d. admin" class="mono">
+                    <label for="injPass">Passord:</label>
+                    <input type="password" id="injPass" placeholder="Kva som helst …">
+                    <div class="rad">
+                        <button type="button" class="btn gron" id="injSubmit">Logg inn</button>
+                        <button type="button" class="btn sm" id="injHint">Sett inn injeksjons-payload</button>
+                    </div>
+                    <p style="font-size:13px;font-weight:700;margin:12px 0 4px;">Slik ser spørringa ut på serveren akkurat no:</p>
+                    <div class="kode" id="injPreview"></div>
+                    <div id="injOut"></div>
+                </div>
+            </div>
+            <div class="kort" style="margin-bottom:0;">
+                <h3>Serverkoden for innlogging</h3>
+                <div class="kode">${fixed
+                    ? `// SIKKER KODE (parameterisert):\ndb.spor("SELECT * FROM brukarar WHERE namn = ?", [namn]);\n// + sjekk passordhash med argon2.verify()`
+                    : `// SÅRBAR KODE (strengsamanslåing):\ndb.spor("SELECT * FROM brukarar WHERE namn = '" + namn + "' AND passord = '" + passord + "'");`}</div>
+                ${renderFixChoices("inj", [
+                    { ok: false, label: "Gjere brukarnamnet om til små bokstavar med <code>toLowerCase()</code>", why: "Små bokstavar stoppar ikkje enkle hermeteikn (') eller logikken <code>OR '1'='1</code>." },
+                    { ok: true, label: "Bruke parameteriserte spørringar (<code>?</code>-plasshaldarar) slik at input alltid blir behandla som rein tekst", why: "" },
+                    { ok: false, label: "Bruke <code>maxlength=\"30\"</code> i HTML-skjemaet", why: "<code>' OR '1'='1</code> er berre 11 teikn, og HTML-grenser kan alltid omgåast." }
+                ])}
+            </div>
+        </div>
+    `;
+    wireFixChoices("inj", [
+        { ok: false, why: "Små bokstavar stoppar ikkje enkle hermeteikn (') eller logikken OR '1'='1." },
+        { ok: true, why: "" },
+        { ok: false, why: "' OR '1'='1 er berre 11 teikn, og HTML-grenser kan alltid omgåast." }
+    ]);
+
+    const uInp = document.getElementById("injUser");
+    const pInp = document.getElementById("injPass");
+    const prev = document.getElementById("injPreview");
+    function updatePreview() {
+        const u = uInp.value || "";
+        const p = pInp.value || "";
+        if (fixed) {
+            prev.textContent = `SPØRRING: SELECT * FROM brukarar WHERE namn = ?\nPARAMETER [1]: "${u}" (behandla som rein data)`;
+        } else {
+            prev.textContent = `SELECT * FROM brukarar\nWHERE namn = '${u}' AND passord = '${p}'`;
+        }
+    }
+    uInp.addEventListener("input", updatePreview);
+    pInp.addEventListener("input", updatePreview);
+    updatePreview();
+
+    document.getElementById("injHint").addEventListener("click", () => {
+        uInp.value = "' OR '1'='1";
+        pInp.value = "gjettar";
+        updatePreview();
+    });
+    document.getElementById("injSubmit").addEventListener("click", () => {
+        const u = uInp.value;
+        const isInj = /'\s*or\s*['"]?1['"]?\s*=\s*['"]?1|'\s*--/i.test(u);
+        const out = document.getElementById("injOut");
+        if (!fixed && isInj) {
+            state.hacked.inj = true;
+            save(); renderTabs();
+            out.innerHTML = `<div class="msg bad"><strong>INNLOGGA SOM ADMIN UTAN PASSORD!</strong> Uttrykket <code>'1'='1'</code> er alltid sant, så databasen returnerte første brukar i tabellen (<code>admin</code>).</div>`;
+        } else if (fixed && isInj) {
+            state.verified.inj = true;
+            save(); renderTabs();
+            out.innerHTML = `<div class="msg ok"><strong>ANGREP AVVIST!</strong> Databasen leitte etter ein brukar som bokstaveleg talt heitte <code>${esc(u)}</code>, fann ingen, og nekta tilgang. Lab 5 er sikra!</div>`;
+        } else {
+            out.innerHTML = `<div class="msg warn">Feil brukarnamn eller passord. Prøv injeksjons-payloaden <code>' OR '1'='1</code>!</div>`;
+        }
+    });
+}
+
+/* ==================== LAB 6: BEVIS ==================== */
+function renderBevis(main) {
+    const ids = ["xss", "idor", "pass", "apikey", "inj"];
+    const doneCount = ids.filter(isDone).length;
+    const allOk = doneCount === 5;
+    if (!allOk) {
+        main.innerHTML = `
+            <div class="kort">
+                <h2>Øvingsbevis – Hakk og fiks</h2>
+                <p>Du har sikra <strong>${doneCount} av 5</strong> sårbarheiter. Fullfør alle tre stega (<em>Test angrep → Fiks kode → Verifiser etter fiks</em>) på alle 5 labbane for å låse opp innleveringsbeviset.</p>
+                <div class="status-rad" style="margin-top:12px;">
+                    ${ids.map((id, i) => `<span class="badge ${isDone(id) ? "ok" : ""}">Lab ${i + 1}: ${isDone(id) ? "Sikra ✓" : "Ikkje ferdig"}</span>`).join("")}
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    const lagraNamn = localStorage.getItem("kode101-namn") || "";
+    const dato = new Date().toLocaleDateString("nn-NO");
+    main.innerHTML = `
+        <div class="bevis-boks">
+            <div class="mono" style="font-size:12px;color:var(--muted);">IM-STORD · VG2 UTVIKLING &amp; DRIFTSSTØTTE</div>
+            <h2 style="margin:4px 0 8px;">Øvingsbevis – Hakk og fiks (Applikasjonssikkerheit)</h2>
+            <div class="felt bevis-skjul">
+                <label for="hfNavn">Namnet ditt (kjem med på beviset)</label>
+                <input id="hfNavn" type="text" maxlength="50" placeholder="Skriv fornamn og etternamn" value="${esc(lagraNamn)}">
+            </div>
+            <p><strong>Elev:</strong> <span id="hfNavnPrev">${esc(lagraNamn || "Ikkje oppgitt")}</span></p>
+            <p><strong>Resultat:</strong> 5 av 5 sårbarheiter testa, fiksa og verifiserte (XSS, IDOR, Argon2/salt, backend API-nøkkel og parameterisert innlogging).</p>
+            <p class="mono dempa" style="font-size:13px;">Fullført ${dato}</p>
+            <div class="rad bevis-skjul" style="margin-top:14px;">
+                <button type="button" class="btn gron" id="btnHfPng">Last ned bevis (PNG)</button>
+                <button type="button" class="btn" id="btnHfPrint">Skriv ut / lagre PDF</button>
+            </div>
+        </div>
+    `;
+    const inp = document.getElementById("hfNavn");
+    const prev = document.getElementById("hfNavnPrev");
+    inp.addEventListener("input", () => {
+        prev.textContent = inp.value.trim() || "Ikkje oppgitt";
+        try { localStorage.setItem("kode101-namn", inp.value); } catch (_) {}
+    });
+    document.getElementById("btnHfPng").addEventListener("click", () => {
+        const navn = inp.value.trim();
+        if (navn) try { localStorage.setItem("kode101-namn", navn); } catch (_) {}
+        const c = document.createElement("canvas");
+        c.width = 1100; c.height = 700;
+        const g = c.getContext("2d");
+        g.fillStyle = "#f3f6f4"; g.fillRect(0, 0, 1100, 700);
+        g.fillStyle = "#ffffff"; g.fillRect(36, 36, 1028, 628);
+        g.strokeStyle = "#2e7d32"; g.lineWidth = 6; g.strokeRect(36, 36, 1028, 628);
+        g.fillStyle = "#2e7d32"; g.fillRect(36, 36, 1028, 124);
+        g.fillStyle = "#ffffff";
+        g.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+        g.fillText("IM-STORD · VG2 UTVIKLING & DRIFTSSTØTTE", 76, 80);
+        g.font = 'bold 36px "Segoe UI", system-ui, sans-serif';
+        g.fillText("Hakk og fiks – Applikasjonssikkerheit", 76, 132);
+        g.fillStyle = "#526158"; g.font = '600 18px "Segoe UI", system-ui, sans-serif';
+        g.fillText("ØVINGSBEVIS FULLFØRT AV", 76, 214);
+        g.fillStyle = "#16211a"; g.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
+        g.fillText(navn || "Elev ved IM-Stord", 76, 264);
+        g.fillStyle = "#1b5e20"; g.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
+        g.fillText("5 av 5 sårbarheiter angripne, fiksa og verifiserte:", 76, 316);
+        g.fillStyle = "#16211a"; g.font = '20px "Segoe UI", system-ui, sans-serif';
+        [
+            "✓ XSS (Cross-Site Scripting) stoppa med textContent / escaping",
+            "✓ IDOR stoppa med tilgangskontroll på server / RLS",
+            "✓ Passord sikra med unikt salt og Argon2 / bcrypt",
+            "✓ API-nøklar flytta frå nettlesar til backend (.env)",
+            "✓ Innloggings-injeksjon stoppa med parameterisert spørring"
+        ].forEach((t, i) => g.fillText(t, 76, 374 + i * 42));
+        g.fillStyle = "#526158"; g.font = '18px ui-monospace, Consolas, monospace';
+        g.fillText("IM-Stord • Fullført " + dato, 76, 622);
+        const a = document.createElement("a");
+        const slug = (navn || "elev").toLowerCase().replace(/[^a-zæøå0-9]+/g, "-").replace(/^-|-$/g, "") || "elev";
+        a.download = `hakk-og-fiks-bevis-${slug}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+    });
+    document.getElementById("btnHfPrint").addEventListener("click", () => window.print());
+}
+
+function renderAll() {
+    renderTabs();
+    const main = document.getElementById("appMain");
+    if (state.tab === "xss") renderXSS(main);
+    else if (state.tab === "idor") renderIDOR(main);
+    else if (state.tab === "pass") renderPass(main);
+    else if (state.tab === "apikey") renderApiKey(main);
+    else if (state.tab === "inj") renderInj(main);
+    else renderBevis(main);
+}
+
+document.getElementById("btnTema").addEventListener("click", () => {
+    const r = document.documentElement;
+    r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+document.getElementById("btnNullstill").addEventListener("click", () => {
+    state = { tab: "xss", hacked: {}, fixed: {}, verified: {} };
+    save();
+    renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>

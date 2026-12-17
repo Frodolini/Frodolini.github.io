@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>Microsoft Intune-simulator (Prototype) – IM-Stord</title>
+<title>Microsoft Intune-simulator – IM-Stord</title>
 <meta name="description" content="Interaktiv simulator og opplæring for Microsoft Intune (MDM/MAM) for Vg2 IT: einingar, BitLocker-nøkkel, samsvarspolicyar, konfigurasjonsprofilar, appar, Retire vs. Wipe, Windows Autopilot og 8 praktiske oppgåver.">
 <meta name="theme-color" content="#2e7d32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -751,6 +751,14 @@ tr.clickable:hover td { background: var(--surface2); }
 }
 .toast.show { display: block; }
 .skjult { display: none !important; }
+@media print {
+    body { background: #fff !important; color: #111 !important; }
+    header.topp, .modusbar, .wrap, .toast { display: none !important; }
+    .modal-backdrop { position: static !important; background: transparent !important; padding: 0 !important; display: block !important; }
+    .modal { box-shadow: none !important; border: 2px solid #2e7d32 !important; max-width: 100% !important; background: #fff !important; color: #111 !important; }
+    .modal-head { background: #2e7d32 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .modal-close, .modal-foot, .cert-input-wrap { display: none !important; }
+}
 </style>
 </head>
 <body>
@@ -761,7 +769,6 @@ tr.clickable:hover td { background: var(--surface2); }
             <div class="topp-venstre">
                 <a class="tilbake" href="index.html">← Tilbake til sandkassa</a>
                 <a class="topp-lenke" href="m365-admin-simulator.html">Byt til M365 Admin-simulator →</a>
-                <span class="proto-badge" title="Tidleg utgåve under utprøving">Prototype</span>
             </div>
             <div class="topp-hogre">
                 <button type="button" class="reset-knapp" id="btnReset">Nullstill simulator</button>
@@ -2444,24 +2451,94 @@ tr.clickable:hover td { background: var(--surface2); }
         showToast('Sjekka alle: ' + solved + ' av ' + TASKS.length + ' oppgåver løyst.');
     });
 
+    function lastNedBevisPng(tittel, undertittel, punkt, filPrefix, namn) {
+        const dato = new Date().toLocaleDateString('nn-NO');
+        const c = document.createElement('canvas');
+        c.width = 1100; c.height = 740;
+        const g = c.getContext('2d');
+        g.fillStyle = '#f3f7f4'; g.fillRect(0, 0, 1100, 740);
+        g.fillStyle = '#ffffff'; g.fillRect(36, 36, 1028, 668);
+        g.strokeStyle = '#2e7d32'; g.lineWidth = 6; g.strokeRect(36, 36, 1028, 668);
+        g.fillStyle = '#2e7d32'; g.fillRect(36, 36, 1028, 128);
+        g.fillStyle = '#ffffff';
+        g.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+        g.fillText('IM-STORD · VG2 INFORMASJONSTEKNOLOGI', 76, 82);
+        g.font = 'bold 38px "Segoe UI", system-ui, sans-serif';
+        g.fillText(tittel, 76, 134);
+        g.fillStyle = '#526158';
+        g.font = '600 18px "Segoe UI", system-ui, sans-serif';
+        g.fillText('ØVINGSBEVIS FULLFØRT AV', 76, 214);
+        g.fillStyle = '#16211a';
+        g.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
+        g.fillText(namn || 'Elev ved IM-Stord', 76, 264);
+        g.fillStyle = '#1b5e20';
+        g.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
+        g.fillText(undertittel, 76, 314);
+        g.strokeStyle = '#d2dcd5'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(76, 340); g.lineTo(1024, 340); g.stroke();
+        g.fillStyle = '#16211a';
+        g.font = '20px "Segoe UI", system-ui, sans-serif';
+        punkt.forEach((p, idx) => {
+            g.fillStyle = '#2e7d32'; g.fillText('✓', 76, 386 + idx * 46);
+            g.fillStyle = '#16211a'; g.fillText(p, 110, 386 + idx * 46);
+        });
+        g.fillStyle = '#526158';
+        g.font = '18px ui-monospace, Consolas, monospace';
+        g.fillText('FjordTech AS Lab • IM-Stord • Fullført ' + dato, 76, 666);
+        const a = document.createElement('a');
+        const slug = (namn || 'elev').toLowerCase().replace(/[^a-zæøå0-9]+/g, '-').replace(/^-|-$/g, '') || 'elev';
+        a.download = filPrefix + '-' + slug + '.png';
+        a.href = c.toDataURL('image/png');
+        a.click();
+    }
+
     document.getElementById('btnCertificate').addEventListener('click', () => {
+        const lagraNamn = localStorage.getItem('kode101-namn') || '';
+        const dato = new Date().toLocaleDateString('nn-NO');
+        const punkt = [
+            'Hente ut BitLocker-gjenopprettingsnøkkel for ei låst bedriftsmaskin',
+            'Rulle ut BitLocker-profil til rett gruppe og synkronisere til Compliant',
+            'Distribuere appar både som Required (automatisk) og Available (Firmaportal)',
+            'Skilje mellom Retire (BYOD) og Wipe (stolen bedrifts-PC)',
+            'Opprette samsvarspolicyar og klargjere nye PC-ar i Windows Autopilot'
+        ];
         openModal(
-            'Øvingsbevis – Microsoft Intune (Prototype)',
+            'Øvingsbevis – Microsoft Intune-simulator',
             `
+            <div class="field cert-input-wrap" style="margin-bottom:12px;">
+                <label for="certName">Namnet ditt (kjem med på beviset)</label>
+                <input id="certName" class="input" style="width:100%" maxlength="50" placeholder="Skriv fornamn og etternamn" value="${esc(lagraNamn)}">
+            </div>
             <div class="card" style="border-left:5px solid var(--ok);">
+                <p class="mono" style="font-size:12px;color:var(--muted);margin:0 0 4px;">IM-STORD · VG2 IT</p>
                 <h3 style="margin-top:0;">Alle 8 praktiske oppgåver i Intune-simulatoren er løyste!</h3>
+                <p style="margin:6px 0 10px;"><strong>Elev:</strong> <span id="certPreviewName">${esc(lagraNamn || 'Ikkje oppgitt')}</span></p>
                 <p>Du har vist at du kan:</p>
                 <ul>
-                    <li>Hente ut BitLocker-gjenopprettingsnøkkel for ei låst bedriftsmaskin</li>
-                    <li>Rulle ut BitLocker-profil til rett gruppe og synkronisere til <em>Compliant</em></li>
-                    <li>Distribuere appar både som <em>Required</em> (automatisk) og <em>Available</em> (Firmaportal)</li>
-                    <li>Skilje mellom <strong>Retire</strong> (BYOD) og <strong>Wipe</strong> (stolen bedrifts-PC)</li>
-                    <li>Opprette samsvarspolicyar og klargjere nye PC-ar i <strong>Windows Autopilot</strong></li>
+                    ${punkt.map(p => `<li>${esc(p)}</li>`).join('')}
                 </ul>
-                <p class="mono" style="font-size:12.5px;color:var(--muted);margin-bottom:0;">FjordTech AS Lab • IM-Stord • Fullført ${new Date().toLocaleDateString('nn-NO')}</p>
+                <p class="mono" style="font-size:12.5px;color:var(--muted);margin-bottom:0;">FjordTech AS Lab • IM-Stord • Fullført ${dato}</p>
             </div>
+            `,
+            `
+            <button type="button" class="btn btn-primary" id="btnCertPng">Last ned bevis (PNG)</button>
+            <button type="button" class="btn" id="btnCertPrint">Skriv ut / lagre PDF</button>
+            <button type="button" class="btn" id="mDone">Lukk</button>
             `
         );
+        const inp = document.getElementById('certName');
+        const prev = document.getElementById('certPreviewName');
+        inp.addEventListener('input', () => {
+            const v = inp.value.trim();
+            prev.textContent = v || 'Ikkje oppgitt';
+            try { localStorage.setItem('kode101-namn', inp.value); } catch (_) {}
+        });
+        document.getElementById('btnCertPng').addEventListener('click', () => {
+            const v = inp.value.trim();
+            if (v) try { localStorage.setItem('kode101-namn', v); } catch (_) {}
+            lastNedBevisPng('Microsoft Intune-simulator', '8 av 8 praktiske oppgåver løyste (MDM / MAM / Autopilot)', punkt, 'intune-bevis', v);
+        });
+        document.getElementById('btnCertPrint').addEventListener('click', () => window.print());
     });
 
     /* ==================== NAVIGASJON & VERKTØY ==================== */

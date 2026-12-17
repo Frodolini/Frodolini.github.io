@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Service Desk, ITIL og krevjande brukarar – IM-Stord</title>
+<meta name="description" content="Praktisk øving i ITIL-sakstypar, prioriteringsmatrise og SLA, klarspråk til brukar vs. sakslogg, og deeskalering av krevjande brukarsituasjonar for Vg2 Brukarstøtte og Driftsstøtte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --gron: #2e7d32;
+    --gron-mork: #1b5e20;
+    --bg: #f3f6f4;
+    --surface: #ffffff;
+    --surface2: #f1f5f2;
+    --ink: #16211a;
+    --muted: #526158;
+    --line: #d2dcd5;
+    --accent: #1b5e20;
+    --accent-soft: #e2f2e5;
+    --ok: #1b6e2a;
+    --ok-bg: #dcfce7;
+    --bad: #b91c1c;
+    --bad-bg: #fee2e2;
+    --warn: #8a5a00;
+    --warn-bg: #fef3c7;
+    --p1: #b91c1c;
+    --p2: #c2410c;
+    --p3: #0369a1;
+    --p4: #4d7c0f;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #111814;
+        --surface: #19221d;
+        --surface2: #222d27;
+        --ink: #e5ede7;
+        --muted: #9eb0a5;
+        --line: #303f36;
+        --accent: #74d982;
+        --accent-soft: #1b3823;
+        --ok: #6ee787;
+        --ok-bg: #15351e;
+        --bad: #f87171;
+        --bad-bg: #451c1c;
+        --warn: #fbbf24;
+        --warn-bg: #3b2e11;
+        --p1: #f87171;
+        --p2: #fb923c;
+        --p3: #38bdf8;
+        --p4: #a3e635;
+        color-scheme: dark;
+    }
+}
+:root[data-theme="dark"] {
+    --bg: #111814;
+    --surface: #19221d;
+    --surface2: #222d27;
+    --ink: #e5ede7;
+    --muted: #9eb0a5;
+    --line: #303f36;
+    --accent: #74d982;
+    --accent-soft: #1b3823;
+    --ok: #6ee787;
+    --ok-bg: #15351e;
+    --bad: #f87171;
+    --bad-bg: #451c1c;
+    --warn: #fbbf24;
+    --warn-bg: #3b2e11;
+    --p1: #f87171;
+    --p2: #fb923c;
+    --p3: #38bdf8;
+    --p4: #a3e635;
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+header.topp {
+    background: var(--gron);
+    color: #fff;
+    border-bottom: 3px solid var(--gron-mork);
+    padding: 14px 16px 18px;
+}
+.topp-in { max-width: 980px; margin: 0 auto; }
+.topp-rad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.tilbake {
+    color: #fff; text-decoration: none; font-size: 14px; font-weight: 600;
+    padding: 5px 12px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px;
+}
+.tilbake:hover { background: var(--gron-mork); }
+.topp-knappar { display: flex; gap: 8px; flex-wrap: wrap; }
+.topp-btn {
+    background: rgba(0,0,0,.18); color: #fff; border: 1px solid rgba(255,255,255,.45);
+    border-radius: 8px; padding: 5px 11px; font: 600 13.5px var(--body); cursor: pointer;
+}
+.topp-btn:hover { background: rgba(255,255,255,.18); }
+header h1 {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(1.6rem, 4.5vw, 2.3rem); margin: 0 0 4px; line-height: 1.1;
+}
+header .under { margin: 0; font-size: 15px; opacity: .92; max-width: 68ch; }
+
+.fanebar {
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+}
+.fanebar-in {
+    max-width: 980px; margin: 0 auto; padding: 8px 16px;
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin;
+}
+.fane {
+    flex: none; font: 600 14px var(--body);
+    background: var(--surface2); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+}
+.fane:hover { border-color: var(--gron); }
+.fane.aktiv { background: var(--gron); border-color: var(--gron); color: #fff; }
+.fane .tal {
+    font-family: var(--mono); font-size: 12px; opacity: .88;
+    background: rgba(0,0,0,.1); padding: 1px 7px; border-radius: 999px;
+}
+.fane.aktiv .tal { background: rgba(255,255,255,.24); opacity: 1; }
+
+main { max-width: 980px; margin: 0 auto; padding: 18px 16px 54px; }
+.panel { display: none; }
+.panel.aktiv { display: block; }
+
+.kort {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+}
+h2 { font-family: var(--display); font-weight: 800; font-size: 1.45rem; margin: 0 0 6px; }
+h3 { font-family: var(--display); font-weight: 700; font-size: 1.12rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.dempa { color: var(--muted); font-size: 14.5px; }
+.mono { font-family: var(--mono); }
+
+.ref-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px; margin-top: 12px;
+}
+.ref-boks {
+    background: var(--surface2); border: 1px solid var(--line);
+    border-left: 5px solid var(--gron); border-radius: 8px; padding: 11px 13px;
+}
+.ref-boks strong { display: block; font-size: 15px; margin-bottom: 3px; }
+.ref-boks span { font-size: 13.5px; color: var(--muted); display: block; }
+
+.sak-kort {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 14px;
+}
+.sak-topp {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--muted);
+}
+.sak-id { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.sak-tittel { font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+.sak-tekst {
+    background: var(--surface2); border-radius: 8px; padding: 10px 13px;
+    font-size: 14.5px; margin-bottom: 12px; border-left: 3px solid var(--line);
+}
+.val-rad { display: flex; flex-wrap: wrap; gap: 8px; }
+.val-knapp {
+    font: 600 14px var(--body); background: var(--surface2); color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 13px; cursor: pointer;
+}
+.val-knapp:hover:not(:disabled) { border-color: var(--gron); }
+.val-knapp.valt { border-color: var(--gron); background: var(--accent-soft); }
+.val-knapp.rett { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.val-knapp.feil { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.val-knapp:disabled { cursor: default; }
+
+.svar-liste { display: flex; flex-direction: column; gap: 8px; }
+.svar-liste .val-knapp { text-align: left; width: 100%; font-weight: 500; }
+
+.fb {
+    margin-top: 10px; padding: 10px 13px; border-radius: 8px;
+    font-size: 14px; border: 1px solid transparent;
+}
+.fb.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.fb.feil { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+
+/* Prioriteringsmatrise */
+.matrise-wrap { overflow-x: auto; margin-top: 12px; }
+table.matrise { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 500px; }
+table.matrise th, table.matrise td {
+    border: 1px solid var(--line); padding: 9px 10px; text-align: center;
+}
+table.matrise th { background: var(--surface2); font-weight: 700; }
+table.matrise td button {
+    width: 100%; background: none; border: 0; font: 700 14px var(--body);
+    color: inherit; cursor: pointer; padding: 4px; border-radius: 6px;
+}
+.prio-p1 { color: var(--p1); }
+.prio-p2 { color: var(--p2); }
+.prio-p3 { color: var(--p3); }
+.prio-p4 { color: var(--p4); }
+.matrise-info {
+    margin-top: 10px; padding: 10px 13px; border-radius: 8px;
+    background: var(--surface2); font-size: 14px; border-left: 4px solid var(--gron);
+}
+
+.del-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+@media (max-width: 720px) { .del-grid { grid-template-columns: 1fr; } }
+
+.btn {
+    font: 600 14.5px var(--body); background: var(--surface2); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 15px; cursor: pointer;
+}
+.btn:hover { border-color: var(--gron); }
+.btn.gron { background: var(--gron); border-color: var(--gron); color: #fff; }
+.btn.gron:hover { background: var(--gron-mork); }
+
+/* Progress og bevis */
+.sum-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px; margin: 14px 0;
+}
+.sum-boks {
+    background: var(--surface2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px;
+}
+.sum-boks .tittel { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.sum-boks .score { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; margin: 3px 0; }
+.bevis-boks {
+    border: 2px solid var(--gron); border-radius: 12px;
+    background: var(--surface); padding: 20px; margin-top: 16px;
+}
+.felt { margin: 10px 0 14px; max-width: 380px; }
+.felt label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+.felt input {
+    width: 100%; padding: 9px 11px; font: inherit;
+    background: var(--surface2); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 8px;
+}
+
+@media print {
+    body { background: #fff !important; color: #111 !important; }
+    header.topp, .fanebar, .panel:not(#panel-bevis), .bevis-skjul, .sum-grid { display: none !important; }
+    #panel-bevis { display: block !important; }
+    .bevis-boks { border: 2px solid #2e7d32 !important; background: #fff !important; color: #111 !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topp">
+    <div class="topp-in">
+        <div class="topp-rad">
+            <a class="tilbake" href="index.html">← Frode si Sandkasse</a>
+            <div class="topp-knappar">
+                <button type="button" class="topp-btn" id="btnNullstill">Nullstill øving</button>
+                <button type="button" class="topp-btn" id="btnTema">Mørkt / Lyst tema</button>
+            </div>
+        </div>
+        <h1>Service Desk, ITIL og krevjande brukarar</h1>
+        <p class="under">Praktisk trening for Vg2 Brukarstøtte og Driftsstøtte: sorter saker etter ITIL, set rett prioritet og SLA, skriv klarspråk til brukaren og handter krevjande situasjonar.</p>
+    </div>
+</header>
+
+<nav class="fanebar" aria-label="Delar i øvinga">
+    <div class="fanebar-in">
+        <button type="button" class="fane aktiv" data-tab="typar">1. ITIL-typar <span class="tal" id="tal-typar">0/8</span></button>
+        <button type="button" class="fane" data-tab="sla">2. Prioritet &amp; SLA <span class="tal" id="tal-sla">0/6</span></button>
+        <button type="button" class="fane" data-tab="klarsprak">3. Klarspråk &amp; logg <span class="tal" id="tal-klarsprak">0/5</span></button>
+        <button type="button" class="fane" data-tab="brukar">4. Krevjande brukarar <span class="tal" id="tal-brukar">0/6</span></button>
+        <button type="button" class="fane" data-tab="bevis">5. Øvingsbevis <span class="tal" id="tal-bevis">Låst</span></button>
+    </div>
+</nav>
+
+<main>
+    <!-- DEL 1: ITIL-SAKSTYPAR -->
+    <section class="panel aktiv" id="panel-typar">
+        <div class="kort">
+            <h2>Del 1: Sorter innkomande saker (ITIL)</h2>
+            <p class="dempa">Ei god IT-avdeling skil mellom fire typar saker. Trykk på rett type for kvar førespurnad frå brukarmiljøet hos <strong>FjordTech AS</strong>.</p>
+            <div class="ref-grid">
+                <div class="ref-boks">
+                    <strong>Hending (Incident)</strong>
+                    <span>Noko som skal verke, har stoppa eller blitt tregare. Målet er å få brukaren raskt i gang att.</span>
+                </div>
+                <div class="ref-boks">
+                    <strong>Problem (Problem)</strong>
+                    <span>Den bakanforliggjande rotårsaka bak fleire like hendingar. Målet er å hindre at feilen kjem att.</span>
+                </div>
+                <div class="ref-boks">
+                    <strong>Endring (Change)</strong>
+                    <span>Planlagt endring i system, nettverk eller rettar – må vurderast for risiko og godkjennast før gjennomføring.</span>
+                </div>
+                <div class="ref-boks">
+                    <strong>Tenesteførespurnad (Service Request)</strong>
+                    <span>Standard bestilling eller førespurnad (tilgang, programvare, utstyr, spørsmål) utan at noko er øydelagt.</span>
+                </div>
+            </div>
+        </div>
+        <div id="typarListe"></div>
+    </section>
+
+    <!-- DEL 2: PRIORITET OG SLA -->
+    <section class="panel" id="panel-sla">
+        <div class="kort">
+            <h2>Del 2: Prioriteringsmatrise, SLA og eskalering</h2>
+            <p class="dempa">Alt hastar for brukaren som ringer – difor må Service Desk måle <strong>Effekt</strong> (kor mange blir ramma?) mot <strong>Hastverk</strong> (kor mykje stoppar arbeidet?). Trykk på ei rute i matrisen for å sjå responstid (SLA).</p>
+            <div class="matrise-wrap">
+                <table class="matrise" aria-label="Prioriteringsmatrise Effekt mot Hastverk">
+                    <thead>
+                        <tr>
+                            <th>Effekt ↓ / Hastverk →</th>
+                            <th>Høg (stoppar arbeid)</th>
+                            <th>Middels (finst omveg)</th>
+                            <th>Låg (kan vente)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Stor (heile bedrifta / kritisk teneste)</th>
+                            <td><button type="button" class="prio-p1" data-p="P1">P1 – Kritisk</button></td>
+                            <td><button type="button" class="prio-p2" data-p="P2">P2 – Høg</button></td>
+                            <td><button type="button" class="prio-p3" data-p="P3">P3 – Middels</button></td>
+                        </tr>
+                        <tr>
+                            <th>Middels (éi avdeling / eit rom)</th>
+                            <td><button type="button" class="prio-p2" data-p="P2">P2 – Høg</button></td>
+                            <td><button type="button" class="prio-p3" data-p="P3">P3 – Middels</button></td>
+                            <td><button type="button" class="prio-p4" data-p="P4">P4 – Låg</button></td>
+                        </tr>
+                        <tr>
+                            <th>Låg (éin brukar)</th>
+                            <td><button type="button" class="prio-p3" data-p="P3">P3 – Middels</button></td>
+                            <td><button type="button" class="prio-p4" data-p="P4">P4 – Låg</button></td>
+                            <td><button type="button" class="prio-p4" data-p="P4">P4 – Låg</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="matrise-info" id="matriseInfo">
+                Trykk på ein prioritet i tabellen (P1–P4) for å sjå SLA-kravet hos FjordTech AS.
+            </div>
+        </div>
+        <div id="slaListe"></div>
+    </section>
+
+    <!-- DEL 3: KLARSPRÅK VS SAKSLOGG -->
+    <section class="panel" id="panel-klarsprak">
+        <div class="kort">
+            <h2>Del 3: Klarspråk til brukaren vs. teknisk sakslogg</h2>
+            <p class="dempa">Ein dyktig IT-medarbeidar tilpassar språket etter mottakaren. Brukaren treng eit roleg, forståeleg svar utan forkortingar, medan 2.-linje/kollega treng presise fakta og kva du allereie har testa.</p>
+        </div>
+        <div id="klarsprakListe"></div>
+    </section>
+
+    <!-- DEL 4: KREVJANDE BRUKARAR -->
+    <section class="panel" id="panel-brukar">
+        <div class="kort">
+            <h2>Del 4: Handtere krevjande situasjonar (L-A-A-L)</h2>
+            <p class="dempa">Når brukaren er stressa, sint eller pressar på reglane, hjelper det sjeldan å gå i forsvar. Følg <strong>L-A-A-L</strong>:</p>
+            <div class="ref-grid">
+                <div class="ref-boks"><strong>1. Lytte</strong><span>La brukaren snakke ferdig utan å avbryte. Ta notat av fakta.</span></div>
+                <div class="ref-boks"><strong>2. Anerkjenne</strong><span>Vis at du forstår at situasjonen er kjedeleg eller stressande – utan å ta skuld urettvist.</span></div>
+                <div class="ref-boks"><strong>3. Avklare</strong><span>Still korte, konkrete spørsmål og set tydelege, høflege grenser (t.d. sikkerheit/kø).</span></div>
+                <div class="ref-boks"><strong>4. Løyse</strong><span>Sei konkret kva som skjer no, og når brukaren høyrer frå deg att.</span></div>
+            </div>
+        </div>
+        <div id="brukarListe"></div>
+    </section>
+
+    <!-- DEL 5: ØVINGSBEVIS -->
+    <section class="panel" id="panel-bevis">
+        <div class="kort bevis-skjul">
+            <h2>Oversikt og innleveringsbevis</h2>
+            <p class="dempa">For å låse opp øvingsbeviset må du svare på alle sakene og ha minst <strong>75 % rette i kvar del</strong> (6/8, 5/6, 4/5 og 5/6).</p>
+            <div class="sum-grid" id="sumGrid"></div>
+        </div>
+        <div id="bevisInnhald"></div>
+    </section>
+</main>
+
+<script>
+"use strict";
+const KEY = "itil-labben-v1";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+const SLA_INFO = {
+    P1: "P1 – Kritisk (SLA: respons innan 15 min, løysing/omveg innan 1 time). Heile bedrifta eller ei kritisk teneste står stille. Varsle driftsleiar straks.",
+    P2: "P2 – Høg (SLA: innan 4 timar). Ei heil avdeling eller viktig teneste er sterkt hemma utan god omveg.",
+    P3: "P3 – Middels (SLA: innan 1 arbeidsdag). Éin brukar står fast, eller ei avdeling har ein mellombels omveg.",
+    P4: "P4 – Låg (SLA: innan 3 arbeidsdagar). Mindre irritasjonar eller standardønske som kan planleggjast i vanleg kø."
+};
+
+const TYPAR = [
+    { id: "t1", nr: "SD-201", tittel: "Kassaapparatet i kantina får ikkje kontakt med nettverket", tekst: "Kassamedarbeidar ringer: «Nettet på kassa-PC-en datt ut for fem minutt sidan, og no kan ingen betale med kort.»", fasit: "Incident", forkl: "Ei teneste som skal verke har stoppa uventa. Det er ei klassisk hending (Incident) som må rettast raskt." },
+    { id: "t2", nr: "SD-202", tittel: "Ny lærling treng tilgang til økonomimappa og Microsoft 365-lisens", tekst: "Avdelingsleiar sender skjema: «Jonas startar på måndag og treng standard programvarepakke og lesetilgang til Faktura-mappa.»", fasit: "Service Request", forkl: "Ingenting er øydelagt – dette er ei planlagd, standard bestilling av tilgang og lisens (Service Request)." },
+    { id: "t3", nr: "SD-203", tittel: "Skrivaren i 2. etasje har mista nettet fem måndagar på rad", tekst: "Vi har fått 5 separate saker der restart av skrivaren hjelper ein dag, men kvar måndag står han som «Fråkopla» att.", fasit: "Problem", forkl: "Når same hending skjer om att og om att, opprettar vi eit Problem for å finne rotårsaka (t.d. WSD + skiftande DHCP-IP) og fikse ho varig." },
+    { id: "t4", nr: "SD-204", tittel: "Flytte brannmurregel for nytt rekneskapssystem fredag kveld", tekst: "Driftsleiar ber om at port TCP 8443 blir opna mot ny ekstern tenar før bruk på måndag.", fasit: "Change", forkl: "Å endre brannmurreglar eller infrastruktur må gjennom Change Management (risikovurdering, godkjenning og planlagt tidspunkt) for å unngå nedetid." },
+    { id: "t5", nr: "SD-205", tittel: "Elev-PC får ikkje logga på etter tre feil passord", tekst: "«Hei, eg tastar inn passordet mitt, men no står det berre at kontoen er låst i 15 minutt.»", fasit: "Incident", forkl: "Brukaren får ikkje tilgang til ein konto som skal verke. Hending (Incident) som 1.-linje kan sjekke/opne etter ID-kontroll." },
+    { id: "t6", nr: "SD-206", tittel: "Ønske om oppgradering av minne på redigerings-PC", tekst: "Medielærar spør om éin stasjonær PC kan få 32 GB RAM før videoprosjektet om tre veker.", fasit: "Service Request", forkl: "Ei standard bestilling av ny maskinvare/oppgradering på førespurnad – ikkje ein akutt feil." },
+    { id: "t7", nr: "SD-207", tittel: "Oppgradere kjerne-svitsjen med ny fastvare (firmware)", tekst: "Ny sikkerheitsoppdatering krev omstart av kjernesvitsjen, som gjev 5 minutt nedetid på heile huset.", fasit: "Change", forkl: "Planlagd oppdatering som påverkar heile infrastrukturen er ei endring (Change) som krev varsel og servicevindauge utanom arbeidstid." },
+    { id: "t8", nr: "SD-208", tittel: "Alle som koplar til «Kontor-WiFi» på Apple-maskiner fell ut etter 20 minutt", tekst: "Det kjem stadig inn enkelt-saker om Mac-brukarar som mistar Wi-Fi-et nøyaktig kvart 20. minutt.", fasit: "Problem", forkl: "Einskildsakene er hendingar, men etterforskinga for å finne kvifor akkurat Mac + dette aksesspunktet fell ut er eit Problem." }
+];
+
+const SLA_SAKER = [
+    {
+        id: "s1", nr: "SLA-101", tittel: "Hovud-filserveren (FS01) svarar ikkje – ingen på bedrifta når fellesfiler",
+        tekst: "Kl. 08:40 ringer fem ulike avdelingar: «Vi kjem ikkje inn på Felles-området eller økonomisystemet.» Ping til FS01 timar ut.",
+        fasitP: "P1", fasitEsk: "2. linje",
+        forkl: "Heile bedrifta står stille på ei kritisk teneste = P1 Kritisk (1 t). Ein nede-filserver krev server-/infrastruktur-tilgang på 2.-linje straks."
+    },
+    {
+        id: "s2", nr: "SLA-102", tittel: "Gløymd passord og låst MFA for éin seljar",
+        tekst: "«Hei! Eg fekk ny telefon i går kveld og får ikkje godkjent MFA-innlogginga på PC-en min.»",
+        fasitP: "P3", fasitEsk: "1. linje",
+        forkl: "Éin brukar som står fast i arbeidet = P3 Middels. 1.-linje stadfestar identitet og nullstiller MFA-metode sjølv."
+    },
+    {
+        id: "s3", nr: "SLA-103", tittel: "Skrivaren i sal-avdelinga skriv ikkje ut (heile avdelinga ramma)",
+        tekst: "Alle 14 på sal-avdelinga får feilmelding på skrivaren. Dei kan mellombels gå til skrivaren i 2. etasje, men det hemmar arbeidet.",
+        fasitP: "P3", fasitEsk: "1. linje",
+        forkl: "Ei avdeling er ramma, men dei har ein omveg (annan skrivar) → P3 Middels. 1.-linje sjekkar Print Spooler, kø og portstatus først."
+    },
+    {
+        id: "s4", nr: "SLA-104", tittel: "Wi-Fi er heilt nede i heile verkstadbygget (25 tilsette utan systemtilgang)",
+        tekst: "Ingen i verkstadbygget får nett på nettbrett eller PC, og arbeidsordrane blir ikkje registrerte. Ingen kablet reserveplass.",
+        fasitP: "P2", fasitEsk: "2. linje",
+        forkl: "Ei heil avdeling stoppar opp utan brukbar omveg = P2 Høg (4 t). Trådlaus infrastruktur/svitsj for heile bygget må eskalerast til nettverk på 2.-linje etter første sjekk."
+    },
+    {
+        id: "s5", nr: "SLA-105", tittel: "Spørsmål om korleis ein lagar automatisk signatur i Outlook",
+        tekst: "«Når de får tid ein dag: korleis får eg logoen til firmaet inn i e-postsignaturen min?»",
+        fasitP: "P4", fasitEsk: "1. linje",
+        forkl: "Éin brukar, ingen driftsstans og kan fint vente = P4 Låg. 1.-linje sender ei kort rettleiing."
+    },
+    {
+        id: "s6", nr: "SLA-106", tittel: "Kundar får sertifikatåtvaring på nettbutikken/offentleg nettside",
+        tekst: "Alle eksterne kundar som opnar nettsida møter raud «Ikkje sikker tilkopling»-åtvaring og får ikkje handla.",
+        fasitP: "P1", fasitEsk: "2. linje",
+        forkl: "Offentleg teneste nede for alle kundar = P1 Kritisk. Utløpt/feil TLS-sertifikat på webserver må eskalerast til drift/2.-linje med éin gong."
+    }
+];
+
+const KLARSPRAK = [
+    {
+        id: "k1",
+        situasjon: "DHCP-tenaren er tom for ledige IP-adresser i VLAN 20 (elevnettet), så ingen nye maskiner i fløy B kjem på nett.",
+        brukarVal: [
+            { t: "«DHCP-scopet på VLAN 20 er uttømt fordi lease-tida er 8 dagar og subnetmaska /24 berre har 254 hostar.»", ok: false },
+            { t: "«Vi har funne feilen som gjer at nye PC-ar i fløy B ikkje får nett akkurat no. Driftsteamet jobbar med å utvide kapasiteten, og vi reknar med at det er løyst innan kl. 11:00.»", ok: true },
+            { t: "«Det er eigen feil på nettverkskortet ditt, du må skru av og på IPv4-protokollen.»", ok: false }
+        ],
+        loggVal: [
+            { t: "«Elev kjem ikkje på nett i fløy B. Sa dei må vente.»", ok: false },
+            { t: "«VLAN 20 (10.20.0.0/24): Fleire klientar i fløy B får APIPA 169.254.x.x. Kabel/Wi-Fi OK på lag 1–2. Mistenkjer fullt DHCP-scope. Eskalert til 2.-linje nettverk.»", ok: true },
+            { t: "«Internett er øydelagt for alle i skulen, fiks ruteren.»", ok: false }
+        ],
+        forkl: "Brukaren treng tryggleik om at feilen er funnen og når det verkar att – ikkje subnetmasker. 2.-linje treng VLAN-ID, IP-symptom (169.254.x.x) og kva som allereie er sjekka."
+    },
+    {
+        id: "k2",
+        situasjon: "Kontoen til Kari vart låst i Active Directory fordi mobilen hennar framleis prøvde å logge på e-post med gamalt passord.",
+        brukarVal: [
+            { t: "«Eg har opna kontoen din att. Grunnen til at han låste seg var nok at telefonen din framleis prøvde med det gamle passordet. Opne e-postappen på mobilen og tast inn det nye passordet, så skjer det ikkje att.»", ok: true },
+            { t: "«AD-kontoen din fekk BadPwdCount=5 frå ActiveSync på telefonen din. Låst ut i 30 min.»", ok: false },
+            { t: "«Du har tasta feil passord for mange gonger, slutt med det.»", ok: false }
+        ],
+        loggVal: [
+            { t: "«Fiksa innlogginga til Kari.»", ok: false },
+            { t: "«Brukar kari.haugen låst i AD grunna feil passord etter passordbyte. Stadfesta ID på telefon, låst opp konto i ADUC, rettleia brukar i å oppdatere passord i Outlook-app på mobil.»", ok: true },
+            { t: "«Kari hadde eit eller anna problem med mobilen sin.»", ok: false }
+        ],
+        forkl: "Forklar brukaren både at det er ordna og korleis ho hindrar at det skjer att. I saksloggen skal ID-kontroll, utført handling og årsak stå kort og presist."
+    },
+    {
+        id: "k3",
+        situasjon: "Print Spooler-tenesta (spoolsv.exe) hadde hengt seg opp på skrivartenaren Print01 på grunn av éin korrupt PDF-jobb.",
+        brukarVal: [
+            { t: "«Eg tømde køen på Print01 og starta spoolsv.exe på nytt. Skriv ut PDF-en som bilete.»", ok: false },
+            { t: "«Utskriftskøen hadde stoppa på grunn av éi fil som sette seg fast. Eg har tømt køen og starta utskriftstenesta på nytt – prøv å skrive ut dokumentet ditt ein gong til no.»", ok: true },
+            { t: "«Skrivarane våre er gamle og ustabile, berre skriv ut seinare i dag.»", ok: false }
+        ],
+        loggVal: [
+            { t: "«Print01: Print Spooler hang. Stoppa Spooler, sletta fastlåst jobb #412 (.spl/.shd) i spool\\PRINTERS og starta tenesta. Testutskrift OK stadfesta av brukar.»", ok: true },
+            { t: "«Restarted printer.»", ok: false },
+            { t: "«Brukaren klarte ikkje skrive ut ein PDF.»", ok: false }
+        ],
+        forkl: "Brukaren får grei beskjed om å prøve på nytt, medan saksloggen dokumenterer nøyaktig kva teneste og mappe som vart rydda, og at testutskrifta gjekk gjennom."
+    },
+    {
+        id: "k4",
+        situasjon: "Ei nettside som brukarane skal nå, gir «ERR_NAME_NOT_RESOLVED» fordi ny intern DNS-oppføring manglar etter at ei teneste flytta IP.",
+        brukarVal: [
+            { t: "«Det manglar ein A-record i intern sone etter flytting av server-IP. Prøv ipconfig /flushdns.»", ok: false },
+            { t: "«Adressesystemet vårt peikar framleis til den gamle plasseringa for denne sida etter ei oppdatering. Drift oppdaterer adressa no, og ho skal verke att innan 30 minutt.»", ok: true },
+            { t: "«Bruk ein annan nettlesar enn Edge, til dømes Chrome.»", ok: false }
+        ],
+        loggVal: [
+            { t: "«Nettsida opnar ikkje i Edge.»", ok: false },
+            { t: "«Testa frå klient: ping til ny server-IP 10.10.20.15 OK, men nslookup portal.fjordtech.internal peikar framleis til gamal IP 10.10.20.9. Eskalert til 2.-linje for oppdatering av A-record i intern DNS.»", ok: true },
+            { t: "«Ingen kjem inn på nettet.»", ok: false }
+        ],
+        forkl: "Unngå kommandoar og «A-record» til vanlege brukarar. Til 2.-linje sparer du masse tid med å vise resultatet av både ping og nslookup."
+    },
+    {
+        id: "k5",
+        situasjon: "Brukaren manglar tilgang til ein ny Teams-kanal fordi han ikkje er medlem av M365-gruppa «Prosjekt-Vest».",
+        brukarVal: [
+            { t: "«Du mangla medlemskap i gruppa for dette prosjektet. Eg har sendt førespurnaden til prosjekteigaren for godkjenning, og du får varsel så snart tilgangen er klar.»", ok: true },
+            { t: "«Eg la deg til som Global Admin i Entra ID så du kjem inn med éin gong.»", ok: false },
+            { t: "«Du står ikkje i RBAC-lista til Entra-gruppa, snakk med nokon andre.»", ok: false }
+        ],
+        loggVal: [
+            { t: "«Fiks Teams for brukaren.»", ok: false },
+            { t: "«Brukar ber om tilgang til Teams-teamet Prosjekt-Vest. Sjekka gruppemedlemskap i M365 Admin: ikkje medlem. Sendt til eigar (Hanne Solberg) for godkjenning i tråd med tilgangsrutine.»", ok: true },
+            { t: "«Brukaren fekk tilgang til alt.»", ok: false }
+        ],
+        forkl: "Hugs minste privilegium: ikkje gje tilgang utan eigargodkjenning, og forklar brukaren kvifor og kva som skjer vidare."
+    }
+];
+
+const BRUKAR_SAKER = [
+    {
+        id: "b1", tittel: "Sint lærar fem minutt før praktisk prøve",
+        situasjon: "Ein lærar stormar inn på IT-kontoret: «HEILE opplegget mitt ryk! Smartboarden i rom 104 verkar ikkje, og elevane sit allereie i klasserommet! Kvifor sjekkar de aldri utstyret?!»",
+        val: [
+            { t: "«Det er ikkje vår feil om nokon har drege ut HDMI-kabelen. Du må roe deg ned før eg kan hjelpe deg.»", ok: false, f: "Å be ein stressa person «roe seg ned» eller skulde tilbake gjer situasjonen verre." },
+            { t: "«Eg skjønar godt at det er stressande når prøva startar om fem minutt. Eg blir med deg inn på rom 104 med éin gong så ser vi på det saman.»", ok: true, f: "Blinkskot! Du anerkjenner stresset utan å krangle om skuld, og tek konkret grep med éin gong." },
+            { t: "«Send inn ei sak i hjelpesystemet så tek vi det etter lunsj når det er din tur i køen.»", ok: false, f: "Rigid kø-haldning i ein akutt klasseromssituasjon eskalerer konflikten unødig." }
+        ]
+    },
+    {
+        id: "b2", tittel: "Avdelingsleiar vil at du skal skru av tofaktor (MFA)",
+        situasjon: "Ein travel leiar ringer: «Eg har ikkje tid til denne kodeappen kvar gong eg loggar på heimefrå! Eg er sjef for 20 folk – berre skru av tofaktor på kontoen min no.»",
+        val: [
+            { t: "«Greitt, sidan du er avdelingsleiar skal eg slå av MFA for deg akkurat no.»", ok: false, f: "Farleg! Leiarkontoar er ekstra attraktive mål for angripare. Sikkerheitsreglar gjeld alle." },
+            { t: "«Eg forstår at det kjennest tungvint i ein travel kvardag, men sikkerheitsreglane tillèt ikkje at vi skrur av MFA. Det eg kan gjere no, er å hjelpe deg å setje opp godkjenning med fingeravtrykk/Windows Hello så du slepp å taste kodar så ofte.»", ok: true, f: "Du anerkjenner irritasjonen, held fast på sikkerheitsregelen på ein høfleg måte, og tilbyr ei smidigare godkjend løysing." },
+            { t: "«Det er ulovleg ifølgje GDPR, så det nektar eg å gjere.»", ok: false, f: "Kort og avvisande utan å tilby hjelp skaper berre motstand." }
+        ]
+    },
+    {
+        id: "b3", tittel: "Brukar skuldar IT for tapt dokument etter omstart",
+        situasjon: "«Maskina mi starta på nytt i natt på grunn av dei oppdateringane de rullar ut, og no er halve rapporten eg skreiv i går borte! Kva har de gjort?!»",
+        val: [
+            { t: "«Eg skjønar at det er skikkeleg frustrerande å miste arbeid. La oss først sjå om dokumentet ligg i AutoRecover i Word eller i OneDrive-versjonsloggen før vi konkluderer – kan du dele skjermen så sjekkar vi saman?»", ok: true, f: "Anerkjenner kjensla utan å ta skuld, og går rett over til konstruktiv redningsaksjon." },
+            { t: "«Det er ditt eige ansvar å trykkje Lagre før du går heim. Du burde bruke OneDrive.»", ok: false, f: "Moralpreiken til ein fortvila brukar løyser ingenting." },
+            { t: "«Vi rullar berre ut oppdateringar som Microsoft lagar, snakk med Microsoft.»", ok: false, f: "Ansvarsfråskriving hjelper ikkje brukaren som står utan dokumentet sitt." }
+        ]
+    },
+    {
+        id: "b4", tittel: "Kollega snik i køen framfor andre saker",
+        situasjon: "Ein tilsett kjem bort til pulten din medan du sit midt i ei P1-sak på telefon: «Kan du berre fort hjelpe meg å flytte eit bilete i PowerPoint? Det tek berre 30 sekund!»",
+        val: [
+            { t: "«Eg sit midt i ei kritisk feilmelding som rammar mange brukarar akkurat no. Kan du registrere saka i portalen eller sende ho på e-post, så tek eg kontakt med deg så snart dette er løyst?»", ok: true, f: "Venleg, tydeleg grense: du forklarer kvifor utan å vere sur, og viser korleis han får hjelp etterpå." },
+            { t: "«Greitt, eg set den andre på vent så tar vi biletet ditt først.»", ok: false, f: "Ei kritisk driftshending skal ikkje setjast på vent for ei lita formateringssak." },
+            { t: "«Ser du ikkje at eg sit i telefonen?! Kom tilbake ein annan dag.»", ok: false, f: "Uhøfleg tone øydelegg tilliten til brukarstøtta." }
+        ]
+    },
+    {
+        id: "b5", tittel: "Stressa heimekontor-brukar rett før kundemøte",
+        situasjon: "«Teams hakkar og folk høyrer meg ikkje! Eg skal ha viktig kundemøte om 4 minutt og eg kan ingenting om dette tekniske styret!»",
+        val: [
+            { t: "«Sjekk om du har oppdatert lyd-drivaren i Enhetsbehandling og prøv å køyre ping -t 8.8.8.8 i kommandolinja.»", ok: false, f: "Altfor teknisk for ein stressa brukar 4 minutt før møte." },
+            { t: "«Ta det heilt roleg, dette løyser vi. Har du mobilen i nærleiken? Om vi koplar deg på Teams via mobilen eller slår av videoen mellombels, kjem du deg gjennom møtet no – så feilsøker vi PC-en rett etterpå.»", ok: true, f: "Først ro og rask omveg (workaround) så kundenmøtet er redda, deretter grundig feilsøking etterpå." },
+            { t: "«Det skuldast sikkert dårleg heimenett hos deg, vi støttar ikkje private ruterar.»", ok: false, f: "Avvisande og hjelper ikkje brukaren inn i møtet." }
+        ]
+    },
+    {
+        id: "b6", tittel: "Elev med knust skjerm før eksamensinnlevering",
+        situasjon: "Ein elev kjem gråtande/fortvila inn: «PC-en datt i golvet i friminuttet og skjermen er heilt svart! Eg skal levere norsk-innlevering om ein time og alt ligg på skrivebordet!»",
+        val: [
+            { t: "«Skjermen er knust, så vi må sende han på verkstad. Då tek det to veker før du får filene dine.»", ok: false, f: "Skaper unødig panikk når det finst enkle redningsvegar (ekstern skjerm / OneDrive)." },
+            { t: "«Pust roleg – sjølv om skjermen er knust, er sjølve PC-en og filene mest sannsynleg heilt fine. Vi koplar til ein ekstern skjerm her med éin gong, eller sjekkar OneDrive på ei låne-maskin så du får levert i tide.»", ok: true, f: "Du dempar panikken med fakta og sikrar hovudmålet først: å redde innleveringa." },
+            { t: "«Du må betale eigenandel før vi har lov å sjå på skadar.»", ok: false, f: "Økonomi og skadeskjema tek ein etter at innleveringa er redda." }
+        ]
+    }
+];
+
+function loadState() {
+    try {
+        const s = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (s && typeof s === "object") return {
+            typar: s.typar || {},
+            sla: s.sla || {},
+            klarsprak: s.klarsprak || {},
+            brukar: s.brukar || {}
+        };
+    } catch (_) {}
+    return { typar: {}, sla: {}, klarsprak: {}, brukar: {} };
+}
+let state = loadState();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
+
+/* ==================== DEL 1: TYPAR ==================== */
+function renderTypar() {
+    const box = document.getElementById("typarListe");
+    const kat = ["Incident", "Problem", "Change", "Service Request"];
+    const katNamn = { Incident: "Hending (Incident)", Problem: "Problem", Change: "Endring (Change)", "Service Request": "Tenesteførespurnad" };
+    box.innerHTML = TYPAR.map((t, idx) => {
+        const valt = state.typar[t.id];
+        const svart = !!valt;
+        const ok = valt === t.fasit;
+        return `
+            <article class="sak-kort">
+                <div class="sak-topp">
+                    <span class="sak-id">${esc(t.nr)} · Sak ${idx + 1} av ${TYPAR.length}</span>
+                    <span>${svart ? (ok ? "✓ Rett" : "✕ Feil") : "Ikkje svart"}</span>
+                </div>
+                <div class="sak-tittel">${esc(t.tittel)}</div>
+                <div class="sak-tekst">${esc(t.tekst)}</div>
+                <div class="val-rad">
+                    ${kat.map(k => {
+                        let cls = "val-knapp";
+                        if (svart) {
+                            if (k === t.fasit) cls += " rett";
+                            else if (k === valt) cls += " feil";
+                        }
+                        return `<button type="button" class="${cls}" data-t="${t.id}" data-k="${k}" ${svart ? "disabled" : ""}>${katNamn[k]}</button>`;
+                    }).join("")}
+                </div>
+                ${svart ? `<div class="fb ${ok ? "ok" : "feil"}"><strong>${ok ? "Rett! " : "Ikkje heilt. "}</strong>${esc(t.forkl)}</div>` : ""}
+            </article>
+        `;
+    }).join("");
+    box.querySelectorAll("button[data-t]").forEach(b => {
+        b.addEventListener("click", () => {
+            state.typar[b.dataset.t] = b.dataset.k;
+            save();
+            renderTypar();
+            updateCounts();
+        });
+    });
+}
+
+/* ==================== DEL 2: SLA ==================== */
+document.querySelectorAll("table.matrise button[data-p]").forEach(b => {
+    b.addEventListener("click", () => {
+        document.getElementById("matriseInfo").textContent = SLA_INFO[b.dataset.p];
+    });
+});
+
+function renderSla() {
+    const box = document.getElementById("slaListe");
+    box.innerHTML = SLA_SAKER.map((s, idx) => {
+        const cur = state.sla[s.id] || {};
+        const ferdig = !!(cur.p && cur.esk);
+        const ok = ferdig && cur.p === s.fasitP && cur.esk === s.fasitEsk;
+        return `
+            <article class="sak-kort">
+                <div class="sak-topp">
+                    <span class="sak-id">${esc(s.nr)} · Sak ${idx + 1} av ${SLA_SAKER.length}</span>
+                    <span>${ferdig ? (ok ? "✓ Rett vurdert" : "✕ Sjå fasit") : "Vel både prioritet og linje"}</span>
+                </div>
+                <div class="sak-tittel">${esc(s.tittel)}</div>
+                <div class="sak-tekst">${esc(s.tekst)}</div>
+                <div class="del-grid">
+                    <div>
+                        <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">1. Prioritet (SLA):</p>
+                        <div class="val-rad">
+                            ${["P1", "P2", "P3", "P4"].map(p => {
+                                let cls = "val-knapp";
+                                if (ferdig) {
+                                    if (p === s.fasitP) cls += " rett";
+                                    else if (p === cur.p) cls += " feil";
+                                } else if (cur.p === p) cls += " valt";
+                                return `<button type="button" class="${cls}" data-s="${s.id}" data-p="${p}" ${ferdig ? "disabled" : ""}>${p}</button>`;
+                            }).join("")}
+                        </div>
+                    </div>
+                    <div>
+                        <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">2. Kven skal handle først?</p>
+                        <div class="val-rad">
+                            ${["1. linje", "2. linje"].map(e => {
+                                let cls = "val-knapp";
+                                if (ferdig) {
+                                    if (e === s.fasitEsk) cls += " rett";
+                                    else if (e === cur.esk) cls += " feil";
+                                } else if (cur.esk === e) cls += " valt";
+                                return `<button type="button" class="${cls}" data-s="${s.id}" data-e="${e}" ${ferdig ? "disabled" : ""}>${e}</button>`;
+                            }).join("")}
+                        </div>
+                    </div>
+                </div>
+                ${ferdig ? `<div class="fb ${ok ? "ok" : "feil"}"><strong>${ok ? "Rett! " : `Fasit: ${s.fasitP} · ${s.fasitEsk}. `}</strong>${esc(s.forkl)}</div>` : ""}
+            </article>
+        `;
+    }).join("");
+    box.querySelectorAll("button[data-s]").forEach(b => {
+        b.addEventListener("click", () => {
+            const id = b.dataset.s;
+            if (!state.sla[id]) state.sla[id] = {};
+            if (b.dataset.p) state.sla[id].p = b.dataset.p;
+            if (b.dataset.e) state.sla[id].esk = b.dataset.e;
+            save();
+            renderSla();
+            updateCounts();
+        });
+    });
+}
+
+/* ==================== DEL 3: KLARSPRÅK ==================== */
+function renderKlarsprak() {
+    const box = document.getElementById("klarsprakListe");
+    box.innerHTML = KLARSPRAK.map((k, idx) => {
+        const cur = state.klarsprak[k.id] || {};
+        const ferdig = cur.b !== undefined && cur.l !== undefined;
+        const ok = ferdig && k.brukarVal[cur.b]?.ok && k.loggVal[cur.l]?.ok;
+        return `
+            <article class="sak-kort">
+                <div class="sak-topp">
+                    <span class="sak-id">Case ${idx + 1} av ${KLARSPRAK.length}</span>
+                    <span>${ferdig ? (ok ? "✓ Begge rette" : "✕ Sjå kommentar") : "Vel melding til brukar og sakslogg"}</span>
+                </div>
+                <div class="sak-tittel">${esc(k.situasjon)}</div>
+                <div class="del-grid">
+                    <div>
+                        <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">A) Beste melding til brukaren:</p>
+                        <div class="svar-liste">
+                            ${k.brukarVal.map((v, i) => {
+                                let cls = "val-knapp";
+                                if (ferdig) {
+                                    if (v.ok) cls += " rett";
+                                    else if (cur.b === i) cls += " feil";
+                                } else if (cur.b === i) cls += " valt";
+                                return `<button type="button" class="${cls}" data-k="${k.id}" data-b="${i}" ${ferdig ? "disabled" : ""}>${esc(v.t)}</button>`;
+                            }).join("")}
+                        </div>
+                    </div>
+                    <div>
+                        <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">B) Beste tekniske sakslogg til 2.-linje:</p>
+                        <div class="svar-liste">
+                            ${k.loggVal.map((v, i) => {
+                                let cls = "val-knapp";
+                                if (ferdig) {
+                                    if (v.ok) cls += " rett";
+                                    else if (cur.l === i) cls += " feil";
+                                } else if (cur.l === i) cls += " valt";
+                                return `<button type="button" class="${cls}" data-k="${k.id}" data-l="${i}" ${ferdig ? "disabled" : ""}>${esc(v.t)}</button>`;
+                            }).join("")}
+                        </div>
+                    </div>
+                </div>
+                ${ferdig ? `<div class="fb ${ok ? "ok" : "feil"}"><strong>${ok ? "Treff på begge! " : "Ikkje heilt. "}</strong>${esc(k.forkl)}</div>` : ""}
+            </article>
+        `;
+    }).join("");
+    box.querySelectorAll("button[data-k]").forEach(b => {
+        b.addEventListener("click", () => {
+            const id = b.dataset.k;
+            if (!state.klarsprak[id]) state.klarsprak[id] = {};
+            if (b.dataset.b !== undefined) state.klarsprak[id].b = Number(b.dataset.b);
+            if (b.dataset.l !== undefined) state.klarsprak[id].l = Number(b.dataset.l);
+            save();
+            renderKlarsprak();
+            updateCounts();
+        });
+    });
+}
+
+/* ==================== DEL 4: KREVJANDE BRUKARAR ==================== */
+function renderBrukar() {
+    const box = document.getElementById("brukarListe");
+    box.innerHTML = BRUKAR_SAKER.map((b, idx) => {
+        const valt = state.brukar[b.id];
+        const svart = valt !== undefined;
+        const ok = svart && b.val[valt]?.ok;
+        return `
+            <article class="sak-kort">
+                <div class="sak-topp">
+                    <span class="sak-id">Situasjon ${idx + 1} av ${BRUKAR_SAKER.length}</span>
+                    <span>${svart ? (ok ? "✓ God handtering" : "✕ Sjå råd") : "Ikkje svart"}</span>
+                </div>
+                <div class="sak-tittel">${esc(b.tittel)}</div>
+                <div class="sak-tekst">${esc(b.situasjon)}</div>
+                <div class="svar-liste">
+                    ${b.val.map((v, i) => {
+                        let cls = "val-knapp";
+                        if (svart) {
+                            if (v.ok) cls += " rett";
+                            else if (valt === i) cls += " feil";
+                        }
+                        return `<button type="button" class="${cls}" data-br="${b.id}" data-i="${i}" ${svart ? "disabled" : ""}>${esc(v.t)}</button>`;
+                    }).join("")}
+                </div>
+                ${svart ? `<div class="fb ${ok ? "ok" : "feil"}">${esc(b.val[valt].f)}</div>` : ""}
+            </article>
+        `;
+    }).join("");
+    box.querySelectorAll("button[data-br]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            state.brukar[btn.dataset.br] = Number(btn.dataset.i);
+            save();
+            renderBrukar();
+            updateCounts();
+        });
+    });
+}
+
+/* ==================== POENG OG BEVIS ==================== */
+function calcStats() {
+    const p1 = TYPAR.filter(t => state.typar[t.id] === t.fasit).length;
+    const d1 = TYPAR.filter(t => !!state.typar[t.id]).length;
+    const p2 = SLA_SAKER.filter(s => state.sla[s.id]?.p === s.fasitP && state.sla[s.id]?.esk === s.fasitEsk).length;
+    const d2 = SLA_SAKER.filter(s => state.sla[s.id]?.p && state.sla[s.id]?.esk).length;
+    const p3 = KLARSPRAK.filter(k => k.brukarVal[state.klarsprak[k.id]?.b]?.ok && k.loggVal[state.klarsprak[k.id]?.l]?.ok).length;
+    const d3 = KLARSPRAK.filter(k => state.klarsprak[k.id]?.b !== undefined && state.klarsprak[k.id]?.l !== undefined).length;
+    const p4 = BRUKAR_SAKER.filter(b => b.val[state.brukar[b.id]]?.ok).length;
+    const d4 = BRUKAR_SAKER.filter(b => state.brukar[b.id] !== undefined).length;
+    const godkjend = p1 >= 6 && p2 >= 5 && p3 >= 4 && p4 >= 5;
+    return { p1, d1, p2, d2, p3, d3, p4, d4, godkjend };
+}
+
+function updateCounts() {
+    const s = calcStats();
+    document.getElementById("tal-typar").textContent = `${s.p1}/${TYPAR.length}`;
+    document.getElementById("tal-sla").textContent = `${s.p2}/${SLA_SAKER.length}`;
+    document.getElementById("tal-klarsprak").textContent = `${s.p3}/${KLARSPRAK.length}`;
+    document.getElementById("tal-brukar").textContent = `${s.p4}/${BRUKAR_SAKER.length}`;
+    document.getElementById("tal-bevis").textContent = s.godkjend ? "Klar ✓" : "Låst";
+    renderBevis(s);
+}
+
+function renderBevis(s) {
+    document.getElementById("sumGrid").innerHTML = [
+        { namn: "1. ITIL-typar", p: s.p1, max: TYPAR.length, krav: 6, d: s.d1 },
+        { namn: "2. Prioritet & SLA", p: s.p2, max: SLA_SAKER.length, krav: 5, d: s.d2 },
+        { namn: "3. Klarspråk & logg", p: s.p3, max: KLARSPRAK.length, krav: 4, d: s.d3 },
+        { namn: "4. Krevjande brukarar", p: s.p4, max: BRUKAR_SAKER.length, krav: 5, d: s.d4 }
+    ].map(x => `
+        <div class="sum-boks">
+            <div class="tittel">${x.namn}</div>
+            <div class="score" style="color:${x.p >= x.krav ? "var(--ok)" : "var(--ink)"}">${x.p} / ${x.max}</div>
+            <div class="dempa">Svart: ${x.d}/${x.max} · Krav: ${x.krav}</div>
+        </div>
+    `).join("");
+
+    const box = document.getElementById("bevisInnhald");
+    if (!s.godkjend) {
+        box.innerHTML = `<div class="kort"><p>Fullfør alle fire delar med minst <strong>6/8</strong>, <strong>5/6</strong>, <strong>4/5</strong> og <strong>5/6</strong> rette for å låse opp innleveringsbeviset. Du kan trykkje på «Nullstill øving» øvst om du vil prøve på nytt.</p></div>`;
+        return;
+    }
+
+    const lagraNamn = localStorage.getItem("kode101-namn") || "";
+    const dato = new Date().toLocaleDateString("nn-NO");
+    const totaltP = s.p1 + s.p2 + s.p3 + s.p4;
+    const totaltMax = TYPAR.length + SLA_SAKER.length + KLARSPRAK.length + BRUKAR_SAKER.length;
+
+    box.innerHTML = `
+        <div class="bevis-boks">
+            <div class="mono" style="font-size:12px;color:var(--muted);">IM-STORD · VG2 BRUKARSTØTTE &amp; DRIFTSSTØTTE</div>
+            <h2 style="margin:4px 0 8px;">Øvingsbevis – Service Desk, ITIL og krevjande brukarar</h2>
+            <div class="felt bevis-skjul">
+                <label for="itilNavn">Namnet ditt (kjem med på beviset)</label>
+                <input id="itilNavn" type="text" maxlength="50" placeholder="Skriv fornamn og etternamn" value="${esc(lagraNamn)}">
+            </div>
+            <p><strong>Elev:</strong> <span id="itilNavnPrev">${esc(lagraNamn || "Ikkje oppgitt")}</span></p>
+            <p><strong>Samla resultat:</strong> ${totaltP} av ${totaltMax} rette (ITIL-typar ${s.p1}/8 · SLA ${s.p2}/6 · Klarspråk ${s.p3}/5 · Deeskalering ${s.p4}/6)</p>
+            <p class="mono dempa" style="font-size:13px;">Fullført ${dato}</p>
+            <div class="val-rad bevis-skjul" style="margin-top:14px;">
+                <button type="button" class="btn gron" id="btnItilPng">Last ned bevis (PNG)</button>
+                <button type="button" class="btn" id="btnItilPrint">Skriv ut / lagre PDF</button>
+            </div>
+        </div>
+    `;
+    const inp = document.getElementById("itilNavn");
+    const prev = document.getElementById("itilNavnPrev");
+    inp.addEventListener("input", () => {
+        prev.textContent = inp.value.trim() || "Ikkje oppgitt";
+        try { localStorage.setItem("kode101-namn", inp.value); } catch (_) {}
+    });
+    document.getElementById("btnItilPng").addEventListener("click", () => {
+        const navn = inp.value.trim();
+        if (navn) try { localStorage.setItem("kode101-namn", navn); } catch (_) {}
+        const c = document.createElement("canvas");
+        c.width = 1100; c.height = 680;
+        const g = c.getContext("2d");
+        g.fillStyle = "#f3f6f4"; g.fillRect(0, 0, 1100, 680);
+        g.fillStyle = "#ffffff"; g.fillRect(36, 36, 1028, 608);
+        g.strokeStyle = "#2e7d32"; g.lineWidth = 6; g.strokeRect(36, 36, 1028, 608);
+        g.fillStyle = "#2e7d32"; g.fillRect(36, 36, 1028, 124);
+        g.fillStyle = "#ffffff";
+        g.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+        g.fillText("IM-STORD · VG2 BRUKARSTØTTE & DRIFTSSTØTTE", 76, 80);
+        g.font = 'bold 36px "Segoe UI", system-ui, sans-serif';
+        g.fillText("Service Desk, ITIL og krevjande brukarar", 76, 132);
+        g.fillStyle = "#526158"; g.font = '600 18px "Segoe UI", system-ui, sans-serif';
+        g.fillText("ØVINGSBEVIS FULLFØRT AV", 76, 214);
+        g.fillStyle = "#16211a"; g.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
+        g.fillText(navn || "Elev ved IM-Stord", 76, 264);
+        g.fillStyle = "#1b5e20"; g.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
+        g.fillText(`Resultat: ${totaltP} av ${totaltMax} rette`, 76, 316);
+        g.fillStyle = "#16211a"; g.font = '20px "Segoe UI", system-ui, sans-serif';
+        [
+            `✓ ITIL-sakstypar (Incident, Problem, Change, Request): ${s.p1}/8`,
+            `✓ Prioriteringsmatrise, SLA og eskalering: ${s.p2}/6`,
+            `✓ Klarspråk til brukar vs. teknisk sakslogg: ${s.p3}/5`,
+            `✓ Deeskalering av krevjande brukarsituasjonar: ${s.p4}/6`
+        ].forEach((t, i) => g.fillText(t, 76, 376 + i * 42));
+        g.fillStyle = "#526158"; g.font = '18px ui-monospace, Consolas, monospace';
+        g.fillText("IM-Stord • Fullført " + dato, 76, 600);
+        const a = document.createElement("a");
+        const slug = (navn || "elev").toLowerCase().replace(/[^a-zæøå0-9]+/g, "-").replace(/^-|-$/g, "") || "elev";
+        a.download = `itil-labben-bevis-${slug}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+    });
+    document.getElementById("btnItilPrint").addEventListener("click", () => window.print());
+}
+
+/* ==================== NAVIGASJON OG TEMA ==================== */
+document.querySelectorAll(".fane").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".fane").forEach(b => b.classList.toggle("aktiv", b === btn));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("aktiv", p.id === "panel-" + btn.dataset.tab));
+    });
+});
+document.getElementById("btnTema").addEventListener("click", () => {
+    const r = document.documentElement;
+    r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+document.getElementById("btnNullstill").addEventListener("click", () => {
+    state = { typar: {}, sla: {}, klarsprak: {}, brukar: {} };
+    save();
+    renderTypar(); renderSla(); renderKlarsprak(); renderBrukar(); updateCounts();
+});
+
+renderTypar();
+renderSla();
+renderKlarsprak();
+renderBrukar();
+updateCounts();
+</script>
+</body>
+</html>

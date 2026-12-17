@@ -1106,6 +1106,21 @@ footer {
     section.kort { padding: 18px 15px; }
     .lab-bar { padding: 10px 12px; }
 }
+@media print {
+    :root, :root[data-theme="dark"] {
+        --bg: #ffffff; --surface: #ffffff; --surface2: #f6f8f7; --surface3: #edf1ef;
+        --ink: #111111; --muted: #444444; --line: #cccccc;
+    }
+    body { background: #fff; color: #111; font-size: 11pt; }
+    header.topp { background: #fff; color: #111; border-bottom: 2px solid #2e7d32; }
+    header.topp .under { color: #333; }
+    .tilbake, .tema-knapp, nav.meny, .knapp, .bevis-input-rad { display: none !important; }
+    main { padding: 10px 0; gap: 14px; }
+    section.kort { box-shadow: none; break-inside: avoid; }
+    body.print-bevis-only section.kort:not(#saker),
+    body.print-bevis-only footer { display: none !important; }
+    .bevis-kort { border: 2px solid #2e7d32 !important; background: #fff !important; color: #111 !important; }
+}
 </style>
 </head>
 <body>
@@ -2383,18 +2398,84 @@ function teiknSak() {
             localStorage.setItem("windows-brannmur-best", String(bestePoeng));
             teiknSakTopp();
         }
+        const godkjend = sakPoeng >= 6;
         const ros = sakPoeng === saker.length
             ? "Strålande! Du handterer Windows 11-brannmuren som ein røynd brukarstøtte-lærling."
-            : sakPoeng >= 6
+            : godkjend
                 ? "Svært bra! Du har god kontroll på profilar, regelprioritet og sikker feilsøking."
                 : "God start! Sjå over del 1–5 og prøv sakene ein gong til – då sit dette i fingrane.";
+        const lagraNamn = localStorage.getItem("kode101-namn") || "";
+        const dato = new Date().toLocaleDateString("nn-NO");
         $("sakVisning").innerHTML = `
-            <div class="merknad ${sakPoeng >= 6 ? "ok" : "info"}" style="text-align:center; padding:24px;">
+            <div class="merknad ${godkjend ? "ok" : "info"}" style="text-align:center; padding:24px;">
                 <strong style="font-family:var(--display); font-size:2rem; display:block; margin-bottom:6px;">${sakPoeng} av ${saker.length} rette</strong>
                 <p style="margin:0 auto 16px;">${esc(ros)}</p>
-                <button type="button" class="knapp gron" id="prøvIgjen">Start sakene på nytt</button>
+                ${godkjend ? `
+                <div class="bevis-kort" style="text-align:left; background:var(--surface); border:2px solid var(--gron); border-radius:10px; padding:18px; margin:14px auto; max-width:560px;">
+                    <div style="font-family:var(--mono); font-size:12px; color:var(--muted);">IM-STORD · VG2 INFORMASJONSTEKNOLOGI</div>
+                    <h3 style="margin:4px 0 8px; font-size:1.2rem;">Øvingsbevis – Windows 11-brannmuren</h3>
+                    <div class="bevis-input-rad" style="margin:10px 0;">
+                        <label for="wbCertName" style="display:block; font-size:13.5px; font-weight:600; margin-bottom:4px;">Namnet ditt (kjem med på beviset)</label>
+                        <input id="wbCertName" type="text" maxlength="50" placeholder="Skriv fornamn og etternamn" value="${esc(lagraNamn)}" style="width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--surface2); color:var(--ink); font:inherit;">
+                    </div>
+                    <p style="margin:6px 0;"><strong>Elev:</strong> <span id="wbCertPreview">${esc(lagraNamn || "Ikkje oppgitt")}</span></p>
+                    <p style="margin:6px 0;"><strong>Resultat:</strong> ${sakPoeng} av ${saker.length} brukarstøtte-saker løyste (profilar, regelprioritet, PowerShell, pfirewall.log)</p>
+                    <p style="margin:6px 0 0; font-family:var(--mono); font-size:12.5px; color:var(--muted);">Fullført ${dato}</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+                        <button type="button" class="knapp gron" id="wbCertPng">Last ned bevis (PNG)</button>
+                        <button type="button" class="knapp" id="wbCertPrint">Skriv ut / lagre PDF</button>
+                    </div>
+                </div>
+                ` : `<p style="font-size:14px; color:var(--muted); margin:0 auto 14px;">Få minst 6 av ${saker.length} rette for å låse opp øvingsbeviset.</p>`}
+                <button type="button" class="knapp ${godkjend ? "" : "gron"}" id="prøvIgjen">Start sakene på nytt</button>
             </div>
         `;
+        if (godkjend) {
+            const inp = $("wbCertName");
+            const prev = $("wbCertPreview");
+            inp.addEventListener("input", () => {
+                prev.textContent = inp.value.trim() || "Ikkje oppgitt";
+                try { localStorage.setItem("kode101-namn", inp.value); } catch (_) {}
+            });
+            $("wbCertPng").addEventListener("click", () => {
+                const navn = inp.value.trim();
+                if (navn) try { localStorage.setItem("kode101-namn", navn); } catch (_) {}
+                const c = document.createElement("canvas");
+                c.width = 1100; c.height = 680;
+                const g = c.getContext("2d");
+                g.fillStyle = "#f3f6f4"; g.fillRect(0, 0, 1100, 680);
+                g.fillStyle = "#ffffff"; g.fillRect(36, 36, 1028, 608);
+                g.strokeStyle = "#2e7d32"; g.lineWidth = 6; g.strokeRect(36, 36, 1028, 608);
+                g.fillStyle = "#2e7d32"; g.fillRect(36, 36, 1028, 124);
+                g.fillStyle = "#ffffff";
+                g.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+                g.fillText("IM-STORD · VG2 INFORMASJONSTEKNOLOGI", 76, 80);
+                g.font = 'bold 38px "Segoe UI", system-ui, sans-serif';
+                g.fillText("Windows 11-brannmuren – Øvingsbevis", 76, 132);
+                g.fillStyle = "#526158"; g.font = '600 18px "Segoe UI", system-ui, sans-serif';
+                g.fillText("FULLFØRT AV", 76, 214);
+                g.fillStyle = "#16211a"; g.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
+                g.fillText(navn || "Elev ved IM-Stord", 76, 264);
+                g.fillStyle = "#1b5e20"; g.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
+                g.fillText(`Brukarstøtte-saker: ${sakPoeng} av ${saker.length} rette`, 76, 318);
+                g.fillStyle = "#16211a"; g.font = '20px "Segoe UI", system-ui, sans-serif';
+                ["✓ Nettverksprofilar (Domain / Private / Public)", "✓ Regelprioritet, Allow vs. Block og wf.msc", "✓ NetSecurity PowerShell-feilsøking og pfirewall.log"].forEach((t, i) => {
+                    g.fillText(t, 76, 382 + i * 44);
+                });
+                g.fillStyle = "#526158"; g.font = '18px ui-monospace, Consolas, monospace';
+                g.fillText("IM-Stord • Fullført " + dato, 76, 600);
+                const a = document.createElement("a");
+                const slug = (navn || "elev").toLowerCase().replace(/[^a-zæøå0-9]+/g, "-").replace(/^-|-$/g, "") || "elev";
+                a.download = `windows-brannmur-bevis-${slug}.png`;
+                a.href = c.toDataURL("image/png");
+                a.click();
+            });
+            $("wbCertPrint").addEventListener("click", () => {
+                document.body.classList.add("print-bevis-only");
+                window.print();
+                setTimeout(() => document.body.classList.remove("print-bevis-only"), 500);
+            });
+        }
         $("prøvIgjen").addEventListener("click", () => {
             sakIdx = 0;
             sakPoeng = 0;

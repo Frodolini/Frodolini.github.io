@@ -127,6 +127,41 @@
         .container { padding: 16px; }
         ol.steps > li { padding-left: 48px; }
     }
+    @media (prefers-color-scheme: dark) {
+        :root { color-scheme: dark; }
+        body { background-color: #10171b; color: #e4ebe6; }
+        .container { background-color: #182126; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+        .intro { color: #9fb0a6; }
+        h2 { border-bottom-color: #2c383f; }
+        a { color: #6cb8ff; }
+        code { background: #232f36; color: #d8ece0; }
+        .stage { border-color: #2c383f; background: #141c20; }
+        svg#net rect[fill="#f3f8f4"] { fill: #15251b; stroke: #2c4a34; }
+        svg#net rect[fill="#f6f3fb"] { fill: #1d192a; stroke: #3d3357; }
+        svg#net .info rect { fill: #1b2429; stroke: #34434c; }
+        svg#net .node text { fill: #e4ebe6; }
+        svg#net .node .sub { fill: #9fb0a6; }
+        svg#net .info text { fill: #e4ebe6; }
+        svg#net .info .k { fill: #9fb0a6; }
+        svg#net .link { stroke: #63727e; }
+        .cap { border-top-color: #2c383f; background: #172736; }
+        .cap b { color: #7ac1ff; }
+        .bar { border-top-color: #2c383f; background: #182126; }
+        .bar button { border-color: #3a4a52; background: #232e35; color: #e4ebe6; }
+        .bar button:hover { background: #2d3b44; }
+        .bar select { background: #232e35; color: #e4ebe6; border: 1px solid #3a4a52; border-radius: 4px; }
+        .dots { background: #182126; }
+        .dots button { border-color: #3a4a52; background: #232e35; color: #d2dcd6; }
+        .dots button.done { background: #1d4026; border-color: #387a48; color: #c7f0d0; }
+        .dots button.on { background: #2b7de0; border-color: #2b7de0; color: #fff; }
+        ol.steps > li { border-color: #2c383f; background: #182126; }
+        ol.steps > li.now { background: #172736; border-color: #4c9be8; }
+        ol.steps h3 .tag { color: #b5c3ba; background: #253238; }
+        .show { color: #6cb8ff; }
+        th, td { border-bottom-color: #2c383f; }
+        th { background: #202b31; }
+        .note { color: #94a59b; }
+    }
 </style>
 </head>
 <body>

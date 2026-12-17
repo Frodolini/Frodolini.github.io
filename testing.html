@@ -224,6 +224,17 @@ textarea.kodefelt { font-family: ui-monospace, Menlo, Consolas, monospace; font-
 .readme .tom { color: var(--muted); font-style: italic; }
 pre.md { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 560px) { .leggtil { grid-template-columns: 1fr 1fr; } .leggtil .btn { grid-column: 1 / -1; justify-content: center; } .kode, textarea.kodefelt { font-size: 13.5px; } }
+.miljo-rad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.miljo-boks { background: var(--panel2); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 8px; padding: 10px; font-size: 14px; }
+.miljo-boks b { display: block; margin-bottom: 3px; }
+@media (max-width: 620px) { .miljo-rad { grid-template-columns: 1fr; } }
+.bevis-boks { border: 2px solid var(--gron); border-radius: 10px; padding: 18px; background: var(--panel); margin-top: 12px; }
+@media print {
+    body { background: #fff !important; color: #111 !important; }
+    header, .vidare, footer, .card:not(.bevis-card), .bevis-skjul { display: none !important; }
+    #steg6 { display: block !important; }
+    .bevis-boks { border: 2px solid #2e7d32 !important; background: #fff !important; color: #111 !important; }
+}
 </style>
 </head>
 <body>
@@ -384,6 +395,16 @@ pre.md { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px;
         <p>Testane er no eit tryggingsnett. Neste gong nokon endrar koden, køyrer dei same testane og ser med ein gong om noko gjekk i stykke.</p>
     </div>
     <p class="fagord"><b>Fagord:</b> Å køyre gamle testar om att etter ei endring heiter <b>regresjonstesting</b>. Testar som køyrer av seg sjølv, heiter <b>automatiske testar</b>. Ein test som sjekkar éin funksjon, heiter ein <b>einingstest</b>.</p>
+    <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 14px">
+    <h3>Utvikling → Test → Produksjon (kvifor ikkje teste rett på kundane?)</h3>
+    <p>Profesjonelle utviklarar testar aldri ny kode direkte på ekte brukarar og ekte kundedata:</p>
+    <div class="miljo-rad">
+        <div class="miljo-boks"><b>1. Utvikling (Dev)</b>På PC-en din. Her skriv du kode og testar raskt med oppdikta data.</div>
+        <div class="miljo-boks"><b>2. Test / Staging</b>Eige testmiljø som liknar på produksjon, med falske testbrukarar. Her køyrer alle testar før godkjenning.</div>
+        <div class="miljo-boks"><b>3. Produksjon (Prod)</b>Det ekte systemet som kundane brukar. Berre ferdig testa kode slepp hit.</div>
+    </div>
+    <p style="font-size:15px;font-weight:600;margin-bottom:6px;">Hurtigsjekk: Kva høyrer heime kvar?</p>
+    <div id="miljoQuiz"></div>
 </div>
 </section>
 
@@ -444,6 +465,11 @@ pre.md { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px;
     <div id="quiz" style="margin-top:10px"></div>
     <div class="msg ok" id="quiz-sum" hidden aria-live="polite"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="quiz-nullstill">Ta testen på nytt</button></div>
+</div>
+
+<div class="card bevis-card">
+    <h2>Øvingsbevis – Test, feilsøk og dokumenter</h2>
+    <div id="tstBevis"></div>
 </div>
 
 <div class="card">
@@ -531,6 +557,7 @@ function visFerdige() {
     });
     for (let i = 1; i <= TAL_STEG; i++) { const l = $("laert" + i); if (l) l.hidden = !ferdige.has(i); }
     oppdaterNeste();
+    if (typeof teiknTstBevis === "function") teiknTstBevis();
 }
 function ferdig(n) {
     if (ferdige.has(n)) return;
@@ -853,8 +880,99 @@ function byggQuiz() {
 $("quiz-nullstill").onclick = byggQuiz;
 byggQuiz();
 
+/* ---------- Miljø-hurtigsjekk (Dev / Test / Prod) ---------- */
+const MILJO_CASES = [
+    { q: "Du lagar ein ny billettfunksjon og vil prøve ein rask idé medan koden halvt krasjar.", a: 0, opts: ["Utvikling (Dev)", "Test / Staging", "Produksjon (Prod)"], f: "Uferdig kode som kan krasje skal haldast lokalt i utviklingsmiljøet." },
+    { q: "Du har retta koden og skal teste med oppdikta data om alt verkar før brukarane får oppdateringa.", a: 1, opts: ["Utvikling (Dev)", "Test / Staging", "Produksjon (Prod)"], f: "Testmiljøet speglar produksjon utan å setje ekte brukarar eller ekte kundedata i fare." },
+    { q: "Du treng testbrukarar til å prøve ny innlogging. Bør du kopiere ekte elevlister med fødselsnummer over til testmiljøet?", a: 1, opts: ["Ja, alltid ekte data i test", "Nei – bruk alltid oppdikta testdata (GDPR og sikkerheit)", "Ja, men berre på fredagar"], f: "Testmiljø har ofte svakare sikkerheit – bruk alltid oppdikta testdata!" }
+];
+function byggMiljoQuiz() {
+    const b = $("miljoQuiz");
+    b.innerHTML = MILJO_CASES.map((m, idx) => `
+        <div style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);">
+            <p style="margin:0 0 6px;font-size:14.5px;"><b>${idx + 1}.</b> ${esc(m.q)}</p>
+            <div class="row">${m.opts.map((o, i) => `<button type="button" class="btn" data-mc="${idx}" data-mo="${i}" style="font-size:13.5px;padding:5px 10px;">${esc(o)}</button>`).join("")}</div>
+            <div class="msg" id="mc-fb-${idx}" hidden style="margin-top:8px;"></div>
+        </div>
+    `).join("");
+    b.querySelectorAll("button[data-mc]").forEach(btn => {
+        btn.onclick = () => {
+            const idx = +btn.dataset.mc, o = +btn.dataset.mo, m = MILJO_CASES[idx];
+            const fb = $("mc-fb-" + idx);
+            fb.hidden = false;
+            if (o === m.a) {
+                btn.classList.add("rett");
+                fb.className = "msg ok";
+                fb.textContent = "Rett! " + m.f;
+            } else {
+                btn.classList.add("feil");
+                fb.className = "msg bad";
+                fb.textContent = "Ikkje heilt. " + m.f;
+            }
+        };
+    });
+}
+byggMiljoQuiz();
+
+/* ---------- Øvingsbevis ---------- */
+function teiknTstBevis() {
+    const box = $("tstBevis");
+    if (!box) return;
+    if (ferdige.size < TAL_STEG) {
+        box.innerHTML = `<p class="small" style="margin:0;">Fullfør alle ${TAL_STEG} stega (du har løyst <b>${ferdige.size} av ${TAL_STEG}</b>) for å låse opp innleveringsbeviset.</p>`;
+        return;
+    }
+    const lagra = localStorage.getItem("kode101-namn") || "";
+    const dato = new Date().toLocaleDateString("nn-NO");
+    box.innerHTML = `
+        <div class="bevis-boks">
+            <div style="font-family:monospace;font-size:12px;color:var(--muted);">IM-STORD · VG2 UTVIKLING</div>
+            <h3 style="margin:4px 0 8px;">Alle 6 stega er fullførte!</h3>
+            <div class="bevis-skjul" style="margin:8px 0 12px;">
+                <label for="tstNavn" style="margin-top:0;">Namnet ditt (kjem med på beviset)</label>
+                <input id="tstNavn" type="text" maxlength="50" value="${esc(lagra)}" placeholder="Skriv fornamn og etternamn" style="max-width:340px;">
+            </div>
+            <p><b>Elev:</b> <span id="tstNavnPrev">${esc(lagra || "Ikkje oppgitt")}</span></p>
+            <p><b>Fullført:</b> Grenseverdi-testing, feilsøking steg for steg, regresjonstesting, dev/test/prod, kodekommentar og README.md.</p>
+            <p class="small" style="font-family:monospace;margin:0;">Fullført ${dato}</p>
+            <div class="row bevis-skjul" style="margin-top:12px;">
+                <button type="button" class="btn primary" id="tstPng">Last ned bevis (PNG)</button>
+                <button type="button" class="btn" id="tstPrint">Skriv ut / lagre PDF</button>
+            </div>
+        </div>
+    `;
+    const inp = $("tstNavn");
+    inp.oninput = () => {
+        $("tstNavnPrev").textContent = inp.value.trim() || "Ikkje oppgitt";
+        try { localStorage.setItem("kode101-namn", inp.value); } catch (_) {}
+    };
+    $("tstPng").onclick = () => {
+        const n = inp.value.trim();
+        if (n) try { localStorage.setItem("kode101-namn", n); } catch (_) {}
+        const c = document.createElement("canvas"); c.width = 1100; c.height = 640;
+        const g = c.getContext("2d");
+        g.fillStyle = "#e7efe9"; g.fillRect(0, 0, 1100, 640);
+        g.fillStyle = "#ffffff"; g.fillRect(36, 36, 1028, 568);
+        g.strokeStyle = "#2e7d32"; g.lineWidth = 6; g.strokeRect(36, 36, 1028, 568);
+        g.fillStyle = "#2e7d32"; g.fillRect(36, 36, 1028, 120);
+        g.fillStyle = "#fff"; g.font = 'bold 20px sans-serif'; g.fillText("IM-STORD · VG2 UTVIKLING", 76, 80);
+        g.font = 'bold 36px sans-serif'; g.fillText("Test, feilsøk og dokumenter – Øvingsbevis", 76, 128);
+        g.fillStyle = "#536157"; g.font = '600 18px sans-serif'; g.fillText("FULLFØRT AV", 76, 208);
+        g.fillStyle = "#17231c"; g.font = 'bold 42px sans-serif'; g.fillText(n || "Elev ved IM-Stord", 76, 258);
+        g.fillStyle = "#1b5e20"; g.font = 'bold 24px sans-serif'; g.fillText("Alle 6 steg i test- og dokumentasjonslabben er løyste!", 76, 314);
+        g.fillStyle = "#17231c"; g.font = '20px sans-serif';
+        ["✓ Testtilfelle, grenseverdiar og regresjonstesting", "✓ Steg-for-steg feilsøking (debugging) og Dev/Test/Prod", "✓ Kvifor-kommentarar og teknisk README.md"].forEach((t, i) => g.fillText(t, 76, 374 + i * 42));
+        g.fillStyle = "#536157"; g.font = '18px monospace'; g.fillText("IM-Stord • Fullført " + dato, 76, 562);
+        const a = document.createElement("a");
+        a.download = `testing-bevis-${(n || "elev").toLowerCase().replace(/[^a-zæøå0-9]+/g, "-")}.png`;
+        a.href = c.toDataURL("image/png"); a.click();
+    };
+    $("tstPrint").onclick = () => window.print();
+}
+
 /* ---------- Start ---------- */
 visFerdige();
+teiknTstBevis();
 visSteg(stegFraaAdresse(), false);
 </script>
 </body>

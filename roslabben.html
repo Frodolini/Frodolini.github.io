@@ -52,6 +52,11 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .del{font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin:0 0 2px}
+.casebar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.casebar button{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:600;font-size:.92rem}
+.casebar button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.eigenv{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--soft);margin:10px 0}
+.eigenv input{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;margin-top:4px}
 
 /* Aktørane */
 .duo{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start;margin-top:14px}
@@ -292,13 +297,25 @@ tr.tom td{color:var(--muted)}
 </section>
 
 <section id="lab">
-  <h2>ROS-labben: Tannklinikken Jekselen</h2>
-  <p class="lead">Du er lærling hos IT-firmaet som nettopp har fått klinikken som kunde. Første oppgåve er ein ROS-analyse av nettverket. Klinikken er oppdikta.</p>
+  <h2 id="labTittel">ROS-labben: Tannklinikken Jekselen</h2>
+  <p class="lead" id="labLead">Du er lærling hos IT-firmaet som nettopp har fått kunden. Vel case under – øv på tannklinikken, lokalavisa og demokrati, eller bygg din eigen ROS-analyse til eksamen.</p>
 
-  <details open>
-    <summary>Klinikken og nettverket</summary>
-    <div class="caseduo">
-      <ul>
+  <div class="casebar" id="casebar" role="group" aria-label="Vel ROS-case">
+    <button type="button" data-case="tannklinikk" aria-pressed="true">1. Tannklinikken Jekselen</button>
+    <button type="button" data-case="demokrati" aria-pressed="false">2. Fjordposten &amp; lokaldemokratiet</button>
+    <button type="button" data-case="eigen" aria-pressed="false">3. Eigen ROS-analyse (eksamen)</button>
+  </div>
+
+  <div id="eigenBoks" class="eigenv" hidden>
+    <label for="eigenVerksemd" style="display:block;font-weight:700;font-size:.92rem;">Namn på verksemda / systemet i din ROS-analyse:</label>
+    <input id="eigenVerksemd" type="text" maxlength="70" placeholder="t.d. FjordTech AS eller skuleprosjektet mitt">
+    <p class="muted" style="margin:8px 0 0;">Legg inn eigne hendingar i feltet nedst under ROS-analysen for å byggje di eiga risikomatrise som du kan skrive ut.</p>
+  </div>
+
+  <details open id="caseDetails">
+    <summary id="caseSum">Klinikken og nettverket</summary>
+    <div class="caseduo" id="caseDuo">
+      <ul id="caseBullets">
         <li>Åtte tilsette, seks faste PC-ar og éin berbar.</li>
         <li>Ruter med brannmur og Wi-Fi frå nettleverandøren. Aldri oppdatert, standard adminpassord.</li>
         <li>Éin svitsj. Alt står i same nett, òg gjestene på venterommet.</li>
@@ -306,7 +323,7 @@ tr.tom td{color:var(--muted)}
         <li>Pasientjournalen er ei skyteneste. E-post i Microsoft 365, berre med passord.</li>
         <li>Ingen har ansvar for IT. Dagleg leiar ringjer ein kjenning når noko ryk.</li>
       </ul>
-      <svg class="skisse" viewBox="0 0 360 318" role="img" aria-labelledby="sk-t">
+      <svg class="skisse" id="caseSvg" viewBox="0 0 360 318" role="img" aria-labelledby="sk-t">
         <title id="sk-t">Nettverksskisse: Internett går til ruteren, vidare til éin svitsj med PC-ar, filserver og skrivar. Gjester og tilsette på Wi-Fi står i same nett. Journal og e-post ligg i skya.</title>
         <line x1="115" y1="27" x2="127" y2="27"/><line x1="233" y1="27" x2="245" y2="27"/>
         <line x1="180" y1="44" x2="180" y2="76"/>
@@ -569,8 +586,59 @@ const HENDINGAR = [
    {k:"Leggje ned nettsida", t:"Leggje ned nettsida", ds:-1, dk:0, v:"ikkje", fb:"Då er risikoen borte, men klinikken mistar timebestillinga kvar dag i staden for i tre timar. Kuren er verre enn sjukdomen."}]}
 ];
 
+const DEMOKRATI_HENDINGAR = [
+ {id:"dem_ddos", tittel:"Nettavisa slått ut kvelden før lokalvalet",
+  tekst:"Ei tenestenektgruppe overbelastar nettsida til lokalavisa Fjordposten kvelden før valdagen. Innbyggjarane får ikkje lese valguiden eller lokalpolitisk debatt.",
+  aktor:"Hacktivistar eller statlege aktørar", kit:["Tilgjenge"],
+  forslag:{s:3,k:4,kvifor:"Ved val aukar interessa for å forstyrre fri nyheitsformidling og svekkje tilliten til demokratisk ordskifte."},
+  tiltak:[
+   {k:"CDN / DDoS-vern og statisk reserve", t:"Leggje nettsida bak CDN/DDoS-vern (t.d. Cloudflare) med cacha reserveversjon av valsakene", ds:-1, dk:-2, v:"best", fb:"Best. Angrepet treffer kanten hos CDN-en i staden for den vesle redaksjonsserveren, og folk får lese debatten."},
+   {k:"Stengje kommentarfeltet", t:"Stengje kommentarfeltet på nettsida", ds:0, dk:0, v:"litt", fb:"Hjelper ikkje mot overbelastning av heile nettadressa."},
+   {k:"Skru av nettsida til etter valet", t:"Skru av nettavisa heile valhelga", ds:-1, dk:0, v:"ikkje", fb:"Då oppnår angriparen nøyaktig det han ville: stille i den offentlege debatten."}]},
+ {id:"dem_kapra", tittel:"Kapra redaksjonskonto publiserer falsk nyheit",
+  tekst:"Ein journalist bruker same passord på privatforum og i avis-CMS-et, utan MFA. Nokon loggar inn og legg ut ei falsk melding om at røystelokala er stengde.",
+  aktor:"Statlege aktørar eller kriminelle", kit:["Integritet"],
+  forslag:{s:4,k:5,kvifor:"Falsk informasjon i namnet til ei truverdig lokalavis skader både valdeltaking og tilliten til demokratiet."},
+  tiltak:[
+   {k:"Phishing-sikker MFA + to-trinns godkjenning", t:"Pålagt passkeys/MFA for alle i redaksjonen + krav om at annan redaktør godkjenner viktige endringar", ds:-3, dk:0, v:"best", fb:"Best. Stole passord åleine slepp ikkje inn, og falske oppslag blir stoppa før publisering."},
+   {k:"Bytte passord kvar månad", t:"Pålegg om å byte passord kvar månad utan MFA", ds:-1, dk:0, v:"litt", fb:"Hjelper lite dersom passordet blir fanga opp i phishing eller gjenbrukt."},
+   {k:"Setje «Ikkje del» på saka", t:"Leggje ut ein liten notis dagen etter", ds:0, dk:0, v:"ikkje", fb:"Skaden og rykta spreier seg raskt – førebygging må på plass før publisering."}]},
+ {id:"dem_varslar", tittel:"Anonym varslar blir avslørt gjennom lekkasje",
+  tekst:"Tipsarar sender dokument om lokal korrupsjon til eit ukryptert kontaktskjema på e-post. Ein lekkasje i e-postsystemet avslører identiteten til varslaren.",
+  aktor:"Innsidar eller kriminelle", kit:["Konfidensialitet"],
+  forslag:{s:2,k:5,kvifor:"Kjeldevern er ein grunnpilar i demokratiet. Blir varslarar avslørte, tør ingen varsle om kritikkverdige forhold i framtida."},
+  tiltak:[
+   {k:"Kryptert varslingskanal utan metadata", t:"Setje opp ende-til-ende-kryptert varslingskanal som ikkje loggar IP-adresse, og lagre tips kryptert fråkoppla", ds:-1, dk:-2, v:"best", fb:"Best. Dataminimering og kryptering gjer at sjølv eit innbrot ikkje avslører kven som tipsa."},
+   {k:"Be tipsarar skrive «KONFIDENSIELT» i emnefeltet", t:"Be tipsarar skrive «KONFIDENSIELT» i vanleg e-post", ds:0, dk:0, v:"ikkje", fb:"Vanleg e-post ligg i klartekst på fleire serverar og hindrar ikkje lekkasje."},
+   {k:"Slette tipsa etter eitt år", t:"Slette e-postane etter eitt år", ds:0, dk:-1, v:"litt", fb:"Hjelper litt for gamle saker, men ikkje mot pågåande innbrot."}]},
+ {id:"dem_kommune", tittel:"Kommunal innbyggjarportal og høyringar går ned",
+  tekst:"Løysepengevirus tek ned kommunen si innsyns- og høyringsløysing i to veker fordi ein gamal server ikkje var oppdatert.",
+  aktor:"Kriminelle", kit:["Tilgjenge","Konfidensialitet"],
+  forslag:{s:3,k:4,kvifor:"Innbyggjarane mister innsyn i kommunale vedtak og kan ikkje sende inn høyringssvar i demokratiske prosessar."},
+  tiltak:[
+   {k:"Oppdatering + segmentering + fråkopla backup", t:"Fast oppdateringsrutine, nettverkssegmentering og uforanderleg/fråkopla backup", ds:-2, dk:-2, v:"best", fb:"Best. Tetter kjende hol og sikrar at kommunen kan gjenopprette tenestene raskt."},
+   {k:"Betale løysepengar", t:"Betale løysepengane med éin gong", ds:0, dk:0, v:"ikkje", fb:"Finansierer kriminalitet og gjev ingen garanti for at dataa ikkje blir lekne."},
+   {k:"Ha ein papirpostkasse på rådhuset", t:"Setje opp ei fysisk postkasse utanfor rådhuset", ds:0, dk:-1, v:"litt", fb:"Ein nødløysing for enkelte, men gjev ikkje innsyn i saksdokument på nett."}]},
+ {id:"dem_phish", tittel:"Målretta phishing mot lokalpolitikarar og journalistar",
+  tekst:"Framande aktørar sender falske kalenderinvitasjonar og påloggingslenkjer til folk som deltek i ein betent debatt om vindkraft.",
+  aktor:"Statlege aktørar", kit:["Konfidensialitet","Integritet"],
+  forslag:{s:3,k:4,kvifor:"Formålet er å skaffe seg innsyn i strategiar, kompromittere stemmer i debatten eller leggje ut falske utsegner."},
+  tiltak:[
+   {k:"Fysiske sikkerheitsnøklar / passkeys + kurs", t:"Bruke phishing-resistente passkeys/FIDO2-nøklar og trene brukarane i målretta phishing", ds:-2, dk:-1, v:"best", fb:"Best. Sjølv ein perfekt forfalska innloggingsside klarer ikkje lure FIDO2/passkeys."},
+   {k:"Berre skifte e-postleverandør", t:"Bytte frå éin vanleg e-postleverandør til ein annan utan MFA", ds:0, dk:0, v:"ikkje", fb:"Utan passkeys/MFA er brukaren like sårbar for falske innloggingssider."},
+   {k:"Spamfilter åleine", t:"Skru opp spamfilteret", ds:-1, dk:0, v:"litt", fb:"Fangar opp masseutsendt phishing, men målretta (spear phishing) slepp ofte forbi."}]},
+ {id:"dem_cms", tittel:"Kommentarfeltet blir oversvømt av falske bot-kontoar",
+  tekst:"Ein koordinert kampanje opprettar 500 falske brukarar på éin time for å skape inntrykk av at heile bygda støttar éi bestemt side før avrøystinga.",
+  aktor:"Statlege aktørar eller hacktivistar", kit:["Integritet"],
+  forslag:{s:4,k:3,kvifor:"Bot-støy forskyver kva folk trur er fleirtalsmeining og øydelegg tilliten til eit ope ordskifte."},
+  tiltak:[
+   {k:"Rate-limiting, innlogging og moderering", t:"Krevje stadfesta innlogging/ID, avgrense tal kommentarar per minutt og varsle moderator ved brå toppar", ds:-2, dk:-1, v:"best", fb:"Best. Stoppar automatiserte bot-bølgjer utan å stengje ekte innbyggjarar ute."},
+   {k:"Stengje avisa for alltid", t:"Leggje ned debattsidene permanent", ds:-1, dk:0, v:"ikkje", fb:"Kurerer sjukdomen med å ta livet av den opne samfunnsdebatten."},
+   {k:"Skru av varsel til redaktøren", t:"Ignorere kommentarane", ds:0, dk:0, v:"ikkje", fb:"Løyser ingenting – falske kontoar får fritt spelerom."}]}
+];
+
 const LAGER = "roslabben-v1";
-let st = {namn:"", plass:{}, eigne:[], aktiv:0};
+let st = {namn:"", plass:{}, eigne:[], aktiv:0, aktivCase:"tannklinikk", eigenVerksemd:""};
 try {
   const v = JSON.parse(localStorage.getItem(LAGER) || "null");
   if (v && typeof v === "object"){
@@ -578,9 +646,27 @@ try {
     if (v.plass && typeof v.plass === "object") st.plass = v.plass;
     if (Array.isArray(v.eigne)) st.eigne = v.eigne.filter(e => e && typeof e.id === "string" && typeof e.tittel === "string");
     if (Number.isInteger(v.aktiv)) st.aktiv = v.aktiv;
+    if (v.aktivCase === "tannklinikk" || v.aktivCase === "demokrati" || v.aktivCase === "eigen") st.aktivCase = v.aktivCase;
+    if (typeof v.eigenVerksemd === "string") st.eigenVerksemd = v.eigenVerksemd;
   }
 } catch (e) {}
 function lagre(){ try { localStorage.setItem(LAGER, JSON.stringify(st)); } catch (e) {} }
+
+const TAN_BULLETS = [
+  "Åtte tilsette, seks faste PC-ar og éin berbar.",
+  "Ruter med brannmur og Wi-Fi frå nettleverandøren. Aldri oppdatert, standard adminpassord.",
+  "Éin svitsj. Alt står i same nett, òg gjestene på venterommet.",
+  "Liten filserver på bakrommet med røntgenbilete. Backup kvar natt til ein USB-disk som alltid står tilkopla.",
+  "Pasientjournalen er ei skyteneste. E-post i Microsoft 365, berre med passord.",
+  "Ingen har ansvar for IT. Dagleg leiar ringjer ein kjenning når noko ryk."
+];
+const DEM_BULLETS = [
+  "Lokalavisa Fjordposten når 12 000 lesarar kvar dag og arrangerer valdebatt.",
+  "Nettavisa og kommentarfelta køyrer på ein liten VPS utan CDN eller DDoS-vern.",
+  "Journalistane brukar vanleg passord utan MFA til publiseringssystemet (CMS).",
+  "Tipsarar sender sensitive varsel via eit ukryptert kontaktskjema på nettsida.",
+  "Kommunal høyringsportal delar innloggingsløysing og blir viktig før lokalvalet."
+];
 
 /* Tilfeldig rekkjefølgje på tiltaka, trekt éin gong per sidevising, så det beste ikkje alltid står øvst. */
 const ORDN = {};
@@ -592,7 +678,14 @@ function ordn(h){
   }
   return ORDN[h.id];
 }
-function hendingar(){ return HENDINGAR.concat(st.eigne.map(e => ({id:e.id, tittel:e.tittel, eigen:true}))); }
+function hendingar(){
+  if (st.aktivCase === "eigen") {
+    const e = st.eigne.map(x => ({id:x.id, tittel:x.tittel, eigen:true}));
+    return e.length ? e : [{id:"_tom_eigen", tittel:"Legg til di første eigne hending nedst ↓", eigen:true, placeholder:true}];
+  }
+  const base = st.aktivCase === "demokrati" ? DEMOKRATI_HENDINGAR : HENDINGAR;
+  return base.concat(st.eigne.map(e => ({id:e.id, tittel:e.tittel, eigen:true})));
+}
 function plass(id){ return st.plass[id] || (st.plass[id] = {}); }
 function erPlassert(p){ return p && Number.isInteger(p.s) && Number.isInteger(p.k); }
 /* Plasseringa etter valt tiltak, eller null når ho er uendra eller ukjend. */
@@ -607,7 +700,7 @@ function risikolinje(s, k){
 }
 
 function matrise(el, interaktiv){
-  const alle = hendingar(), a = alle[st.aktiv], pa = st.plass[a.id];
+  const alle = hendingar(), a = alle[st.aktiv] || alle[0], pa = st.plass[a.id];
   let h = '<div class="mx"' + (interaktiv ? ' role="group" aria-label="Risikomatrise. Vel ei rute."' : '') + '>';
   for (let s = 5; s >= 1; s--){
     h += '<div class="rl"><b>' + s + '</b><span>' + SANNSYN[s].n + '</span></div>';
@@ -615,6 +708,7 @@ function matrise(el, interaktiv){
       const r = s * k, nv = niva(r);
       let chips = "";
       alle.forEach((x, i) => {
+        if (x.placeholder) return;
         const p = st.plass[x.id]; if (!erPlassert(p)) return;
         const on = interaktiv && x.id === a.id ? " on" : "";
         if (p.s === s && p.k === k) chips += '<span class="chip' + on + '">' + (i + 1) + '</span>';
@@ -637,25 +731,37 @@ function matrise(el, interaktiv){
 }
 
 function drawLab(){
+  document.querySelectorAll("#casebar button").forEach(b => b.setAttribute("aria-pressed", b.dataset.case === st.aktivCase));
+  const erEigen = st.aktivCase === "eigen", erDem = st.aktivCase === "demokrati";
+  $("eigenBoks").hidden = !erEigen;
+  $("eigenVerksemd").value = st.eigenVerksemd;
+  $("caseDetails").hidden = erEigen;
+  $("caseSvg").style.display = erDem ? "none" : "block";
+  $("labTittel").textContent = erEigen
+    ? "ROS-labben: " + (st.eigenVerksemd.trim() || "Eigen ROS-analyse")
+    : erDem ? "ROS-labben: Fjordposten og lokaldemokratiet" : "ROS-labben: Tannklinikken Jekselen";
+  $("caseSum").textContent = erDem ? "Redaksjonen, nettsida og varslingskanalen" : "Klinikken og nettverket";
+  $("caseBullets").innerHTML = (erDem ? DEM_BULLETS : TAN_BULLETS).map(x => "<li>" + esc(x) + "</li>").join("");
+
   const alle = hendingar();
   if (!(st.aktiv >= 0 && st.aktiv < alle.length)) st.aktiv = 0;
   const h = alle[st.aktiv], p = st.plass[h.id] || {}, ok = erPlassert(p);
 
   $("piller").innerHTML = alle.map((x, i) => {
-    const q = st.plass[x.id] || {}, ferdig = erPlassert(q) && (x.eigen ? !!q.tt : Number.isInteger(q.t));
+    const q = st.plass[x.id] || {}, ferdig = !x.placeholder && erPlassert(q) && (x.eigen ? !!q.tt : Number.isInteger(q.t));
     return '<button type="button" id="pille-' + (i + 1) + '" data-i="' + i + '" class="' + (ferdig ? "ok" : "") + '" aria-current="' + (i === st.aktiv) +
            '" aria-label="Hending ' + (i + 1) + (ferdig ? ", ferdig" : "") + '">' + (i + 1) + '</button>';
   }).join("");
 
-  $("h-nr").textContent = "Hending " + (st.aktiv + 1) + " av " + alle.length;
+  $("h-nr").textContent = h.placeholder ? "Eigen modus" : "Hending " + (st.aktiv + 1) + " av " + alle.length;
   $("h-tittel").textContent = h.tittel;
-  $("h-tekst").textContent = h.eigen ? "Di eiga hending. Plasser ho i matrisa, og skriv kva tiltak du foreslår." : h.tekst;
-  $("h-tags").innerHTML = h.eigen
+  $("h-tekst").textContent = h.placeholder ? "Skriv inn eigne hendingar i feltet «Legg til ei eiga hending» under tabellen for å fylle ut din eigen ROS-analyse til eksamen." : h.eigen ? "Di eiga hending. Plasser ho i matrisa, og skriv kva tiltak du foreslår." : h.tekst;
+  $("h-tags").innerHTML = h.placeholder ? "" : h.eigen
     ? '<button type="button" class="lenke" id="fjern">Fjern denne hendinga</button>'
     : '<span>Aktør: ' + h.aktor + '</span><span>Rammar: ' + h.kit.join(", ").toLowerCase() + '</span>';
 
   matrise($("mx"), true);
-  $("res").innerHTML = ok ? risikolinje(p.s, p.k) : "Trykk på ruta der du meiner hendinga høyrer heime.";
+  $("res").innerHTML = h.placeholder ? "Legg til ei hending nedst for å starte." : (ok ? risikolinje(p.s, p.k) : "Trykk på ruta der du meiner hendinga høyrer heime.");
 
   /* Forslaget frå labben */
   if (h.eigen || !ok) $("forslag").innerHTML = "";
@@ -668,7 +774,11 @@ function drawLab(){
   }
 
   /* Tiltak */
-  if (h.eigen){
+  if (h.placeholder) {
+    $("steg2").textContent = "2. Skriv eit tiltak";
+    $("tiltak").innerHTML = "";
+    $("tfb").textContent = "";
+  } else if (h.eigen){
     $("steg2").textContent = "2. Skriv eit tiltak";
     $("tiltak").innerHTML = '<label for="eigetiltak">Kva tiltak foreslår du?</label><input class="felt" id="eigetiltak" maxlength="120" autocomplete="off" value="' + esc(p.tt || "") + '">';
     $("tfb").textContent = "";
@@ -688,9 +798,9 @@ function drawLab(){
 }
 
 function drawAnalyse(){
-  const alle = hendingar();
+  const alle = hendingar().filter(h => !h.placeholder);
   let n = 0; const før = {lag:0, mid:0, hog:0}, ettr = {lag:0, mid:0, hog:0};
-  $("rader").innerHTML = alle.map((h, i) => {
+  $("rader").innerHTML = alle.length === 0 ? '<tr class="tom"><td colspan="7">Ingen hendingar enno. Legg til di første eigne hending under.</td></tr>' : alle.map((h, i) => {
     const p = st.plass[h.id] || {};
     if (!erPlassert(p)) return '<tr class="tom"><td class="tal">' + (i + 1) + '</td><td>' + esc(h.tittel) + '</td><td class="tal">–</td><td class="tal">–</td><td>Ikkje vurdert</td><td>–</td><td>–</td></tr>';
     n++; før[niva(p.s * p.k)]++;
@@ -705,13 +815,22 @@ function drawAnalyse(){
       "Etter tiltak: " + ettr.hog + " høg, " + ettr.mid + " middels, " + ettr.lag + " låg.";
   matrise($("mini"), false);
   const d = new Date();
-  $("utskrift").textContent = "Tannklinikken Jekselen" + (st.namn ? " · " + st.namn : "") + " · " + d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear();
+  const caseNamn = st.aktivCase === "eigen" ? (st.eigenVerksemd.trim() || "Eigen ROS-analyse")
+    : st.aktivCase === "demokrati" ? "Fjordposten og lokaldemokratiet" : "Tannklinikken Jekselen";
+  $("utskrift").textContent = caseNamn + (st.namn ? " · " + st.namn : "") + " · " + d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear();
 }
 function drawAlt(){ drawLab(); drawAnalyse(); lagre(); }
 
+$("casebar").addEventListener("click", e => {
+  const b = e.target.closest("button[data-case]"); if (!b) return;
+  st.aktivCase = b.dataset.case; st.aktiv = 0; drawAlt();
+});
+$("eigenVerksemd").addEventListener("input", e => { st.eigenVerksemd = e.target.value; drawAnalyse(); lagre(); });
+
 $("mx").addEventListener("click", e => {
+  const h = hendingar()[st.aktiv]; if (!h || h.placeholder) return;
   const b = e.target.closest("button.cell"); if (!b) return;
-  const p = plass(hendingar()[st.aktiv].id); p.s = +b.dataset.s; p.k = +b.dataset.k;
+  const p = plass(h.id); p.s = +b.dataset.s; p.k = +b.dataset.k;
   drawAlt();
   const ny = $("rute-" + p.s + "-" + p.k); if (ny) ny.focus();
 });
@@ -750,7 +869,7 @@ let klarTilNull = false;
 $("nullstill").addEventListener("click", () => {
   if (!klarTilNull){ klarTilNull = true; $("nullstill").textContent = "Trykk ein gong til for å slette alt"; return; }
   klarTilNull = false; $("nullstill").textContent = "Start på nytt";
-  st = {namn:"", plass:{}, eigne:[], aktiv:0}; $("namn").value = ""; drawAlt();
+  st = {namn:"", plass:{}, eigne:[], aktiv:0, aktivCase:st.aktivCase, eigenVerksemd:""}; $("namn").value = ""; drawAlt();
 });
 $("nullstill").addEventListener("blur", () => { klarTilNull = false; $("nullstill").textContent = "Start på nytt"; });
 drawAlt();

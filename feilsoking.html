@@ -105,6 +105,26 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0
 dt{font-weight:600;color:var(--accent)}
 dd{margin:0}
 @media (max-width:520px){dl{grid-template-columns:1fr} dd{margin-bottom:6px}}
+.bevis-boks{border:2px solid var(--green);border-radius:10px;padding:18px;background:var(--surface);margin-top:12px}
+.term{background:#121814;color:#e6ece7;font-family:var(--mono);font-size:.86rem;padding:12px 14px;border-radius:8px;white-space:pre-wrap;line-height:1.45;margin:10px 0}
+.scen-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.scen-tabs button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.88rem}
+.scen-tabs button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.scen-tabs button.ok{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.cmd-rad{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cmd-rad button{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-family:var(--mono);font-size:.82rem;font-weight:600}
+.cmd-rad button:hover{border-color:var(--accent)}
+.cmd-rad button.ran{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.caus-rad{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.caus-rad button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.caus-rad button.right{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.caus-rad button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+@media print{
+  body{background:#fff!important;color:#111!important}
+  header,nav,section:not(#bevis-sec),.bevis-skjul{display:none!important}
+  #bevis-sec{border:0!important;padding:0!important}
+  .bevis-boks{border:2px solid #1f7a3f!important}
+}
 </style>
 </head>
 <body>
@@ -122,6 +142,7 @@ dd{margin:0}
   <a href="#trapp">Ping-trappa</a>
   <a href="#ov">Øv</a>
   <a href="#logg">Dokumenter</a>
+  <a href="#bevis-sec">Øvingsbevis</a>
 </nav>
 
 <section id="prosess">
@@ -204,6 +225,11 @@ dd{margin:0}
       <div class="no"><p><b>False:</b> ein brannmur stoppar porten, eller tenesta køyrer ikkje.</p></div>
     </div>
   </div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:20px 0 16px">
+  <h3>Øv på ping-trappa: finn kvar det stoppar</h3>
+  <p class="muted">Køyr kommandoar i simulatoren under og peik ut årsaka i alle tre feilsakene.</p>
+  <div class="scen-tabs" id="ptTabs" role="group" aria-label="Vel feilsak"></div>
+  <div id="ptBody"></div>
 </section>
 
 <section id="ov">
@@ -225,6 +251,12 @@ dd{margin:0}
     <dt>Løysing</dt><dd>Sette porten tilbake til VLAN 20. Maskina fekk adresse, og brukaren stadfesta at alt verkar.</dd>
     <dt>Førebygging</dt><dd>Merkte veggpunktet med VLAN-nummer. Oppdaterte portoversikta.</dd>
   </dl>
+</section>
+
+<section id="bevis-sec">
+  <h2>Øvingsbevis – Feilsøkingsmetodikk</h2>
+  <p class="lead" id="bevisKrav">Fullfør alle 3 sakene i Ping-trappa og få minst 10 av 12 rette på OSI-quizen for å låse opp innleveringsbeviset.</p>
+  <div id="bevisBox"></div>
 </section>
 </main>
 
@@ -280,22 +312,101 @@ const cases=[
  {t:"PC-en er kopla til ein svitsjport som står i feil VLAN.",a:2,w:"VLAN høyrer til datalenkelaget. Kabelen er i orden, men ramma hamnar i feil nett."},
  {t:"PC-en når maskiner på same nett, men ingenting utanfor. Standard gateway er skriven feil.",a:3,w:"Gateway handlar om ruting mellom nettverk, altså nettverkslaget."},
  {t:"Nettsider verkar fint, men brannmuren stoppar fjernskrivebord på port 3389.",a:4,w:"Portnummer høyrer til transportlaget. IP-sambandet er i orden."},
+ {t:"Brukaren blir logga ut av VPN- og fjernskrivebord-sesjonen kvar tiande minutt fordi sesjonen går ut på tid.",a:5,w:"Oppretting, vedlikehald og tidsavbrot av samtalar/tilkoplingar høyrer til sesjonslaget (lag 5)."},
  {t:"Nettlesaren åtvarar om ugyldig sertifikat fordi klokka på PC-en går eitt år feil.",a:6,w:"Kryptering og sertifikat ligg på presentasjonslaget."},
  {t:"Ping til 8.8.8.8 verkar, men vg.no opnar ikkje. nslookup gir ikkje svar.",a:7,w:"DNS er ei teneste på applikasjonslaget. Alt under verkar, sidan ping kjem fram."},
  {t:"Brukaren sit langt frå aksesspunktet og mistar sambandet heile tida.",a:1,w:"Radiosignalet er det fysiske laget i eit trådlaust nett."},
- {t:"To maskiner har fått same IP-adresse, og begge mistar sambandet av og til.",a:3,w:"IP-adresser høyrer til nettverkslaget."}
+ {t:"To maskiner har fått same IP-adresse, og begge mistar sambandet av og til.",a:3,w:"IP-adresser høyrer til nettverkslaget."},
+ {t:"Ei tekstfil frå eit gamalt system viser rare teikn der det skulle stå æ, ø og å.",a:6,w:"Teiknsett og formatkonvertering (UTF-8 vs. ISO-8859-1) ligg på presentasjonslaget."},
+ {t:"Svitsjen har blokkert porten fordi MAC-adressefilteret ikkje kjenner att den nye maskina.",a:2,w:"MAC-adresser og svitsjfiltrering høyrer til datalenkelaget (lag 2)."},
+ {t:"Webserveren køyrer, men ein intern applikasjon lyttar ikkje på TCP-port 8080.",a:4,w:"Lytting på og levering til rett portnummer skjer på transportlaget (lag 4)."}
 ];
+const FLAGER="feilsoking-v1";
+let fsState={pt:{},bestOsi:0};
+try{const d=JSON.parse(localStorage.getItem(FLAGER)||"null");if(d&&typeof d==="object"){fsState.pt=d.pt||{};fsState.bestOsi=Number(d.bestOsi||0);}}catch(_){}
+function lagreFs(){try{localStorage.setItem(FLAGER,JSON.stringify(fsState));}catch(_){}}
+
+const PT_SCEN=[
+  {id:"p1",tittel:"Sak 1: PC på rom 214 kjem ikkje på nett",
+   info:"Brukaren seier: «Nettlesaren berre snurrar, og eg får ikkje opna Teams eller lokale filer.»",
+   cmds:[
+     {c:"ping 127.0.0.1",out:"Reply from 127.0.0.1: bytes=32 time<1ms TTL=128\n(TCP/IP-stakken lokalt verkar fint.)"},
+     {c:"ipconfig /all",out:"Ethernet adapter Ethernet:\n   Media State . . . : Media disconnected?\n   IPv4 Address. . . : 169.254.33.10 (APIPA)\n   Default Gateway . : (tom)\n   DNS Servers . . . : (tom)"},
+     {c:"ping 192.168.1.1",out:"PING: transmit failed. General failure.\n(Ingen gyldig IP eller gateway i nettet.)"},
+     {c:"ping 8.8.8.8",out:"PING: transmit failed. General failure."}
+   ],
+   opts:["Maskina fekk ikkje kontakt med DHCP-tenaren (APIPA 169.254.x.x) – sjekk kabel, VLAN og DHCP.","DNS-tenaren er nede på Internett.","Port 443 er blokkert i Windows-brannmuren."],
+   a:0,w:"169.254.x.x tyder alltid på at maskina ikkje fekk IP frå DHCP (ofte feil VLAN på svitsjport eller nede DHCP-tenar)."},
+  {id:"p2",tittel:"Sak 2: Ingen nettsider opnar etter ruterbyte",
+   info:"Brukaren seier: «Ingen nettsider verkar, men Spotify-spelet i bakgrunnen verkar framleis!»",
+   cmds:[
+     {c:"ping 127.0.0.1",out:"Reply from 127.0.0.1: bytes=32 time<1ms TTL=128"},
+     {c:"ipconfig /all",out:"IPv4 Address . . . : 10.20.0.44\nDefault Gateway . . : 10.20.0.1\nDNS Servers . . . . : 10.20.0.99"},
+     {c:"ping 10.20.0.1",out:"Reply from 10.20.0.1: bytes=32 time=1ms TTL=64"},
+     {c:"ping 8.8.8.8",out:"Reply from 8.8.8.8: bytes=32 time=14ms TTL=116\n(Internett-samband på IP fungerer!)"},
+     {c:"nslookup vg.no",out:"DNS request timed out.\n    timeout was 2 seconds.\n*** Request to 10.20.0.99 timed out"}
+   ],
+   opts:["Nettverkskabelen er øydelagd.","DNS-oppslag feilar – DNS-server 10.20.0.99 svarar ikkje.","Maskina har APIPA-adresse 169.254.x.x."],
+   a:1,w:"Sidan ping 8.8.8.8 svarar, er nettet opp! Feilen stoppar på nslookup – DNS-tenaren svarar ikkje."},
+  {id:"p3",tittel:"Sak 3: Internt fagsystem på port 8443 vil ikkje opne",
+   info:"Brukaren seier: «Eg kjem inn på VG og NRK, men fagsystem.fjordtech.no svarar ikkje.»",
+   cmds:[
+     {c:"ipconfig /all",out:"IPv4 Address . . . : 10.20.0.51\nDefault Gateway . . : 10.20.0.1\nDNS Servers . . . . : 10.20.0.53"},
+     {c:"ping 8.8.8.8",out:"Reply from 8.8.8.8: bytes=32 time=13ms TTL=116"},
+     {c:"nslookup fagsystem.fjordtech.no",out:"Server:  dns.fjordtech.no\nAddress: 10.20.0.53\nName:    fagsystem.fjordtech.no\nAddress: 10.40.0.25"},
+     {c:"Test-NetConnection 10.40.0.25 -Port 8443",out:"ComputerName     : 10.40.0.25\nRemotePort       : 8443\nTcpTestSucceeded : False\nWARNING: TCP connect to (10.40.0.25 : 8443) failed"}
+   ],
+   opts:["DNS fungerer ikkje på klienten.","Ein brannmur blokkerer TCP-port 8443, eller webtenesta på tenaren lyttar ikkje på porten.","Standard gateway manglar på klienten."],
+   a:1,w:"Alt ned til DNS verkar, men Test-NetConnection viser at port 8443 ikkje slepper gjennom eller ikkje svarar."}
+];
+let ptAktiv="p1", ptRan={p1:[],p2:[],p3:[]};
+function drawPt(){
+  const s=PT_SCEN.find(x=>x.id===ptAktiv)||PT_SCEN[0];
+  document.getElementById("ptTabs").innerHTML=PT_SCEN.map(x=>{
+    const ok=fsState.pt[x.id];
+    return `<button type="button" class="${ok?"ok":""}" aria-pressed="${x.id===ptAktiv}" data-sc="${x.id}">${ok?"✓ ":""}${x.tittel.split(":")[0]}</button>`;
+  }).join("");
+  document.querySelectorAll("#ptTabs button").forEach(b=>b.onclick=()=>{ptAktiv=b.dataset.sc;drawPt();});
+  const ran=ptRan[s.id]||[];
+  const last=ran.length?s.cmds[ran[ran.length-1]]:null;
+  const doneSc=!!fsState.pt[s.id];
+  document.getElementById("ptBody").innerHTML=`
+    <p style="margin:4px 0;"><strong>${s.tittel}</strong> – ${s.info}</p>
+    <div class="cmd-rad">${s.cmds.map((c,i)=>`<button type="button" class="${ran.includes(i)?"ran":""}" data-ci="${i}">${c.c}</button>`).join("")}</div>
+    <div class="term">${last?`PS C:\\> ${last.c}\n${last.out}`:"Trykk på ein kommando over for å sjå kva maskina svarar."}</div>
+    <p class="muted" style="margin:8px 0 4px;">Kvar stoppar det?</p>
+    <div class="caus-rad">${s.opts.map((o,i)=>`<button type="button" class="${doneSc&&i===s.a?"right":""}" data-ca="${i}" ${doneSc?"disabled":""}>${o}</button>`).join("")}</div>
+    <div id="ptFb">${doneSc?`<p class="fb" style="min-height:0"><b>Rett!</b> ${s.w}</p>`:""}</div>
+  `;
+  document.querySelectorAll("#ptBody [data-ci]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.ci;
+    if(!ran.includes(idx)) ran.push(idx);
+    drawPt();
+  });
+  document.querySelectorAll("#ptBody [data-ca]").forEach(b=>b.onclick=()=>{
+    const idx=+b.dataset.ca;
+    if(idx===s.a){
+      fsState.pt[s.id]=true; lagreFs(); drawPt(); drawBevis();
+    } else {
+      b.classList.add("wrong");
+      document.getElementById("ptFb").innerHTML=`<p class="fb" style="min-height:0"><b>Ikkje heilt.</b> Køyr fleire kommandoar i ping-trappa og sjå nøyaktig kor det stoppar.</p>`;
+    }
+  });
+}
+
 let qi=0, score=0, done=false;
 const qans=document.getElementById("qans"), qfb=document.getElementById("qfb"), qnext=document.getElementById("qnext");
 function drawQ(){
   if(qi>=cases.length){
+    if(score>fsState.bestOsi){fsState.bestOsi=score; lagreFs();}
     document.getElementById("qcount").textContent="Ferdig";
     document.getElementById("qcase").textContent="Du fekk "+score+" av "+cases.length+" rette.";
-    qans.innerHTML=""; qfb.textContent=""; qnext.textContent="Start på nytt"; qnext.hidden=false; return;
+    qans.innerHTML=""; qfb.textContent=""; qnext.textContent="Start på nytt"; qnext.hidden=false;
+    drawBevis(); return;
   }
   done=false;
   document.getElementById("qcount").textContent="Oppgåve "+(qi+1)+" av "+cases.length;
-  document.getElementById("qscore").textContent="Rette: "+score;
+  document.getElementById("qscore").textContent="Rette: "+score+" (beste: "+fsState.bestOsi+"/"+cases.length+")";
   document.getElementById("qcase").textContent=cases[qi].t;
   qans.innerHTML=[1,2,3,4,5,6,7].map(n=>'<button type="button" id="svar-'+n+'" data-n="'+n+'" aria-label="Lag '+n+'">'+n+'</button>').join("");
   qfb.textContent="Trykk på laget du meiner feilen ligg på.";
@@ -307,11 +418,66 @@ qans.addEventListener("click",e=>{
   qans.querySelectorAll("button").forEach(x=>{x.disabled=true; if(+x.dataset.n===c.a)x.classList.add("right");});
   if(n===c.a){score++; qfb.innerHTML="<b>Rett.</b> Lag "+c.a+", "+name+". "+c.w;}
   else{b.classList.add("wrong"); qfb.innerHTML="<b>Ikkje heilt.</b> Rett svar er lag "+c.a+", "+name+". "+c.w;}
-  document.getElementById("qscore").textContent="Rette: "+score;
+  document.getElementById("qscore").textContent="Rette: "+score+" (beste: "+fsState.bestOsi+"/"+cases.length+")";
   qnext.hidden=false;
 });
 qnext.addEventListener("click",()=>{ if(qi>=cases.length){qi=0;score=0;} else qi++; drawQ(); });
+
+function drawBevis(){
+  const ptDone=PT_SCEN.filter(x=>fsState.pt[x.id]).length;
+  const ok=ptDone===PT_SCEN.length && fsState.bestOsi>=10;
+  const box=document.getElementById("bevisBox");
+  if(!ok){
+    box.innerHTML=`<p class="muted">Status no: Ping-trappa <b>${ptDone}/${PT_SCEN.length}</b> · OSI-quiz beste <b>${fsState.bestOsi}/${cases.length}</b> (krav: 10).</p>`;
+    return;
+  }
+  const lagra=localStorage.getItem("kode101-namn")||"";
+  const dato=new Date().toLocaleDateString("nn-NO");
+  box.innerHTML=`
+    <div class="bevis-boks">
+      <div style="font-family:var(--mono);font-size:.78rem;color:var(--muted);">IM-STORD · VG2 BRUKARSTØTTE &amp; DRIFTSSTØTTE</div>
+      <h3 style="font-size:1.25rem;margin:4px 0 8px;">Øvingsbevis – Feilsøkingsmetodikk</h3>
+      <div class="bevis-skjul" style="margin:8px 0 12px;">
+        <label for="fsNavn" style="display:block;font-size:.88rem;font-weight:600;margin-bottom:4px;">Namnet ditt</label>
+        <input id="fsNavn" type="text" maxlength="50" value="${lagra.replace(/"/g,"&quot;")}" placeholder="Skriv fornamn og etternamn" style="width:100%;max-width:340px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;">
+      </div>
+      <p><b>Elev:</b> <span id="fsNavnPrev">${lagra||"Ikkje oppgitt"}</span></p>
+      <p><b>Resultat:</b> Ping-trappa ${ptDone}/3 · OSI-quiz ${fsState.bestOsi}/${cases.length} rette</p>
+      <p class="muted" style="font-family:var(--mono);margin:0;">Fullført ${dato}</p>
+      <div class="bevis-skjul" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <button type="button" class="next" id="fsPng">Last ned bevis (PNG)</button>
+        <button type="button" class="next" style="background:var(--surface);color:var(--ink);border:1px solid var(--line);" id="fsPrint">Skriv ut / PDF</button>
+      </div>
+    </div>
+  `;
+  const inp=document.getElementById("fsNavn");
+  inp.oninput=()=>{document.getElementById("fsNavnPrev").textContent=inp.value.trim()||"Ikkje oppgitt";try{localStorage.setItem("kode101-namn",inp.value);}catch(_){}};
+  document.getElementById("fsPng").onclick=()=>{
+    const n=inp.value.trim(); if(n)try{localStorage.setItem("kode101-namn",n);}catch(_){}
+    const c=document.createElement("canvas"); c.width=1100; c.height=640;
+    const g=c.getContext("2d");
+    g.fillStyle="#f3f6f3"; g.fillRect(0,0,1100,640);
+    g.fillStyle="#ffffff"; g.fillRect(36,36,1028,568);
+    g.strokeStyle="#1f7a3f"; g.lineWidth=6; g.strokeRect(36,36,1028,568);
+    g.fillStyle="#1f7a3f"; g.fillRect(36,36,1028,120);
+    g.fillStyle="#fff"; g.font='bold 20px sans-serif'; g.fillText("IM-STORD · VG2 IT",76,80);
+    g.font='bold 36px sans-serif'; g.fillText("Feilsøkingsmetodikk – Øvingsbevis",76,128);
+    g.fillStyle="#56635a"; g.font='600 18px sans-serif'; g.fillText("FULLFØRT AV",76,208);
+    g.fillStyle="#17211b"; g.font='bold 42px sans-serif'; g.fillText(n||"Elev ved IM-Stord",76,258);
+    g.fillStyle="#1f7a3f"; g.font='bold 24px sans-serif'; g.fillText(`Ping-trappa: ${ptDone}/3 · OSI-quiz: ${fsState.bestOsi}/${cases.length} rette`,76,314);
+    g.fillStyle="#17211b"; g.font='20px sans-serif';
+    ["✓ Seks faste feilsøkingssteg og brukarspørsmål","✓ Lagvis feilsøking etter OSI-modellen (lag 1–7)","✓ Praktisk feilsporing i Ping-trappa"].forEach((t,i)=>g.fillText(t,76,374+i*42));
+    g.fillStyle="#56635a"; g.font='18px monospace'; g.fillText("IM-Stord • Fullført "+dato,76,562);
+    const a=document.createElement("a");
+    a.download=`feilsoking-bevis-${(n||"elev").toLowerCase().replace(/[^a-zæøå0-9]+/g,"-")}.png`;
+    a.href=c.toDataURL("image/png"); a.click();
+  };
+  document.getElementById("fsPrint").onclick=()=>window.print();
+}
+
+drawPt();
 drawQ();
+drawBevis();
 </script>
 </body>
 </html>

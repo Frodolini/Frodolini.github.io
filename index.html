@@ -6,7 +6,7 @@
     <meta name="description" content="IMSTORD si sandkasse: kurs, verktøy og spel til IT-undervisninga på Stord vidaregåande skule. Vevkjerring er Frode">
     <meta name="theme-color" content="#2e7d32">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <title>Frode si Sandkasse</title>
+    <title>IMSTORD si sandkasse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
@@ -234,6 +234,83 @@
         footer .innhald { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; padding-top: 18px; padding-bottom: 28px; }
         .skjult { display: none !important; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+        /* Min framdrift + eksport/import */
+        details.framdrift {
+            margin: 18px 0 4px;
+            background: var(--flate);
+            border: 1px solid var(--linje);
+            border-left: 5px solid var(--gron);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        details.framdrift > summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 14px;
+            font-weight: 700;
+        }
+        details.framdrift > summary::-webkit-details-marker { display: none; }
+        .fp-tittel { font-family: var(--overskrift); font-size: 18px; color: var(--blekk); }
+        .fp-namn-tag { font-weight: 500; font-size: 14px; color: var(--dempa); }
+        .fp-piller { display: flex; flex-wrap: wrap; gap: 6px; }
+        .fp-pille {
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--gron) 12%, transparent);
+            color: var(--lenke);
+            font-variant-numeric: tabular-nums;
+        }
+        .fp-hint { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--lenke); }
+        .fp-kropp { border-top: 1px solid var(--linje); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+        .fp-topp { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .fp-namn-felt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+        .fp-namn-felt input {
+            font: inherit; padding: 6px 10px; border: 1px solid var(--linje); border-radius: 7px;
+            background: var(--bakgrunn); color: var(--blekk); width: 200px;
+        }
+        .fp-gruppe-tittel { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--dempa); margin: 0 0 8px; }
+        .fp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+        .fp-kort {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 8px 11px; border: 1px solid var(--linje); border-radius: 8px;
+            background: var(--bakgrunn); text-decoration: none; color: var(--blekk); font-size: 14px;
+        }
+        .fp-kort:hover { border-color: var(--gron); }
+        .fp-kort.ferdig { border-color: color-mix(in srgb, var(--gron) 55%, var(--linje)); }
+        .fp-kort .k-namn { font-weight: 600; }
+        .fp-kort .k-status { font-size: 12.5px; color: var(--dempa); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .fp-kort.ferdig .k-status { color: var(--lenke); font-weight: 700; }
+        .fp-medaljar { display: inline-flex; gap: 3px; }
+        .fp-m {
+            display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+            font-size: 11px; font-weight: 700; border: 1px solid var(--linje); color: var(--dempa); opacity: .45;
+        }
+        .fp-m.på { opacity: 1; border-color: transparent; }
+        .fp-m.b.på { background: #d97706; color: #fff; }
+        .fp-m.s.på { background: #94a3b8; color: #0f172a; }
+        .fp-m.g.på { background: #eab308; color: #422006; }
+        .fp-flytt { border-top: 1px solid var(--linje); padding-top: 14px; }
+        .fp-knappar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+        .fp-btn {
+            font: 600 13.5px var(--tekst); padding: 7px 12px; border-radius: 8px;
+            border: 1px solid var(--linje); background: var(--bakgrunn); color: var(--blekk); cursor: pointer;
+        }
+        .fp-btn:hover { border-color: var(--gron); }
+        .fp-btn.prim { background: var(--gron); border-color: var(--gron); color: #fff; }
+        .fp-btn.prim:hover { background: var(--gron-mork); }
+        .fp-kodeboks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .fp-kodeboks input {
+            flex: 1 1 240px; font: 13px ui-monospace, Consolas, monospace; padding: 7px 10px;
+            border: 1px solid var(--linje); border-radius: 8px; background: var(--bakgrunn); color: var(--blekk);
+        }
+        .fp-melding { margin: 8px 0 0; font-size: 13.5px; color: var(--lenke); font-weight: 600; min-height: 1.3em; }
     </style>
 </head>
 <body>
@@ -274,8 +351,55 @@
 
 <main class="innhald" id="innhald">
 
+    <details class="framdrift" id="framdriftPanel">
+        <summary>
+            <span class="fp-tittel">Min framdrift</span>
+            <span class="fp-namn-tag" id="fpNamnTag"></span>
+            <span class="fp-piller" id="fpPiller"></span>
+            <span class="fp-hint">Vis detaljar · Flytt til ny PC ▾</span>
+        </summary>
+        <div class="fp-kropp">
+            <div class="fp-topp">
+                <label class="fp-namn-felt" for="fpNamn">
+                    <span>Namnet ditt (på kurs- og øvingsbevis):</span>
+                    <input id="fpNamn" type="text" maxlength="50" placeholder="Skriv fornamn …" autocomplete="given-name">
+                </label>
+                <span style="font-size:13px;color:var(--dempa);">Lagra lokalt i denne nettlesaren</span>
+            </div>
+            <div>
+                <p class="fp-gruppe-tittel">Knappen (bronse / sølv / gull)</p>
+                <div class="fp-grid" id="fpKnappar"></div>
+            </div>
+            <div>
+                <p class="fp-gruppe-tittel">Vg2-simulatorar og labbar</p>
+                <div class="fp-grid" id="fpLabbar"></div>
+            </div>
+            <div>
+                <p class="fp-gruppe-tittel">Kode 101</p>
+                <div class="fp-grid" id="fpKode"></div>
+            </div>
+            <div class="fp-flytt">
+                <p class="fp-gruppe-tittel">Flytt framdrift til ny PC eller nettlesar</p>
+                <p style="margin:0;font-size:13.5px;color:var(--dempa);">Framdrifta blir berre lagra lokalt på denne maskina. Eksporter ei fil (t.d. til OneDrive) eller kopier ein kode for å ta alt med deg. Import <strong>slår saman</strong> gamal og ny framdrift slik at ingenting du alt har greidd på denne maskina går tapt.</p>
+                <div class="fp-knappar">
+                    <button type="button" class="fp-btn prim" id="fpEksportFil">Eksporter fil (.json)</button>
+                    <button type="button" class="fp-btn" id="fpKopierKode">Kopier kode</button>
+                    <button type="button" class="fp-btn" id="fpImportFilKnapp">Importer frå fil</button>
+                    <button type="button" class="fp-btn" id="fpVisKodeImport">Importer frå kode</button>
+                    <input type="file" id="fpImportFil" accept=".json,application/json" class="skjult">
+                </div>
+                <div class="fp-kodeboks skjult" id="fpKodeBoks">
+                    <input type="text" id="fpKodeInput" placeholder="Lim inn framdriftskode her …" aria-label="Framdriftskode">
+                    <button type="button" class="fp-btn prim" id="fpBrukKode">Importer kode</button>
+                </div>
+                <p class="fp-melding" id="fpMelding" aria-live="polite"></p>
+            </div>
+        </div>
+    </details>
+
     <section id="laering">
         <h2>Læring</h2>
+        <h3>IT-fag: drift, brukarstøtte og utvikling</h3>
         <ul>
             <li data-fag="drift brukarstotte tek"><a href="oppstart.html">Oppstart på skulenettet</a>
                 <span class="forklaring">Kva skjer når ei BYOD-maskin med Windows blir slått på – med animasjon</span></li>
@@ -285,35 +409,52 @@
                 <span class="forklaring">Binær, hex, IP-adresser, nettmasker og subnett – øv i labben og ta knappen i bronse, sølv og gull</span></li>
             <li data-fag="drift tek"><a href="brannmurknappen.html">Brannmur- og portknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Tenesteportar, TCP/UDP, regelrekkjefølgje og brannmur-konfigurator utan lockout – ta knappen i bronse, sølv og gull</span></li>
+            <li data-fag="drift tek"><a href="https://statisk.ndla.no/simulering/vlan/">NDLA VLAN-simulator</a>
+                <span class="forklaring">Visuell introduksjon til VLAN på svitsjar og aksesspunkt med 6 oppgåver og ekspertmodus (ekstern, NDLA)</span></li>
+            <li data-fag="drift"><a href="vlanknappen.html">VLAN-knappen</a><span class="merke">Test</span>
+                <span class="forklaring">Steg 2 etter NDLA: øv på Access vs. Trunk, 802.1Q-tagging og feilsøking, og ta knappen i bronse, sølv og gull</span></li>
             <li data-fag="drift brukarstotte"><a href="windows-brannmur.html">Windows 11-brannmuren</a><span class="merke">Ny</span>
-                <span class="forklaring">Opplæring for Vg2 IT og komande Microsoft-lærlingar: profilar, regelprioritet, wf.msc-labb, PowerShell, pfirewall.log og brukarstøtte-saker</span></li>
+                <span class="forklaring">Opplæring for Vg2 IT og komande Microsoft-lærlingar: profilar, regelprioritet, wf.msc-labb, PowerShell, pfirewall.log, brukarstøtte-saker og øvingsbevis</span></li>
             <li data-fag="brukarstotte drift"><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a><span class="merke">Ny</span>
                 <span class="forklaring">Frå «Skriv ut» til papir for Vg2 IT og lærlingar: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb og brukarstøtte-saker</span></li>
             <li data-fag="brukarstotte"><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a><span class="merke">Ny</span>
                 <span class="forklaring">Øv på førstelinje-brukarstøtte: øvingssak + 8 realistiske Vg2-saker med brukardialog, diagnoseverktøy, kunnskapsbase, SLA og skiftbevis</span></li>
-            <li data-fag="drift brukarstotte"><a href="intune-simulator.html">Microsoft Intune-simulator</a><span class="merke prototype">Prototype</span>
+            <li data-fag="brukarstotte drift"><a href="itil-labben.html">Service Desk, ITIL og krevjande brukarar</a><span class="merke">Ny</span>
+                <span class="forklaring">Sorter saker (Incident/Problem/Change/Request), prioriter med SLA-matrise, skriv klarspråk vs. sakslogg og handter krevjande brukarar – med øvingsbevis</span></li>
+            <li data-fag="drift brukarstotte"><a href="intune-simulator.html">Microsoft Intune-simulator</a><span class="merke">Ny</span>
                 <span class="forklaring">Lær om MDM/MAM og prøv deg på 8 praktiske oppgåver: einingar, BitLocker-nøkkel, samsvarspolicyar, appar, Retire vs. Wipe og Windows Autopilot</span></li>
-            <li data-fag="drift brukarstotte"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a><span class="merke prototype">Prototype</span>
+            <li data-fag="drift brukarstotte"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a><span class="merke">Ny</span>
                 <span class="forklaring">Lær å administrere bedriftsløysingar av M365 med 8 praktiske oppgåver: brukarar, lisensar, MFA, delte postboksar, offboarding, RBAC-rollar, Teams-grupper og tenestestatus</span></li>
+            <li data-fag="utvikling drift"><a href="hakk-og-fiks.html">Hakk og fiks – Applikasjonssikkerheit</a><span class="merke">Ny</span>
+                <span class="forklaring">Test 5 klassiske sårbarheiter (XSS, IDOR, klartekst-passord, API-nøkkel, innloggings-injeksjon), bygg inn fiksen og verifiser – med øvingsbevis</span></li>
+            <li data-fag="utvikling"><a href="ux-katastrofe.html">Fiks katastrofe-nettsida (UX &amp; WCAG)</a><span class="merke">Ny</span>
+                <span class="forklaring">Fiks 10 konkrete brukar- og tilgjengefeil på ei kantine-nettside i sanntid og omset klager til funksjonelle krav – med øvingsbevis</span></li>
             <li data-fag="drift tek"><a href="qam.html">QAM-labben</a>
                 <span class="forklaring">Korleis Wi-Fi brukar imaginære tal til å sende bit, med støy</span></li>
             <li data-fag="tek"><a href="blokkjede.html">Blokkjeder</a>
                 <span class="forklaring">Prøv å jukse i klassekassa: hash, utvinning, nettverk og 51 %-angrep</span></li>
-            <li data-fag="tek utvikling"><a href="sprakmodell.html">Slik verkar ein språkmodell</a>
+            <li data-fag="tek utvikling brukarstotte"><a href="sprakmodell.html">Slik verkar ein språkmodell</a>
                 <span class="forklaring">Token, gjetting av neste ord og temperatur – prøv ein bitte liten språkmodell og sjå kvifor KI kan dikte opp svar</span></li>
             <li data-fag="utvikling"><a href="testing.html">Test, feilsøk og dokumenter</a>
-                <span class="forklaring">Finn feilen i billettprisane: testtilfelle, grenseverdiar, feilsøking steg for steg og README</span></li>
+                <span class="forklaring">Finn feilen i billettprisane: testtilfelle, grenseverdiar, dev/test/prod, feilsøking steg for steg, README og øvingsbevis</span></li>
             <li data-fag="brukarstotte drift"><a href="feilsoking.html">Feilsøkingsmetodikk</a>
-                <span class="forklaring">Seks faste steg, lagvis feilsøking etter OSI-modellen, ping-trappa og øvingsoppgåver</span></li>
+                <span class="forklaring">Seks faste steg, lagvis feilsøking etter OSI-modellen, interaktiv ping-trapp, quiz og øvingsbevis</span></li>
             <li data-fag="brukarstotte drift utvikling"><a href="ressursar.html">Ressursar for Vg2 IT</a>
                 <span class="forklaring">Kvar finn du hjelp på nettet? Dei beste nettstadene og aktuelle subreddit for Brukarstøtte, Driftsstøtte og Utvikling, med søk</span></li>
             <li data-fag="drift"><a href="hypervlab.html">Hyper-V-lab: rekkjefølgja</a>
                 <span class="forklaring">Drill stega i nettverkslaben: Hyper-V, privat svitsj, server, klient, fast IP, AD og DNS – trykk på rett neste steg, på tid</span></li>
-            <li data-fag="drift tek"><a href="roslabben.html">Trusselbiletet og ROS-labben</a>
-                <span class="forklaring">Kven står bak angrepa? Fyll ut ei risikomatrise for nettverket til ein liten tannklinikk, vel tiltak og skriv ut ROS-analysen</span></li>
-            <li data-fag="tek utvikling"><a href="personvernknappen.html">Personvernknappen</a><span class="merke">Test</span>
-                <span class="forklaring">GDPR og innebygd personvern: kva data treng ein app eigentleg? Øv i labben og ta knappen i bronse, sølv og gull</span></li>
-            <li data-fag="anna"><a href="klassetavla.html">Klassetavla</a>
+            <li data-fag="drift tek utvikling"><a href="roslabben.html">Trusselbiletet og ROS-labben</a>
+                <span class="forklaring">Kven står bak angrepa? Fyll ut risikomatrise for tannklinikk, lokalavis/demokrati eller din eigen eksamens-ROS og skriv ut</span></li>
+            <li data-fag="tek utvikling drift brukarstotte"><a href="personvernknappen.html">Personvernknappen</a><span class="merke">Test</span>
+                <span class="forklaring">GDPR, innebygd personvern og 72-timarsvarsel ved datalekkasje: øv i labben og ta knappen i bronse, sølv og gull</span></li>
+            <li data-fag="brukarstotte drift utvikling tek"><a href="https://ndla.no/nn/utdanning/informasjonsteknologi-og-medieproduksjon/23f18a24131e">IM på NDLA</a>
+                <span class="forklaring">Fagstoff for informasjonsteknologi og medieproduksjon, Vg1 og Vg2 (ekstern, NDLA)</span></li>
+            <li data-fag="brukarstotte"><a href="https://ki.sikt.no/MWUF">Brukarstøtte-Bjørn</a>
+                <span class="forklaring">KI-assistent for brukarstøtte (ekstern, Sikt)</span></li>
+        </ul>
+        <h3>Klasserom, mekanikk og anna</h3>
+        <ul>
+            <li data-fag="utvikling anna"><a href="klassetavla.html">Klassetavla</a>
                 <span class="forklaring">Felles meldingstavle i sanntid med Supabase – læraren opnar og stengjer, databasen (RLS) seier nei resten av tida</span></li>
             <li data-fag="anna"><a href="klasseskjerm.html">Klasseskjerm</a>
                 <span class="forklaring">Storskjerm for klasserommet: lydmålar frå Sensorlab-appen til venstre og hjelpeliste til høgre – elevane skannar QR-koden og ber om hjelp frå mobilen (treng romkode)</span></li>
@@ -325,10 +466,6 @@
                 <span class="forklaring">Korleis drivfjær, ganghjul, ankerhake og uro lagar jamne tikk-takk – med opptrekk, sakte film, friløp og regulator</span></li>
             <li data-fag="anna"><a href="imstord/">VM i prompting</a>
                 <span class="forklaring">Seks elevgrupper lagar nettsider med KI om IP, 2FA, DNS og PowerShell</span></li>
-            <li data-fag="brukarstotte drift utvikling tek"><a href="https://ndla.no/nn/utdanning/informasjonsteknologi-og-medieproduksjon/23f18a24131e">IM på NDLA</a>
-                <span class="forklaring">Fagstoff for informasjonsteknologi og medieproduksjon, Vg1 og Vg2 (ekstern, NDLA)</span></li>
-            <li data-fag="brukarstotte"><a href="https://ki.sikt.no/MWUF">Brukarstøtte-Bjørn</a>
-                <span class="forklaring">KI-assistent for brukarstøtte (ekstern, Sikt)</span></li>
         </ul>
     </section>
 
@@ -393,7 +530,7 @@
                 <span class="forklaring">Målt oppstart, BitLocker og gjenopprettingsskjermen</span></li>
             <li data-fag="tek brukarstotte drift"><a href="innloggingsknappen.html">Innloggingsknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Test deg sjølv og ta knappen i bronse, sølv og gull</span></li>
-            <li data-fag="tek brukarstotte"><a href="phishingknappen.html">Phishing-detektiven</a><span class="merke">Test</span>
+            <li data-fag="tek brukarstotte drift"><a href="phishingknappen.html">Phishing-detektiven</a><span class="merke">Test</span>
                 <span class="forklaring">Ekte eller phishing? Peik på teiknet som avslører meldinga, og ta knappen i bronse, sølv og gull</span></li>
         </ul>
     </section>
@@ -474,7 +611,7 @@
                 <span class="forklaring">Fallande notar med felles toppliste for klassen</span></li>
             <li data-fag="spel"><a href="forbod.html">Forbodsmaskina</a>
                 <span class="forklaring">Forby eit tilfeldig nynorsk ord – nesten 80 000 å velje mellom, med felles teljar</span></li>
-            <li data-fag="spel"><a href="/kortspel/">Kortspel</a>
+            <li data-fag="spel"><a href="kortspel/">Kortspel</a>
                 <span class="forklaring">IT-kabal, Edderkoppkabal, FreeCell og Vri åtter mot ein bot</span></li>
             <li data-fag="spel tek drift"><a href="https://learningcontent.cisco.com/games/binary/index.html">Cisco Binary Game</a>
                 <span class="forklaring">Øv på å rekne mellom binært og desimalt (ekstern, Cisco)</span></li>
@@ -487,7 +624,7 @@
 <footer>
     <div class="innhald">
         <a href="https://www.stord.vgs.no">Stord vidaregåande skule</a>
-        <span>Sist oppdatert 10.12.2026</span>
+        <span>Sist oppdatert 17.12.2026</span>
     </div>
 </footer>
 
@@ -664,6 +801,390 @@
         aktivtFag = startFag;
     }
     filtrer();
+
+    /* ==================== MIN FRAMDRIFT + EKSPORT / IMPORT ==================== */
+    (function () {
+        const KNAPP_SERIE = [
+            { tittel: 'Subnettknappen', href: 'subnettknappen.html', key: 'subnettknappen', mode: 'obj' },
+            { tittel: 'Brannmurknappen', href: 'brannmurknappen.html', key: 'brannmurknappen-', mode: 'prefix' },
+            { tittel: 'VLAN-knappen', href: 'vlanknappen.html', key: 'vlanknappen-v1', mode: 'obj' },
+            { tittel: 'Personvernknappen', href: 'personvernknappen.html', key: 'personvernknappen', mode: 'obj' },
+            { tittel: 'Krypteringsknappen', href: 'krypteringsknappen.html', key: 'krypteringsknappen', mode: 'obj' },
+            { tittel: 'Innloggingsknappen', href: 'innloggingsknappen.html', key: 'innloggingsknappen', mode: 'obj' },
+            { tittel: 'Phishing-detektiven', href: 'phishingknappen.html', key: 'phishingknappen-', mode: 'prefix' }
+        ];
+        const KODE_SERIE = [
+            { tittel: 'CMD 101', href: 'cmd101.html', p: 'kode101-cmd-' },
+            { tittel: 'PowerShell 101', href: 'powershell101.html', p: 'kode101-ps-' },
+            { tittel: 'Linux 101', href: 'linux101.html', p: 'kode101-linux-' },
+            { tittel: 'Python 101', href: 'python101.html', p: 'kode101-py-' },
+            { tittel: 'HTML og CSS 101', href: 'htmlcss101.html', p: 'kode101-hc-' },
+            { tittel: 'JavaScript 101', href: 'javascript101.html', p: 'kode101-js-' },
+            { tittel: 'TypeScript 101', href: 'typescript101.html', p: 'kode101-ts-' },
+            { tittel: 'C# 101', href: 'csharp101.html', p: 'kode101-cs-' },
+            { tittel: 'SQL 101', href: 'sql101.html', p: 'kode101-sql-' },
+            { tittel: 'Git 101', href: 'git101.html', p: 'kode101-git-' },
+            { tittel: 'Docker 101', href: 'docker101.html', p: 'kode101-docker-' }
+        ];
+        const TILLATNE_PREFIKS = ['kode101-', 'brannmurknappen-', 'phishingknappen-', 'labdrill-best-'];
+        const TILLATNE_NOKLAR = new Set([
+            'subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen',
+            'imstord_intune_sim_v1', 'imstord_m365_sim_v1', 'windows-brannmur-best', 'skrivarfeilsoking-best',
+            'itil-labben-v1', 'hakk-og-fiks-v1', 'ux-katastrofe-v1', 'feilsoking-v1', 'roslabben-v1',
+            'testing-ferdig', 'testing-data'
+        ]);
+
+        const lesJson = (k, std = null) => {
+            try {
+                const raw = localStorage.getItem(k);
+                return raw === null ? std : JSON.parse(raw);
+            } catch (_) { return std; }
+        };
+        const erTillatenNokkel = k => TILLATNE_NOKLAR.has(k) || TILLATNE_PREFIKS.some(p => k.startsWith(p));
+
+        function lesKnapp(k) {
+            if (k.mode === 'obj') {
+                const o = lesJson(k.key, {}) || {};
+                return { bronse: !!o.bronse, solv: !!o.solv, gull: !!o.gull };
+            }
+            return {
+                bronse: !!lesJson(k.key + 'bronse', null),
+                solv: !!lesJson(k.key + 'solv', null),
+                gull: !!lesJson(k.key + 'gull', null)
+            };
+        }
+
+        function lesVg2Labbar() {
+            const intune = lesJson('imstord_intune_sim_v1', null);
+            const intuneN = intune?.tasks?.solved ? Object.values(intune.tasks.solved).filter(Boolean).length : 0;
+
+            const m365 = lesJson('imstord_m365_sim_v1', null);
+            const m365N = m365?.tasks?.solved ? Object.values(m365.tasks.solved).filter(Boolean).length : 0;
+
+            const wb = Number(localStorage.getItem('windows-brannmur-best') || 0);
+            const skr = Number(localStorage.getItem('skrivarfeilsoking-best') || 0);
+
+            const itil = lesJson('itil-labben-v1', null);
+            const itilN = itil ? (
+                Object.keys(itil.typar || {}).length +
+                Object.values(itil.sla || {}).filter(x => x && x.p && x.esk).length +
+                Object.values(itil.klarsprak || {}).filter(x => x && x.b !== undefined && x.l !== undefined).length +
+                Object.keys(itil.brukar || {}).length
+            ) : 0;
+
+            const hf = lesJson('hakk-og-fiks-v1', null);
+            const hfN = hf ? ['xss', 'idor', 'pass', 'apikey', 'inj'].filter(id => hf.hacked?.[id] && hf.fixed?.[id] && hf.verified?.[id]).length : 0;
+
+            const ux = lesJson('ux-katastrofe-v1', null);
+            const uxF = ux?.fixed ? Object.values(ux.fixed).filter(Boolean).length : 0;
+            const uxK = ux?.krav ? Object.keys(ux.krav).length : 0;
+
+            const fs = lesJson('feilsoking-v1', null);
+            const fsPt = fs?.pt ? Object.values(fs.pt).filter(Boolean).length : 0;
+            const fsOsi = Number(fs?.bestOsi || 0);
+
+            const ros = lesJson('roslabben-v1', null);
+            const rosN = ros?.plass ? Object.values(ros.plass).filter(p => p && Number.isInteger(p.s) && Number.isInteger(p.k)).length : 0;
+
+            const tst = lesJson('testing-ferdig', []);
+            const tstN = Array.isArray(tst) ? tst.length : 0;
+
+            const hv = !!(localStorage.getItem('labdrill-best-ov') || localStorage.getItem('labdrill-best-me'));
+
+            return [
+                { tittel: 'Intune-simulator', href: 'intune-simulator.html', tekst: intuneN ? `${intuneN}/8` : 'Ikkje starta', ferdig: intuneN >= 8 },
+                { tittel: 'M365 Admin-simulator', href: 'm365-admin-simulator.html', tekst: m365N ? `${m365N}/8` : 'Ikkje starta', ferdig: m365N >= 8 },
+                { tittel: 'Windows 11-brannmur', href: 'windows-brannmur.html', tekst: wb ? `${wb}/8` : 'Ikkje starta', ferdig: wb >= 6 },
+                { tittel: 'Feilsøking av skrivar', href: 'skrivarfeilsoking.html', tekst: skr ? `${skr}/8` : 'Ikkje starta', ferdig: skr >= 6 },
+                { tittel: 'ITIL & brukarar', href: 'itil-labben.html', tekst: itilN ? `${itilN}/25 svart` : 'Ikkje starta', ferdig: itilN >= 25 },
+                { tittel: 'Hakk og fiks', href: 'hakk-og-fiks.html', tekst: hfN ? `${hfN}/5 sikra` : 'Ikkje starta', ferdig: hfN >= 5 },
+                { tittel: 'Fiks UX & WCAG', href: 'ux-katastrofe.html', tekst: (uxF || uxK) ? `${uxF}/10 · ${uxK}/3` : 'Ikkje starta', ferdig: uxF >= 10 && uxK >= 3 },
+                { tittel: 'Feilsøkingsmetodikk', href: 'feilsoking.html', tekst: (fsPt || fsOsi) ? `Ping ${fsPt}/3 · OSI ${fsOsi}/12` : 'Ikkje starta', ferdig: fsPt >= 3 && fsOsi >= 10 },
+                { tittel: 'ROS-labben', href: 'roslabben.html', tekst: rosN ? `${rosN} hendingar` : 'Ikkje starta', ferdig: rosN >= 6 },
+                { tittel: 'Test, feilsøk & dok.', href: 'testing.html', tekst: tstN ? `${tstN}/6 steg` : 'Ikkje starta', ferdig: tstN >= 6 },
+                { tittel: 'Hyper-V-lab', href: 'hypervlab.html', tekst: hv ? 'Fullført ✓' : 'Ikkje starta', ferdig: hv }
+            ];
+        }
+
+        function teiknFramdrift() {
+            const lagraNamn = localStorage.getItem('kode101-namn') || '';
+            const namnTag = document.getElementById('fpNamnTag');
+            const namnInp = document.getElementById('fpNamn');
+            namnTag.textContent = lagraNamn ? '· ' + lagraNamn : '';
+            if (document.activeElement !== namnInp) namnInp.value = lagraNamn;
+
+            let knapparTatt = 0, medaljar = 0;
+            const knHtml = KNAPP_SERIE.map(k => {
+                const m = lesKnapp(k);
+                const har = m.bronse || m.solv || m.gull;
+                if (har) knapparTatt++;
+                medaljar += Number(m.bronse) + Number(m.solv) + Number(m.gull);
+                return `<a class="fp-kort ${har ? 'ferdig' : ''}" href="${k.href}">
+                    <span class="k-namn">${k.tittel}</span>
+                    <span class="fp-medaljar" aria-label="Bronse, sølv, gull">
+                        <span class="fp-m b ${m.bronse ? 'på' : ''}" title="Bronse">B</span>
+                        <span class="fp-m s ${m.solv ? 'på' : ''}" title="Sølv">S</span>
+                        <span class="fp-m g ${m.gull ? 'på' : ''}" title="Gull">G</span>
+                    </span>
+                </a>`;
+            }).join('');
+            document.getElementById('fpKnappar').innerHTML = knHtml;
+
+            const labbar = lesVg2Labbar();
+            const labFerdig = labbar.filter(l => l.ferdig).length;
+            document.getElementById('fpLabbar').innerHTML = labbar.map(l => `
+                <a class="fp-kort ${l.ferdig ? 'ferdig' : ''}" href="${l.href}">
+                    <span class="k-namn">${l.tittel}</span>
+                    <span class="k-status">${l.tekst}</span>
+                </a>
+            `).join('');
+
+            let kodeStarta = 0, kodeOppg = 0;
+            const kodeHtml = KODE_SERIE.map(k => {
+                const loyst = lesJson(k.p + 'loyste', []);
+                const n = Array.isArray(loyst) ? loyst.length : 0;
+                if (n > 0) kodeStarta++;
+                kodeOppg += n;
+                return `<a class="fp-kort ${n > 0 ? 'ferdig' : ''}" href="${k.href}">
+                    <span class="k-namn">${k.tittel}</span>
+                    <span class="k-status">${n > 0 ? n + ' oppgåver' : 'Ikkje starta'}</span>
+                </a>`;
+            }).join('');
+            document.getElementById('fpKode').innerHTML = kodeHtml;
+
+            document.getElementById('fpPiller').innerHTML = `
+                <span class="fp-pille">Knappar: ${knapparTatt}/${KNAPP_SERIE.length} (${medaljar} merke)</span>
+                <span class="fp-pille">Vg2-labbar: ${labFerdig}/${labbar.length}</span>
+                <span class="fp-pille">Kode 101: ${kodeStarta}/${KODE_SERIE.length} (${kodeOppg} oppg.)</span>
+            `;
+        }
+
+        function samleEksport() {
+            const data = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && erTillatenNokkel(k)) data[k] = localStorage.getItem(k);
+            }
+            return {
+                format: 'imstord-framdrift-v1',
+                eksportert: new Date().toISOString(),
+                namn: localStorage.getItem('kode101-namn') || '',
+                data
+            };
+        }
+
+        const KNAPP_OBJ_NOKLAR = new Set(['subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen']);
+        function parseTrygg(raw) { try { return JSON.parse(raw); } catch (_) { return null; } }
+        function slaSamanBool(a, b) {
+            const ut = Object.assign({}, b || {});
+            for (const [k, v] of Object.entries(a || {})) ut[k] = !!(ut[k] || v);
+            return ut;
+        }
+        function slaSamanNokkel(key, eksRaw, impRaw) {
+            if (eksRaw === null || eksRaw === undefined) return impRaw;
+            if (key === 'kode101-namn') return eksRaw.trim() ? eksRaw : impRaw;
+
+            if (/^kode101-.*-(loyste|besokt)$/.test(key) || key === 'testing-ferdig') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (Array.isArray(a) && Array.isArray(b)) return JSON.stringify([...new Set([...a, ...b])]);
+                return Array.isArray(a) ? eksRaw : impRaw;
+            }
+            if (key === 'windows-brannmur-best' || key === 'skrivarfeilsoking-best') {
+                return String(Math.max(Number(eksRaw) || 0, Number(impRaw) || 0));
+            }
+            if (key.startsWith('brannmurknappen-') || key.startsWith('phishingknappen-')) {
+                return eksRaw ? eksRaw : impRaw;
+            }
+            if (KNAPP_OBJ_NOKLAR.has(key)) {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (a && b && typeof a === 'object' && typeof b === 'object') return JSON.stringify(Object.assign({}, b, a));
+                return a ? eksRaw : impRaw;
+            }
+            if (key === 'imstord_intune_sim_v1' || key === 'imstord_m365_sim_v1') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return a ? eksRaw : impRaw;
+                const aSolved = a.tasks?.solved || {}, bSolved = b.tasks?.solved || {};
+                const aCnt = Object.values(aSolved).filter(Boolean).length;
+                const bCnt = Object.values(bSolved).filter(Boolean).length;
+                const base = aCnt >= bCnt ? structuredClone(a) : structuredClone(b);
+                base.tasks = base.tasks || {};
+                base.tasks.solved = slaSamanBool(aSolved, bSolved);
+                base.tasks.feedback = Object.assign({}, b.tasks?.feedback || {}, a.tasks?.feedback || {});
+                return JSON.stringify(base);
+            }
+            if (key === 'hakk-og-fiks-v1') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b) return a ? eksRaw : impRaw;
+                return JSON.stringify({
+                    tab: a.tab || b.tab || 'xss',
+                    hacked: slaSamanBool(a.hacked, b.hacked),
+                    fixed: slaSamanBool(a.fixed, b.fixed),
+                    verified: slaSamanBool(a.verified, b.verified)
+                });
+            }
+            if (key === 'ux-katastrofe-v1') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b) return a ? eksRaw : impRaw;
+                return JSON.stringify({
+                    aktivFlaw: a.aktivFlaw || b.aktivFlaw || 1,
+                    fixed: slaSamanBool(a.fixed, b.fixed),
+                    krav: Object.assign({}, b.krav || {}, a.krav || {})
+                });
+            }
+            if (key === 'feilsoking-v1') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b) return a ? eksRaw : impRaw;
+                return JSON.stringify({
+                    pt: slaSamanBool(a.pt, b.pt),
+                    bestOsi: Math.max(Number(a.bestOsi) || 0, Number(b.bestOsi) || 0)
+                });
+            }
+            if (key === 'itil-labben-v1') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b) return a ? eksRaw : impRaw;
+                return JSON.stringify({
+                    typar: Object.assign({}, b.typar || {}, a.typar || {}),
+                    sla: Object.assign({}, b.sla || {}, a.sla || {}),
+                    klarsprak: Object.assign({}, b.klarsprak || {}, a.klarsprak || {}),
+                    brukar: Object.assign({}, b.brukar || {}, a.brukar || {})
+                });
+            }
+            if (key === 'roslabben-v1') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b) return a ? eksRaw : impRaw;
+                const seen = new Set();
+                const eigne = [...(a.eigne || []), ...(b.eigne || [])].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id));
+                return JSON.stringify({
+                    namn: a.namn || b.namn || '',
+                    plass: Object.assign({}, b.plass || {}, a.plass || {}),
+                    eigne,
+                    aktiv: Number.isInteger(a.aktiv) ? a.aktiv : 0,
+                    aktivCase: a.aktivCase || b.aktivCase || 'tannklinikk',
+                    eigenVerksemd: a.eigenVerksemd || b.eigenVerksemd || ''
+                });
+            }
+            if (key.startsWith('labdrill-best-')) {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b) return a ? eksRaw : impRaw;
+                const aBedre = a.e < b.e || (a.e === b.e && a.ms < b.ms);
+                return aBedre ? eksRaw : impRaw;
+            }
+            return eksRaw;
+        }
+
+        function importerObjekt(obj) {
+            if (!obj || typeof obj !== 'object' || obj.format !== 'imstord-framdrift-v1' || !obj.data || typeof obj.data !== 'object' || Array.isArray(obj.data)) {
+                throw new Error('Ugyldig framdriftsfil eller kode.');
+            }
+            let tal = 0;
+            for (const [k, v] of Object.entries(obj.data)) {
+                if (erTillatenNokkel(k) && typeof v === 'string') {
+                    const eksRaw = localStorage.getItem(k);
+                    localStorage.setItem(k, slaSamanNokkel(k, eksRaw, v));
+                    tal++;
+                }
+            }
+            teiknFramdrift();
+            return tal;
+        }
+
+        const b64EncodeUtf8 = str => {
+            const bytes = new TextEncoder().encode(str);
+            let bin = '';
+            bytes.forEach(b => { bin += String.fromCharCode(b); });
+            return btoa(bin);
+        };
+        const b64DecodeUtf8 = b64 => {
+            const bin = atob(b64.trim());
+            const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+            return new TextDecoder().decode(bytes);
+        };
+
+        const visMelding = (tekst, erFeil = false) => {
+            const el = document.getElementById('fpMelding');
+            el.style.color = erFeil ? '#b91c1c' : 'var(--lenke)';
+            el.textContent = tekst;
+        };
+
+        document.getElementById('fpNamn').addEventListener('input', e => {
+            try { localStorage.setItem('kode101-namn', e.target.value.trim()); } catch (_) {}
+            document.getElementById('fpNamnTag').textContent = e.target.value.trim() ? '· ' + e.target.value.trim() : '';
+        });
+
+        document.getElementById('fpEksportFil').addEventListener('click', () => {
+            const pakke = samleEksport();
+            const tal = Object.keys(pakke.data).length;
+            const slug = (pakke.namn || 'elev').toLowerCase().replace(/[^a-zæøå0-9]+/g, '-').replace(/^-|-$/g, '') || 'elev';
+            const dato = new Date().toISOString().slice(0, 10);
+            const blob = new Blob([JSON.stringify(pakke, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `imstord-framdrift-${slug}-${dato}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            visMelding(`Eksporterte ${tal} lagra element til JSON-fil.`);
+        });
+
+        document.getElementById('fpKopierKode').addEventListener('click', async () => {
+            const pakke = samleEksport();
+            const tal = Object.keys(pakke.data).length;
+            const kode = b64EncodeUtf8(JSON.stringify(pakke));
+            try {
+                await navigator.clipboard.writeText(kode);
+                visMelding(`Kopierte framdriftskode med ${tal} lagra element til utklippstavla!`);
+            } catch (_) {
+                const boks = document.getElementById('fpKodeBoks');
+                const inp = document.getElementById('fpKodeInput');
+                boks.classList.remove('skjult');
+                inp.value = kode;
+                inp.select();
+                visMelding('Trykk Ctrl+C for å kopiere koden frå feltet over.');
+            }
+        });
+
+        document.getElementById('fpImportFilKnapp').addEventListener('click', () => document.getElementById('fpImportFil').click());
+        document.getElementById('fpImportFil').addEventListener('change', e => {
+            const fil = e.target.files?.[0];
+            if (!fil) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const obj = JSON.parse(String(reader.result));
+                    const tal = importerObjekt(obj);
+                    visMelding(`Slo saman ${tal} lagra element frå «${fil.name}» (ingenting eksisterande vart sletta)!`);
+                } catch (err) {
+                    visMelding(err.message || 'Klarte ikkje lese framdriftsfila.', true);
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(fil, 'utf-8');
+        });
+
+        document.getElementById('fpVisKodeImport').addEventListener('click', () => {
+            const boks = document.getElementById('fpKodeBoks');
+            boks.classList.toggle('skjult');
+            if (!boks.classList.contains('skjult')) document.getElementById('fpKodeInput').focus();
+        });
+
+        document.getElementById('fpBrukKode').addEventListener('click', () => {
+            const raw = document.getElementById('fpKodeInput').value.trim();
+            if (!raw) { visMelding('Lim inn ein framdriftskode først.', true); return; }
+            try {
+                const jsonStr = raw.startsWith('{') ? raw : b64DecodeUtf8(raw);
+                const tal = importerObjekt(JSON.parse(jsonStr));
+                document.getElementById('fpKodeInput').value = '';
+                document.getElementById('fpKodeBoks').classList.add('skjult');
+                visMelding(`Slo saman ${tal} lagra element frå kode (ingenting eksisterande vart sletta)!`);
+            } catch (_) {
+                visMelding('Ugyldig kode – sjekk at heile koden vart limt inn.', true);
+            }
+        });
+
+        window.addEventListener('focus', teiknFramdrift);
+        window.addEventListener('storage', teiknFramdrift);
+        teiknFramdrift();
+    })();
 </script>
 </body>
 </html>

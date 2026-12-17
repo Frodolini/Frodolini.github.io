@@ -300,6 +300,14 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 3
         <p class="small" style="margin-top:10px">Regelen heiter <b>dataminimering</b>: samle berre det du treng til føremålet.</p>
     </section>
     <section class="card">
+        <h2>Øv på avvik: 72-timarsregelen ved datalekkasje</h2>
+        <p>Kva skjer når personopplysningar kjem på avvegar? Vel ei hending og vurder om <b>Datatilsynet</b> må varslast innan 72 timar, og om <b>dei råka</b> må få beskjed – og sjå korleis brotet påverkar enkeltmenneske, verksemder og samfunn.</p>
+        <div class="seg" id="avvikVal"></div>
+        <div class="formal" id="avvikSkildring"></div>
+        <div id="avvikSporsmal"></div>
+        <div id="avvikFb" style="margin-top:10px"></div>
+    </section>
+    <section class="card">
         <h2>1. Vel nivå</h2>
         <div class="nivaa" id="nivaval"></div>
     </section>
@@ -420,6 +428,7 @@ solv: {
     ],
     pr: [
         ["Kva for ein av desse er IKKJE ein lovleg grunn til å bruke personopplysningar?", "At opplysningane ligg ope på nettet", ["At personen har samtykka", "At det trengst for å oppfylle ein avtale", "At lova krev det"], "Dei seks grunnane er samtykke, avtale, rettsleg plikt, vitale interesser, allmenn interesse og berettiga interesse."],
+        ["Når treng verksemda IKKJE melde eit avvik til Datatilsynet innan 72 timar?", "Når det er usannsynleg at brotet gir risiko for personane (t.d. tapt kryptert minnepenn utan nøkkel)", ["Når brotet skjedde i helga", "Når berre ti personar er ramma", "Når verksemda har under femti tilsette"], "Er disken skikkeleg kryptert (t.d. BitLocker) og nøkkelen ikkje er på avvegar, er risikoen låg – då trengst ikkje melding, men avviket skal framleis loggast internt."],
         ["Ein nettbutikk treng adressa di for å sende pakken. Kva grunnlag passar best?", "Avtale", ["Samtykke", "Allmenn interesse", "Vitale interesser"], "Butikken kan ikkje levere det du har kjøpt utan adressa. Då trengst ikkje samtykke."],
         ["Skulen registrerer fråværet ditt. Kva er grunnlaget?", "Lova pålegg skulen å gjere det", ["Du har samtykka", "Skulen har ein avtale med deg", "Skulen treng ikkje noko grunnlag"], "Skulen har ei rettsleg plikt. Difor kan du ikkje nekte at fråværet blir ført."],
         ["Kva krav gjeld for eit gyldig samtykke?", "Frivillig, spesifikt, informert og utvitydig", ["Skriftleg, signert og stempla", "Munnleg, med to vitne og stadfesta på e-post", "Gitt av ein vaksen over 18 år"], "Du skal vite kva du seier ja til, og ha eit reelt val."],
@@ -469,6 +478,8 @@ gull: {
         ["Du ber om innsyn. Kva har du krav på?", "Ein kopi og informasjon om bruken", ["Berre ei stadfesting på at dei finst", "Tilgang til heile databasen", "Ein kopi, men berre på papir"], "Du får ein kopi og får vite kva opplysningane blir brukte til, kven dei er delte med, og kor lenge dei blir lagra."],
         ["Kan fristen på éin månad for å svare på innsyn forlengjast?", "Ja, med inntil to månader", ["Nei, aldri", "Ja, så lenge verksemda treng", "Ja, om du betaler eit gebyr"], "Det gjeld når kravet er komplisert. Verksemda må gi deg beskjed om forlenginga og grunnen innan den første månaden."],
         ["Du trekkjer tilbake eit samtykke. Kva gjeld for det verksemda gjorde før?", "Det var lovleg, men ho må stoppe frå no", ["Alt ho gjorde før, blir ulovleg i ettertid", "Ingenting endrar seg", "Ho kan halde fram som før i eitt år til"], "Å trekkje samtykket verkar framover i tid."],
+        ["Korleis kan eit stort personvernbrot påverke samfunnet utover den eine personen som mista dataa?", "Folk kan miste tilliten til digitale og offentlege tenester", ["Det påverkar berre den eine PC-en som vart stolen", "Internett blir mellombels slått av i heile landet", "Alle passord i verda sluttar å verke"], "Når helsedata eller skuleopplysningar lek ut, skadar det tilliten til både verksemda og digitale tenester i samfunnet."],
+        ["Kva konsekvens kan eit alvorleg personvernbrot få for ei verksemd?", "Store bøter, tap av omdøme og erstatningskrav", ["Berre ei høfleg påminning frå politiet", "Verksemda får automatisk nytt domenenamn", "Ingenting, så lenge ho beklagar på nettsida"], "I tillegg til gebyr frå Datatilsynet mistar kundane tilliten – noko som ofte kostar meir enn sjølve bota."],
     ],
     ip: [
         ["Kvar i GDPR står kravet om innebygd personvern?", "Artikkel 25", ["Artikkel 5", "Artikkel 17", "Artikkel 33"], "Artikkel 5 har prinsippa, 17 er sletting og 33 er melding om avvik."],
@@ -703,6 +714,67 @@ $("datliste").onclick = e => { const b = e.target.closest("button"); if (!b || s
 $("labSjekk").onclick = () => { sjekka = true; visApp(); };
 $("labNy").onclick = () => { kryss = new Set(); sjekka = false; visApp(); };
 
+const AVVIK = {
+    pc: {
+        namn: "1. Stolen bærbar (ukryptert)",
+        tekst: "Ein helsesekretær mister ein ukryptert bærbar PC frå bilen med ei lokal mappe som inneheld namn, fødselsnummer og timeliste for 180 pasientar.",
+        dt: true, folk: true,
+        konsekvens: "<b>Enkeltmenneske:</b> Risiko for identitetstjuveri og spreiing av helseopplysningar. <b>Verksemd:</b> Alvorleg avvik (72-timarsvarsel til Datatilsynet + beskjed til pasientane), bot og tapt tillit. <b>Samfunn:</b> Svekt tillit til digitalisering i helsetenesta."
+    },
+    cc: {
+        namn: "2. E-post i Kopi (CC)",
+        tekst: "Ein rådgjevar sender innkalling til tilrettelagd eksamen til 25 elevar og føresette i «Kopi» (CC) i staden for «Blindkopi» (BCC), slik at alle ser e-postadressene og namna til kvarandre.",
+        dt: true, folk: true,
+        konsekvens: "<b>Enkeltmenneske:</b> Avslører kven som får særskild tilrettelegging/oppfølging. <b>Verksemd:</b> Brot på konfidensialitet – må vurderast og meldast til Datatilsynet innan 72 timar og til dei råka, samt innføre betre rutinar."
+    },
+    hash: {
+        namn: "3. Lekka brukarliste (svak hash)",
+        tekst: "Ein lokal nettbutikk blir hacka. Tabell med e-postadresser og passord hasha med gammal MD5 utan salt blir lagt ut på nettet.",
+        dt: true, folk: true,
+        konsekvens: "<b>Enkeltmenneske:</b> MD5 kan knekkjast på minutt; angriparar testar same passord på andre tenester (credential stuffing). <b>Verksemd:</b> Må varsle Datatilsynet innan 72 timar og be alle kundar byte passord straks. <b>Samfunn:</b> Auka svindel og kontoovertakingar."
+    },
+    brosjyre: {
+        namn: "4. Mista kryptert minnepenn / offentleg info",
+        tekst: "Ein lærar mister ein minnepenn med ein offentleg skulebrosjyre og ei BitLocker-kryptert mappe (utan passordet i nærleiken).",
+        dt: false, folk: false,
+        konsekvens: "<b>Ingen personopplysningar i fare:</b> Brosjyren er offentleg, og krypteringa vernar mappa. Verksemda loggar hendinga internt, men treng ikkje melde til Datatilsynet eller varsle elevar."
+    }
+};
+let valtAvvik = "pc", avvikSvar = { dt: null, folk: null };
+function visAvvik() {
+    const A = AVVIK[valtAvvik];
+    $("avvikVal").innerHTML = Object.keys(AVVIK).map(k => `<button type="button" data-av="${k}" class="${k === valtAvvik ? "on" : ""}">${AVVIK[k].namn}</button>`).join("");
+    $("avvikSkildring").innerHTML = `<b>Hending</b>${esc(A.tekst)}`;
+    const klar = avvikSvar.dt !== null && avvikSvar.folk !== null;
+    $("avvikSporsmal").innerHTML = `
+        <div class="row" style="margin-top:10px;gap:14px;align-items:flex-start;">
+            <div>
+                <div class="small" style="font-weight:700;margin-bottom:4px;">1. Melde til Datatilsynet innan 72 t?</div>
+                <div class="row">
+                    <button type="button" class="btn ${avvikSvar.dt === true ? "primary" : ""}" data-q="dt" data-v="1">Ja, meld innan 72 t</button>
+                    <button type="button" class="btn ${avvikSvar.dt === false ? "primary" : ""}" data-q="dt" data-v="0">Nei, låg/inga risiko</button>
+                </div>
+            </div>
+            <div>
+                <div class="small" style="font-weight:700;margin-bottom:4px;">2. Varsle dei personane det gjeld?</div>
+                <div class="row">
+                    <button type="button" class="btn ${avvikSvar.folk === true ? "primary" : ""}" data-q="folk" data-v="1">Ja, høg risiko for dei</button>
+                    <button type="button" class="btn ${avvikSvar.folk === false ? "primary" : ""}" data-q="folk" data-v="0">Nei, ikkje nødvendig</button>
+                </div>
+            </div>
+        </div>`;
+    if (klar) {
+        const rett = avvikSvar.dt === A.dt && avvikSvar.folk === A.folk;
+        $("avvikFb").innerHTML = `<div style="padding:10px 12px;border-radius:8px;border:1px solid ${rett ? "var(--ok)" : "var(--bad)"};background:${rett ? "var(--okbg)" : "var(--badbg)"};">
+            <b>${rett ? "Rett vurdert! " : "Ikkje heilt. "}</b>${A.konsekvens}</div>`;
+    } else {
+        $("avvikFb").innerHTML = `<p class="small">Vel svar på begge spørsmåla for å sjå vurdering og konsekvensar.</p>`;
+    }
+}
+$("avvikVal").onclick = e => { const b = e.target.closest("button"); if (!b) return; valtAvvik = b.dataset.av; avvikSvar = { dt: null, folk: null }; visAvvik(); };
+$("avvikSporsmal").onclick = e => { const b = e.target.closest("button[data-q]"); if (!b) return; avvikSvar[b.dataset.q] = b.dataset.v === "1"; visAvvik(); };
+
+visAvvik();
 visApp();
 visStart();
 </script>
