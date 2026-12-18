@@ -225,6 +225,7 @@ table.matrise td button {
     border: 1px solid var(--line); border-radius: 8px; padding: 9px 15px; cursor: pointer;
 }
 .btn:hover { border-color: var(--gron); }
+.btn.prov-igjen { margin-top: 10px; }
 .btn.gron { background: var(--gron); border-color: var(--gron); color: #fff; }
 .btn.gron:hover { background: var(--gron-mork); }
 
@@ -632,6 +633,7 @@ function renderTypar() {
                     }).join("")}
                 </div>
                 ${svart ? `<div class="fb ${ok ? "ok" : "feil"}"><strong>${ok ? "Rett! " : "Ikkje heilt. "}</strong>${esc(t.forkl)}</div>` : ""}
+                ${svart && !ok ? `<button type="button" class="btn prov-igjen" data-retry="typar:${t.id}">↻ Prøv denne på nytt</button>` : ""}
             </article>
         `;
     }).join("");
@@ -695,6 +697,7 @@ function renderSla() {
                     </div>
                 </div>
                 ${ferdig ? `<div class="fb ${ok ? "ok" : "feil"}"><strong>${ok ? "Rett! " : `Fasit: ${s.fasitP} · ${s.fasitEsk}. `}</strong>${esc(s.forkl)}</div>` : ""}
+                ${ferdig && !ok ? `<button type="button" class="btn prov-igjen" data-retry="sla:${s.id}">↻ Prøv denne på nytt</button>` : ""}
             </article>
         `;
     }).join("");
@@ -754,6 +757,7 @@ function renderKlarsprak() {
                     </div>
                 </div>
                 ${ferdig ? `<div class="fb ${ok ? "ok" : "feil"}"><strong>${ok ? "Treff på begge! " : "Ikkje heilt. "}</strong>${esc(k.forkl)}</div>` : ""}
+                ${ferdig && !ok ? `<button type="button" class="btn prov-igjen" data-retry="klarsprak:${k.id}">↻ Prøv denne på nytt</button>` : ""}
             </article>
         `;
     }).join("");
@@ -796,6 +800,7 @@ function renderBrukar() {
                     }).join("")}
                 </div>
                 ${svart ? `<div class="fb ${ok ? "ok" : "feil"}">${esc(b.val[valt].f)}</div>` : ""}
+                ${svart && !ok ? `<button type="button" class="btn prov-igjen" data-retry="brukar:${b.id}">↻ Prøv denne på nytt</button>` : ""}
             </article>
         `;
     }).join("");
@@ -808,6 +813,17 @@ function renderBrukar() {
         });
     });
 }
+
+/* ==================== PRØV PÅ NYTT (éi sak om gongen) ==================== */
+document.addEventListener("click", e => {
+    const b = e.target.closest("button[data-retry]");
+    if (!b) return;
+    const [del, id] = b.dataset.retry.split(":");
+    delete state[del][id];
+    save();
+    ({ typar: renderTypar, sla: renderSla, klarsprak: renderKlarsprak, brukar: renderBrukar })[del]();
+    updateCounts();
+});
 
 /* ==================== POENG OG BEVIS ==================== */
 function calcStats() {

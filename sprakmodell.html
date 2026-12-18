@@ -350,6 +350,7 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 4
     <h2>Sjekk deg sjølv</h2>
     <div id="quiz"></div>
     <p id="quizRes" style="font-weight:700; margin-top:12px"></p>
+    <button type="button" class="btn" id="quizNullstill" hidden>↻ Ta quizen på nytt</button>
 </section>
 
 <footer>Frode · IM-Stord · Alt skjer i nettlesaren din. Sida brukar ingen KI-teneste og sender ingenting nokon stad. Unntaket er YouTube-videoen i steg 4, som først blir henta når du trykkjer på han.</footer>
@@ -636,7 +637,14 @@ const QUIZ = [
 ];
 function stokk(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 let qSvar = 0, qRett = 0;
-$("quiz").innerHTML = QUIZ.map(([q, rett, galne], i) => `<div class="q" data-q="${i}"><p>${i + 1}. ${esc(q)}</p><div class="alt">${stokk([rett, ...galne]).map(a => `<button type="button" data-r="${a === rett ? 1 : 0}">${esc(a)}</button>`).join("")}</div><div class="fork"></div></div>`).join("");
+function byggQuiz() {
+    qSvar = 0; qRett = 0;
+    $("quizRes").textContent = "";
+    $("quizNullstill").hidden = true;
+    $("quiz").innerHTML = QUIZ.map(([q, rett, galne], i) => `<div class="q" data-q="${i}"><p>${i + 1}. ${esc(q)}</p><div class="alt">${stokk([rett, ...galne]).map(a => `<button type="button" data-r="${a === rett ? 1 : 0}">${esc(a)}</button>`).join("")}</div><div class="fork"></div></div>`).join("");
+}
+byggQuiz();
+$("quizNullstill").onclick = byggQuiz;
 $("quiz").onclick = e => {
     const b = e.target.closest(".alt button"); if (!b || b.disabled) return;
     const q = b.closest(".q"), rett = b.dataset.r === "1";
@@ -644,6 +652,7 @@ $("quiz").onclick = e => {
     if (!rett) b.classList.add("gale");
     q.querySelector(".fork").textContent = (rett ? "Rett. " : "Ikkje heilt. ") + QUIZ[+q.dataset.q][3];
     qSvar++; if (rett) qRett++;
+    $("quizNullstill").hidden = false;
     if (qSvar === QUIZ.length) $("quizRes").textContent = `Du fekk ${qRett} av ${QUIZ.length} rette.` + (qRett === QUIZ.length ? " Du veit korleis ein språkmodell verkar!" : " Les stega ein gong til og prøv på nytt.");
 };
 
