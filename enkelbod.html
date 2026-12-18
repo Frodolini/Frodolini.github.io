@@ -1068,7 +1068,7 @@ function tittelfelt(p, N, innhald, nr, av, s) {
     cap(x0 + 63.5, y0 + 18.4, 'Dato');
     p.text(x0 + 63.5, y0 + 22.4, dato(), { size: 2.8 });
     p.text(13, 194.5, 'Alle mål i mm, målt på utsida av stenderverket. Kledning kjem i tillegg. Kontroller mål på staden før kapping.', { size: 2, c: '#444444' });
-    p.text(13, 197.8, 'Teikna med Enkelbod - frodolini.github.io/enkelbod.html', { size: 2, c: '#777777' });
+    p.text(13, 197.8, 'Teikna med Enkelbod - imstord.no/enkelbod.html', { size: 2, c: '#777777' });
 }
 
 // ---------- Materialliste ----------
@@ -1554,7 +1554,7 @@ function matPdf(doc) {
         doc.setPage(i);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor('#888888');
         doc.text(`${N.namn} - materialliste side ${i - forste + 1} av ${sist - forste + 1}`, 15, 292);
-        doc.text('frodolini.github.io/enkelbod.html', 195, 292, { align: 'right' });
+        doc.text('imstord.no/enkelbod.html', 195, 292, { align: 'right' });
     }
 }
 

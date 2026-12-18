@@ -1,7 +1,7 @@
-# Frode si Sandkasse
+# IMSTORD si sandkasse
 
 Kurs, verktøy og spel til IT-undervisninga på Stord vidaregåande skule (IM-Stord).
-Sida ligg ute på **https://frodolini.github.io** via GitHub Pages.
+Sida ligg ute på **https://imstord.no** via GitHub Pages (eige domene, sjå `CNAME`). Gamle adresser på frodolini.github.io blir sende vidare automatisk.
 
 ## Oppbygging
 
@@ -9,6 +9,17 @@ Sida ligg ute på **https://frodolini.github.io** via GitHub Pages.
 - **`index.html`** er framsida og lenkjer til alt. Ho har òg ein samanleggbar **«Min framdrift»**-boks med eksport og import (`.json`-fil eller tekstkode) for alle kurs, knappar og labbar lagra i `localStorage`. Ei ny side skal ha ei lenkje her med `data-fag="..."` på `<li>`-elementet (`drift`, `brukarstotte`, `utvikling`, `tek`, `spel` eller `anna`), og datoen i «Sist oppdatert» nedst på framsida skal oppdaterast.
 - **Alle sider** skal ha `lang="nn"`, `<meta name="viewport">`, `favicon.svg` og ei lenkje tilbake til `index.html` (utanom `hjelp.html` og `klasseskjerm.html`, som er lagde for QR-kø og klasseromsskjerm).
 - **`404.html`** blir vist når nokon går til ei adresse som ikkje finst.
+- **`personvern.html`** fortel kva sida lagrar og kvar. Lagar du ei ny side som sender data til Supabase, Google-ark eller ei anna teneste, skal ho førast opp der.
+- **Lenkjer internt** skal vere relative (`index.html`, `kortspel/`) eller peike på `https://imstord.no/`, ikkje på frodolini.github.io.
+- **«Ny»-merke** blir ikkje brukte lenger. Eldre versjonar av spel står samla under «Eldre versjonar» nedst i Spel.
+
+## Andre repo som ligg under imstord.no
+
+GitHub Pages i desse repoa blir viste under same domene:
+
+- `kortspel` → https://imstord.no/kortspel/
+- `brukarstotte-simulator` → https://imstord.no/brukarstotte-simulator/ (Vite/TypeScript – bygg med `npm run build` og legg `dist/` på greina `gh-pages`)
+- `imstord` → https://imstord.no/imstord/ (VM i prompting)
 
 ## Seriar
 
@@ -18,7 +29,7 @@ Sida ligg ute på **https://frodolini.github.io** via GitHub Pages.
 | Knappen | `*knappen.html` (bronse / sølv / gull – subnett, brannmur, VLAN, personvern, kryptering, innlogging, phishing) | `localStorage` i nettlesaren |
 | Vg2-simulatorar & labbar | `intune-simulator`, `m365-admin-simulator`, `windows-brannmur`, `skrivarfeilsoking`, `itil-labben`, `hakk-og-fiks`, `ux-katastrofe`, `roslabben`, `feilsoking`, `testing` | `localStorage` i nettlesaren |
 | Kryptografi og innlogging | `rot13`, `hash`, `symmetrisk`, `asymmetrisk`, `passord`, `totp`, `passkeys`, `tpm`, `diffie-hellman`, `sertifikat` | – |
-| Sanntid (Supabase) | `klassetavla.html`, `klasseskjerm.html`, `hjelp.html`, `ressursar.html` | Supabase med RLS |
+| Sanntid (Supabase) | `klassetavla.html`, `klasseskjerm.html`, `hjelp.html`, `ressursar.html`, `forbod.html` | Supabase med RLS (gratisprosjekt – kan bli sett på pause etter lang tid utan bruk) |
 | Spel | `plimko*`, `piano*`, `snake3d`, `fagdactle`, `aksjespel*` | Varierer |
 
 ## Google Apps Script (`.gs`)

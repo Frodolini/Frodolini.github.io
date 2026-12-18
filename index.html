@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="IMSTORD si sandkasse: kurs, verktøy og spel til IT-undervisninga på Stord vidaregåande skule. Vevkjerring er Frode">
+    <meta name="description" content="IMSTORD si sandkasse: kurs, verktøy og spel til IT-undervisninga på Stord vidaregåande skule.">
     <meta name="theme-color" content="#2e7d32">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <title>IMSTORD si sandkasse</title>
@@ -165,6 +165,8 @@
         .tittel { color: var(--blekk); }
         li > a::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
         li:hover > a { text-decoration: underline; text-underline-offset: 3px; }
+        .arkivlenker { display: block; color: var(--dempa); font-size: 14.5px; margin-top: 4px; line-height: 2; }
+        .arkivlenker .utgaver { margin-left: 4px; margin-right: 2px; }
         .forklaring { display: block; color: var(--dempa); font-size: 14.5px; margin-top: 2px; }
         .fagmerking {
             display: block;
@@ -413,21 +415,21 @@
                 <span class="forklaring">Visuell introduksjon til VLAN på svitsjar og aksesspunkt med 6 oppgåver og ekspertmodus (ekstern, NDLA)</span></li>
             <li data-fag="drift"><a href="vlanknappen.html">VLAN-knappen</a><span class="merke">Test</span>
                 <span class="forklaring">Steg 2 etter NDLA: øv på Access vs. Trunk, 802.1Q-tagging og feilsøking, og ta knappen i bronse, sølv og gull</span></li>
-            <li data-fag="drift brukarstotte"><a href="windows-brannmur.html">Windows 11-brannmuren</a><span class="merke">Ny</span>
+            <li data-fag="drift brukarstotte"><a href="windows-brannmur.html">Windows 11-brannmuren</a>
                 <span class="forklaring">Opplæring for Vg2 IT og komande Microsoft-lærlingar: profilar, regelprioritet, wf.msc-labb, PowerShell, pfirewall.log, brukarstøtte-saker og øvingsbevis</span></li>
-            <li data-fag="brukarstotte drift"><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a><span class="merke">Ny</span>
+            <li data-fag="brukarstotte drift"><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a>
                 <span class="forklaring">Frå «Skriv ut» til papir for Vg2 IT og lærlingar: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb og brukarstøtte-saker</span></li>
-            <li data-fag="brukarstotte"><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a><span class="merke">Ny</span>
+            <li data-fag="brukarstotte"><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a>
                 <span class="forklaring">Øv på førstelinje-brukarstøtte: øvingssak + 8 realistiske Vg2-saker med brukardialog, diagnoseverktøy, kunnskapsbase, SLA og skiftbevis</span></li>
-            <li data-fag="brukarstotte drift"><a href="itil-labben.html">Service Desk, ITIL og krevjande brukarar</a><span class="merke">Ny</span>
+            <li data-fag="brukarstotte drift"><a href="itil-labben.html">Service Desk, ITIL og krevjande brukarar</a>
                 <span class="forklaring">Sorter saker (Incident/Problem/Change/Request), prioriter med SLA-matrise, skriv klarspråk vs. sakslogg og handter krevjande brukarar – med øvingsbevis</span></li>
-            <li data-fag="drift brukarstotte"><a href="intune-simulator.html">Microsoft Intune-simulator</a><span class="merke">Ny</span>
+            <li data-fag="drift brukarstotte"><a href="intune-simulator.html">Microsoft Intune-simulator</a>
                 <span class="forklaring">Lær om MDM/MAM og prøv deg på 8 praktiske oppgåver: einingar, BitLocker-nøkkel, samsvarspolicyar, appar, Retire vs. Wipe og Windows Autopilot</span></li>
-            <li data-fag="drift brukarstotte"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a><span class="merke">Ny</span>
+            <li data-fag="drift brukarstotte"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a>
                 <span class="forklaring">Lær å administrere bedriftsløysingar av M365 med 8 praktiske oppgåver: brukarar, lisensar, MFA, delte postboksar, offboarding, RBAC-rollar, Teams-grupper og tenestestatus</span></li>
-            <li data-fag="utvikling drift"><a href="hakk-og-fiks.html">Hakk og fiks – Applikasjonssikkerheit</a><span class="merke">Ny</span>
+            <li data-fag="utvikling drift"><a href="hakk-og-fiks.html">Hakk og fiks – Applikasjonssikkerheit</a>
                 <span class="forklaring">Test 5 klassiske sårbarheiter (XSS, IDOR, klartekst-passord, API-nøkkel, innloggings-injeksjon), bygg inn fiksen og verifiser – med øvingsbevis</span></li>
-            <li data-fag="utvikling"><a href="ux-katastrofe.html">Fiks katastrofe-nettsida (UX &amp; WCAG)</a><span class="merke">Ny</span>
+            <li data-fag="utvikling"><a href="ux-katastrofe.html">Fiks katastrofe-nettsida (UX &amp; WCAG)</a>
                 <span class="forklaring">Fiks 10 konkrete brukar- og tilgjengefeil på ei kantine-nettside i sanntid og omset klager til funksjonelle krav – med øvingsbevis</span></li>
             <li data-fag="drift tek"><a href="qam.html">QAM-labben</a>
                 <span class="forklaring">Korleis Wi-Fi brukar imaginære tal til å sende bit, med støy</span></li>
@@ -460,9 +462,9 @@
                 <span class="forklaring">Storskjerm for klasserommet: lydmålar frå Sensorlab-appen til venstre og hjelpeliste til høgre – elevane skannar QR-koden og ber om hjelp frå mobilen (treng romkode)</span></li>
             <li data-fag="anna"><a href="mek.htm">Mekaniske prinsipp</a>
                 <span class="forklaring">Vektstang og talje, interaktivt med utrekningar</span></li>
-            <li data-fag="anna"><a href="differensialgir.html">Differensialgir</a><span class="merke">Ny</span>
+            <li data-fag="anna"><a href="differensialgir.html">Differensialgir</a>
                 <span class="forklaring">Korleis ytterhjulet kan gå fortare enn innerhjulet i sving – interaktiv 3D-modell med isføre, differensialsperre og vektstang-trikset</span></li>
-            <li data-fag="anna"><a href="mekanisk-klokke.html">Mekanisk klokke</a><span class="merke">Ny</span>
+            <li data-fag="anna"><a href="mekanisk-klokke.html">Mekanisk klokke</a>
                 <span class="forklaring">Korleis drivfjær, ganghjul, ankerhake og uro lagar jamne tikk-takk – med opptrekk, sakte film, friløp og regulator</span></li>
             <li data-fag="anna"><a href="imstord/">VM i prompting</a>
                 <span class="forklaring">Seks elevgrupper lagar nettsider med KI om IP, 2FA, DNS og PowerShell</span></li>
@@ -588,26 +590,14 @@
             <li data-fag="spel"><a href="https://claude.ai/public/artifacts/727a28f1-d76a-4e1f-bcc2-cfef1f28949e">MineSweeper Stord</a>
                 <span class="forklaring">Oppdrag frå 1940 – sveip miner rundt Stord</span></li>
             <li data-fag="spel"><a href="aksjespel_v2.html">Aksjespelet</a>
-                <span class="utgaver"><span class="eldre">Eldre:</span>
-                    <a href="aksjespel.html" title="Første utgåve: éin klasse, handel heile døgnet">1</a>
-                </span>
                 <span class="forklaring">Klassar investerer liksompengar på Oslo Børs og i New York, med toppliste, klassekamp og handel i børsen si opningstid</span></li>
             <li data-fag="spel"><a href="snake3d.html">IM-Stord 3D Snake</a>
                 <span class="forklaring">Slangen kryp gjennom fem kjellarrom fram til alle edderkoppars mor</span></li>
             <li data-fag="spel"><a href="fagdactle.html">FAGDACTLE</a>
                 <span class="forklaring">Gjett den sladda IT-artikkelen frå norsk Wikipedia</span></li>
             <li data-fag="spel"><a href="plimko3.html">Plinko</a>
-                <span class="utgaver"><span class="eldre">Eldre:</span>
-                    <a href="plimko.html" title="Klassisk, vel innsats sjølv">1</a>
-                    <a href="plimko2.html" title="Kor lenge held pengane?">2</a>
-                </span>
                 <span class="forklaring">Pass deg for tjuven! Pausekonk for 2ITKA</span></li>
             <li data-fag="spel"><a href="piano4.html">Piano</a>
-                <span class="utgaver"><span class="eldre">Eldre:</span>
-                    <a href="piano.html" title="Spel fritt med mus, fingrar eller tastatur">1</a>
-                    <a href="piano2.html" title="Spel inn, lagre og del låtar">2</a>
-                    <a href="piano3.html" title="Fallande notar">3</a>
-                </span>
                 <span class="forklaring">Fallande notar med felles toppliste for klassen</span></li>
             <li data-fag="spel"><a href="forbod.html">Forbodsmaskina</a>
                 <span class="forklaring">Forby eit tilfeldig nynorsk ord – nesten 80 000 å velje mellom, med felles teljar</span></li>
@@ -615,6 +605,10 @@
                 <span class="forklaring">IT-kabal, Edderkoppkabal, FreeCell og Vri åtter mot ein bot</span></li>
             <li data-fag="spel tek drift"><a href="https://learningcontent.cisco.com/games/binary/index.html">Cisco Binary Game</a>
                 <span class="forklaring">Øv på å rekne mellom binært og desimalt (ekstern, Cisco)</span></li>
+            <li data-fag="spel"><span class="tittel">Eldre versjonar</span>
+                <span class="arkivlenker">Aksjespelet <span class="utgaver"><a href="aksjespel.html" title="Første utgåve: éin klasse, handel heile døgnet">1</a></span> ·
+                    Plinko <span class="utgaver"><a href="plimko.html" title="Klassisk, vel innsats sjølv">1</a><a href="plimko2.html" title="Kor lenge held pengane?">2</a></span> ·
+                    Piano <span class="utgaver"><a href="piano.html" title="Spel fritt med mus, fingrar eller tastatur">1</a><a href="piano2.html" title="Spel inn, lagre og del låtar">2</a><a href="piano3.html" title="Fallande notar">3</a></span></span></li>
         </ul>
     </section>
 
@@ -624,7 +618,9 @@
 <footer>
     <div class="innhald">
         <a href="https://www.stord.vgs.no">Stord vidaregåande skule</a>
-        <span>Sist oppdatert 17.12.2026</span>
+        <a href="personvern.html">Personvern</a>
+        <span>Vevkjerring: Frode</span>
+        <span>Sist oppdatert 18.12.2026</span>
     </div>
 </footer>
 

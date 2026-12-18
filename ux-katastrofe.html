@@ -171,6 +171,9 @@ p { margin: 0 0 10px; }
     header.topp, .bevis-skjul, #del1Kort, #del2Kort { display: none !important; }
     .bevis-boks { border: 2px solid #2e7d32 !important; background: #fff !important; color: #111 !important; }
 }
+/* Kantine-demoen skal vere stygg, men ikkje gjere heile sida brei på mobil */
+.split > * { min-width: 0; }
+.kantine-ramme { max-width: 100%; overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -178,7 +181,7 @@ p { margin: 0 0 10px; }
 <header class="topp">
     <div class="topp-in">
         <div class="topp-rad">
-            <a class="tilbake" href="index.html">← Frode si Sandkasse</a>
+            <a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>
             <div class="topp-knappar">
                 <button type="button" class="topp-btn" id="btnNullstill">Nullstill labb</button>
                 <button type="button" class="topp-btn" id="btnTema">Mørkt / Lyst tema</button>

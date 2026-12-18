@@ -1014,6 +1014,11 @@ footer {
         break-inside: avoid;
     }
 }
+/* Mobil: panela skal krympe til skjermbreidda */
+.panel-boks, .panel-boks > *, .felt, .felt-rad > * { min-width: 0; }
+.panel-tittel { flex-wrap: wrap; }
+.panel-boks select, .panel-boks input { max-width: 100%; }
+li > div { min-width: 0; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>

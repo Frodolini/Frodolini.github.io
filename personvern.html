@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Personvern på IMSTORD si sandkasse: kva sida lagrar, kvar det blir lagra og kven som kan sjå det.">
+    <meta name="theme-color" content="#2e7d32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>Personvern – IMSTORD si sandkasse</title>
+    <style>
+        :root {
+            --gron: #2e7d32; --gron-mork: #1b5e20; --gron-lys: #e8f5e9;
+            --bakgrunn: #f3f7f1; --flate: #ffffff; --blekk: #16231a; --dempa: #56635a; --linje: #d5ded3; --lenke: #1b5e20;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root { --gron-lys: #1d3320; --bakgrunn: #111a13; --flate: #19241c; --blekk: #e7eee7; --dempa: #a3b1a6; --linje: #2d3b30; --lenke: #93dc98; }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bakgrunn); color: var(--blekk); line-height: 1.6;
+               font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+        a { color: var(--lenke); }
+        .innhald { max-width: 860px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+
+        /* Grøn tittellinje – varemerket */
+        header { background: var(--gron); color: #fff; }
+        header .innhald { padding-top: 18px; padding-bottom: 26px; }
+        header a.tilbake { color: #e6f3e6; text-decoration: none; font-weight: 600; font-size: 15px; }
+        header a.tilbake:hover { text-decoration: underline; }
+        h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.05; margin: 14px 0 8px; letter-spacing: -.02em; }
+        .ingress { margin: 0; font-size: 18px; color: #e6f3e6; max-width: 36em; }
+
+        main { padding-top: 10px; padding-bottom: 40px; }
+        section { margin-top: 30px; }
+        h2 { font-size: 1.35rem; margin: 0 0 10px; }
+        .kort { background: var(--flate); border: 1px solid var(--linje); border-radius: 14px; padding: 18px 22px; }
+        .kort.gron { background: var(--gron-lys); border-color: var(--gron); }
+        ul { padding-left: 1.2em; margin: 8px 0; }
+        li { margin: 4px 0; }
+
+        .tabell-ramme { overflow-x: auto; border: 1px solid var(--linje); border-radius: 12px; background: var(--flate); }
+        table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px; }
+        th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--linje); }
+        th { background: var(--gron); color: #fff; font-weight: 700; }
+        tr:last-child td { border-bottom: 0; }
+        td:first-child { font-weight: 700; white-space: nowrap; }
+        td:first-child a { text-decoration: none; }
+        .dempa { color: var(--dempa); font-size: 15px; }
+
+        footer { border-top: 1px solid var(--linje); color: var(--dempa); font-size: 14px; }
+        footer .innhald { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; padding-top: 18px; padding-bottom: 28px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="innhald">
+        <a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>
+        <h1>Personvern</h1>
+        <p class="ingress">Kva sandkassa lagrar, kvar det blir lagra og kven som kan sjå det.</p>
+    </div>
+</header>
+
+<main class="innhald">
+
+    <section>
+        <div class="kort gron">
+            <h2>Kort fortalt</h2>
+            <ul>
+                <li><strong>Du treng ikkje logge inn</strong>, og sida har ingen brukarkontoar.</li>
+                <li><strong>Ingen sporing, ingen reklame</strong> og ingen analyseverktøy (som Google Analytics).</li>
+                <li><strong>Framdrifta di ligg berre i nettlesaren din</strong> – ikkje hos læraren og ikkje på nokon server.</li>
+                <li><strong>Nokre få sider er felles for klassen</strong>. Det du skriv der, kan andre sjå. Bruk førenamn eller eit kallenamn, aldri fullt namn eller andre personopplysningar.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <h2>1. Lagra berre på eininga di</h2>
+        <p>Kurs (Kode 101), knappar (bronse, sølv og gull), labbar, øvingsbevis, namnet du skriv på bevisa og val av lyst/mørkt tema blir lagra i <em>localStorage</em> – eit lite lager i nettlesaren på maskina eller telefonen du brukar. Ingen andre kan sjå det.</p>
+        <ul>
+            <li>Vil du ta med framdrifta til ei anna maskin, bruk <strong>Min framdrift → Eksporter</strong> på framsida.</li>
+            <li>Vil du slette alt, tøm nettstaddata for imstord.no i nettlesaren (eller bruk eit privat vindauge, så blir ingenting teke vare på).</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>2. Sider som sender data til ei felles teneste</h2>
+        <p>Desse sidene må lagre noko sentralt for at klassen skal sjå det same. Alt anna på sandkassa gjer det ikkje.</p>
+        <div class="tabell-ramme">
+            <table>
+                <thead>
+                    <tr><th>Side</th><th>Kva blir sendt</th><th>Kvar det blir lagra</th><th>Kven kan sjå det</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><a href="klassetavla.html">Klassetavla</a></td>
+                        <td>Namnet du skriv (maks 30 teikn), meldinga (maks 200 teikn) og tidspunktet</td>
+                        <td>Supabase-database</td>
+                        <td>Alle som opnar tavla. Meldingar kan ikkje endrast eller slettast frå nettsida, berre av læraren.</td>
+                    </tr>
+                    <tr>
+                        <td>Hjelp-køen og Klasseskjerm</td>
+                        <td>Namnet ditt, ei kort melding og romkoden til klassen</td>
+                        <td>Supabase-database</td>
+                        <td>Læraren og klassen (på klasseromsskjermen)</td>
+                    </tr>
+                    <tr>
+                        <td><a href="ressursar.html">Ressursar</a></td>
+                        <td>Tommel opp eller ned, og eit tilfeldig nummer som nettlesaren lagar slik at du berre stemmer éin gong. Ikkje namn.</td>
+                        <td>Supabase-database</td>
+                        <td>Alle ser talet på stemmer, ingen ser kven som stemte</td>
+                    </tr>
+                    <tr>
+                        <td><a href="forbod.html">Forbodsmaskina</a></td>
+                        <td>Kva ord som vart forbode, og eit tilfeldig nummer for nettlesaren. Ikkje namn.</td>
+                        <td>Supabase-database</td>
+                        <td>Alle ser felles teljar</td>
+                    </tr>
+                    <tr>
+                        <td><a href="aksjespel_v2.html">Aksjespelet</a></td>
+                        <td>Brukarnamn (ikkje ekte namn), PIN-kode (lagra som hash), klasse, kjøp og sal</td>
+                        <td>Google-ark på skulekontoen til læraren</td>
+                        <td>Alle ser brukarnamn og resultat på topplista. Berre læraren veit kven som er kven.</td>
+                    </tr>
+                    <tr>
+                        <td><a href="piano4.html">Piano (toppliste)</a></td>
+                        <td>Kallenamn, klasse, låt og poeng – berre om du vel å sende inn</td>
+                        <td>Google-ark på skulekontoen til læraren</td>
+                        <td>Alle ser topplista</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="dempa">Databasane har reglar (RLS) som avgjer kva nettsida får lov til å lese og skrive. Innhald kan bli sletta av læraren når det ikkje trengst lenger, til dømes ved slutten av skuleåret.</p>
+    </section>
+
+    <section>
+        <h2>3. Tenester sida hentar innhald frå</h2>
+        <p>Som dei fleste nettsider hentar sandkassa skrifttypar, programbibliotek og opne data frå andre. Då ser den tenesta IP-adressa til eininga di, slik ho gjer når du opnar ei kva som helst nettside. Ingenting av det du skriv, blir sendt med.</p>
+        <ul>
+            <li><strong>Drift:</strong> GitHub Pages (sjølve nettsida)</li>
+            <li><strong>Skrift og bibliotek:</strong> Google Fonts, cdnjs (Cloudflare) og jsDelivr</li>
+            <li><strong>Opne data på enkelte sider:</strong> MET (vêr), OpenStreetMap (kart), Wikipedia, Radio Browser (Indieradio), Globalping og RIPE (Ping til verda) med fleire</li>
+        </ul>
+        <p class="dempa">Spel og lenkjer til eksterne sider (til dømes NDLA, Cisco og Reddit) følgjer personvernreglane til dei sidene.</p>
+    </section>
+
+    <section>
+        <h2>4. Spørsmål eller sletting</h2>
+        <p>Har du skrive noko på ei felles side som du vil ha fjerna, eller lurer du på noko om personvern her, ta kontakt med Frode (IT-lærar på IM, <a href="https://www.stord.vgs.no">Stord vidaregåande skule</a>).</p>
+    </section>
+
+</main>
+
+<footer>
+    <div class="innhald">
+        <a href="index.html">← Tilbake til sandkassa</a>
+        <span>Sist oppdatert 18.12.2026</span>
+    </div>
+</footer>
+</body>
+</html>
