@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Haiku-generator</title>
+<style>
+  :root { --gron: #2e7d32; --gron-mork: #1b5e20; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f4f6f4;
+    color: #1d1d1d;
+  }
+  .tittellinje {
+    background: var(--gron);
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  main {
+    max-width: 520px;
+    margin: 32px auto;
+    padding: 0 20px;
+  }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .rad { display: flex; gap: 8px; }
+  input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid #b7c2b7;
+    border-radius: 6px;
+  }
+  button {
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--gron);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--gron-mork); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  #haiku {
+    margin: 28px 0 8px;
+    min-height: 5.5em;
+    padding: 20px;
+    background: #fff;
+    border-left: 4px solid var(--gron);
+    border-radius: 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  #info { color: #5a635a; font-size: 0.9rem; }
+  .feil { color: #b00020; }
+</style>
+</head>
+<body>
+<header class="tittellinje">Haiku-generator</header>
+<main>
+  <label for="stikkord">Stikkord</label>
+  <div class="rad">
+    <input id="stikkord" maxlength="40" placeholder="t.d. haustregn" autocomplete="off">
+    <button id="knapp">Haiku generator</button>
+  </div>
+  <div id="haiku" aria-live="polite"></div>
+  <p id="info"></p>
+</main>
+
+<script>
+  // Edge Function i Supabase-prosjektet «klassetavla»
+  const FUNKSJON_URL = "https://jweqcrfxcfwknthwafiy.supabase.co/functions/v1/haiku";
+
+  const felt = document.getElementById("stikkord");
+  const knapp = document.getElementById("knapp");
+  const haikuBoks = document.getElementById("haiku");
+  const info = document.getElementById("info");
+
+  function formaterPris(pris) {
+    if (pris === null || pris === undefined) return "ukjend";
+    if (pris === 0) return "gratis";
+    return "$" + (pris < 0.01 ? pris.toPrecision(2) : pris.toFixed(4));
+  }
+
+  async function lagHaiku() {
+    const stikkord = felt.value.trim();
+    if (!stikkord) { felt.focus(); return; }
+
+    knapp.disabled = true;
+    haikuBoks.textContent = "Skriv …";
+    info.textContent = "";
+    info.className = "";
+
+    try {
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stikkord }),
+      });
+      const data = await svar.json();
+      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+
+      haikuBoks.textContent = data.haiku;
+      const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
+      info.textContent = `Modell: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
+    } catch (e) {
+      haikuBoks.textContent = "";
+      info.textContent = e.message;
+      info.className = "feil";
+    } finally {
+      knapp.disabled = false;
+    }
+  }
+
+  knapp.addEventListener("click", lagHaiku);
+  felt.addEventListener("keydown", (e) => { if (e.key === "Enter") lagHaiku(); });
+</script>
+</body>
+</html>
