@@ -27,9 +27,10 @@
     padding: 0 20px;
   }
   label { display: block; font-weight: 600; margin-bottom: 6px; }
-  .rad { display: flex; gap: 8px; }
+  .rad { display: flex; flex-wrap: wrap; gap: 8px; }
   input {
-    flex: 1;
+    flex: 1 1 180px;
+    min-width: 0;
     padding: 10px 12px;
     font-size: 1rem;
     border: 1px solid #b7c2b7;
@@ -59,7 +60,12 @@
     line-height: 1.6;
     white-space: pre-line;
   }
-  #info { color: #5a635a; font-size: 0.9rem; }
+  #info { color: #5a635a; font-size: 0.9rem; overflow-wrap: anywhere; }
+  @media (max-width: 420px) {
+    main { margin-top: 20px; }
+    button { flex: 1 1 100%; }
+    #haiku { font-size: 1.1rem; padding: 16px; }
+  }
   .feil { color: #b00020; }
 </style>
 </head>
