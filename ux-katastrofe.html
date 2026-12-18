@@ -218,7 +218,10 @@ p { margin: 0 0 10px; }
     <section class="kort" id="del2Kort">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
             <h2 style="margin:0;">Del 2: Frå brukar-klage til funksjonelt krav</h2>
-            <span class="mono" id="kravStatus" style="font-weight:700;color:var(--accent);">0 / 3 rette</span>
+            <span style="display:flex;align-items:center;gap:10px;">
+                <span class="mono" id="kravStatus" style="font-weight:700;color:var(--accent);">0 / 3 rette</span>
+                <button type="button" class="btn" id="btnNullstillDel2" hidden>Nullstill Del 2</button>
+            </span>
         </div>
         <p class="dempa">Ei IT-løysing startar med behovskartlegging. Les kva elevane og kantinepersonalet faktisk klagar over, og vel det beste <strong>funksjonelle kravet</strong> (konkret kva systemet skal gjere).</p>
         <div id="kravListe"></div>
@@ -523,6 +526,7 @@ function renderDel2() {
                     }).join("")}
                 </div>
                 ${svart ? `<div class="msg ${ok ? "ok" : "bad"}">${esc(k.val[valt].f)}</div>` : ""}
+                ${svart && !ok ? `<button type="button" class="btn" data-provigjen="${k.id}" style="margin-top:10px;">↻ Prøv denne på nytt</button>` : ""}
             </div>
         `;
     }).join("");
@@ -534,6 +538,22 @@ function renderDel2() {
             renderBevis();
         });
     });
+    box.querySelectorAll("button[data-provigjen]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            delete state.krav[btn.dataset.provigjen];
+            save();
+            renderDel2();
+            renderBevis();
+        });
+    });
+    const nullDel2 = document.getElementById("btnNullstillDel2");
+    nullDel2.hidden = Object.keys(state.krav).length === 0;
+    nullDel2.onclick = () => {
+        state.krav = {};
+        save();
+        renderDel2();
+        renderBevis();
+    };
 }
 
 function renderBevis() {
