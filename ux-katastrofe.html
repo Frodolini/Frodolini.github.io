@@ -381,7 +381,12 @@ function loadState() {
     return { aktivFlaw: 1, fixed: {}, krav: {} };
 }
 let state = loadState();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
+const save = () => {
+    try {
+        state.kravRette = KRAV.filter(k => state.krav[k.id] !== undefined && k.val[state.krav[k.id]]?.ok).length;
+        localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (_) {}
+};
 
 function renderPiller() {
     const done = FLAWS.filter(f => state.fixed[f.id]).length;
@@ -609,7 +614,7 @@ function renderBevis() {
         g.fillStyle = "#16211a"; g.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
         g.fillText(navn || "Elev ved IM-Stord", 76, 264);
         g.fillStyle = "#1b5e20"; g.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
-        g.fillText("Alle UX-feil og kravaoppgåver fullførte!", 76, 316);
+        g.fillText("Alle UX-feil og kravoppgåver fullførte!", 76, 316);
         g.fillStyle = "#16211a"; g.font = '20px "Segoe UI", system-ui, sans-serif';
         [
             "✓ Kontrast (WCAG), klikkflate, label, feilmelding og alt-tekst (10/10)",

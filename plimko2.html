@@ -92,6 +92,15 @@
         }
         .heim { position: absolute; top: 12px; left: 14px; color: #1b5e20; font-weight: bold; text-decoration: none; background: rgba(255,255,255,.7); padding: 4px 10px; border-radius: 6px; }
         .heim:hover, .heim:focus-visible { background: #fff; text-decoration: underline; }
+        @media (prefers-color-scheme: dark) {
+            body { background-color: #111a13; color: #e7eee7; }
+            h1 { color: #e7eee7; }
+            .container { background-color: #19241c; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+            .historikk { color: #a3b1a6; }
+            a { color: #93dc98; }
+            .heim { color: #93dc98; background: rgba(25,36,28,.88); }
+            .heim:hover, .heim:focus-visible { background: #213025; }
+        }
     </style>
 </head>
 <body>
@@ -112,7 +121,7 @@
     <div class="melding" id="melding">Du startar med 5 kr. Kvart kast kostar 1 kr. Kor mange kast klarer du før du har under 1 kr?</div>
     <div class="historikk" id="historikk"></div>
 </div>
-<a href="index.html">Tilbake til heimesida</a>
+<a href="index.html">← IMSTORD si sandkasse</a>
 
 <script>
     const canvas = document.getElementById('brett');

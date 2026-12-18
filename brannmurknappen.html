@@ -909,7 +909,7 @@ solv: [
     standard:"DENY",
     fasit:"DENY", rettFunn:"standard",
     forklaring:"Regel #1 har feil port (443 mot 80). Regel #2 har feil /24-subnett (.13 mot .12). Regel #3 har feil protokoll (UDP mot TCP). Dermed avgjer Standardregelen (DENY).",
-    raad:"Nesten-treff tel ikkje i ein brannmur – éin forskjell i protokoll, subnett eller port gjer at regelen blir hoppa over." },
+    raad:"Nesten-treff tel ikkje i ein brannmur – éin skilnad i protokoll, subnett eller port gjer at regelen blir hoppa over." },
 ],
 
 /* ---------- GULL: 10 interaktive server-oppdrag (trekkjer 6, krav 5) ---------- */
@@ -1266,6 +1266,9 @@ function lagreMin(nivaa, namn, dato) {
 /* ---------- Startskjerm ---------- */
 let valtNivaa = "bronse";
 function visStart() {
+    if (!$("namn").value.trim()) {
+        try { const lagra = localStorage.getItem("kode101-namn") || ""; if (lagra) $("namn").value = lagra; } catch (_) {}
+    }
     const mine = hentMine();
     $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
         ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
@@ -1286,6 +1289,7 @@ let gullReglar = [], gullStandard = "DENY", gullFerdig = false;
 $("startknapp").onclick = () => {
     namn = $("namn").value.trim().replace(/\s+/g, " ");
     if (!namn) { $("startmsg").textContent = "Skriv fornamnet ditt først."; $("namn").focus(); return; }
+    try { localStorage.setItem("kode101-namn", namn); } catch (_) {}
     $("startmsg").textContent = "";
     const N = NIVA[valtNivaa];
     saker = stokk(POOL[valtNivaa]).slice(0, N.antal);

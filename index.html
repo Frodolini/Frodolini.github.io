@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="IMSTORD si sandkasse: kurs, verktøy og spel til IT-undervisninga på Stord vidaregåande skule.">
     <meta name="theme-color" content="#2e7d32">
+    <link rel="canonical" href="https://imstord.no/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="nn_NO">
+    <meta property="og:title" content="IMSTORD si sandkasse">
+    <meta property="og:description" content="Kurs, verktøy og spel til IT-undervisninga på Stord vidaregåande skule.">
+    <meta property="og:url" content="https://imstord.no/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <title>IMSTORD si sandkasse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,17 +201,6 @@
             background: var(--sol); color: var(--sol-tekst);
             border-radius: 5px; padding: 1px 7px; margin-left: 8px; vertical-align: 2px;
         }
-        .merke.prototype {
-            background: #ffedd5;
-            color: #9a3412;
-            border: 1px solid #fb923c;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-            font-size: 11px;
-        }
-        @media (prefers-color-scheme: dark) {
-            .merke.prototype { background: #431407; color: #fdba74; border-color: #c2410c; }
-        }
         mark { background: var(--treff); color: inherit; border-radius: 3px; }
 
         /* Kode 101: kursa er hovudsaka, og får eigne fliser */
@@ -331,7 +326,7 @@
             <button type="button" data-fag="drift" aria-pressed="false">Vg2 Driftsstøtte<span class="tal"></span></button>
             <button type="button" data-fag="brukarstotte" aria-pressed="false">Vg2 Brukarstøtte<span class="tal"></span></button>
             <button type="button" data-fag="utvikling" aria-pressed="false">Vg2 Utvikling<span class="tal"></span></button>
-            <button type="button" data-fag="tek" aria-pressed="false">Vg1 Teknologiforståelse<span class="tal"></span></button>
+            <button type="button" data-fag="tek" aria-pressed="false">Vg1 Teknologiforståing<span class="tal"></span></button>
             <button type="button" data-fag="spel" aria-pressed="false">Spel<span class="tal"></span></button>
             <button type="button" data-fag="anna" aria-pressed="false">Anna<span class="tal"></span></button>
         </div>
@@ -418,7 +413,7 @@
             <li data-fag="drift brukarstotte"><a href="windows-brannmur.html">Windows 11-brannmuren</a>
                 <span class="forklaring">Opplæring for Vg2 IT og komande Microsoft-lærlingar: profilar, regelprioritet, wf.msc-labb, PowerShell, pfirewall.log, brukarstøtte-saker og øvingsbevis</span></li>
             <li data-fag="brukarstotte drift"><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a>
-                <span class="forklaring">Frå «Skriv ut» til papir for Vg2 IT og lærlingar: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb og brukarstøtte-saker</span></li>
+                <span class="forklaring">Frå «Skriv ut» til papir for Vg2 IT og lærlingar: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb, brukarstøtte-saker og øvingsbevis</span></li>
             <li data-fag="brukarstotte"><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a>
                 <span class="forklaring">Øv på førstelinje-brukarstøtte: øvingssak + 8 realistiske Vg2-saker med brukardialog, diagnoseverktøy, kunnskapsbase, SLA og skiftbevis</span></li>
             <li data-fag="brukarstotte drift"><a href="itil-labben.html">Service Desk, ITIL og krevjande brukarar</a>
@@ -426,7 +421,7 @@
             <li data-fag="drift brukarstotte"><a href="intune-simulator.html">Microsoft Intune-simulator</a>
                 <span class="forklaring">Lær om MDM/MAM og prøv deg på 8 praktiske oppgåver: einingar, BitLocker-nøkkel, samsvarspolicyar, appar, Retire vs. Wipe og Windows Autopilot</span></li>
             <li data-fag="drift brukarstotte"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a>
-                <span class="forklaring">Lær å administrere bedriftsløysingar av M365 med 8 praktiske oppgåver: brukarar, lisensar, MFA, delte postboksar, offboarding, RBAC-rollar, Teams-grupper og tenestestatus</span></li>
+                <span class="forklaring">Lær å administrere bedriftsløysingar av M365 med 8 praktiske oppgåver: brukarar, lisensar, MFA, delte postboksar, offboarding, RBAC-roller, Teams-grupper og tenestestatus</span></li>
             <li data-fag="utvikling drift"><a href="hakk-og-fiks.html">Hakk og fiks – Applikasjonssikkerheit</a>
                 <span class="forklaring">Test 5 klassiske sårbarheiter (XSS, IDOR, klartekst-passord, API-nøkkel, innloggings-injeksjon), bygg inn fiksen og verifiser – med øvingsbevis</span></li>
             <li data-fag="utvikling"><a href="ux-katastrofe.html">Fiks katastrofe-nettsida (UX &amp; WCAG)</a>
@@ -629,7 +624,7 @@
         drift: 'Vg2 Driftsstøtte',
         brukarstotte: 'Vg2 Brukarstøtte',
         utvikling: 'Vg2 Utvikling',
-        tek: 'Vg1 Teknologiforståelse',
+        tek: 'Vg1 Teknologiforståing',
         spel: 'Spel',
         anna: 'Anna'
     };
@@ -637,7 +632,7 @@
         drift: 'Driftsstøtte',
         brukarstotte: 'Brukarstøtte',
         utvikling: 'Utvikling',
-        tek: 'Teknologiforståelse'
+        tek: 'Teknologiforståing'
     };
 
     const sok = document.getElementById('sok');
@@ -662,7 +657,7 @@
             li._seksjonTittel = seksjonTittel;
 
             const fagOrd = fagListe.map(f => FAGNAMN[f]).filter(Boolean);
-            if (fagListe.includes('tek')) fagOrd.push('teknologiforståing');
+            if (fagListe.includes('tek')) fagOrd.push('teknologiforståelse');
             li._sokeTekst = (li.textContent + ' ' + fagOrd.join(' ')).toLowerCase();
 
             const etikettar = fagListe.map(f => KORTNAMN[f]).filter(Boolean);
@@ -867,13 +862,16 @@
                 Object.values(itil.klarsprak || {}).filter(x => x && x.b !== undefined && x.l !== undefined).length +
                 Object.keys(itil.brukar || {}).length
             ) : 0;
+            const itilHarRette = itil && typeof itil.godkjend === 'boolean';
+            const itilTekst = !itilN ? 'Ikkje starta' : (itilHarRette ? `${Number(itil.rette) || 0}/25 rette` : `${itilN}/25 svart`);
+            const itilFerdig = itilHarRette ? itil.godkjend : itilN >= 25;
 
             const hf = lesJson('hakk-og-fiks-v1', null);
             const hfN = hf ? ['xss', 'idor', 'pass', 'apikey', 'inj'].filter(id => hf.hacked?.[id] && hf.fixed?.[id] && hf.verified?.[id]).length : 0;
 
             const ux = lesJson('ux-katastrofe-v1', null);
             const uxF = ux?.fixed ? Object.values(ux.fixed).filter(Boolean).length : 0;
-            const uxK = ux?.krav ? Object.keys(ux.krav).length : 0;
+            const uxK = ux?.krav ? Object.entries({ k1: 1, k2: 0, k3: 0 }).filter(([id, fasit]) => ux.krav[id] === fasit).length : 0;
 
             const fs = lesJson('feilsoking-v1', null);
             const fsPt = fs?.pt ? Object.values(fs.pt).filter(Boolean).length : 0;
@@ -892,7 +890,7 @@
                 { tittel: 'M365 Admin-simulator', href: 'm365-admin-simulator.html', tekst: m365N ? `${m365N}/8` : 'Ikkje starta', ferdig: m365N >= 8 },
                 { tittel: 'Windows 11-brannmur', href: 'windows-brannmur.html', tekst: wb ? `${wb}/8` : 'Ikkje starta', ferdig: wb >= 6 },
                 { tittel: 'Feilsøking av skrivar', href: 'skrivarfeilsoking.html', tekst: skr ? `${skr}/8` : 'Ikkje starta', ferdig: skr >= 6 },
-                { tittel: 'ITIL & brukarar', href: 'itil-labben.html', tekst: itilN ? `${itilN}/25 svart` : 'Ikkje starta', ferdig: itilN >= 25 },
+                { tittel: 'ITIL & brukarar', href: 'itil-labben.html', tekst: itilTekst, ferdig: itilFerdig },
                 { tittel: 'Hakk og fiks', href: 'hakk-og-fiks.html', tekst: hfN ? `${hfN}/5 sikra` : 'Ikkje starta', ferdig: hfN >= 5 },
                 { tittel: 'Fiks UX & WCAG', href: 'ux-katastrofe.html', tekst: (uxF || uxK) ? `${uxF}/10 · ${uxK}/3` : 'Ikkje starta', ferdig: uxF >= 10 && uxK >= 3 },
                 { tittel: 'Feilsøkingsmetodikk', href: 'feilsoking.html', tekst: (fsPt || fsOsi) ? `Ping ${fsPt}/3 · OSI ${fsOsi}/12` : 'Ikkje starta', ferdig: fsPt >= 3 && fsOsi >= 10 },
@@ -1021,10 +1019,13 @@
             if (key === 'ux-katastrofe-v1') {
                 const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
                 if (!a || !b) return a ? eksRaw : impRaw;
+                const krav = Object.assign({}, b.krav || {}, a.krav || {});
+                const kravRette = Object.entries({ k1: 1, k2: 0, k3: 0 }).filter(([id, fasit]) => krav[id] === fasit).length;
                 return JSON.stringify({
                     aktivFlaw: a.aktivFlaw || b.aktivFlaw || 1,
                     fixed: slaSamanBool(a.fixed, b.fixed),
-                    krav: Object.assign({}, b.krav || {}, a.krav || {})
+                    krav,
+                    kravRette
                 });
             }
             if (key === 'feilsoking-v1') {
@@ -1038,12 +1039,37 @@
             if (key === 'itil-labben-v1') {
                 const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
                 if (!a || !b) return a ? eksRaw : impRaw;
-                return JSON.stringify({
+                const ut = {
                     typar: Object.assign({}, b.typar || {}, a.typar || {}),
                     sla: Object.assign({}, b.sla || {}, a.sla || {}),
                     klarsprak: Object.assign({}, b.klarsprak || {}, a.klarsprak || {}),
                     brukar: Object.assign({}, b.brukar || {}, a.brukar || {})
-                });
+                };
+                if (typeof a.godkjend === 'boolean' || typeof b.godkjend === 'boolean') {
+                    ut.rette = Math.max(Number(a.rette) || 0, Number(b.rette) || 0);
+                    ut.godkjend = !!(a.godkjend || b.godkjend);
+                }
+                return JSON.stringify(ut);
+            }
+            if (key === 'testing-data') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return a ? eksRaw : impRaw;
+                const bugKode = `function billettpris(alder) {\n  if (alder < 6) return 0;\n  if (alder < 18) return 60;\n  if (alder > 67) return 60;\n  return 120;\n}`;
+                const seen = new Set();
+                const testar = [...(Array.isArray(a.testar) ? a.testar : []), ...(Array.isArray(b.testar) ? b.testar : [])]
+                    .filter(t => t && Number.isFinite(t.a) && Number.isFinite(t.p))
+                    .filter(t => { const k = t.a + ':' + t.p; return !seen.has(k) && seen.add(k); });
+                const ra = a.readme || {}, rb = b.readme || {};
+                const readme = {
+                    kva: (ra.kva || '').trim() ? ra.kva : (rb.kva || ''),
+                    bruk: (ra.bruk || '').trim() ? ra.bruk : (rb.bruk || ''),
+                    test: (ra.test || '').trim() ? ra.test : (rb.test || ''),
+                    manglar: (ra.manglar || '').trim() ? ra.manglar : (rb.manglar || '')
+                };
+                const aEndra = typeof a.kode === 'string' && a.kode.trim() && a.kode.trim() !== bugKode;
+                const bEndra = typeof b.kode === 'string' && b.kode.trim() && b.kode.trim() !== bugKode;
+                const kode = aEndra ? a.kode : (bEndra ? b.kode : (a.kode || b.kode || bugKode));
+                return JSON.stringify({ testar, kode, readme, kommentar: !!(a.kommentar || b.kommentar) });
             }
             if (key === 'roslabben-v1') {
                 const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);

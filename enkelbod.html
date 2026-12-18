@@ -137,23 +137,48 @@
             .panel { position: static; max-height: none; overflow: visible; padding-right: 0; }
             .container { padding: 16px; }
         }
+        @media (prefers-color-scheme: dark) {
+            body { background-color: #111a13; color: #e7eee7; }
+            .container { background-color: #19241c; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+            .intro, label, .hint, .tips, .note, footer, th, td small, .sjekk p { color: #a3b1a6; }
+            label.check, .nokkel b, tr.gruppe td { color: #e7eee7; }
+            .tilbake, a { color: #93dc98; }
+            .panel section, main h2, th { border-bottom-color: #2d3b30; }
+            td { border-bottom-color: #253328; }
+            tr.total td { border-top-color: #3d4f41; }
+            input[type=number], input[type=text], select { background: #213025; color: #e7eee7; border-color: #3d4f41; }
+            button { background: #213025; color: #e7eee7; border-color: #3d4f41; }
+            button:hover { background: #2b3e30; }
+            button.primary { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+            button.primary:hover { background: #1b5e20; }
+            .vin { background: #213025; border-color: #2d3b30; }
+            .nokkel div, tr.gruppe td { background: #213025; }
+            .nokkel div { color: #a3b1a6; }
+            .ok::before { color: #54d168; }
+            .varsel { color: #fdba74; }
+            .varsel::before { color: #fb923c; }
+            .ark-wrap { border-color: #2d3b30; background: #fff; }
+        }
         @media print {
             @page { size: A4 landscape; margin: 0; }
-            body { background: #fff; padding: 0; }
-            .container { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
+            body { background: #fff; color: #111; padding: 0; }
+            .container { background: #fff; color: #111; box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
             .panel, .toolbar, h1, .intro, .tilbake, .nokkel, .sjekk, footer, .noprint { display: none !important; }
             .layout { display: block; }
-            .ark-wrap { border: 0; box-shadow: none; margin: 0; break-after: page; page-break-after: always; }
+            .ark-wrap { border: 0; box-shadow: none; margin: 0; break-after: page; page-break-after: always; background: #fff; }
             .ark-wrap svg { width: 297mm; height: 210mm; }
             #matWrap { padding: 10mm 14mm; }
-            main h2 { margin-top: 0; }
-            td input.pris { border: 0; }
+            main h2 { margin-top: 0; color: #111; border-bottom-color: #ddd; }
+            th, td { color: #111; border-color: #ddd; }
+            tr.gruppe td { background: #f1f7fa; color: #111; }
+            td small { color: #555; }
+            td input.pris { border: 0; background: transparent; color: #111; }
         }
     </style>
 </head>
 <body>
 <div class="container">
-    <a class="tilbake" href="index.html">← Frode</a>
+    <a class="tilbake" href="index.html">← Sandkassa</a>
     <h1>Enkelbod</h1>
     <p class="intro">Teikn ei enkel utebod, eit utedo eller ei leikehytte. Du får fasadar, plan, snitt og fundament – og eit forslag til billeg materialliste. Alt kan lastast ned som PDF for utskrift.</p>
 

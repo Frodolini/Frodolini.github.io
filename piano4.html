@@ -167,6 +167,19 @@
         #hentStatus { color: #555; margin-top: 6px; }
         footer { margin-top: 20px; font-size: 13px; }
         footer a { color: #0066cc; }
+        @media (prefers-color-scheme: dark) {
+            body { background-color: #111a13; color: #e7eee7; }
+            .container { background-color: #19241c; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+            .intro, .tavle div, #toppInfo, #toppTabell td.liten, #sendStatus, #hentStatus { color: #a3b1a6; }
+            .intro a, footer a { color: #93dc98; }
+            select, input[type=text], button, .send input { background: #213025; color: #e7eee7; border-color: #3d4f41; }
+            .tavle div, #resultat { background: #213025; border-color: #2d3b30; }
+            .tavle b { color: #e7eee7; }
+            .nyrekord { color: #fbbf24; }
+            .toppliste { background: #262214; border-color: #6b5a1e; }
+            #toppTabell td { border-top-color: #3d3518; }
+            #toppTabell tr.meg td { background: #473d14; }
+        }
     </style>
 </head>
 <body>
@@ -232,7 +245,7 @@
         <div id="hentStatus"></div>
     </div>
 
-    <footer><a href="index.html">← Tilbake til heimesida</a></footer>
+    <footer><a href="index.html">← IMSTORD si sandkasse</a></footer>
 </div>
 
 <script>

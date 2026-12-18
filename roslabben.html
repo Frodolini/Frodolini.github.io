@@ -650,6 +650,7 @@ try {
     if (typeof v.eigenVerksemd === "string") st.eigenVerksemd = v.eigenVerksemd;
   }
 } catch (e) {}
+if (!st.namn) { try { st.namn = localStorage.getItem("kode101-namn") || ""; } catch (e) {} }
 function lagre(){ try { localStorage.setItem(LAGER, JSON.stringify(st)); } catch (e) {} }
 
 const TAN_BULLETS = [
@@ -863,7 +864,11 @@ $("nyform").addEventListener("submit", e => {
   $("kort").scrollIntoView({block:"start"});
 });
 $("namn").value = st.namn;
-$("namn").addEventListener("input", e => { st.namn = e.target.value.trim(); drawAnalyse(); lagre(); });
+$("namn").addEventListener("input", e => {
+  st.namn = e.target.value.trim();
+  if (st.namn) try { localStorage.setItem("kode101-namn", st.namn); } catch (_) {}
+  drawAnalyse(); lagre();
+});
 $("skrivut").addEventListener("click", () => window.print());
 let klarTilNull = false;
 $("nullstill").addEventListener("click", () => {

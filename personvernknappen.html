@@ -545,6 +545,9 @@ function lagreMin(nivaa, namn, dato) {
 /* ---------- Startskjerm ---------- */
 let valtNivaa = "bronse";
 function visStart() {
+    if (!$("namn").value.trim()) {
+        try { const lagra = localStorage.getItem("kode101-namn") || ""; if (lagra) $("namn").value = lagra; } catch (_) {}
+    }
     const mine = hentMine();
     $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
         ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
@@ -566,6 +569,7 @@ let spm = [], svar = [], idx = 0, namn = "";
 $("startknapp").onclick = () => {
     namn = $("namn").value.trim().replace(/\s+/g, " ");
     if (!namn) { $("startmsg").textContent = "Skriv fornamnet ditt først."; $("namn").focus(); return; }
+    try { localStorage.setItem("kode101-namn", namn); } catch (_) {}
     $("startmsg").textContent = "";
     spm = [];
     for (const side of Object.keys(SIDER)) {

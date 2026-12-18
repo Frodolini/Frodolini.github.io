@@ -177,7 +177,7 @@ pre.kmd { background: var(--panel2); border: 1px solid var(--border); border-rad
 </head>
 <body>
 <main>
-<nav class="top"><a href="index.html">← Frode</a><span class="serie"><a href="passord.html">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html">Passkeys</a><a href="tpm.html" class="on">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html">Sertifikat</a><a href="innloggingsknappen.html">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
+<nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="passord.html">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html">Passkeys</a><a href="tpm.html" class="on">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html">Sertifikat</a><a href="innloggingsknappen.html">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
 <h1>TPM-brikka</h1>
 <p class="lead">TPM (Trusted Platform Module) er ein liten tryggleiksbrikke i PC-en. Ho lagar og gøymer nøklar, og ho passar på at ingen har tukla med oppstarten før ho låser opp disken. Windows 11 krev TPM 2.0.</p>
 
@@ -267,7 +267,7 @@ Suspend-BitLocker -MountPoint "C:" -RebootCount 1</pre>
         <p>Nøkkelen ligg i TPM-brikka i den opphavlege PC-en, ikkje på disken. Ein annan PC har ei anna brikke som ikkje har nøkkelen.</p></details>
     <details><summary>Kvifor kan ikkje skadevaren endre PCR-verdien tilbake?</summary>
         <p>Eit PCR kan berre «leggjast til» (extend). Når bootkit-hashen først er med, finst det ingen måte å fjerne han på før neste omstart.</p></details>
-    <details><summary>Kva er forskjellen på Secure Boot og målt oppstart?</summary>
+    <details><summary>Kva er skilnaden på Secure Boot og målt oppstart?</summary>
         <p>Secure Boot <i>stoppar</i> oppstartsprogram som ikkje er signerte. Målt oppstart <i>registrerer</i> kva som faktisk køyrde, slik at TPM kan nekte å gi ut nøklar etterpå.</p></details>
     <details><summary>Kvifor treng ein gjenopprettingsnøkkel i det heile?</summary>
         <p>Fordi ei heilt lovleg endring, som ny BIOS eller nytt hovudkort, også endrar målinga. Utan gjenopprettingsnøkkel ville dataa vore tapte for alltid.</p></details>

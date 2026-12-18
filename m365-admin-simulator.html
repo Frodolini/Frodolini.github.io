@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Microsoft 365 Admin-simulator – IM-Stord</title>
-<meta name="description" content="Interaktiv simulator og opplæring for Microsoft 365 Admin Center for Vg2 IT: brukarar, lisensar, MFA, offboarding, delte postboksar, RBAC-rollar, Teams-grupper, tenestestatus og 8 praktiske oppgåver.">
+<meta name="description" content="Interaktiv simulator og opplæring for Microsoft 365 Admin Center for Vg2 IT: brukarar, lisensar, MFA, offboarding, delte postboksar, RBAC-roller, Teams-grupper, tenestestatus og 8 praktiske oppgåver.">
 <meta name="theme-color" content="#2e7d32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,9 +30,6 @@
     --bad-bg: #fde7e9;
     --warn: #8a5100;
     --warn-bg: #fff4ce;
-    --proto-bg: #ffedd5;
-    --proto-ink: #9a3412;
-    --proto-line: #fb923c;
     --code-bg: #eef2f0;
     --shadow: 0 1px 3px rgba(16, 32, 22, 0.06), 0 6px 20px rgba(16, 32, 22, 0.04);
     --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
@@ -58,9 +55,6 @@
         --bad-bg: #3e171b;
         --warn: #fbbf24;
         --warn-bg: #36290c;
-        --proto-bg: #431407;
-        --proto-ink: #fdba74;
-        --proto-line: #c2410c;
         --code-bg: #222b27;
         --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
         color-scheme: dark;
@@ -83,9 +77,6 @@
     --bad-bg: #3e171b;
     --warn: #fbbf24;
     --warn-bg: #36290c;
-    --proto-bg: #431407;
-    --proto-ink: #fdba74;
-    --proto-line: #c2410c;
     --code-bg: #222b27;
     --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
@@ -162,20 +153,6 @@ header.topp {
     transition: background .15s;
 }
 .tema-knapp:hover, .reset-knapp:hover { background: var(--gron-mork); }
-.proto-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--proto-bg);
-    color: var(--proto-ink);
-    border: 1.5px solid var(--proto-line);
-    border-radius: 999px;
-    padding: 3px 11px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
 header.topp h1 {
     font-family: var(--display);
     font-weight: 800;
@@ -721,7 +698,7 @@ tr.clickable:hover td { background: var(--surface2); }
     <div class="topp-innhald">
         <div class="topp-rad">
             <div class="topp-venstre">
-                <a class="tilbake" href="index.html">← Tilbake til sandkassa</a>
+                <a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>
                 <a class="topp-lenke" href="intune-simulator.html">Byt til Intune-simulator →</a>
             </div>
             <div class="topp-hogre">
@@ -805,7 +782,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 </div>
                 <div class="pillar">
                     <h4>Microsoft Entra ID</h4>
-                    <p>Identitet og sikkerheit bak kulissane: pålogging, MFA (tofaktor), blokkering av økter, sikkerheitsgrupper og RBAC-rollar.</p>
+                    <p>Identitet og sikkerheit bak kulissane: pålogging, MFA (tofaktor), blokkering av økter, sikkerheitsgrupper og RBAC-roller.</p>
                 </div>
                 <div class="pillar">
                     <h4>Exchange Online &amp; Teams</h4>
@@ -873,7 +850,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 </table>
             </div>
 
-            <h2 style="margin-top:22px;">Admin-rollar (RBAC – Role-Based Access Control)</h2>
+            <h2 style="margin-top:22px;">Admin-roller (RBAC – Role-Based Access Control)</h2>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -1430,7 +1407,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 <div class="view-head">
                     <div>
                         <h2>Aktive brukarar (Active users)</h2>
-                        <p class="view-sub">Klikk på ein brukar for passord, MFA, lisensar, admin-rollar og offboarding.</p>
+                        <p class="view-sub">Klikk på ein brukar for passord, MFA, lisensar, admin-roller og offboarding.</p>
                     </div>
                     <button type="button" class="btn btn-primary" id="btnAddUser">+ Legg til brukar</button>
                 </div>
@@ -1452,7 +1429,7 @@ tr.clickable:hover td { background: var(--surface2); }
                                 <th>Lisens</th>
                                 <th>MFA</th>
                                 <th>Innlogging</th>
-                                <th>Rollar</th>
+                                <th>Roller</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1658,7 +1635,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     </table>
                 </div>
                 <div class="callout" style="margin-top:14px;">
-                    Tips: For å endre admin-rollar for ein brukar, gå til <strong>Aktive brukarar</strong>, klikk på brukaren og vel rollar under fana <strong>Konto</strong>.
+                    Tips: For å endre admin-roller for ein brukar, gå til <strong>Aktive brukarar</strong>, klikk på brukaren og vel roller under fana <strong>Konto</strong>.
                 </div>
             `;
             return;
@@ -1872,7 +1849,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 </div>
 
                 <div class="card">
-                    <h3>Admin-rollar (RBAC)</h3>
+                    <h3>Admin-roller (RBAC)</h3>
                     <div class="check-list">
                         ${ADMIN_ROLES.map(r => `
                             <label class="check-item">
@@ -1884,7 +1861,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     <div id="globalWarn" class="callout bad skjult" style="margin-top:8px;">
                         <strong>Åtvaring (Minste privilegium):</strong> Global Administrator gir uavgrensa tilgang til heile bedrifta. Vurder <em>Helpdesk Administrator</em> eller <em>User Administrator</em> i staden!
                     </div>
-                    <button type="button" class="btn btn-primary" id="btnSaveRoles" style="margin-top:10px;">Lagre admin-rollar</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveRoles" style="margin-top:10px;">Lagre admin-roller</button>
                 </div>
             `;
         } else if (tab === 'licenses') {
@@ -2010,10 +1987,10 @@ tr.clickable:hover td { background: var(--surface2); }
 
             document.getElementById('btnSaveRoles').addEventListener('click', () => {
                 u.roles = roleChecks.filter(c => c.checked).map(c => c.value);
-                logAudit('Oppdaterte admin-rollar for ' + u.upn + ': ' + (u.roles.join(', ') || 'Ingen (vanleg brukar)') + '.');
+                logAudit('Oppdaterte admin-roller for ' + u.upn + ': ' + (u.roles.join(', ') || 'Ingen (vanleg brukar)') + '.');
                 saveState();
                 renderAll();
-                showToast('Admin-rollar lagra for ' + u.name);
+                showToast('Admin-roller lagra for ' + u.name);
             });
         } else if (tab === 'licenses') {
             document.getElementById('btnSaveLics').addEventListener('click', () => {

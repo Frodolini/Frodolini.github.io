@@ -65,6 +65,19 @@
         .grid { grid-template-columns: 1fr; }
         .container { padding: 16px; }
     }
+    @media (prefers-color-scheme: dark) {
+        body { background-color: #111a13; color: #e7eee7; }
+        .container { background-color: #19241c; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+        .intro, .tabs button, .note { color: #a3b1a6; }
+        .tabs { border-bottom-color: #2d3b30; }
+        .tabs button.on { color: #93dc98; border-bottom-color: #93dc98; }
+        svg { border-color: #2d3b30; background: #fbfcfd; }
+        .controls label span, footer a { color: #93dc98; }
+        .seg button { background: #213025; color: #e7eee7; border-color: #3d4f41; }
+        .seg button.on { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+        .readout td { border-bottom-color: #2d3b30; }
+        .formula { background: #213025; border-left-color: #93dc98; }
+    }
 </style>
 </head>
 <body>
@@ -153,7 +166,7 @@
     </section>
 
     <p class="note">Utrekningane ser bort frå friksjon og vekta av stanga, trinsene og tauet. g = 9,81 m/s².</p>
-    <footer><a href="index.html">← Tilbake til forsida</a></footer>
+    <footer><a href="index.html">← IMSTORD si sandkasse</a></footer>
 </div>
 
 <script>

@@ -185,7 +185,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 </head>
 <body>
 <main>
-<nav class="top"><a href="index.html">← Frode</a><span class="serie"><a href="passord.html">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html">Passkeys</a><a href="tpm.html">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html">Sertifikat</a><a href="innloggingsknappen.html" class="on">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
+<nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="passord.html">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html">Passkeys</a><a href="tpm.html">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html">Sertifikat</a><a href="innloggingsknappen.html" class="on">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
 <h1>Innloggingsknappen</h1>
 <p class="lead">Har du jobba deg gjennom dei seks sidene om innlogging og tillit? Svar rett på minst 11 av 12 spørsmål, og du får Innloggingsknappen. Start med bronse og jobb deg opp til gull.</p>
 
@@ -353,7 +353,7 @@ gull: {
         ["Eit passord har 8 teikn og berre små bokstavar a–z. Kor mange kombinasjonar finst?", "26⁸", ["8²⁶", "26 × 8", "8⁸"], "26 val for kvar av dei 8 plassane: 26 × 26 × … = 26⁸, om lag 209 milliardar."],
         ["Kva skjer når du legg til eitt teikn i eit passord med berre små bokstavar?", "Talet på kombinasjonar blir gonga med 26", ["Det kjem berre 26 nye kombinasjonar", "Talet på kombinasjonar blir dobla", "Ingenting, lengda betyr lite"], "Difor veks tida for brute force så raskt med lengda."],
         ["Ein angripar klarer 100 milliardar forsøk i sekundet. Kor lang tid tek det å prøve alle 4-sifra PIN-kodar?", "Mindre enn eitt millisekund", ["Om lag eitt sekund", "Om lag ein time og eit kvarter", "Om lag eit døgn"], "10 000 kodar ÷ 100 milliardar i sekundet er 0,0000001 sekund."],
-        ["Ein nettstad byter frå SHA-256 til bcrypt for passorda. Kva skjer med brute force mot ein stolen database?", "Det går mykje treigare", ["Det går raskare", "Det blir umogleg å logge inn", "Ingen forskjell"], "Bcrypt er laga for å vere treg, slik at kvar gjetting kostar mykje."],
+        ["Ein nettstad byter frå SHA-256 til bcrypt for passorda. Kva skjer med brute force mot ein stolen database?", "Det går mykje treigare", ["Det går raskare", "Det blir umogleg å logge inn", "Ingen skilnad"], "Bcrypt er laga for å vere treg, slik at kvar gjetting kostar mykje."],
     ],
     totp: [
         ["Kva brukar TOTP til å kombinere hemmelegheita og tidsteget?", "HMAC (vanlegvis med SHA-1)", ["AES med 128-bit nøkkel", "RSA med 2048-bit nøkkel", "Base64-koding av tida"], "HMAC er ein hash av nøkkel og melding saman."],
@@ -373,7 +373,7 @@ gull: {
         ["Kvifor kan ikkje skadevare som alt har starta, setje PCR tilbake til «rett» verdi?", "Registeret kan berre utvidast, aldri setjast tilbake", ["Registeret er kryptert med AES og krev nøkkel", "Skadevaren manglar administratorpassordet", "Det kan han, om han har administratorrettar"], "Når ein falsk hash først er med, er han med."],
         ["Kva PowerShell-kommando set BitLocker på pause til neste omstart?", "Suspend-BitLocker -MountPoint \"C:\" -RebootCount 1", ["manage-bde -off C: -RebootCount 1 -Confirm", "Disable-BitLocker -MountPoint \"C:\"", "Set-Tpm -Pause -UntilRestart"], "Brukast før til dømes ei BIOS-oppdatering. manage-bde -off dekrypterer heile disken."],
         ["Kor mange siffer har ein BitLocker-gjenopprettingsnøkkel?", "48", ["6", "16", "256"], "Åtte grupper med seks siffer."],
-        ["Kva er forskjellen på Secure Boot og målt oppstart?", "Secure Boot stoppar usignert kode, målt oppstart loggar alt", ["Dei er det same, berre to namn frå ulike produsentar", "Secure Boot krypterer disken, målt oppstart lagar backup", "Målt oppstart stoppar virus, Secure Boot loggar dei"], "Målinga gjer at TPM kan nekte å gi ut nøklar etterpå."],
+        ["Kva er skilnaden på Secure Boot og målt oppstart?", "Secure Boot stoppar usignert kode, målt oppstart loggar alt", ["Dei er det same, berre to namn frå ulike produsentar", "Secure Boot krypterer disken, målt oppstart lagar backup", "Målt oppstart stoppar virus, Secure Boot loggar dei"], "Målinga gjer at TPM kan nekte å gi ut nøklar etterpå."],
     ],
     dh: [
         ["p = 23, g = 5 og Alice har a = 2. Kva sender ho (A = gᵃ mod p)?", "2", ["10", "25", "7"], "5² = 25, og 25 mod 23 = 2."],
@@ -447,6 +447,9 @@ function lagreMin(nivaa, namn, dato) {
 /* ---------- Startskjerm ---------- */
 let valtNivaa = "bronse";
 function visStart() {
+    if (!$("namn").value.trim()) {
+        try { const lagra = localStorage.getItem("kode101-namn") || ""; if (lagra) $("namn").value = lagra; } catch (_) {}
+    }
     const mine = hentMine();
     $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
         ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
@@ -468,6 +471,7 @@ let spm = [], svar = [], idx = 0, namn = "";
 $("startknapp").onclick = () => {
     namn = $("namn").value.trim().replace(/\s+/g, " ");
     if (!namn) { $("startmsg").textContent = "Skriv fornamnet ditt først."; $("namn").focus(); return; }
+    try { localStorage.setItem("kode101-namn", namn); } catch (_) {}
     $("startmsg").textContent = "";
     spm = [];
     for (const side of Object.keys(SIDER)) {

@@ -94,6 +94,13 @@
         .notenamn { margin-top: 2px; }
         footer { margin-top: 20px; font-size: 13px; }
         footer a { color: #0066cc; }
+        @media (prefers-color-scheme: dark) {
+            body { background-color: #111a13; color: #e7eee7; }
+            .container { background-color: #19241c; box-shadow: 0 2px 8px rgba(0,0,0,0.45); }
+            .intro { color: #a3b1a6; }
+            button, select { background: #213025; color: #e7eee7; border-color: #3d4f41; }
+            footer a { color: #93dc98; }
+        }
     </style>
 </head>
 <body>
@@ -123,7 +130,7 @@
         <div class="piano" id="piano"></div>
     </div>
 
-    <footer><a href="index.html">← Tilbake til heimesida</a></footer>
+    <footer><a href="index.html">← IMSTORD si sandkasse</a></footer>
 </div>
 
 <script>
