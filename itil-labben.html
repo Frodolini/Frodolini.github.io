@@ -459,14 +459,14 @@ const KLARSPRAK = [
         id: "k1",
         situasjon: "DHCP-tenaren er tom for ledige IP-adresser i VLAN 20 (elevnettet), så ingen nye maskiner i fløy B kjem på nett.",
         brukarVal: [
-            { t: "«DHCP-scopet på VLAN 20 er uttømt fordi lease-tida er 8 dagar og subnetmaska /24 berre har 254 hostar.»", ok: false },
-            { t: "«Vi har funne feilen som gjer at nye PC-ar i fløy B ikkje får nett akkurat no. Driftsteamet jobbar med å utvide kapasiteten, og vi reknar med at det er løyst innan kl. 11:00.»", ok: true },
-            { t: "«Det er eigen feil på nettverkskortet ditt, du må skru av og på IPv4-protokollen.»", ok: false }
+            { t: "«DHCP-scopet for VLAN 20 er fullt, så maskinene dykkar får APIPA-adresser. Vi utvidar scopet og kortar ned lease-tida, så det bør vere i orden innan kl. 11:00.»", ok: false },
+            { t: "«Vi har funne feilen som gjer at nye PC-ar i fløy B ikkje kjem på nett. Driftsteamet utvidar kapasiteten no, og vi reknar med at det er løyst innan kl. 11:00.»", ok: true },
+            { t: "«Det er nok ein mellombels feil på nettet i fløy B. Start PC-en på nytt og prøv å kople til igjen om ei stund, så ordnar det seg truleg av seg sjølv.»", ok: false }
         ],
         loggVal: [
-            { t: "«Elev kjem ikkje på nett i fløy B. Sa dei må vente.»", ok: false },
-            { t: "«VLAN 20 (10.20.0.0/24): Fleire klientar i fløy B får APIPA 169.254.x.x. Kabel/Wi-Fi OK på lag 1–2. Mistenkjer fullt DHCP-scope. Eskalert til 2.-linje nettverk.»", ok: true },
-            { t: "«Internett er øydelagt for alle i skulen, fiks ruteren.»", ok: false }
+            { t: "«Mange elevar i fløy B har klaga i dag på at nettet ikkje verkar. Truleg noko gale med Wi-Fi-en der. Bad dei vente til drift har sett på det. Hastar!»", ok: false },
+            { t: "«VLAN 20 (10.20.0.0/24): Fleire klientar i fløy B får APIPA 169.254.x.x. Kabel/Wi-Fi OK på lag 1–2. Mistenkjer fullt DHCP-scope. Eskalert til 2.-linje.»", ok: true },
+            { t: "«VLAN 20: Klientar i fløy B får 169.254.x.x. Ikkje testa med kabel. Truleg feil på aksesspunkta – ber 2.-linje starte dei på nytt og eventuelt byte ruteren.»", ok: false }
         ],
         forkl: "Brukaren treng tryggleik om at feilen er funnen og når det verkar att – ikkje subnetmasker. 2.-linje treng VLAN-ID, IP-symptom (169.254.x.x) og kva som allereie er sjekka."
     },
@@ -474,14 +474,14 @@ const KLARSPRAK = [
         id: "k2",
         situasjon: "Kontoen til Kari vart låst i Active Directory fordi mobilen hennar framleis prøvde å logge på e-post med gamalt passord.",
         brukarVal: [
-            { t: "«Eg har opna kontoen din att. Grunnen til at han låste seg var nok at telefonen din framleis prøvde med det gamle passordet. Opne e-postappen på mobilen og tast inn det nye passordet, så skjer det ikkje att.»", ok: true },
-            { t: "«AD-kontoen din fekk BadPwdCount=5 frå ActiveSync på telefonen din. Låst ut i 30 min.»", ok: false },
-            { t: "«Du har tasta feil passord for mange gonger, slutt med det.»", ok: false }
+            { t: "«Eg har opna kontoen din att. Han låste seg fordi mobilen prøvde det gamle passordet. Opne e-postappen på mobilen og skriv inn det nye, så skjer det ikkje att.»", ok: true },
+            { t: "«AD-kontoen din vart låst av ActiveSync med BadPwdCount 5 etter passordbytet. Eg har låst han opp i ADUC – oppdater legitimasjonen i Exchange-profilen på mobilen.»", ok: false },
+            { t: "«Kontoen din er opna att no. Han blir låst når nokon tastar feil passord for mange gonger på rad, så pass godt på å skrive riktig neste gong du loggar på PC-en.»", ok: false }
         ],
         loggVal: [
-            { t: "«Fiksa innlogginga til Kari.»", ok: false },
-            { t: "«Brukar kari.haugen låst i AD grunna feil passord etter passordbyte. Stadfesta ID på telefon, låst opp konto i ADUC, rettleia brukar i å oppdatere passord i Outlook-app på mobil.»", ok: true },
-            { t: "«Kari hadde eit eller anna problem med mobilen sin.»", ok: false }
+            { t: "«Kari ringde og var låst ute frå PC-en. Låste opp kontoen hennar i ADUC og bad henne vere meir nøye med passordet. Ho var nøgd. Saka er lukka.»", ok: false },
+            { t: "«Brukar kari.haugen låst i AD etter passordbyte. Stadfesta ID på telefon, låst opp i ADUC, rettleia brukar i å oppdatere passordet i Outlook-appen på mobilen.»", ok: true },
+            { t: "«kari.haugen: konto låst (BadPwdCount 5). Låst opp i ADUC. Truleg brute force utanfrå – tilbakestilt passordet og sendt nytt på SMS til nummeret ho oppgav.»", ok: false }
         ],
         forkl: "Forklar brukaren både at det er ordna og korleis ho hindrar at det skjer att. I saksloggen skal ID-kontroll, utført handling og årsak stå kort og presist."
     },
@@ -489,14 +489,14 @@ const KLARSPRAK = [
         id: "k3",
         situasjon: "Print Spooler-tenesta (spoolsv.exe) hadde hengt seg opp på skrivartenaren Print01 på grunn av éin korrupt PDF-jobb.",
         brukarVal: [
-            { t: "«Eg tømde køen på Print01 og starta spoolsv.exe på nytt. Skriv ut PDF-en som bilete.»", ok: false },
-            { t: "«Utskriftskøen hadde stoppa på grunn av éi fil som sette seg fast. Eg har tømt køen og starta utskriftstenesta på nytt – prøv å skrive ut dokumentet ditt ein gong til no.»", ok: true },
-            { t: "«Skrivarane våre er gamle og ustabile, berre skriv ut seinare i dag.»", ok: false }
+            { t: "«Print Spooler på Print01 hang på ein korrupt .spl-jobb. Eg har stoppa spoolsv.exe, sletta jobben i spool\\PRINTERS og starta tenesta – du kan skrive ut no.»", ok: false },
+            { t: "«Utskriftskøen stoppa på grunn av éi fil som sette seg fast. Eg har tømt køen og starta utskrifta på nytt – prøv å skrive ut dokumentet ditt ein gong til.»", ok: true },
+            { t: "«Skrivaren vart nok overbelasta av den store PDF-en. Eg har slått han av og på. Del gjerne dokumentet opp i mindre bitar, så går det lettare neste gong.»", ok: false }
         ],
         loggVal: [
             { t: "«Print01: Print Spooler hang. Stoppa Spooler, sletta fastlåst jobb #412 (.spl/.shd) i spool\\PRINTERS og starta tenesta. Testutskrift OK stadfesta av brukar.»", ok: true },
-            { t: "«Restarted printer.»", ok: false },
-            { t: "«Brukaren klarte ikkje skrive ut ein PDF.»", ok: false }
+            { t: "«Skrivaren i 2. etg. skreiv ikkje ut PDF for brukaren. Restarta skrivaren og bad brukaren prøve igjen. Har ikkje høyrt meir, så reknar med at det verkar.»", ok: false },
+            { t: "«Print01: spoolsv.exe hang. Restarta heile skrivartenaren midt på dagen for sikkerheits skuld. Fann ikkje årsaka. Ingen testutskrift, brukar varsla på e-post.»", ok: false }
         ],
         forkl: "Brukaren får grei beskjed om å prøve på nytt, medan saksloggen dokumenterer nøyaktig kva teneste og mappe som vart rydda, og at testutskrifta gjekk gjennom."
     },
@@ -504,14 +504,14 @@ const KLARSPRAK = [
         id: "k4",
         situasjon: "Ei nettside som brukarane skal nå, gir «ERR_NAME_NOT_RESOLVED» fordi ny intern DNS-oppføring manglar etter at ei teneste flytta IP.",
         brukarVal: [
-            { t: "«Det manglar ein A-record i intern sone etter flytting av server-IP. Prøv ipconfig /flushdns.»", ok: false },
-            { t: "«Adressesystemet vårt peikar framleis til den gamle plasseringa for denne sida etter ei oppdatering. Drift oppdaterer adressa no, og ho skal verke att innan 30 minutt.»", ok: true },
-            { t: "«Bruk ein annan nettlesar enn Edge, til dømes Chrome.»", ok: false }
+            { t: "«Det manglar ein A-record i den interne DNS-sona etter at serveren fekk ny IP. Drift legg han inn no – køyr ipconfig /flushdns om ei halvtime, så skal det gå.»", ok: false },
+            { t: "«Adressesystemet vårt peikar framleis til den gamle plasseringa for denne sida. Drift oppdaterer adressa no, og sida skal verke att innan 30 minutt.»", ok: true },
+            { t: "«Sida er nok nede hos leverandøren akkurat no. Prøv å tømme nettlesarloggen og bruk Chrome i staden for Edge, så verkar ho kanskje betre i mellomtida.»", ok: false }
         ],
         loggVal: [
-            { t: "«Nettsida opnar ikkje i Edge.»", ok: false },
-            { t: "«Testa frå klient: ping til ny server-IP 10.10.20.15 OK, men nslookup portal.fjordtech.internal peikar framleis til gamal IP 10.10.20.9. Eskalert til 2.-linje for oppdatering av A-record i intern DNS.»", ok: true },
-            { t: "«Ingen kjem inn på nettet.»", ok: false }
+            { t: "«Portalen gir ERR_NAME_NOT_RESOLVED i Edge for fleire brukarar. Prøvde Chrome og tømde hurtigbuffer utan hell. Truleg nede hos leverandøren – eskalert til 2.-linje.»", ok: false },
+            { t: "«Frå klient: ping til ny IP 10.10.20.15 OK, men nslookup portal.fjordtech.internal gir gamal IP 10.10.20.9. Eskalert til 2.-linje: oppdater A-record i intern DNS.»", ok: true },
+            { t: "«portal.fjordtech.internal svarar ikkje. Ping til 10.10.20.9 timar ut, så serveren ser ut til å vere nede. Eskalert til 2.-linje for omstart av serveren snarast.»", ok: false }
         ],
         forkl: "Unngå kommandoar og «A-record» til vanlege brukarar. Til 2.-linje sparer du masse tid med å vise resultatet av både ping og nslookup."
     },
@@ -519,14 +519,14 @@ const KLARSPRAK = [
         id: "k5",
         situasjon: "Brukaren manglar tilgang til ein ny Teams-kanal fordi han ikkje er medlem av M365-gruppa «Prosjekt-Vest».",
         brukarVal: [
-            { t: "«Du mangla medlemskap i gruppa for dette prosjektet. Eg har sendt førespurnaden til prosjekteigaren for godkjenning, og du får varsel så snart tilgangen er klar.»", ok: true },
-            { t: "«Eg la deg til som Global Admin i Entra ID så du kjem inn med éin gong.»", ok: false },
-            { t: "«Du står ikkje i RBAC-lista til Entra-gruppa, snakk med nokon andre.»", ok: false }
+            { t: "«Du mangla medlemskap i gruppa for dette prosjektet. Eg har sendt førespurnaden til prosjekteigaren, og du får varsel så snart tilgangen er godkjend.»", ok: true },
+            { t: "«Du mangla tilgang til prosjektkanalen. Eg har lagt deg inn som eigar av gruppa «Prosjekt-Vest», så då kjem du inn med éin gong og kan leggje til andre sjølv.»", ok: false },
+            { t: "«Teams-kanalar er prosjektleiaren sitt ansvar, ikkje IT sitt. Ta kontakt med henne sjølv og be om å bli lagd til i M365-gruppa «Prosjekt-Vest».»", ok: false }
         ],
         loggVal: [
-            { t: "«Fiks Teams for brukaren.»", ok: false },
-            { t: "«Brukar ber om tilgang til Teams-teamet Prosjekt-Vest. Sjekka gruppemedlemskap i M365 Admin: ikkje medlem. Sendt til eigar (Hanne Solberg) for godkjenning i tråd med tilgangsrutine.»", ok: true },
-            { t: "«Brukaren fekk tilgang til alt.»", ok: false }
+            { t: "«Brukar ville inn i Prosjekt-Vest i Teams. La han til som medlem i M365-gruppa, sidan han sa at prosjektleiaren hadde godkjent det munnleg. Sak lukka.»", ok: false },
+            { t: "«Brukar ber om tilgang til Teams-teamet Prosjekt-Vest. M365 Admin: ikkje medlem av gruppa. Sendt til eigar (Hanne Solberg) for godkjenning etter tilgangsrutinen.»", ok: true },
+            { t: "«Brukar ser ikkje kanalen Prosjekt-Vest i Teams. Tømde Teams-cachen og logga inn på nytt, utan endring. Truleg feil i Teams-klienten – reinstallerer neste veke.»", ok: false }
         ],
         forkl: "Hugs minste privilegium: ikkje gje tilgang utan eigargodkjenning, og forklar brukaren kvifor og kva som skjer vidare."
     }
@@ -537,54 +537,54 @@ const BRUKAR_SAKER = [
         id: "b1", tittel: "Sint lærar fem minutt før praktisk prøve",
         situasjon: "Ein lærar stormar inn på IT-kontoret: «HEILE opplegget mitt ryk! Smartboarden i rom 104 verkar ikkje, og elevane sit allereie i klasserommet! Kvifor sjekkar de aldri utstyret?!»",
         val: [
-            { t: "«Det er ikkje vår feil om nokon har drege ut HDMI-kabelen. Du må roe deg ned før eg kan hjelpe deg.»", ok: false, f: "Å be ein stressa person «roe seg ned» eller skulde tilbake gjer situasjonen verre." },
+            { t: "«Har du prøvd å skru smartboarden av og på? Sjekk òg at HDMI-kabelen sit godt i. Ring meg om det framleis ikkje verkar, så kjem eg innom etterpå.»", ok: false, f: "Feilsøking over disken medan læraren står i krise gjer at prøva startar utan utstyr. Her må du gå med straks." },
             { t: "«Eg skjønar godt at det er stressande når prøva startar om fem minutt. Eg blir med deg inn på rom 104 med éin gong så ser vi på det saman.»", ok: true, f: "Blinkskot! Du anerkjenner stresset utan å krangle om skuld, og tek konkret grep med éin gong." },
-            { t: "«Send inn ei sak i hjelpesystemet så tek vi det etter lunsj når det er din tur i køen.»", ok: false, f: "Rigid kø-haldning i ein akutt klasseromssituasjon eskalerer konflikten unødig." }
+            { t: "«Ro deg litt ned, så skal vi finne ut av det. Registrer saka i portalen med romnummer, så prioriterer eg ho først i køen når du har sendt ho inn.»", ok: false, f: "Å be ein stressa person «roe seg ned» og sende saka via portalen tek for lang tid når prøva startar om fem minutt." }
         ]
     },
     {
         id: "b2", tittel: "Avdelingsleiar vil at du skal skru av tofaktor (MFA)",
         situasjon: "Ein travel leiar ringer: «Eg har ikkje tid til denne kodeappen kvar gong eg loggar på heimefrå! Eg er sjef for 20 folk – berre skru av tofaktor på kontoen min no.»",
         val: [
-            { t: "«Greitt, sidan du er avdelingsleiar skal eg slå av MFA for deg akkurat no.»", ok: false, f: "Farleg! Leiarkontoar er ekstra attraktive mål for angripare. Sikkerheitsreglar gjeld alle." },
-            { t: "«Eg forstår at det kjennest tungvint i ein travel kvardag, men sikkerheitsreglane tillèt ikkje at vi skrur av MFA. Det eg kan gjere no, er å hjelpe deg å setje opp godkjenning med fingeravtrykk/Windows Hello så du slepp å taste kodar så ofte.»", ok: true, f: "Du anerkjenner irritasjonen, held fast på sikkerheitsregelen på ein høfleg måte, og tilbyr ei smidigare godkjend løysing." },
-            { t: "«Det er ulovleg ifølgje GDPR, så det nektar eg å gjere.»", ok: false, f: "Kort og avvisande utan å tilby hjelp skaper berre motstand." }
+            { t: "«Eg skjønar at det er irriterande. Eg kan unntaksvis slå av MFA berre når du jobbar heimefrå, så slepp du koden der, men har han på kontoret.»", ok: false, f: "Farleg! Heimekontor er nettopp der MFA vernar mest, og leiarkontoar er ekstra attraktive mål. Sikkerheitsreglar gjeld alle." },
+            { t: "«Eg forstår at det er tungvint, men MFA kan ikkje skruast av – det gjeld alle. Eg kan derimot setje opp Windows Hello med fingeravtrykk, så slepp du kodane.»", ok: true, f: "Du anerkjenner irritasjonen, held fast på sikkerheitsregelen på ein høfleg måte, og tilbyr ei smidigare godkjend løysing." },
+            { t: "«Det kan eg diverre ikkje gjere. MFA er påbode i sikkerheitsreglane for alle tilsette, òg leiarar. Du får berre venje deg til kodeappen, han blir fort ein vane.»", ok: false, f: "Rett regel, men avvisande. Du tilbyr ingen smidigare løysing, så leiaren blir irritert og prøver kanskje å omgå reglane." }
         ]
     },
     {
         id: "b3", tittel: "Brukar skuldar IT for tapt dokument etter omstart",
         situasjon: "«Maskina mi starta på nytt i natt på grunn av dei oppdateringane de rullar ut, og no er halve rapporten eg skreiv i går borte! Kva har de gjort?!»",
         val: [
-            { t: "«Eg skjønar at det er skikkeleg frustrerande å miste arbeid. La oss først sjå om dokumentet ligg i AutoRecover i Word eller i OneDrive-versjonsloggen før vi konkluderer – kan du dele skjermen så sjekkar vi saman?»", ok: true, f: "Anerkjenner kjensla utan å ta skuld, og går rett over til konstruktiv redningsaksjon." },
-            { t: "«Det er ditt eige ansvar å trykkje Lagre før du går heim. Du burde bruke OneDrive.»", ok: false, f: "Moralpreiken til ein fortvila brukar løyser ingenting." },
-            { t: "«Vi rullar berre ut oppdateringar som Microsoft lagar, snakk med Microsoft.»", ok: false, f: "Ansvarsfråskriving hjelper ikkje brukaren som står utan dokumentet sitt." }
+            { t: "«Eg skjønar at det er frustrerande å miste arbeid. La oss først sjå om dokumentet ligg i AutoRecover eller i versjonsloggen i OneDrive – kan du dele skjermen?»", ok: true, f: "Anerkjenner kjensla utan å ta skuld, og går rett over til konstruktiv redningsaksjon." },
+            { t: "«Oppdateringane vart varsla på e-post ei veke i førevegen, og der stod det at ein skal lagre før ein går heim. Men eg kan sjå om noko ligg i OneDrive.»", ok: false, f: "Du tilbyr hjelp, men startar med å forsvare IT og skulde på brukaren. Det skaper motstand før redningsaksjonen." },
+            { t: "«Det var leit. Diverre er det som ikkje var lagra før omstarten, borte for godt. Neste gong bør du slå på autolagring i Word, så skjer ikkje dette att.»", ok: false, f: "Du gir opp for tidleg. AutoRecover og versjonsloggen i OneDrive reddar ofte arbeidet – sjekk før du konkluderer." }
         ]
     },
     {
         id: "b4", tittel: "Kollega snik i køen framfor andre saker",
         situasjon: "Ein tilsett kjem bort til pulten din medan du sit midt i ei P1-sak på telefon: «Kan du berre fort hjelpe meg å flytte eit bilete i PowerPoint? Det tek berre 30 sekund!»",
         val: [
-            { t: "«Eg sit midt i ei kritisk feilmelding som rammar mange brukarar akkurat no. Kan du registrere saka i portalen eller sende ho på e-post, så tek eg kontakt med deg så snart dette er løyst?»", ok: true, f: "Venleg, tydeleg grense: du forklarer kvifor utan å vere sur, og viser korleis han får hjelp etterpå." },
-            { t: "«Greitt, eg set den andre på vent så tar vi biletet ditt først.»", ok: false, f: "Ei kritisk driftshending skal ikkje setjast på vent for ei lita formateringssak." },
-            { t: "«Ser du ikkje at eg sit i telefonen?! Kom tilbake ein annan dag.»", ok: false, f: "Uhøfleg tone øydelegg tilliten til brukarstøtta." }
+            { t: "«Eg sit midt i ei kritisk sak som rammar mange brukarar akkurat no. Kan du registrere saka i portalen, så tek eg kontakt med deg så snart dette er løyst?»", ok: true, f: "Venleg, tydeleg grense: du forklarer kvifor utan å vere sur, og viser korleis han får hjelp etterpå." },
+            { t: "«Det går fint, det tek jo berre eit halvt minutt. Eg set telefonsamtalen på vent og hjelper deg fort med biletet, så held eg fram med den etterpå.»", ok: false, f: "Ei kritisk driftshending skal ikkje setjast på vent for ei lita formateringssak." },
+            { t: "«Eg har ikkje tid no. Send ei sak i portalen, så kjem du i køen som alle andre. Vi tek sakene i den rekkjefølgja dei kjem inn, utan unntak.»", ok: false, f: "Grensa er rett, men tonen er avvisande og du forklarer ikkje kvifor. Dessutan blir saker tekne etter prioritet, ikkje rekkjefølgje." }
         ]
     },
     {
         id: "b5", tittel: "Stressa heimekontor-brukar rett før kundemøte",
         situasjon: "«Teams hakkar og folk høyrer meg ikkje! Eg skal ha viktig kundemøte om 4 minutt og eg kan ingenting om dette tekniske styret!»",
         val: [
-            { t: "«Sjekk om du har oppdatert lyd-drivaren i Enhetsbehandling og prøv å køyre ping -t 8.8.8.8 i kommandolinja.»", ok: false, f: "Altfor teknisk for ein stressa brukar 4 minutt før møte." },
-            { t: "«Ta det heilt roleg, dette løyser vi. Har du mobilen i nærleiken? Om vi koplar deg på Teams via mobilen eller slår av videoen mellombels, kjem du deg gjennom møtet no – så feilsøker vi PC-en rett etterpå.»", ok: true, f: "Først ro og rask omveg (workaround) så kundenmøtet er redda, deretter grundig feilsøking etterpå." },
-            { t: "«Det skuldast sikkert dårleg heimenett hos deg, vi støttar ikkje private ruterar.»", ok: false, f: "Avvisande og hjelper ikkje brukaren inn i møtet." }
+            { t: "«Prøv å oppdatere lyddrivaren i Enhetsbehandling og start PC-en på nytt. Det tek berre eit par minutt, så skal du likevel rekke møtet med god margin.»", ok: false, f: "Drivaroppdatering og omstart rett før møtet kan ta lenger tid og gjere vondt verre. Først ein rask omveg, så feilsøking." },
+            { t: "«Dette løyser vi. Kan du bli med i møtet frå mobilen, eller slå av videoen ei stund? Då kjem du gjennom møtet, så feilsøkjer vi PC-en rett etterpå.»", ok: true, f: "Først ro og rask omveg (workaround) så kundenmøtet er redda, deretter grundig feilsøking etterpå." },
+            { t: "«Det er nok heimenettet ditt som er ustabilt. Ring kunden og be om å utsetje møtet ei halvtime, så går vi gjennom ruteren din saman i mellomtida.»", ok: false, f: "Å utsetje kundemøtet er siste utveg. Det finst ein rask omveg som reddar møtet no." }
         ]
     },
     {
         id: "b6", tittel: "Elev med knust skjerm før eksamensinnlevering",
         situasjon: "Ein elev kjem gråtande/fortvila inn: «PC-en datt i golvet i friminuttet og skjermen er heilt svart! Eg skal levere norsk-innlevering om ein time og alt ligg på skrivebordet!»",
         val: [
-            { t: "«Skjermen er knust, så vi må sende han på verkstad. Då tek det to veker før du får filene dine.»", ok: false, f: "Skaper unødig panikk når det finst enkle redningsvegar (ekstern skjerm / OneDrive)." },
-            { t: "«Pust roleg – sjølv om skjermen er knust, er sjølve PC-en og filene mest sannsynleg heilt fine. Vi koplar til ein ekstern skjerm her med éin gong, eller sjekkar OneDrive på ei låne-maskin så du får levert i tide.»", ok: true, f: "Du dempar panikken med fakta og sikrar hovudmålet først: å redde innleveringa." },
-            { t: "«Du må betale eigenandel før vi har lov å sjå på skadar.»", ok: false, f: "Økonomi og skadeskjema tek ein etter at innleveringa er redda." }
+            { t: "«Det var leit. Lever PC-en her, så sender vi han til reparasjon i dag. Snakk med norsklæraren om utsett frist, så får du filene att når han kjem tilbake.»", ok: false, f: "Skaper unødig panikk når det finst enkle redningsvegar (ekstern skjerm / OneDrive)." },
+            { t: "«Pust roleg – sjølv om skjermen er knust, er filene truleg heilt fine. Vi koplar til ein ekstern skjerm no, eller sjekkar OneDrive på ei lånemaskin.»", ok: true, f: "Du dempar panikken med fakta og sikrar hovudmålet først: å redde innleveringa." },
+            { t: "«Ta ei lånemaskin frå skapet og skriv innleveringa på nytt der. Du rekk mykje på ein time, og læraren forstår nok at du har hatt uflaks i dag.»", ok: false, f: "Du gløymer at filene truleg er heile. Sjekk med ekstern skjerm eller OneDrive før eleven må byrje på nytt." }
         ]
     }
 ];
