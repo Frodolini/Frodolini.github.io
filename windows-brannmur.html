@@ -2238,10 +2238,10 @@ const saker = [
         ],
         konsoll: "PS> Get-NetConnectionProfile\nName             : Kontor-5GHz\nInterfaceAlias   : Wi-Fi\nNetworkCategory  : Public",
         alternativ: [
-            { tekst: "Slå av Windows Defender-brannmuren på Offentleg-profilen så skrivaren dukkar opp.", rett: false },
-            { tekst: "Endre nettverksprofilen for Kontor-5GHz frå Public til Private (via Innstillingar eller Set-NetConnectionProfile).", rett: true },
+            { tekst: "Slå av Defender-brannmuren på Offentleg-profilen så skrivaren dukkar opp.", rett: false },
+            { tekst: "Endre nettverksprofilen for Kontor-5GHz frå Public til Private.", rett: true },
             { tekst: "Opne innkomande TCP 445 for alle IP-adresser på Offentleg-profilen.", rett: false },
-            { tekst: "Reinstallere skrivardrivaren og starte ruteren på nytt.", rett: false }
+            { tekst: "Reinstallere skrivardrivaren og starte ruteren og PC-en på nytt.", rett: false }
         ],
         fasit: "Når Windows 11 koplar til eit nytt nettverk utan AD-domene, set han profilen til <strong>Public</strong> som standard. Då blir nettverksoppdaging og lokal deling blokkert. Sidan dette er kontoret sitt eige trygge Wi-Fi, byter du profilen til <strong>Private</strong> – utan å svekkje sikkerheita på offentlege nett."
     },
@@ -2257,10 +2257,10 @@ const saker = [
         ],
         konsoll: "PS> Get-NetFirewallPortFilter | ? LocalPort -eq 8080 | Get-NetFirewallRule | Select DisplayName,Enabled,Action,Profile\n\nDisplayName                  Enabled Action Profile\n-----------                  ------- ------ -------\nNode.js Dev Server 8080         True Allow  Private\nBlokker uautorisert 8080        True Block  Any",
         alternativ: [
-            { tekst: "Flytte «Node.js Dev Server 8080» øvst i lista i wf.msc slik at han blir lesen først.", rett: false },
-            { tekst: "Undersøkje og deaktivere/fjerne den aktive Blokker-regelen (eller avklare kvifor han finst), fordi Block alltid vinn over Allow i Windows.", rett: true },
-            { tekst: "Endre protokollen på Tillat-regelen frå TCP til UDP.", rett: false },
-            { tekst: "Skifte nettverksprofilen til Public og tilbake til Private.", rett: false }
+            { tekst: "Flytte «Node.js Dev Server 8080» øvst i wf.msc, så han blir lesen først.", rett: false },
+            { tekst: "Finne ut kvifor Blokker-regelen finst, og fjerne han – Block vinn over Allow.", rett: true },
+            { tekst: "Endre Tillat-regelen frå profilen Private til Any, så han gjeld overalt.", rett: false },
+            { tekst: "Skifte nettverksprofilen til Public og tilbake, så reglane blir lasta på nytt.", rett: false }
         ],
         fasit: "I Windows-brannmuren har rekkjefølgja i lista <strong>ingenting å seie</strong>. Ein aktiv <strong>Blokker-regel</strong> overstyrer alltid ein Tillat-regel. Sjekk alltid om det ligg ein Block-regel (og om han kjem lokalt eller frå GPO/Intune) før du endrar noko."
     },
@@ -2276,10 +2276,10 @@ const saker = [
         ],
         konsoll: "PS> Test-NetConnection 192.168.10.44 -Port 3389\nPingSucceeded    : False\nTcpTestSucceeded : True",
         alternativ: [
-            { tekst: "Nettverkskortet på brukaren si maskin er øydelagt og må bytast.", rett: false },
-            { tekst: "Forklare at Windows 11 blokkerer innkomande ICMPv4 (ping) som standard, så manglande ping-svar tyder ikkje at maskina er nede.", rett: true },
-            { tekst: "Slå av brannmuren på maskina slik at ping alltid verkar i framtida.", rett: false },
-            { tekst: "Setje statisk IP-adresse på PC-en fordi DHCP blokkerer ICMP.", rett: false }
+            { tekst: "Nettverkskortet på maskina til brukaren er øydelagt og må bytast ut.", rett: false },
+            { tekst: "Windows 11 blokkerer innkomande ping som standard, så maskina er oppe.", rett: true },
+            { tekst: "Port 3389 svarar, men maskina er nede – det er ruteren som svarar for henne.", rett: false },
+            { tekst: "Maskina har mista IP-adressa si, så DHCP-reservasjonen må fornyast.", rett: false }
         ],
         fasit: "Windows 11 blokkerer innkomande <strong>ICMPv4 Echo Request</strong> som standard. Difor kan <code>PingSucceeded</code> vere <code>False</code> samstundes som maskina er heilt frisk og tenester (som TCP 3389) svarar fint. Bruk <code>Test-NetConnection -Port</code> for å teste sjølve tenesta!"
     },
@@ -2295,10 +2295,10 @@ const saker = [
         ],
         konsoll: "PS> Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName '*FagApp*'\nDisplayName : Intune - Blokker ukjende lokale portar\nPolicyStore : MDM\nAction      : Block",
         alternativ: [
-            { tekst: "Slette regelen i registeret (regedit) slik at brukaren kjem forbi Intune-sperra.", rett: false },
-            { tekst: "Avinstallere Microsoft Defender så Windows-brannmuren blir fri.", rett: false },
-            { tekst: "Bekrefte effektive reglar i ActiveStore, dokumentere behovet (program, port, protokoll) og eskalere til 2.-linje/Intune-admin etter endringsrutinen.", rett: true },
-            { tekst: "Lage ein ny lokal Allow-regel i wf.msc, fordi lokale reglar alltid overstyrer Intune.", rett: false }
+            { tekst: "Slette regelen i registeret (regedit), så brukaren kjem forbi Intune-sperra.", rett: false },
+            { tekst: "Avinstallere Microsoft Defender, så Windows-brannmuren slepp programmet fram.", rett: false },
+            { tekst: "Stadfeste reglane i ActiveStore, dokumentere behovet og eskalere til Intune-admin.", rett: true },
+            { tekst: "Lage ein ny lokal Allow-regel i wf.msc, fordi lokale reglar overstyrer Intune.", rett: false }
         ],
         fasit: "På Intune-/GPO-styrte bedriftsmaskiner skal brukarstøtte <strong>aldri</strong> prøve å omgå sentrale sikkerheitspolicyar. Bruk <code>-PolicyStore ActiveStore</code> for å finne kva policy som blokkerer, og send ein tydeleg bestilling/eskalering med port, protokoll og grunngjeving til drift."
     },
@@ -2314,10 +2314,10 @@ const saker = [
         ],
         konsoll: "PS> Get-NetFirewallRule -DisplayName '*lager*' | Select DisplayName,Enabled,Action,Profile\nDisplayName : lager.exe\nEnabled     : True\nAction      : Block\nProfile     : Private, Public",
         alternativ: [
-            { tekst: "Opne wf.msc, finne den automatisk oppretta Blokker-regelen for lager.exe og endre han til Tillat berre for den nødvendige profilen (Private/Domain).", rett: true },
-            { tekst: "Slå av heile Windows-brannmuren på lager-PC-en.", rett: false },
-            { tekst: "Køyre «Gjenopprett standardinnstillingar» på brannmuren utan å sjekke andre spesialreglar først.", rett: false },
-            { tekst: "Be brukaren klikke «Tillat tilgang» på alle framtidige varsel, òg på Offentleg nett.", rett: false }
+            { tekst: "Endre den automatiske Blokker-regelen for lager.exe til Tillat på Private/Domain.", rett: true },
+            { tekst: "Slå av heile Windows-brannmuren på lager-PC-en, sidan han står bak ruteren.", rett: false },
+            { tekst: "Køyre «Gjenopprett standardinnstillingar» på brannmuren og prøve programmet att.", rett: false },
+            { tekst: "Be brukaren klikke «Tillat tilgang» på alle framtidige varsel, òg på Offentleg.", rett: false }
         ],
         fasit: "Når brukaren klikkar «Avbryt» (eller manglar admin-rettar) på det kjende brannmurvarselet, opprettar Windows ofte ein <strong>Blokker-regel</strong> for programmet. Å rette eller byte ut den eine regelen i <code>wf.msc</code> løyser problemet kirurgisk utan å øydeleggje andre reglar på maskina."
     },
@@ -2333,10 +2333,10 @@ const saker = [
         ],
         konsoll: "# Foreslått (FARLEG!) kommando frå leverandør:\nNew-NetFirewallRule -DisplayName 'RDP' -Direction Inbound -Protocol TCP -LocalPort 3389 -Profile Any -RemoteAddress Any -Action Allow",
         alternativ: [
-            { tekst: "Køyre kommandoen til leverandøren slik at dei blir nøgde så raskt som mogleg.", rett: false },
-            { tekst: "Avslå å opne RDP mot Any/Public. Krevje godkjend VPN-tilgang eller sikker fjernsupport, og berre tillate RDP på Domene/Privat frå avgrensa IP-omfang.", rett: true },
-            { tekst: "Opne port 3389 berre på UDP i staden for TCP.", rett: false },
-            { tekst: "Opne port 3389 mot Any, men skru av Ping så ingen finn maskina.", rett: false }
+            { tekst: "Køyre kommandoen, men endre -Profile Any til -Profile Domain først.", rett: false },
+            { tekst: "Avslå RDP mot Any. Krev VPN eller sikker fjernsupport frå avgrensa IP-ar.", rett: true },
+            { tekst: "Køyre kommandoen, men byte TCP med UDP, så færre skannar finn porten.", rett: false },
+            { tekst: "Opne port 3389 mot Any, men skru av ping så ingen finn maskina.", rett: false }
         ],
         fasit: "Ope RDP (TCP 3389) mot «Any» og spesielt på <strong>Offentleg</strong> profil er ein av dei vanlegaste inngangsportane for løysepengeskadevare (ransomware). Som lærling må du tørre å seie nei til usikre snarvegar og heller bruke godkjend VPN / fjernsupport og stramt IP-omfang (<code>RemoteAddress</code>)."
     },
@@ -2354,8 +2354,8 @@ const saker = [
         alternativ: [
             { tekst: "Lag ein ny utgåande Allow-regel for TCP 443 i Windows-brannmuren.", rett: false },
             { tekst: "Slå av Windows-brannmuren i 10 minutt for å sjå om nettsida lastar.", rett: false },
-            { tekst: "Sjå på feilmeldinga: Utgåande port 443 er tillaten som standard, og konsollen viser DNS-feil (Name resolution failed) – ikkje brannmurfeil!", rett: true },
-            { tekst: "Byt nettverksprofil frå Domain til Private for å opne HTTPS.", rett: false }
+            { tekst: "Utgåande 443 er tillate som standard – konsollen viser ein DNS-feil.", rett: true },
+            { tekst: "Byt nettverksprofil frå Domain til Private for å opne for HTTPS.", rett: false }
         ],
         fasit: "Klassisk felle! Brukarar (og kollegaer) skuldar ofte på brannmuren for alt. Men Windows 11 tillèt <strong>utgåande trafikk som standard</strong>, og <code>Test-NetConnection</code> avslørte med éin gong at det er <strong>DNS-oppslaget</strong> som feilar, ikkje brannmuren. Sjekk <code>nslookup</code> og DNS-innstillingar i staden!"
     },
@@ -2371,10 +2371,10 @@ const saker = [
         ],
         konsoll: "PS> Test-NetConnection 10.20.30.50 -Port 1433\nTcpTestSucceeded : False\n# På SQL-tenaren (pfirewall.log):\n2026-11-27 10:05:11 DROP TCP 192.168.10.25 10.20.30.50 51902 1433 ... RECEIVE",
         alternativ: [
-            { tekst: "Loggen på SQL-tenaren viser DROP på RECEIVE for TCP 1433 frå 192.168.10.25 – altså når pakken fram til serveren og blir blokkert av serverens innkomande brannmur.", rett: true },
-            { tekst: "Loggen viser at det er brukaren sin eigen PC som blokkerer utgåande trafikk.", rett: false },
-            { tekst: "Loggen viser at kjeldeport 51902 må opnast på klienten.", rett: false },
-            { tekst: "Loggen viser at SQL-tenaren er slått av.", rett: false }
+            { tekst: "Pakken kjem fram, men SQL-tenaren sin innkomande brannmur droppar TCP 1433.", rett: true },
+            { tekst: "Loggen viser at brukaren sin eigen PC blokkerer utgåande trafikk til 1433.", rett: false },
+            { tekst: "Loggen viser at kjeldeport 51902 må opnast innkomande på klienten.", rett: false },
+            { tekst: "Loggen viser at SQL-tenesta er stoppa, så ingenting lyttar på 1433.", rett: false }
         ],
         fasit: "Blinkskot! At pakken dukkar opp i <code>pfirewall.log</code> på serveren som <code>DROP ... RECEIVE</code> betyr at han kom seg både ut frå klienten og gjennom nettverket, men blei stoppa av <strong>innkomande brannmur på SQL-tenaren</strong>. No har du handfast bevis til serverdrifta!"
     }

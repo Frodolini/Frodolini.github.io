@@ -335,7 +335,7 @@ const PT_SCEN=[
      {c:"ping 192.168.1.1",out:"PING: transmit failed. General failure.\n(Ingen gyldig IP eller gateway i nettet.)"},
      {c:"ping 8.8.8.8",out:"PING: transmit failed. General failure."}
    ],
-   opts:["Maskina fekk ikkje kontakt med DHCP-tenaren (APIPA 169.254.x.x) – sjekk kabel, VLAN og DHCP.","DNS-tenaren er nede på Internett.","Port 443 er blokkert i Windows-brannmuren."],
+   opts:["Maskina fekk ikkje IP frå DHCP (APIPA 169.254.x.x).","DNS-tenaren er nede, så ingen namn blir slått opp.","Port 443 er blokkert i Windows-brannmuren på PC-en."],
    a:0,w:"169.254.x.x tyder alltid på at maskina ikkje fekk IP frå DHCP (ofte feil VLAN på svitsjport eller nede DHCP-tenar)."},
   {id:"p2",tittel:"Sak 2: Ingen nettsider opnar etter ruterbyte",
    info:"Brukaren seier: «Ingen nettsider verkar, men Spotify-spelet i bakgrunnen verkar framleis!»",
@@ -346,7 +346,7 @@ const PT_SCEN=[
      {c:"ping 8.8.8.8",out:"Reply from 8.8.8.8: bytes=32 time=14ms TTL=116\n(Internett-samband på IP fungerer!)"},
      {c:"nslookup vg.no",out:"DNS request timed out.\n    timeout was 2 seconds.\n*** Request to 10.20.0.99 timed out"}
    ],
-   opts:["Nettverkskabelen er øydelagd.","DNS-oppslag feilar – DNS-server 10.20.0.99 svarar ikkje.","Maskina har APIPA-adresse 169.254.x.x."],
+   opts:["Nettverkskabelen er øydelagd eller sit laust.","DNS-tenaren 10.20.0.99 svarar ikkje på oppslag.","Maskina har APIPA-adresse og manglar gateway."],
    a:1,w:"Sidan ping 8.8.8.8 svarar, er nettet opp! Feilen stoppar på nslookup – DNS-tenaren svarar ikkje."},
   {id:"p3",tittel:"Sak 3: Internt fagsystem på port 8443 vil ikkje opne",
    info:"Brukaren seier: «Eg kjem inn på VG og NRK, men fagsystem.fjordtech.no svarar ikkje.»",
@@ -356,7 +356,7 @@ const PT_SCEN=[
      {c:"nslookup fagsystem.fjordtech.no",out:"Server:  dns.fjordtech.no\nAddress: 10.20.0.53\nName:    fagsystem.fjordtech.no\nAddress: 10.40.0.25"},
      {c:"Test-NetConnection 10.40.0.25 -Port 8443",out:"ComputerName     : 10.40.0.25\nRemotePort       : 8443\nTcpTestSucceeded : False\nWARNING: TCP connect to (10.40.0.25 : 8443) failed"}
    ],
-   opts:["DNS fungerer ikkje på klienten.","Ein brannmur blokkerer TCP-port 8443, eller webtenesta på tenaren lyttar ikkje på porten.","Standard gateway manglar på klienten."],
+   opts:["DNS fungerer ikkje på klienten, så namnet blir ikkje funne.","Port 8443 er blokkert, eller tenesta lyttar ikkje på han.","Standard gateway manglar, så klienten når ikkje ut av nettet."],
    a:1,w:"Alt ned til DNS verkar, men Test-NetConnection viser at port 8443 ikkje slepper gjennom eller ikkje svarar."}
 ];
 let ptAktiv="p1", ptRan={p1:[],p2:[],p3:[]};

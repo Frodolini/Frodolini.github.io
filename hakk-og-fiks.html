@@ -303,9 +303,9 @@ function renderXSS(main) {
                     ? `// SIKKER KODE:\nconst div = document.createElement("div");\ndiv.textContent = brukarTekst;\ntavle.appendChild(div);`
                     : `// SÅRBAR KODE:\ntavle.innerHTML += "&lt;div&gt;" + brukarTekst + "&lt;/div&gt;";`}</div>
                 ${renderFixChoices("xss", [
-                    { ok: false, label: "<code>brukarTekst.trim()</code> før <code>innerHTML</code>", why: "trim() fjernar berre mellomrom i starten og slutten – HTML-taggar og onerror blir framleis køyrde." },
-                    { ok: true, label: "Bruk <code>textContent</code> (eller HTML-escaping av <code>&lt; &gt; &amp; &quot;</code>) i staden for <code>innerHTML</code>", why: "" },
-                    { ok: false, label: "Fjern ordet <code>&lt;script&gt;</code> med <code>replace('&lt;script&gt;', '')</code>", why: "Angriparar brukar lett &lt;img src=x onerror=...&gt; eller &lt;SCRIPT&gt; med store bokstavar." }
+                    { ok: false, label: "Køyre <code>brukarTekst.trim()</code> og fjerne mellomrom før <code>innerHTML</code>", why: "trim() fjernar berre mellomrom i starten og slutten – HTML-taggar og onerror blir framleis køyrde." },
+                    { ok: true, label: "Bruk <code>textContent</code> i staden for <code>innerHTML</code>", why: "" },
+                    { ok: false, label: "Fjern <code>&lt;script&gt;</code> med <code>replace('&lt;script&gt;', '')</code> før lagring", why: "Angriparar brukar lett &lt;img src=x onerror=...&gt; eller &lt;SCRIPT&gt; med store bokstavar." }
                 ])}
             </div>
         </div>
@@ -379,9 +379,9 @@ function renderIDOR(main) {
                     ? `// SIKKER KODE:\nconst id = req.query.elevId;\nif (req.innloggaBrukar.id !== id && !req.innloggaBrukar.erLaerar) {\n  return res.status(403).send("Ingen tilgang");\n}\nreturn db.hentKarakter(id);`
                     : `// SÅRBAR KODE:\nconst id = req.query.elevId;\n// Ingen sjekk på kven som spør!\nreturn db.hentKarakter(id);`}</div>
                 ${renderFixChoices("idor", [
-                    { ok: false, label: "Gøyme lenkja til andre elevar i HTML-menyen", why: "Ein angripar kan framleis skrive URL-en eller endre parameteret rett i adressefeltet." },
-                    { ok: false, label: "Bytte ut tal med tilfeldige tal i nettlesaren utan server-sjekk", why: "Vanskelegare å gjette, men utan tilgangssjekk på serveren er sårbarheita der framleis." },
-                    { ok: true, label: "Kontrollere på serveren (eller med RLS i databasen) at innlogga brukar faktisk eig <code>elevId</code>", why: "" }
+                    { ok: false, label: "Gøyme lenkjene til andre elevar frå menyen i HTML-en", why: "Ein angripar kan framleis skrive URL-en eller endre parameteret rett i adressefeltet." },
+                    { ok: false, label: "Byte ut elev-ID-ane med lange, tilfeldige tal i adressa", why: "Vanskelegare å gjette, men utan tilgangssjekk på serveren er sårbarheita der framleis." },
+                    { ok: true, label: "Sjekke på serveren at innlogga brukar eig <code>elevId</code>", why: "" }
                 ])}
             </div>
         </div>
@@ -462,16 +462,16 @@ function renderPass(main) {
                     ? `// SIKKER KODE:\n// Unikt salt + treg passordhash (Argon2 / bcrypt)\nconst hash = await argon2.hash(passord);\ndb.lagre(brukarnamn, hash);`
                     : `// SÅRBAR KODE:\ndb.lagre(brukarnamn, passord); // Klartekst!`}</div>
                 ${renderFixChoices("pass", [
-                    { ok: false, label: "Lagre passorda med <code>MD5(passord)</code> utan salt", why: "MD5 er lynrask å brute-force, og to brukarar med same passord (ola og kari) får identisk hash!" },
-                    { ok: false, label: "Kryptere passorda med <code>Base64(passord)</code>", why: "Base64 er ikkje kryptering – kven som helst dekodar det på eitt sekund." },
-                    { ok: true, label: "Hash med treg passordfunksjon (<code>Argon2</code> eller <code>bcrypt</code>) som lagar unikt <strong>salt</strong> per brukar", why: "" }
+                    { ok: false, label: "Lagre passorda som <code>SHA-256(passord)</code> utan salt", why: "SHA-256 er laga for å vere lynrask, så det er lett å brute-force. Utan salt får ola og kari med same passord identisk hash!" },
+                    { ok: false, label: "Kryptere passorda med <code>AES</code> og ein nøkkel i koden", why: "Kryptering kan reverserast: den som får tak i koden, får nøkkelen og kan lese alle passorda. Passord skal hashast, ikkje krypterast." },
+                    { ok: true, label: "Hash med <code>Argon2</code> eller <code>bcrypt</code> og unikt salt", why: "" }
                 ])}
             </div>
         </div>
     `;
     wireFixChoices("pass", [
-        { ok: false, why: "MD5 er lynrask å brute-force, og to brukarar med same passord (ola og kari) får identisk hash!" },
-        { ok: false, why: "Base64 er ikkje kryptering – kven som helst dekodar det på eitt sekund." },
+        { ok: false, why: "SHA-256 er laga for å vere lynrask, så det er lett å brute-force. Utan salt får ola og kari med same passord identisk hash!" },
+        { ok: false, why: "Kryptering kan reverserast: den som får tak i koden, får nøkkelen og kan lese alle passorda. Passord skal hashast, ikkje krypterast." },
         { ok: true, why: "" }
     ]);
     document.getElementById("passAttackBtn").addEventListener("click", () => {
@@ -511,9 +511,9 @@ function renderApiKey(main) {
             <div class="kort" style="margin-bottom:0;">
                 <h3>Kvar skal hemmelege nøklar liggje?</h3>
                 ${renderFixChoices("apikey", [
-                    { ok: false, label: "Snakke med ein funksjon som set saman strengen: <code>'sk_live_' + 'fjordtech...'</code>", why: "Ein angripar ser framleis nøkkelen i Network-fana når nettlesaren sender Authorization-headeren." },
-                    { ok: true, label: "Flytte nøkkelen til miljøvariabel på server/backend (<code>process.env.AI_KEY</code>) bak eige endepunkt <code>/api/hjelp</code>", why: "" },
-                    { ok: false, label: "Lagre API-nøkkelen i <code>localStorage</code> i staden for i koden", why: "Alt i nettlesaren kan lesast av brukaren og skript på sida." }
+                    { ok: false, label: "Dele opp nøkkelen: <code>'sk_live_' + 'fjordtech...'</code> i koden", why: "Ein angripar ser framleis nøkkelen i Network-fana når nettlesaren sender Authorization-headeren." },
+                    { ok: true, label: "Leggje nøkkelen i <code>process.env</code> på serveren bak <code>/api/hjelp</code>", why: "" },
+                    { ok: false, label: "Lagre nøkkelen i <code>localStorage</code> i nettlesaren i staden for i koden", why: "Alt i nettlesaren kan lesast av brukaren og skript på sida." }
                 ])}
             </div>
         </div>
@@ -569,9 +569,9 @@ function renderInj(main) {
                     ? `// SIKKER KODE (parameterisert):\ndb.spor("SELECT * FROM brukarar WHERE namn = ?", [namn]);\n// + sjekk passordhash med argon2.verify()`
                     : `// SÅRBAR KODE (strengsamanslåing):\ndb.spor("SELECT * FROM brukarar WHERE namn = '" + namn + "' AND passord = '" + passord + "'");`}</div>
                 ${renderFixChoices("inj", [
-                    { ok: false, label: "Gjere brukarnamnet om til små bokstavar med <code>toLowerCase()</code>", why: "Små bokstavar stoppar ikkje enkle hermeteikn (') eller logikken <code>OR '1'='1</code>." },
-                    { ok: true, label: "Bruke parameteriserte spørringar (<code>?</code>-plasshaldarar) slik at input alltid blir behandla som rein tekst", why: "" },
-                    { ok: false, label: "Bruke <code>maxlength=\"30\"</code> i HTML-skjemaet", why: "<code>' OR '1'='1</code> er berre 11 teikn, og HTML-grenser kan alltid omgåast." }
+                    { ok: false, label: "Gjere input om til små bokstavar med <code>toLowerCase()</code> og trimme", why: "Små bokstavar stoppar ikkje enkle hermeteikn (') eller logikken <code>OR '1'='1</code>." },
+                    { ok: true, label: "Bruke parameteriserte spørringar med <code>?</code>-plasshaldarar", why: "" },
+                    { ok: false, label: "Avgrense input med <code>maxlength=\"30\"</code> og fjerne <code>'</code>-teikn", why: "HTML-grenser kan alltid omgåast, og å fjerne hermeteikn øydelegg namn som O'Brien utan å stoppe alle angrep (t.d. tal-felt utan hermeteikn)." }
                 ])}
             </div>
         </div>
@@ -579,7 +579,7 @@ function renderInj(main) {
     wireFixChoices("inj", [
         { ok: false, why: "Små bokstavar stoppar ikkje enkle hermeteikn (') eller logikken OR '1'='1." },
         { ok: true, why: "" },
-        { ok: false, why: "' OR '1'='1 er berre 11 teikn, og HTML-grenser kan alltid omgåast." }
+        { ok: false, why: "HTML-grenser kan alltid omgåast, og å fjerne hermeteikn øydelegg namn som O'Brien utan å stoppe alle angrep (t.d. tal-felt utan hermeteikn)." }
     ]);
 
     const uInp = document.getElementById("injUser");

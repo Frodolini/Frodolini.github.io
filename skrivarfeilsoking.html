@@ -2186,10 +2186,10 @@ const saker = [
         ],
         konsoll: "PS> Get-PrinterPort | Where Name -like '*WSD*'\nName                PrinterHostAddress   PortMonitor\n----                ------------------   -----------\nWSD-4f881a22-91cc   10.20.40.91          WSD Port",
         alternativ: [
-            { tekst: "Byt skrivarporten frå WSD til ein Standard TCP/IP-port med den faste IP-adressa 10.20.40.15 (og set DHCP-reservasjon om det manglar).", rett: true },
-            { tekst: "Be brukaren dra ut straumkabelen til skrivaren i 30 sekund for å få ny DHCP-adresse.", rett: false },
-            { tekst: "Slå av Windows Defender-brannmuren permanent på alle profilar.", rett: false },
-            { tekst: "Installere om Adobe Acrobat fordi PDF-ar ofte frys WSD-portar.", rett: false }
+            { tekst: "Byt porten frå WSD til Standard TCP/IP med fast IP 10.20.40.15.", rett: true },
+            { tekst: "Be brukaren dra ut straumkabelen i 30 sekund, så skrivaren får ny DHCP-adresse.", rett: false },
+            { tekst: "Installere drivaren på nytt, sidan WSD-drivaren ofte blir korrupt etter straumbrot.", rett: false },
+            { tekst: "Leggje inn 10.20.40.91 som statisk adresse på skrivaren, så porten finn han att.", rett: false }
         ],
         fasit: "Klassisk <strong>WSD + DHCP-feil</strong>! Når skrivaren fekk ny IP-adresse (<code>10.20.40.15</code>) etter straumbrotet, hang WSD-porten igjen på den gamle adressa (<code>10.20.40.91</code>). Å byte til ein <strong>Standard TCP/IP-port</strong> med statisk IP/reservasjon løyser problemet varig."
     },
@@ -2205,10 +2205,10 @@ const saker = [
         ],
         konsoll: "PS> Get-PrintJob -PrinterName 'Konica_2Etg'\nID   DocumentName        JobStatus\n--   ------------        ---------\n14   Kart_Verdskrig.pdf  Deleting, Error\n15   Prove_Vg2.docx      Spooling",
         alternativ: [
-            { tekst: "Slette skrivaren i Innstillingar og be brukaren vente til neste Windows Update.", rett: false },
-            { tekst: "Stoppe Print Spooler, slette alle .SPL/.SHD-filene i C:\\Windows\\System32\\spool\\PRINTERS, og starte Print Spooler att.", rett: true },
-            { tekst: "Endre papirformatet i Word frå A4 til Letter for å tvinge køen vidare.", rett: false },
-            { tekst: "Setje SNMP Status Enabled til True på TCP/IP-porten.", rett: false }
+            { tekst: "Slette skrivaren i Innstillingar og leggje han til på nytt med same drivar.", rett: false },
+            { tekst: "Stoppe Print Spooler, slette .SPL/.SHD i spool\\PRINTERS og starte han att.", rett: true },
+            { tekst: "Avbryte jobb 15 i køen, sidan han ventar og blokkerer den feilande jobben.", rett: false },
+            { tekst: "Setje SNMP Status Enabled til True på TCP/IP-porten, så køyrer køen vidare.", rett: false }
         ],
         fasit: "Når ein jobb sit fast i <em>Slettar …</em>, har <code>spoolsv.exe</code> låst ei korrupt jobbfil i <code>%SystemRoot%\\System32\\spool\\PRINTERS</code>. Stopp <code>Spooler</code>, tøm mappa og start tenesta på nytt!"
     },
@@ -2224,10 +2224,10 @@ const saker = [
         ],
         konsoll: "PS> Test-NetConnection 10.20.40.22 -Port 9100\nTcpTestSucceeded : True\n\nPS> Get-PrinterPort IP_10.20.40.22 | Select Name, SNMPEnabled\nName           SNMPEnabled\n----           -----------\nIP_10.20.40.22        True",
         alternativ: [
-            { tekst: "Fjerne avkryssinga for «SNMP Status Enabled» på porten (eller køyre Set-PrinterPort -SNMP $false) slik at Windows sluttar å tru skrivaren er av.", rett: true },
-            { tekst: "Bytte tilbake frå Standard TCP/IP-port til WSD-port.", rett: false },
-            { tekst: "Endre portnummeret frå TCP 9100 til TCP 445 på skrivaren.", rett: false },
-            { tekst: "Leggje til ein ny drivar for PostScript fordi PCL6 krev SNMP.", rett: false }
+            { tekst: "Slå av «SNMP Status Enabled» på porten (Set-PrinterPort -SNMP $false).", rett: true },
+            { tekst: "Bytte tilbake frå Standard TCP/IP-port til WSD-port, som finn skrivaren sjølv.", rett: false },
+            { tekst: "Endre portnummeret frå TCP 9100 til TCP 515 (LPR) på både PC og skrivar.", rett: false },
+            { tekst: "Leggje til ein ny drivar for PostScript, fordi PCL6 krev at SNMP er av.", rett: false }
         ],
         fasit: "Når SNMP er slått av eller endra på skrivaren, får Windows ikkje svar på SNMP-spørjinga (UDP 161) og markerer porten som <strong>Fråkopla</strong> – sjølv om TCP 9100 er vidopen! Fjern haka for <code>SNMP Status Enabled</code>."
     },
@@ -2243,10 +2243,10 @@ const saker = [
         ],
         konsoll: "PS> Get-Printer 'Verkstad-HP' | Select Name, DriverName\nName         DriverName\n----         ----------\nVerkstad-HP  HP Universal Printing PS",
         alternativ: [
-            { tekst: "Skru av dupleks og setje utskriftskvaliteten til 300 DPI.", rett: false },
-            { tekst: "Bytte skrivardrivaren frå PostScript (PS) til rett PCL6-drivar for modellen.", rett: true },
-            { tekst: "Tømme spool\\PRINTERS fordi dette alltid skuldast ein korrupt .SPL-fil.", rett: false },
-            { tekst: "Bytte papir i skuff 1 frå A4 til Letter.", rett: false }
+            { tekst: "Skru av dupleks og setje utskriftskvaliteten ned til 300 DPI.", rett: false },
+            { tekst: "Bytte skrivardrivaren frå PostScript (PS) til rett PCL6-drivar.", rett: true },
+            { tekst: "Tømme spool\\PRINTERS, sidan rare teikn nesten alltid er ei korrupt .SPL-fil.", rett: false },
+            { tekst: "Oppdatere fastvara på skrivaren, så han forstår den nye drivaren.", rett: false }
         ],
         fasit: "<code>%!PS-Adobe-3.0</code> er hovudlinja i ein <strong>PostScript</strong>-utskrift! Når skrivaren berre støttar PCL (eller står i rein PCL-modus), tolkar han PostScript-koden som rein tekst og skriv ut side etter side med søppelteikn. Byt til rett <strong>PCL6-drivar</strong>."
     },
@@ -2262,10 +2262,10 @@ const saker = [
         ],
         konsoll: "PS> Get-PrintConfiguration -PrinterName 'Kopirom-Canon' | Select PaperSize\nPaperSize\n---------\nLetter",
         alternativ: [
-            { tekst: "Bytte skrivardrivaren til Microsoft IPP Class Driver.", rett: false },
-            { tekst: "Setje standard papirformat til A4 under Printing Defaults (og sjekke sideoppsett i dokumentet), deretter tømme/sende jobben på nytt.", rett: true },
-            { tekst: "Klippe ned A4-arka slik at dei får same breidde som amerikansk Letter.", rett: false },
-            { tekst: "Restart Print Spooler kvart tiande minutt.", rett: false }
+            { tekst: "Bytte skrivardrivaren til Microsoft IPP Class Driver, som vel papir sjølv.", rett: false },
+            { tekst: "Setje standard papirformat til A4 under Printing Defaults og sende på nytt.", rett: true },
+            { tekst: "Leggje Letter-papir i skuff 1, sidan det er det skrivaren ventar på.", rett: false },
+            { tekst: "Restarte Print Spooler, så skrivaren les papirformatet på nytt.", rett: false }
         ],
         fasit: "Dette er den klassiske <strong>Letter vs. A4-fella</strong>! Så lenge <code>PaperSize</code> i Printing Defaults (eller sjølve dokumentet) er <code>Letter</code>, ventar skrivaren på amerikansk papirformat. Sett standarden til <strong>A4</strong>."
     },
@@ -2281,10 +2281,10 @@ const saker = [
         ],
         konsoll: "PS> Test-NetConnection 10.20.40.15 -Port 9100\nWARNING: TCP connect to (10.20.40.15 : 9100) failed\nTcpTestSucceeded : False",
         alternativ: [
-            { tekst: "Flytte PC-en frå gjestenettet (Stord-Gjest) over til det godkjende skule-/elevnettet (eller bruke godkjend sky/Follow-Me-portal), fordi gjestenett blokkerer port 9100 mot interne VLAN.", rett: true },
-            { tekst: "Skru av SNMP Status Enabled på PC-en så port 9100 opnar seg automatisk.", rett: false },
-            { tekst: "Installere PostScript-drivar i staden for PCL6.", rett: false },
-            { tekst: "Starte Print Spooler på nytt tre gonger på rad.", rett: false }
+            { tekst: "Flytte PC-en frå Stord-Gjest til elevnettet, sidan gjestenettet blokkerer 9100.", rett: true },
+            { tekst: "Skru av SNMP Status Enabled på porten, så port 9100 svarar att.", rett: false },
+            { tekst: "Opne utgåande TCP 9100 i Windows-brannmuren på PC-en og prøve att.", rett: false },
+            { tekst: "Leggje til skrivaren med WSD i staden, sidan han ikkje svarar på 9100.", rett: false }
         ],
         fasit: "<code>TcpTestSucceeded : False</code> på port 9100 kombinert med at eleven sit på <code>Stord-Gjest</code> avslører feilen med éin gong: gjestenett er isolerte frå interne skrivar-VLAN. Bruk rett skulenett eller BYOD-løysing som rutar til Follow-Me-tenesta."
     },
@@ -2300,10 +2300,10 @@ const saker = [
         ],
         konsoll: "# PaperCut Admin -> Job Log (siste 5 min):\n10:14:08 | User: sara (ukjend i AD) | Doc: Naturfag.pdf | Status: Held (Unmatched user)\n10:14:15 | Kort-tapp på Canon-2Etg: sara.hauge@skule.no -> 0 jobbar",
         alternativ: [
-            { tekst: "Bytte RFID-kortlesaren på Canon-skrivaren fordi han ikkje les kortet.", rett: false },
-            { tekst: "Brukarnamn-mismatch på BYOD: Jobben blei send med lokalt namn 'sara' i staden for skulekontoen 'sara.hauge@skule.no'. Autentiser med full skulekonto i Mobility Print / webopplasting.", rett: true },
-            { tekst: "Endre porten på skrivaren frå IPP 631 til WSD.", rett: false },
-            { tekst: "Tømme C:\\Windows\\System32\\spool\\PRINTERS på PaperCut-serveren.", rett: false }
+            { tekst: "Bytte RFID-kortlesaren på Canon-skrivaren, sidan han ikkje les kortet til Sara.", rett: false },
+            { tekst: "Jobben kom med lokalt namn «sara», ikkje sara.hauge@skule.no. Logg på med skulekonto.", rett: true },
+            { tekst: "Leggje til brukaren «sara» i PaperCut, så jobben blir kopla til kortet hennar.", rett: false },
+            { tekst: "Tømme spool\\PRINTERS på PaperCut-serveren, sidan jobben står som Held.", rett: false }
         ],
         fasit: "Eit kvardagsproblem med <strong>Follow-Me / PaperCut</strong> på private maskiner! Når BYOD-eininga sender lokalt brukarnamn (<code>sara</code>) i staden for skulebrukarnamnet (<code>sara.hauge@skule.no</code>), blir jobben lagra på feil konto (eller avvist). Løysinga er å logge inn med skulekontoen i Mobility Print eller PaperCut-webportalen."
     },
@@ -2319,10 +2319,10 @@ const saker = [
         ],
         konsoll: "# Hendingslogg (PrintService/Admin):\nInstallation of printer driver failed. Error 0x0000011b / RestrictDriverInstallationToAdministrators = 1 (Point and Print security)",
         alternativ: [
-            { tekst: "Gi Anders permanent lokal administrator-tilgang på bedrifts-PC-en så han kan leggje til alle skrivarar sjølv.", rett: false },
-            { tekst: "Dette skuldast Point & Print-innstramminga (PrintNightmare) i Windows 11. Drivaren må pakkast og rullast ut sentralt via Intune/GPO (eller bruk Type 4 / Universal Print), ikkje installerast med admin-snarvegar.", rett: true },
-            { tekst: "Bytte nettverksprofilen til Offentleg (Public) slik at RPC-kryptering blir slegen av.", rett: false },
-            { tekst: "Aktivere SNMP Status Enabled på alle WSD-portar.", rett: false }
+            { tekst: "Gi Anders lokal administrator-tilgang, så han kan leggje til skrivaren sjølv.", rett: false },
+            { tekst: "Point & Print-innstramminga: drivaren må rullast ut sentralt via Intune eller GPO.", rett: true },
+            { tekst: "Setje RestrictDriverInstallationToAdministrators til 0 i registeret på PC-en.", rett: false },
+            { tekst: "Bytte nettverksprofilen til Offentleg, så RPC-kryptering blir slått av.", rett: false }
         ],
         fasit: "Etter PrintNightmare-oppdateringane krev Windows 11 administrator-rettar for å installere ukjende Type 3-drivarar frå printserver (Point & Print). Riktig løysing i eit Microsoft-miljø er å <strong>rulle ut drivar/skrivar sentralt via Intune eller GPO</strong>, eller gå over til Type 4 / Microsoft Universal Print."
     }

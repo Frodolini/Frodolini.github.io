@@ -1101,19 +1101,19 @@ SAKER.forEach((sak, nr) => {
 
 /* ---------- Steg 8: quiz ---------- */
 const QUIZ = [
-    { q: "Kva er ein hash?", v: ["Passordet til den som eig blokka", "Eit fingeravtrykk som blir rekna ut frå innhaldet", "Eit tilfeldig tal", "Namnet på ei maskin"], r: 1,
+    { q: "Kva er ein hash?", v: ["Passordet til den som eig blokka", "Eit fingeravtrykk rekna ut frå innhaldet", "Eit tilfeldig tal som blir laga kvar gong", "Namnet på maskina som lagra blokka"], r: 1,
       f: "Same innhald gir alltid same hash." },
-    { q: "Du endrar eitt teikn i ein tekst. Kva skjer med hashen?", v: ["Han endrar seg litt", "Ingenting", "Han blir heilt annleis", "Han blir lengre"], r: 2,
+    { q: "Du endrar eitt teikn i ein tekst. Kva skjer med hashen?", v: ["Han endrar seg berre litt", "Ingenting, hashen er lik", "Han blir heilt annleis", "Han blir lengre enn før"], r: 2,
       f: "Den minste endringa gir eit heilt nytt fingeravtrykk." },
-    { q: "Nokon endrar blokk 1. Korleis blir det oppdaga?", v: ["Blokk 2 hugsar den gamle hashen til blokk 1", "Blokk 1 blir sletta", "Læraren får ei melding", "Blokk 2 blir endra av seg sjølv"], r: 0,
+    { q: "Nokon endrar blokk 1. Korleis blir det oppdaga?", v: ["Blokk 2 hugsar den gamle hashen til blokk 1", "Blokk 1 blir sletta automatisk av systemet", "Den som eig kjeda, får eit varsel på e-post", "Blokk 2 blir endra av seg sjølv for å passe"], r: 0,
       f: "Blokk 1 får ny hash, men blokk 2 har lagra den gamle. Då passar ikkje ledda lenger." },
-    { q: "Kvifor må hashen starte med mange nullar?", v: ["For at han skal bli kortare", "For at det skal sjå fint ut", "For at blokka skal bli hemmeleg", "For at det skal vere tungt arbeid å lage og endre blokker"], r: 3,
+    { q: "Kvifor må hashen starte med mange nullar?", v: ["For at hashen skal bli kortare og raskare å lagre", "For at alle blokkene skal sjå like ut", "For at innhaldet i blokka skal bli hemmeleg", "For at det skal vere tungt å lage og endre blokker"], r: 3,
       f: "Den som vil jukse, må gjere alt det tunge arbeidet på nytt." },
-    { q: "Kvifor hjelper det ikkje Kåre å endre sin eigen kopi?", v: ["Kopien hans blir låst", "Dei andre har kopiar som ikkje er endra, og godtek ikkje hans", "Banken stoppar han", "Maskina hans er for treg"], r: 1,
+    { q: "Kvifor hjelper det ikkje Kåre å endre sin eigen kopi?", v: ["Kopien hans blir låst så snart han endrar noko", "Dei andre har uendra kopiar og godtek ikkje hans", "Banken som driv kjeda, stoppar endringa hans", "Maskina hans er for treg til å rekne ut hashen"], r: 1,
       f: "Kopien til Kåre er annleis enn dei andre sine, og då blir han avvist." },
-    { q: "Kva lovar ei blokkjede?", v: ["At det som er skrive, ikkje er endra etterpå", "At alt som er skrive, er sant", "At ingen kan bli svindla", "At alt er hemmeleg"], r: 0,
+    { q: "Kva lovar ei blokkjede?", v: ["At det som er skrive, ikkje er endra etterpå", "At alt som er skrive inn, er sant", "At ingen kan bli svindla med ho", "At alt som står der, er hemmeleg"], r: 0,
       f: "Blokkjeda veit ikkje om det som blei skrive inn, var sant." },
-    { q: "Når er ei blokkjede lur å bruke?", v: ["Alltid, ho er best til alt", "Når noko må gå fort", "Når folk som ikkje stolar på kvarandre skal dele ei bok", "Når noko skal vere lett å rette"], r: 2,
+    { q: "Når er ei blokkjede lur å bruke?", v: ["Alltid, ho er tryggare enn ein vanleg database", "Når mykje data må lagrast og hentast svært fort", "Når folk som ikkje stolar på kvarandre skal dele data", "Når feil må vere lette å rette i etterkant"], r: 2,
       f: "Finst det nokon alle stolar på, er ein vanleg database betre." }
 ];
 let quizRett, quizSvar;

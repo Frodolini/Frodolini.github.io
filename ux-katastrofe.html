@@ -239,9 +239,9 @@ const FLAWS = [
         problem: "Innleiinga står med lysegrå tekst (#b5b5b5) på kvit bakgrunn (#ffffff). Kontrasten er berre 1,97:1 – nesten uleseleg i sollys eller for svaksynte.",
         krav: "WCAG 1.4.3 krev minst 4,5:1 for vanleg tekst.",
         val: [
-            { t: "Gjere skrifta kursiv og leggje på skugge", ok: false, f: "Kursiv og skugge løyser ikkje fargekontrasten." },
-            { t: "Endre tekstfargen til mørk blekkfarge (#16231a → kontrast 15,8:1) og auke storleiken til 16 px", ok: true, f: "Perfekt! Kontrasten hoppa frå 1,97:1 til 15,8:1 (WCAG AAA)." },
-            { t: "Setje lys gul bakgrunn bak den lysegrå teksten", ok: false, f: "Lysegrå på gul gjev endå lågare kontrast." }
+            { t: "Gjere teksten feit og leggje på ein mørk skugge rundt bokstavane", ok: false, f: "Feit skrift og skugge gjer teksten tydelegare, men fargekontrasten er framleis 1,97:1." },
+            { t: "Endre tekstfargen til mørk blekkfarge (#16231a, kontrast 15,8:1)", ok: true, f: "Perfekt! Kontrasten hoppa frå 1,97:1 til 15,8:1 (WCAG AAA)." },
+            { t: "Setje ein lys gul bakgrunn bak teksten så han skil seg meir ut", ok: false, f: "Lysegrå på lys gul gjev endå lågare kontrast enn på kvitt." }
         ]
     },
     {
@@ -249,9 +249,9 @@ const FLAWS = [
         problem: "«Kjøp»-knappen er knøttliten (18×18 px). På mobilbommar folk med tommelen eller treffer feil vare.",
         krav: "Tommelfingerregel og WCAG: interaktive knappar bør vere minst 44×44 px.",
         val: [
-            { t: "Auke knappen til minst 44 px høgde med tydeleg tekst («Legg i handlekorg»)", ok: true, f: "Rett! No er knappen enkel å treffe både med mus og tommel." },
-            { t: "Gjere knappen til eit lite ikon utan tekst for å spare plass", ok: false, f: "Mindre flate og uklart ikon gjer det verre." },
-            { t: "Krevje dobbeltklikk for å bestille", ok: false, f: "Dobbeltklikk forvirrar brukarar på nett og mobil." }
+            { t: "Auke knappen til minst 44×44 px med tydeleg tekst", ok: true, f: "Rett! No er knappen enkel å treffe både med mus og tommel." },
+            { t: "Gjere knappen til eit tydeleg handlevogn-ikon på 24×24 px", ok: false, f: "Eit ikon kan vere bra, men 24 px er framleis for lite å treffe, og ikonet manglar tekst." },
+            { t: "Leggje til ein hover-effekt så knappen blir tydelegare", ok: false, f: "Hover finst ikkje på mobil, og knappen er like liten å treffe." }
         ]
     },
     {
@@ -259,9 +259,9 @@ const FLAWS = [
         problem: "Input-feltet har berre placeholder («Skriv namnet ditt...») og ingen <label>. Når brukaren byrjar å skrive, forsvinn forklaringa – og skjermlesaren veit ikkje kva feltet gjeld.",
         krav: "WCAG 1.3.1 / 3.3.2: Alle skjemafelt skal ha synleg <label for='...'>.",
         val: [
-            { t: "Farge placeholderen raud så han blir meir synleg", ok: false, f: "Placeholderen forsvinn framleis så snart du skriv eitt teikn." },
-            { t: "Leggje til synleg <label for='elevNamn'>Fornamn og klasse</label> kopla med for/id", ok: true, f: "Blinkskot! No veit både brukaren og skjermlesaren kva feltet gjeld heile tida." },
-            { t: "Skrive forklaringa i ein HTML-kommentar", ok: false, f: "HTML-kommentarar er usynlege både for brukar og skjermlesar." }
+            { t: "Gjere placeholderen mørkare og større så han blir lettare å lese", ok: false, f: "Placeholderen forsvinn framleis så snart du skriv, og skjermlesarar treng ein label." },
+            { t: "Leggje til synleg <label for='elevNamn'> kopla til feltet", ok: true, f: "Blinkskot! No veit både brukaren og skjermlesaren kva feltet gjeld heile tida." },
+            { t: "Leggje forklaringa i title-attributtet, så ho kjem fram ved hover", ok: false, f: "title vises berre ved hover med mus, ikkje på mobil, og blir ofte ikkje lesen opp." }
         ]
     },
     {
@@ -269,9 +269,9 @@ const FLAWS = [
         problem: "Når brukaren gløymer eit felt, dukkar «ERR_422_FLD3» opp øvst – ingen skjønar kva som er feil eller korleis dei rettar det.",
         krav: "WCAG 3.3.1 / 3.3.3: Feil skal forklarast i klarspråk med konkret rettleiing.",
         val: [
-            { t: "Vise konkret melding i klarspråk: «Skriv inn romnummer eller hentestad (t.d. Kantine eller B204).»", ok: true, f: "Rett! Brukaren ser med éin gong kva som manglar og eit døme." },
-            { t: "Disable send-knappen utan å forklare kvifor", ok: false, f: "Deaktiverte knappar utan forklaring gjer brukarar fastlåste." },
-            { t: "Sende brukaren tilbake til forsida og tømme heile skjemaet", ok: false, f: "Å slette alt brukaren har fylt inn skaper stor frustrasjon." }
+            { t: "Vise melding i klarspråk: «Skriv inn romnummer eller hentestad.»", ok: true, f: "Rett! Brukaren ser med éin gong kva som manglar og korleis det skal rettast." },
+            { t: "Markere feltet med raud ramme utan å skrive kva som er feil", ok: false, f: "Raud ramme åleine fortel ikkje kva som er feil, og fargeblinde ser det ikkje." },
+            { t: "Vise «Noko gjekk gale. Prøv igjen seinare.» i ein raud boks", ok: false, f: "Meldinga er venleg, men seier ikkje kva felt som er feil eller korleis det skal rettast." }
         ]
     },
     {
@@ -299,9 +299,9 @@ const FLAWS = [
         problem: "Utviklaren skreiv `*:focus { outline: none; }` fordi han syntest fokusramma var stygg. Dermed aner ikkje tastaturbrukarar kvar dei står når dei trykkjer Tab!",
         krav: "WCAG 2.4.7: Tastaturfokus må alltid vere tydeleg synleg.",
         val: [
-            { t: "Setje tabindex='-1' på alle knappar", ok: false, f: "tabindex='-1' fjernar knappane frå Tab-rekkjefølgja heilt!" },
-            { t: "Bruke tydeleg :focus-visible-ramme (t.d. 3 px gul/grøn kantlinje rundt aktivt element)", ok: true, f: "Supert! Musbrukarar slepp unødig ramme, medan tastaturbrukarar ser kvar dei er." },
-            { t: "Endre bakgrunnen frå kvit til off-white ved fokus", ok: false, f: "For liten skilnad – fokusramma må vere tydeleg." }
+            { t: "Setje outline: none på alle knappar og bruke farge på hover", ok: false, f: "Hover hjelper berre musbrukarar. Tastaturbrukarar ser framleis ikkje kvar dei er." },
+            { t: "Bruke tydeleg :focus-visible-ramme (t.d. 3 px kantlinje)", ok: true, f: "Supert! Musbrukarar slepp unødig ramme, medan tastaturbrukarar ser kvar dei er." },
+            { t: "Endre bakgrunnen på knappen frå kvit til off-white ved fokus", ok: false, f: "For liten skilnad – fokusramma må vere tydeleg." }
         ]
     },
     {
@@ -309,9 +309,9 @@ const FLAWS = [
         problem: "Tre lenkjer på sida heiter berre «Klikk her». Skjermlesarar listar ofte opp alle lenkjer på sida – då høyrer brukaren «Klikk her, Klikk her, Klikk her» utan samanheng.",
         krav: "WCAG 2.4.4: Lenkjeteksten skal gi meining åleine.",
         val: [
-            { t: "Skrive beskrivande lenkjetekst: «Allergenoversikt (PDF)» og «Opningstider i kantina»", ok: true, f: "Rett! No gir kvar lenkje meining sjølv når ho blir lesen ut av samanheng." },
-            { t: "Endre teksten til «LES MEIR →» med store bokstavar", ok: false, f: "«LES MEIR» seier framleis ingenting om kvar lenkja fører." },
-            { t: "Lime inn heile den lange URL-en som lenkjetekst", ok: false, f: "Lange URL-ar med teikn og tal er vonde å lese og høyre på skjermlesar." }
+            { t: "Skrive beskrivande lenkjetekst: «Allergenoversikt (PDF)»", ok: true, f: "Rett! No gir kvar lenkje meining sjølv når ho blir lesen ut av samanheng." },
+            { t: "Endre teksten til «Les meir her →» med tydeleg pil og farge", ok: false, f: "«Les meir» seier framleis ingenting om kvar lenkja fører." },
+            { t: "Lime inn heile URL-en som lenkjetekst, så folk ser kvar ho går", ok: false, f: "Lange URL-ar med teikn og tal er vonde å lese og høyre på skjermlesar." }
         ]
     },
     {
@@ -319,9 +319,9 @@ const FLAWS = [
         problem: "Kortrekkja brukar fast min-width: 540px side om side. På mobil må brukaren scrolle sidelengs og zoome for å lese prisen.",
         krav: "WCAG 1.4.10: Innhald skal brytast pent utan horisontal rulling ned til 320 px breidd.",
         val: [
-            { t: "Skjule halve menyen på mobilskjermar", ok: false, f: "Mobilbrukarar må få tilgang til same meny som PC-brukarar." },
-            { t: "Bruke responsivt grid (repeat(auto-fit, minmax(210px, 1fr))) så korta legg seg fint over kvarandre", ok: true, f: "Rett! Korta tilpassar seg automatisk mobil og PC utan sidelengs rulling." },
-            { t: "Halvere skriftstorleiken til 8 px så alt får plass i breidda", ok: false, f: "8 px skrift er uleseleg på alle skjermar." }
+            { t: "Skjule bilete og prisar på mobil, og vise dei berre på PC", ok: false, f: "Mobilbrukarar må få same innhald som PC-brukarar." },
+            { t: "Bruke responsivt grid, så korta legg seg under kvarandre", ok: true, f: "Rett! Korta tilpassar seg automatisk mobil og PC utan sidelengs rulling." },
+            { t: "Setje skriftstorleiken ned til 10 px på mobil, så alt får plass", ok: false, f: "10 px skrift er for lite å lese, og innhaldet er framleis for breitt." }
         ]
     },
     {
@@ -329,9 +329,9 @@ const FLAWS = [
         problem: "Trykkjer du på «Bestill», blir pengane trekte med éin gong utan å vise kva du faktisk bestilte, totalsum eller moglegheit til å angre.",
         krav: "WCAG 3.3.4 / god UX: Brukaren må kunne sjå over, endre og stadfeste før betaling/innsending.",
         val: [
-            { t: "Vise tydeleg ordresamandrag (vare, pris, hentetid) med «Stadfest bestilling» og «Tøm/Avbryt»", ok: true, f: "Perfekt! Det hindrar dyre feilbestillingar og gjev brukaren full kontroll." },
-            { t: "Spørje «Er du sikker? [OK]» utan å vise kva som ligg i korga", ok: false, f: "Brukaren må sjå sjølve varene og summen for å oppdage feil." },
-            { t: "Sende kvittering på e-post tre dagar etterpå", ok: false, f: "Feilen må førebyggjast før kjøpet går gjennom." }
+            { t: "Vise ordresamandrag (vare, pris, hentetid) med «Stadfest» og «Avbryt»", ok: true, f: "Perfekt! Det hindrar dyre feilbestillingar og gjev brukaren full kontroll." },
+            { t: "Spørje «Er du sikker på at du vil bestille? [OK] [Avbryt]» utan korga", ok: false, f: "Brukaren må sjå sjølve varene og summen for å oppdage feil." },
+            { t: "Sende kvittering på e-post med éin gong, med lenkje for å klage", ok: false, f: "Feilen må førebyggjast før kjøpet går gjennom, ikkje rettast etterpå." }
         ]
     }
 ];
@@ -341,25 +341,25 @@ const KRAV = [
         id: "k1",
         klage: "«Eg har nøtteallergi og tør ikkje bestille i kantina fordi det berre står 'Kyllingsalat' utan innhaldsliste.»",
         val: [
-            { t: "Nettsida skal ha eit pent grønt fargetema og logo.", ok: false, f: "Designønske løyser ikkje allergiproblemet." },
-            { t: "Kvar rett i menyen skal vise allergen (t.d. nøtter, gluten, laktose) tydeleg på produktkortet, og brukaren skal kunne filtrere bort valde allergen.", ok: true, f: "Rett! Konkret, testbart funksjonelt krav som svarar direkte på brukarbehovet." },
-            { t: "Systemet skal vere skrive i React med TypeScript.", ok: false, f: "Teknologival er eit teknisk krav, ikkje eit funksjonelt krav frå brukarbehov." }
+            { t: "Ingrediensar skal stå i ein eigen PDF som kan lastast ned frå menyen.", ok: false, f: "Ein PDF er tungvint på mobil og lar ikkje brukaren filtrere bort allergen." },
+            { t: "Kvar rett skal vise allergen på produktkortet, og ein skal kunne filtrere.", ok: true, f: "Rett! Konkret, testbart funksjonelt krav som svarar direkte på brukarbehovet." },
+            { t: "Systemet skal skrivast i React med TypeScript for betre kvalitet.", ok: false, f: "Teknologival er eit teknisk krav, ikkje eit funksjonelt krav frå brukarbehov." }
         ]
     },
     {
         id: "k2",
         klage: "«Friminuttet er berre 15 minutt. Når alle står i kø for å hente mat samtidig, rekk eg ikkje ete før timen byrjar!»",
         val: [
-            { t: "Ved bestilling skal eleven kunne velje hentevindauge (t.d. 11:30–11:35) og få eit kønummer/QR-kode når maten er klar.", ok: true, f: "Flott! Spreier belastninga i kantina og kuttar ventetida." },
-            { t: "Skulen bør utvide storefriminuttet til 30 minutt.", ok: false, f: "Det er eit organisatorisk vedtak, ikkje eit funksjonelt krav til IT-løysinga." },
-            { t: "Kassa skal køyre på Windows 11 Pro.", ok: false, f: "Driftsplattform er ikkje eit funksjonelt krav for bestillingsflyten." }
+            { t: "Eleven skal kunne velje hentetid og få eit kønummer når maten er klar.", ok: true, f: "Flott! Spreier belastninga i kantina og kuttar ventetida." },
+            { t: "Skulen bør utvide storefriminuttet til 30 minutt, så alle rekk å ete.", ok: false, f: "Det er eit organisatorisk vedtak, ikkje eit funksjonelt krav til IT-løysinga." },
+            { t: "Kassa skal få raskare maskinvare, så kvar betaling går fortare.", ok: false, f: "Raskare kasse hjelper lite når alle kjem samtidig – og det er ikkje eit krav frå brukarbehovet." }
         ]
     },
     {
         id: "k3",
         klage: "«Kantinepersonalet seier at elevar bestiller varer som allereie er utselde, fordi ingen har tid til å endre HTML-koden midt i lunsjen.»",
         val: [
-            { t: "Kantinepersonalet skal få eit eige admin-panel der dei med eitt trykk kan merkje ei vare som 'Utseld', slik at ho straks blir låst på bestillingssida.", ok: true, f: "Treff! Løyser rotårsaka med sanntidsstatus styrt av dei som jobbar i kantina." },
+            { t: "Personalet skal kunne merkje ei vare som «Utseld» med eitt trykk.", ok: true, f: "Treff! Løyser rotårsaka med sanntidsstatus styrt av dei som jobbar i kantina." },
             { t: "Elevane får ikkje lov til å bestille mellom kl. 11:00 og 12:00.", ok: false, f: "Stengjer tenesta i det viktigaste tidsrommet." },
             { t: "Utviklaren skal oppdatere menyen manuelt via GitHub kvar morgon.", ok: false, f: "Hjelper ikkje når ei vare går tom midt i lunsjen." }
         ]

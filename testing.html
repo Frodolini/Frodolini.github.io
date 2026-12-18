@@ -827,19 +827,19 @@ teiknReadme();
 
 /* ---------- Steg 6: quiz ---------- */
 const QUIZ = [
-    { q: "Kva er eit testtilfelle?", v: ["Ei feilmelding frå programmet", "Inndata saman med svaret du ventar å få", "Ein kommentar i koden", "Ein kopi av programmet"], r: 1,
+    { q: "Kva er eit testtilfelle?", v: ["Ei feilmelding som programmet viser når noko krasjar", "Inndata saman med det svaret du ventar å få ut", "Ein kommentar i koden som forklarer ein funksjon", "Ein kopi av programmet som du kan prøve ting på"], r: 1,
       f: "Til dømes: alder 30 skal gi 120 kr." },
-    { q: "Alle testane dine er grøne. Kva veit du då?", v: ["At koden er heilt feilfri", "At koden er godt dokumentert", "At koden verkar for akkurat desse døma", "At kunden er nøgd"], r: 2,
+    { q: "Alle testane dine er grøne. Kva veit du då?", v: ["At koden er heilt feilfri og klar for levering", "At koden er godt nok dokumentert til å levere", "At koden verkar for akkurat desse døma, ikkje meir", "At kunden kjem til å bli nøgd med resultatet"], r: 2,
       f: "Nora hadde to grøne testar og ein feil i koden." },
     { q: "Kravet seier «frå og med 18 år». Kva aldrar er viktigast å teste?", v: ["17 og 18", "1 og 100", "30 og 40", "18 og 81"], r: 0,
       f: "Feil gøymer seg oftast på grensa, der svaret skal skifte." },
     { q: "Programmet køyrer utan feilmelding, men svarar feil. Kva slags feil er det?", v: ["Syntaksfeil", "Køyretidsfeil", "Skrivefeil i README", "Logisk feil"], r: 3,
       f: "Logiske feil får du ikkje feilmelding om. Du finn dei med testar." },
-    { q: "Du har nettopp retta ein feil. Kva gjer du no?", v: ["Leverer koden", "Køyrer alle testane på nytt", "Slettar testane", "Køyrer berre testen som var raud"], r: 1,
+    { q: "Du har nettopp retta ein feil. Kva gjer du no?", v: ["Leverer koden, sidan feilen er retta", "Køyrer alle testane på nytt, òg dei som var grøne", "Slettar testen som feila, så han ikkje forvirrar", "Køyrer berre testen som var raud"], r: 1,
       f: "Rettinga kan ha øydelagt noko som verka før." },
-    { q: "Kva er ein god kommentar?", v: ["Ein som forklarer kvifor koden er slik", "Ein som gjentek det koden seier", "Ein som er så lang som mogleg", "Ein som står på kvar einaste linje"], r: 0,
+    { q: "Kva er ein god kommentar?", v: ["Ein som forklarer kvifor koden er slik", "Ein som gjentek det koden seier, linje for linje", "Ein som er så lang og detaljert som mogleg", "Ein som står på kvar einaste linje"], r: 0,
       f: "Kva koden gjer, står alt i koden." },
-    { q: "Kva skal ei README minst fortelje?", v: ["Kor lang tid det tok å lage programmet", "Kven som fann feila", "Kva programmet gjer, og korleis ein bruker det", "Alle linjene i koden ein gong til"], r: 2,
+    { q: "Kva skal ei README minst fortelje?", v: ["Kor lang tid det tok å lage programmet, og kven som laga det", "Kven som har funne og retta feila i koden", "Kva programmet gjer, og korleis ein brukar det", "Alle linjene i koden ein gong til, med forklaring"], r: 2,
       f: "Skriv for den som opnar prosjektet for første gong." }
 ];
 let quizRett, quizSvar;
@@ -884,7 +884,7 @@ byggQuiz();
 const MILJO_CASES = [
     { q: "Du lagar ein ny billettfunksjon og vil prøve ein rask idé medan koden halvt krasjar.", a: 0, opts: ["Utvikling (Dev)", "Test / Staging", "Produksjon (Prod)"], f: "Uferdig kode som kan krasje skal haldast lokalt i utviklingsmiljøet." },
     { q: "Du har retta koden og skal teste med oppdikta data om alt verkar før brukarane får oppdateringa.", a: 1, opts: ["Utvikling (Dev)", "Test / Staging", "Produksjon (Prod)"], f: "Testmiljøet speglar produksjon utan å setje ekte brukarar eller ekte kundedata i fare." },
-    { q: "Du treng testbrukarar til å prøve ny innlogging. Bør du kopiere ekte elevlister med fødselsnummer over til testmiljøet?", a: 1, opts: ["Ja, alltid ekte data i test", "Nei – bruk alltid oppdikta testdata (GDPR og sikkerheit)", "Ja, men berre på fredagar"], f: "Testmiljø har ofte svakare sikkerheit – bruk alltid oppdikta testdata!" }
+    { q: "Du treng testbrukarar til å prøve ny innlogging. Bør du kopiere ekte elevlister med fødselsnummer over til testmiljøet?", a: 1, opts: ["Ja, berre slik veit du at det verkar på ekte data", "Nei – bruk oppdikta testdata (GDPR og sikkerheit)", "Ja, så lenge du slettar listene når testen er ferdig"], f: "Testmiljø har ofte svakare sikkerheit – bruk alltid oppdikta testdata!" }
 ];
 function byggMiljoQuiz() {
     const b = $("miljoQuiz");
