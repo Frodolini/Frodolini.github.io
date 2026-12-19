@@ -82,7 +82,8 @@
     margin-top: 12px; padding: 14px 16px;
     background: #eef6ee; border: 1px solid #cfe3cf; border-radius: 6px;
   }
-  #vurdering[hidden] { display: none; }
+  #vurdering[hidden], #knappVurder[hidden] { display: none; }
+  #vurderFeil:empty { display: none; }
   .terning { font-size: 3rem; line-height: 1; color: var(--gron); }
   .terning-tal { font-weight: 700; margin-bottom: 4px; }
   #vurderingInfo { color: #5a635a; font-size: 0.85rem; margin-top: 6px; overflow-wrap: anywhere; }
@@ -108,6 +109,8 @@
     <button id="knappGratis" class="knapp-sekundar">Prøv same stikkord med gratis modell</button>
     <div id="haikuGratis" aria-live="polite"></div>
     <p id="infoGratis"></p>
+    <button id="knappVurder" hidden>Lat betalmodellen gje terningkast</button>
+    <p id="vurderFeil" class="feil"></p>
     <div id="vurdering" hidden aria-live="polite">
       <div class="terning" id="terningSymbol"></div>
       <div>
@@ -134,12 +137,18 @@
   let sisteStikkord = "";
   const vurderingBoks = document.getElementById("vurdering");
   const TERNINGAR = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+  const knappVurder = document.getElementById("knappVurder");
+  const vurderFeil = document.getElementById("vurderFeil");
+  let sisteGratisHaiku = "";
 
   function nullstillGratis() {
     haikuGratis.textContent = "";
     infoGratis.textContent = "";
     infoGratis.className = "";
     vurderingBoks.hidden = true;
+    knappVurder.hidden = true;
+    vurderFeil.textContent = "";
+    sisteGratisHaiku = "";
   }
 
   function formaterPris(pris) {
@@ -200,15 +209,8 @@
       haikuGratis.textContent = data.haiku;
       const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
       infoGratis.textContent = `Gratis modell: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
-
-      const v = data.vurdering;
-      if (v) {
-        document.getElementById("terningSymbol").textContent = TERNINGAR[v.terning - 1];
-        document.getElementById("terningTal").textContent = `Terningkast ${v.terning} på nynorsk haiku-skalaen`;
-        document.getElementById("grunngjeving").textContent = v.grunngjeving;
-        document.getElementById("vurderingInfo").textContent = `Vurdert av ${v.modell} · Pris: ${formaterPris(v.pris)}`;
-        vurderingBoks.hidden = false;
-      }
+      sisteGratisHaiku = data.haiku;
+      knappVurder.hidden = false;
     } catch (e) {
       haikuGratis.textContent = "";
       infoGratis.textContent = e.message;
@@ -218,7 +220,38 @@
     }
   }
 
+  async function vurderGratis() {
+    if (!sisteGratisHaiku) return;
+    knappVurder.disabled = true;
+    knappVurder.textContent = "Vurderer …";
+    vurderFeil.textContent = "";
+
+    try {
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stikkord: sisteStikkord, vurder: true, haiku: sisteGratisHaiku }),
+      });
+      const data = await svar.json();
+      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+
+      const v = data.vurdering;
+      document.getElementById("terningSymbol").textContent = TERNINGAR[v.terning - 1];
+      document.getElementById("terningTal").textContent = `Terningkast ${v.terning} på nynorsk haiku-skalaen`;
+      document.getElementById("grunngjeving").textContent = v.grunngjeving;
+      document.getElementById("vurderingInfo").textContent = `Vurdert av ${v.modell} · Pris: ${formaterPris(v.pris)}`;
+      vurderingBoks.hidden = false;
+      knappVurder.hidden = true;
+    } catch (e) {
+      vurderFeil.textContent = e.message;
+    } finally {
+      knappVurder.disabled = false;
+      knappVurder.textContent = "Lat betalmodellen gje terningkast";
+    }
+  }
+
   knapp.addEventListener("click", lagHaiku);
+  knappVurder.addEventListener("click", vurderGratis);
   knappGratis.addEventListener("click", lagGratis);
   felt.addEventListener("keydown", (e) => { if (e.key === "Enter") lagHaiku(); });
 </script>
