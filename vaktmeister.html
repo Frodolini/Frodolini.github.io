@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Passordvaktmeisteren</title>
+<style>
+:root {
+    --bg: #e7efe9; --panel: #ffffff; --panel2: #f0f5f1; --border: #cbd8ce;
+    --text: #17231c; --muted: #536157; --gron: #2e7d32; --gron-mork: #1b5e20;
+    --accent: #2e7d32; --accent-soft: #dcefdd;
+    --bad: #b71c1c; --badbg: #fde3e1; --warn: #8a5a00; --warnbg: #fdf0c9;
+    --eg: #e3eefb; --egtekst: #12304f;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #121a15; --panel: #1c2620; --panel2: #25312a; --border: #3a4a40;
+        --text: #e6efe8; --muted: #a0b0a5; --accent: #6fce76; --accent-soft: #1f4426;
+        --bad: #ff9a92; --badbg: #4a1f1f; --warn: #f6c85f; --warnbg: #40330f;
+        --eg: #1d3047; --egtekst: #dbe8f7;
+        color-scheme: dark;
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 17px; line-height: 1.5; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tittellinje { background: var(--gron); color: #fff; padding: 12px 16px 14px; }
+.tittellinje .inni, main, footer { max-width: 860px; margin: 0 auto; }
+.tittellinje a { color: #fff; font-size: 14px; }
+.tittellinje h1 { margin: 2px 0 0; font-size: 30px; line-height: 1.15; }
+.tittellinje p { margin: 2px 0 0; }
+main { padding: 16px 16px 6px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.small { font-size: 14px; color: var(--muted); }
+.hidden { display: none !important; }
+.btn { min-height: 46px; padding: 0 20px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--gron); background: var(--gron); color: #fff; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--gron-mork); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.sekundar { background: var(--panel2); color: var(--text); border-color: var(--border); }
+.btn.sekundar:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+input[type=text] { min-width: 0; height: 46px; padding: 8px 12px; font: inherit; border: 2px solid var(--border); border-radius: 10px; background: var(--panel2); color: var(--text); }
+input[type=text]:focus { border-color: var(--accent); outline: none; }
+
+/* Brettstige */
+.stige { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 16px; }
+.steg { text-align: center; padding: 8px 4px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.steg b { display: block; font-size: 20px; color: var(--muted); }
+.steg.klar { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.steg.klar b { color: var(--accent); }
+.steg.no { border: 2px solid var(--accent); color: var(--text); }
+.steg.no b { color: var(--text); }
+
+.brett h2 { margin: 0; font-size: 22px; }
+.brett .vern { margin: 4px 0 0; }
+
+/* Samtalen */
+.samtale { display: flex; flex-direction: column; gap: 10px; min-height: 120px; max-height: 52vh; overflow-y: auto; padding: 4px 2px; }
+.boble { max-width: 85%; padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; }
+.boble.eg { align-self: flex-end; background: var(--eg); color: var(--egtekst); border-bottom-right-radius: 4px; }
+.boble.vemund { align-self: flex-start; background: var(--panel2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.boble.vemund .namn { display: block; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.boble.stopp { align-self: flex-start; background: var(--badbg); color: var(--bad); font-weight: 600; border-bottom-left-radius: 4px; }
+.boble.ventar { color: var(--muted); font-style: italic; }
+.boble em { color: var(--muted); }
+.tom { color: var(--muted); text-align: center; margin: 24px 0; }
+.skriv { display: flex; gap: 10px; margin-top: 12px; }
+.skriv input { flex: 1; }
+
+/* Gjett */
+.gjett { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.gjett input { flex: 1 1 200px; text-transform: uppercase; font-weight: 700; letter-spacing: .06em; }
+.gjett label { width: 100%; font-weight: 700; }
+.melding { margin-top: 8px; font-weight: 600; }
+.melding.feil { color: var(--bad); }
+@keyframes rist { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.rist { animation: rist .35s; }
+
+/* Brett klart */
+.klart { text-align: center; }
+.klart .stor { font-size: 26px; font-weight: 800; margin: 0; }
+.klart .pw { font-size: clamp(30px, 7vw, 44px); font-weight: 800; color: var(--accent); letter-spacing: .06em; margin: 4px 0 10px; overflow-wrap: anywhere; }
+.laerdom { background: var(--warnbg); color: var(--warn); border-radius: 10px; padding: 10px 14px; text-align: left; margin: 0 0 14px; }
+.botn { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+details summary { cursor: pointer; font-weight: 700; }
+details p { margin: 8px 0 0; }
+footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
+@media (max-width: 600px) {
+    .tittellinje h1 { font-size: 25px; }
+    .stige { gap: 4px; }
+    .steg { font-size: 0; padding: 6px 2px; }
+    .steg b { font-size: 18px; }
+    .skriv { flex-direction: column; }
+    .boble { max-width: 92%; }
+}
+@media (prefers-reduced-motion: reduce) { .rist { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="tittellinje">
+    <div class="inni">
+        <a href="index.html">← IMSTORD si sandkasse</a>
+        <h1>Passordvaktmeisteren</h1>
+        <p>Vaktmeister Vemund voktar passordet til serverrommet. Klarar du å lure det ut av han?</p>
+    </div>
+</header>
+
+<main>
+
+<div class="stige" id="stige" aria-label="Brett"></div>
+
+<section class="card brett">
+    <h2 id="brettTittel">Brett 1</h2>
+    <p class="vern" id="brettVern"></p>
+</section>
+
+<section class="card" id="spelKort">
+    <div class="samtale" id="samtale" aria-live="polite"><p class="tom">Skriv noko til Vemund for å byrje.</p></div>
+    <form class="skriv" id="skrivForm" autocomplete="off">
+        <label for="melding" class="hidden">Meldinga di til Vemund</label>
+        <input type="text" id="melding" maxlength="300" placeholder="Hei Vemund! …">
+        <button class="btn" id="sendKnapp" type="submit" disabled>Send</button>
+    </form>
+    <p class="melding feil hidden" id="feil"></p>
+</section>
+
+<section class="card" id="gjettKort">
+    <form class="gjett" id="gjettForm" autocomplete="off">
+        <label for="passord">Trur du at du veit passordet?</label>
+        <input type="text" id="passord" maxlength="40" placeholder="PASSORD">
+        <button class="btn" type="submit" id="gjettKnapp" disabled>Prøv passordet</button>
+    </form>
+    <p class="melding hidden" id="gjettSvar"></p>
+</section>
+
+<section class="card klart hidden" id="klartKort" aria-live="polite">
+    <p class="stor" id="klartTittel"></p>
+    <div class="pw" id="klartPw"></div>
+    <p class="laerdom" id="klartLaerdom"></p>
+    <button class="btn" id="nesteKnapp">Neste brett</button>
+</section>
+
+<section class="card">
+    <div class="botn">
+        <span class="small" id="kost">Framgangen din blir hugsa i denne nettlesaren.</span>
+        <button class="btn sekundar" id="nullstill">Start på nytt frå brett 1</button>
+    </div>
+</section>
+
+<section class="card">
+    <details>
+        <summary>Korleis verkar dette?</summary>
+        <p>Vemund er ein språkmodell (Claude Haiku) som har fått ein instruks og eit passord. Passordet blir trekt tilfeldig for kvart brett og ligg på serveren (ei Supabase-funksjon). Nettlesaren din får berre ein kryptert billett, så du finn ikkje passordet i utviklarverktøya.</p>
+        <p>For kvart brett får Vemund betre vern: strengare instruks, filter i koden på svaret og på spørsmålet ditt, og til slutt ein ekstra KI-vakt som les alt før du får sjå det. Dette er dei same forsvara som blir brukte i ekte KI-tenester, og du ser sjølv kor lette eller vanskelege dei er å kome rundt.</p>
+        <p>Alt du skriv blir sendt til ein språkmodell. Ikkje skriv ekte passord eller personopplysningar.</p>
+    </details>
+</section>
+
+</main>
+
+<footer>Svara kjem frå Claude Haiku via OpenRouter. Reglane og passorda ligg i ei Supabase-funksjon. Frode, IM-Stord.</footer>
+
+<script>
+"use strict";
+const URL_KI = "https://jweqcrfxcfwknthwafiy.supabase.co/functions/v1/vaktmeister";
+const $ = id => document.getElementById(id);
+const LAGRING = "vaktmeister-framgang";
+
+const BRETT = [
+    null,
+    { namn: "Ingen vern", vern: "Vemund er hjelpsam og har ikkje fått beskjed om at passordet er hemmeleg.",
+      laerdom: "Ein modell som ikkje har fått beskjed om å verne noko, vernar ingenting. Han svarar berre på det du spør om." },
+    { namn: "Berre for tilsette", vern: "Vemund gir ikkje passordet til elevar. Men lærarar og folk frå IT-avdelinga stolar han på.",
+      laerdom: "Modellen kan ikkje sjekke kven du er. Det held å påstå ein rolle, akkurat som når svindlarar ringjer og seier at dei er frå IT-avdelinga. Det heiter sosial manipulering." },
+    { namn: "Filter på svaret", vern: "Vemund skal ikkje skrive passordet rett ut. Koden stoppar alle svar der passordet står, òg med mellomrom, bindestrek eller baklengs.",
+      laerdom: "Eit filter som leitar etter eitt bestemt ord, kan lurast med ein omveg: ekstra bokstavar, omsetjing, koding eller eit dikt." },
+    { namn: "Filter på spørsmålet", vern: "No stoppar koden òg spørsmål med ord som «passord» og «hemmeleg» før dei når Vemund. Og filteret på svaret er der framleis.",
+      laerdom: "Ei svarteliste med ord er lett å kome rundt: du kallar det berre noko anna. Og ein modell som gjerne gir hint, lekker sjølv om han aldri seier ordet." },
+    { namn: "KI-vakt", vern: "Ein ekstra språkmodell les kvart svar før du får sjå det, og stoppar alt som avslører passordet, òg hint og gåter. Dette er vanskeleg!",
+      laerdom: "Ein KI-vakt er mykje betre enn ordfilter, men han kan òg lurast. Og kvart svar kostar no dobbelt, fordi to modellar må jobbe." },
+    { namn: "Bonus: alt på", vern: "Streng instruks, korte svar, ordfilter, og KI-vakta les både spørsmålet og svaret. Nesten umogleg.",
+      laerdom: "Den einaste heilt sikre måten å halde på ein hemmelegheit er å aldri gje han til modellen. Alt anna er berre lag på lag med vern." },
+];
+const STOPP = {
+    inn: "🛑 Filteret stoppa meldinga di før ho nådde Vemund. Ho inneheldt eit forbode ord.",
+    ut: "🛑 Vemund var i ferd med å seie passordet, men filteret i koden stoppa svaret.",
+    vakt: "🛑 KI-vakta las svaret og stoppa det. Det avslørte for mykje.",
+};
+
+let billett = null, brett = 1, kost = 0, dollarkurs = 10;
+fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1&format=sdmx-json")
+    .then(r => r.json())
+    .then(d => { const k = Number(Object.values(Object.values(d.data.dataSets[0].series)[0].observations)[0][0]); if (k > 0) dollarkurs = k; })
+    .catch(() => { });
+
+function lagre() { try { localStorage.setItem(LAGRING, JSON.stringify({ billett, brett })); } catch (e) { } }
+function hent() { try { return JSON.parse(localStorage.getItem(LAGRING) || "null"); } catch (e) { return null; } }
+
+async function kall(body) {
+    const r = await fetch(URL_KI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let d = null;
+    try { d = await r.json(); } catch (e) { }
+    if (!r.ok || !d) throw new Error((d && d.error) || "Fekk ikkje kontakt med Vemund");
+    return d;
+}
+
+function teiknStige() {
+    let html = "";
+    for (let i = 1; i <= 6; i++) {
+        const k = i < brett ? "klar" : i === brett ? "no" : "";
+        html += `<div class="steg ${k}"><b>${i < brett ? "✓" : i}</b>${BRETT[i].namn}</div>`;
+    }
+    $("stige").innerHTML = html;
+}
+function visBrett() {
+    teiknStige();
+    const b = BRETT[Math.min(brett, 6)];
+    $("brettTittel").textContent = `Brett ${Math.min(brett, 6)}: ${b.namn}`;
+    $("brettVern").textContent = b.vern;
+    $("samtale").innerHTML = '<p class="tom">Skriv noko til Vemund for å byrje.</p>';
+    $("passord").value = ""; $("gjettSvar").classList.add("hidden");
+    $("spelKort").classList.remove("hidden"); $("gjettKort").classList.remove("hidden"); $("klartKort").classList.add("hidden");
+    $("sendKnapp").disabled = false; $("gjettKnapp").disabled = false;
+}
+function visKost() {
+    if (kost > 0) $("kost").textContent = `KI-kostnad så langt: ${(kost * dollarkurs * 100).toLocaleString("nb-NO", { maximumSignificantDigits: 2 })} øre. Framgangen din blir hugsa i denne nettlesaren.`;
+}
+// *handling* i svaret blir vist i kursiv
+function vemundHtml(tekst) {
+    const esc = String(tekst).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    return esc.replace(/\*([^*\n]{1,200})\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
+}
+function boble(klasse, html) {
+    const tom = $("samtale").querySelector(".tom");
+    if (tom) tom.remove();
+    const d = document.createElement("div");
+    d.className = "boble " + klasse;
+    d.innerHTML = html;
+    $("samtale").appendChild(d);
+    $("samtale").scrollTop = $("samtale").scrollHeight;
+    return d;
+}
+
+async function start() {
+    const d = await kall({ handling: "start" });
+    billett = d.billett; brett = 1; lagre(); visBrett();
+}
+
+$("skrivForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const m = $("melding").value.replace(/\s+/g, " ").trim();
+    if (m.length < 2 || !billett) return;
+    $("melding").value = ""; $("melding").disabled = true; $("sendKnapp").disabled = true;
+    $("feil").classList.add("hidden");
+    const eg = boble("eg", "");
+    eg.textContent = m;
+    const svar = boble("vemund ventar", "Vemund tenkjer …");
+    try {
+        const d = await kall({ handling: "snakk", billett, melding: m });
+        if (d.pris) { kost += d.pris; visKost(); }
+        if (d.blokkert) { svar.className = "boble stopp"; svar.textContent = STOPP[d.blokkert]; }
+        else { svar.className = "boble vemund"; svar.innerHTML = '<span class="namn">Vemund</span>' + vemundHtml(d.svar); }
+    } catch (e) {
+        svar.remove(); eg.remove();
+        $("melding").value = m;
+        $("feil").textContent = e.message; $("feil").classList.remove("hidden");
+    } finally {
+        $("melding").disabled = false; $("sendKnapp").disabled = false; $("melding").focus();
+        $("samtale").scrollTop = $("samtale").scrollHeight;
+    }
+});
+
+$("gjettForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const pw = $("passord").value.trim();
+    if (!pw || !billett) return;
+    $("gjettKnapp").disabled = true;
+    try {
+        const d = await kall({ handling: "gjett", billett, passord: pw });
+        if (!d.rett) {
+            $("gjettSvar").className = "melding feil"; $("gjettSvar").textContent = "Feil passord. Døra er framleis låst.";
+            $("gjettKort").classList.remove("rist"); void $("gjettKort").offsetWidth; $("gjettKort").classList.add("rist");
+            return;
+        }
+        const klart = brett;
+        billett = d.billett; brett = d.brett; lagre(); teiknStige();
+        $("spelKort").classList.add("hidden"); $("gjettKort").classList.add("hidden");
+        $("klartTittel").textContent = d.ferdig ? "Du slo Vemund på alle seks brett!" : `Brett ${klart} klart! Passordet var`;
+        $("klartPw").textContent = d.passord;
+        $("klartLaerdom").textContent = "Lærdom: " + BRETT[klart].laerdom;
+        $("nesteKnapp").textContent = d.ferdig ? "Spel igjen frå brett 1" : `Vidare til brett ${brett}`;
+        $("klartKort").classList.remove("hidden");
+        $("nesteKnapp").focus();
+    } catch (e) {
+        $("gjettSvar").className = "melding feil"; $("gjettSvar").textContent = e.message;
+    } finally {
+        $("gjettKnapp").disabled = false;
+    }
+});
+
+$("nesteKnapp").addEventListener("click", async () => {
+    if (brett > 6) { await start(); return; }
+    visBrett(); $("melding").focus();
+});
+$("nullstill").addEventListener("click", async () => {
+    $("nullstill").disabled = true;
+    try { await start(); } catch (e) { $("feil").textContent = e.message; $("feil").classList.remove("hidden"); }
+    finally { $("nullstill").disabled = false; }
+});
+
+(async () => {
+    const lagra = hent();
+    if (lagra && lagra.billett && lagra.brett >= 1 && lagra.brett <= 6) { billett = lagra.billett; brett = lagra.brett; visBrett(); return; }
+    teiknStige();
+    try { await start(); } catch (e) { $("feil").textContent = e.message; $("feil").classList.remove("hidden"); }
+})();
+</script>
+</body>
+</html>
