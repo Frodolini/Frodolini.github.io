@@ -122,6 +122,7 @@
       <div class="terning" id="terningSymbol"></div>
       <div>
         <div class="terning-tal" id="terningTal"></div>
+        <div id="vurderingInfo"></div>
       </div>
     </div>
   </div>
@@ -249,6 +250,7 @@
       const v = data.vurdering;
       document.getElementById("terningSymbol").textContent = TERNINGAR[v.terning - 1];
       document.getElementById("terningTal").textContent = `Terningkast ${v.terning} på nynorsk haiku-skalaen`;
+      document.getElementById("vurderingInfo").textContent = `Vurdert av ${v.modell} · Pris: ${formaterPris(v.pris)}`;
       vurderingBoks.hidden = false;
       knappVurder.hidden = true;
     } catch (e) {
