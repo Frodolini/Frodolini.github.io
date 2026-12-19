@@ -62,9 +62,9 @@ main { padding: 14px 16px 6px; }
 .small { font-size: 14px; color: var(--muted); }
 
 /* Kontrollinja */
-.styring { display: grid; grid-template-columns: 1fr 190px auto; gap: 10px; align-items: end; }
+.styring { display: grid; grid-template-columns: 1fr 170px 150px auto; gap: 10px; align-items: end; }
 label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 3px; }
-input[type=text], select {
+input[type=text], input[type=number], select {
     width: 100%; height: 44px; padding: 8px 10px; font: inherit;
     border: 1px solid var(--border); border-radius: 8px; background: var(--panel2); color: var(--text);
 }
@@ -128,11 +128,26 @@ input[type=text], select {
 .tom { color: var(--muted); margin: 10px 0 0; }
 .hidden { display: none !important; }
 
+/* KI-delane: gjetteleiken og «Forklar ruta» */
+.ki { margin-top: 14px; }
+.ki .rad { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ki .merke { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 9px; }
+.ki .tekst { font-size: 17px; line-height: 1.6; margin: 10px 0 0; white-space: pre-wrap; }
+.ki .tekst.ventar { color: var(--muted); font-style: italic; }
+.ki .modellinje { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.ki .feiltekst { color: var(--bad); margin-top: 8px; }
+.gjettTal { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.gjettTal div { font-size: 14px; color: var(--muted); }
+.gjettTal b { display: block; font-size: 30px; color: var(--text); line-height: 1.1; }
+.gjettTal .poeng b { color: var(--accent); }
+.btn.sekundar { background: var(--panel2); color: var(--text); border-color: var(--border); }
+.btn.sekundar:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+
 footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
 
 @media (max-width: 760px) {
     .styring { grid-template-columns: 1fr 1fr; }
-    .styring > :first-child { grid-column: 1 / -1; }
+    .styring > :first-child, .styring > .btn { grid-column: 1 / -1; }
     .resultat { grid-template-columns: minmax(0, 1fr); }
     .tittellinje h1 { font-size: 26px; }
     #status { font-size: 16px; }
@@ -175,6 +190,10 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
                 <option value="Australia">Australia</option>
             </select>
         </div>
+        <div>
+            <label for="gjett">Gjett først (ms)</label>
+            <input type="number" id="gjett" min="0" max="5000" step="1" inputmode="numeric" placeholder="t.d. 120">
+        </div>
         <button class="btn" id="send">Send pakkane</button>
     </div>
     <div class="under">
@@ -210,9 +229,32 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
     </section>
 </div>
 
+<section class="card ki hidden" id="gjettKort" aria-live="polite">
+    <div class="rad"><h2>Gjetteleiken</h2><span class="merke">KI</span><span class="small" id="gjettRundar"></span></div>
+    <div class="gjettTal">
+        <div>Du gjetta<b id="gjettDitt">–</b></div>
+        <div>Målt<b id="gjettMalt">–</b></div>
+        <div class="poeng">Poeng<b id="gjettPoeng">–</b></div>
+    </div>
+    <p class="tekst" id="gjettTekst"></p>
+    <div class="modellinje" id="gjettModell"></div>
+</section>
+
+<section class="card ki hidden" id="forklarKort">
+    <div class="rad">
+        <h2>Kva skjedde eigentleg?</h2><span class="merke">KI</span>
+        <button class="btn sekundar" id="forklar">Forklar ruta</button>
+    </div>
+    <div class="small">Koden reknar ut avstand og kva lyset rekk. Ein språkmodell får berre tala og fortel reisa til pakken.</div>
+    <div aria-live="polite">
+        <p class="tekst hidden" id="forklarTekst"></p>
+        <div class="modellinje" id="forklarModell"></div>
+    </div>
+</section>
+
 </main>
 
-<footer>Målingane blir gjorde av <a href="https://globalping.io" target="_blank" rel="noopener">Globalping</a>, sidan ein nettlesar ikkje kan sende ping sjølv. Nettverk og plassering: <a href="https://stat.ripe.net" target="_blank" rel="noopener">RIPEstat</a>. Testserverar: Vultr. Kart: © OpenStreetMap. Frode, IM-Stord.</footer>
+<footer>KI-tekstane blir skrivne av Claude Haiku via OpenRouter. Modellen ser berre tala frå målinga. Målingane blir gjorde av <a href="https://globalping.io" target="_blank" rel="noopener">Globalping</a>, sidan ein nettlesar ikkje kan sende ping sjølv. Nettverk og plassering: <a href="https://stat.ripe.net" target="_blank" rel="noopener">RIPEstat</a>. Testserverar: Vultr. Kart: © OpenStreetMap. Frode, IM-Stord.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -485,6 +527,105 @@ function bykodFraNamn(namn) {
     return null;
 }
 
+/* ---------- KI: gjetteleik og «Forklar ruta» ----------
+   Sida sender BERRE tal og stadnamn til ei Supabase-funksjon (ping-forklar).
+   Funksjonen reknar ut fakta og spør Claude Haiku. API-nøkkelen ligg i Supabase, aldri her. */
+const KI_URL = "https://jweqcrfxcfwknthwafiy.supabase.co/functions/v1/ping-forklar";
+const STAD_RE = /^[\p{L}\p{N} .,'()-]{1,40}$/u;   // same sjekk som i funksjonen
+const reinStad = s => (s && STAD_RE.test(String(s).trim())) ? String(s).trim() : null;
+const r1 = x => Math.round(x * 10) / 10;
+const pos = p => p && p.lat != null ? { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100 } : null;
+
+// Prisane frå OpenRouter er i USD. Vi viser dei i øre, med dagens dollarkurs frå Norges Bank.
+let dollarkurs = 10;
+fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1&format=sdmx-json")
+    .then(r => r.json())
+    .then(d => { const k = Number(Object.values(Object.values(d.data.dataSets[0].series)[0].observations)[0][0]); if (k > 0) dollarkurs = k; })
+    .catch(() => { });
+function prisTekst(pris) {
+    if (pris == null) return "ukjend pris";
+    return (pris * dollarkurs * 100).toLocaleString("nb-NO", { maximumSignificantDigits: 2 }) + " øre";
+}
+function modellTekst(d) {
+    return `Modell: ${d.modell} · Pris: ${prisTekst(d.pris)}` + (d.tokens ? ` (${d.tokens} tokens)` : "");
+}
+async function spørKI(body) {
+    const r = await fetch(KI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let d = null;
+    try { d = await r.json(); } catch (e) { }
+    if (!r.ok || !d) throw new Error((d && d.error) || "KI-tenesta svara ikkje");
+    return d;
+}
+
+// Kvar ligg målet? Kjende testserverar har fast plassering, elles slår vi opp IP-adressa.
+async function malStad(mal, ip) {
+    const kjend = MAL.find(m => m.host === mal);
+    if (kjend) return { by: kjend.by, lat: kjend.lat, lon: kjend.lon };
+    if (!ip || erPrivat(ip)) return null;
+    const g = await geoIp(ip);
+    return g ? { by: g.by || landNamn(g.land), lat: g.lat, lon: g.lon } : null;
+}
+
+// Poeng: 100 for perfekt, 0 når gjetninga er 4 gonger for høg eller låg (same formel som funksjonen)
+function poengFor(gjett, faktisk) {
+    const feil = Math.abs(Math.log(Math.max(gjett, 0.5) / Math.max(faktisk, 0.5)));
+    return Math.max(0, Math.round(100 * (1 - feil / Math.log(4))));
+}
+const runde = { tal: 0, sum: 0 };
+
+async function visGjett(gjett, ping, mal, fraTekst) {
+    const r = ping.results[0], p = r.probe, faktisk = r1(r.result.stats.avg);
+    const poeng = poengFor(gjett, faktisk);
+    runde.tal++; runde.sum += poeng;
+    $("gjettKort").classList.remove("hidden");
+    $("gjettDitt").textContent = ms(gjett) + " ms";
+    $("gjettMalt").textContent = ms(faktisk) + " ms";
+    $("gjettPoeng").textContent = poeng;
+    $("gjettRundar").textContent = runde.tal > 1 ? `Runde ${runde.tal} · snitt ${Math.round(runde.sum / runde.tal)} poeng` : "";
+    $("gjettTekst").className = "tekst ventar";
+    $("gjettTekst").textContent = "KI-en tenkjer …";
+    $("gjettModell").textContent = "";
+    try {
+        const stad = await malStad(mal, r.result.resolvedAddress);
+        const d = await spørKI({
+            modus: "gjett",
+            fra: reinStad(p.city) || reinStad(fraTekst) || "ukjend",
+            fraPos: pos({ lat: p.latitude, lon: p.longitude }),
+            mal, malBy: reinStad(stad && stad.by), malPos: pos(stad),
+            gjett: r1(gjett), faktisk,
+        });
+        $("gjettTekst").className = "tekst";
+        $("gjettTekst").textContent = d.tekst;
+        $("gjettModell").textContent = modellTekst(d);
+    } catch (e) {
+        $("gjettTekst").className = "tekst feiltekst";
+        $("gjettTekst").textContent = "Fekk ikkje kommentar frå KI-en: " + e.message;
+    }
+}
+
+let ruteData = null; // tala «Forklar ruta» sender, sett når traceroute er ferdig
+$("forklar").addEventListener("click", async () => {
+    if (!ruteData) return;
+    $("forklar").disabled = true;
+    $("forklar").textContent = "Tenkjer …";
+    $("forklarTekst").classList.remove("hidden");
+    $("forklarTekst").className = "tekst ventar";
+    $("forklarTekst").textContent = "KI-en les tala frå målinga …";
+    $("forklarModell").textContent = "";
+    try {
+        const d = await spørKI(ruteData);
+        $("forklarTekst").className = "tekst";
+        $("forklarTekst").textContent = d.tekst;
+        $("forklarModell").textContent = modellTekst(d);
+    } catch (e) {
+        $("forklarTekst").className = "tekst feiltekst";
+        $("forklarTekst").textContent = "Fekk ikkje forklaring: " + e.message;
+    } finally {
+        $("forklar").disabled = false;
+        $("forklar").textContent = "Forklar ruta";
+    }
+});
+
 /* ---------- Ping: stort tal og søyler ---------- */
 function teiknPakkar(timings, ferdig, tapte = 0) {
     const maks = Math.max(...timings.map(t => t.rtt || 0), 1);
@@ -510,7 +651,15 @@ async function kjor() {
     const mi = ++koyring;
     $("mal").value = mal; dempa = true; malMarkorar();
     const fra = $("fra").value, fraTekst = $("fra").selectedOptions[0].textContent;
+    const gjettRaa = $("gjett").value.trim();
+    const gjett = gjettRaa === "" ? null : Math.min(5000, Math.max(0, Number(gjettRaa)));
     $("send").disabled = true;
+    $("gjett").disabled = true;
+    $("gjettKort").classList.add("hidden");
+    $("forklarKort").classList.add("hidden");
+    $("forklarTekst").classList.add("hidden");
+    $("forklarModell").textContent = "";
+    ruteData = null;
     pakkeAnim++;
     ruteLag.clearLayers();
     $("resultat").classList.remove("hidden");
@@ -541,6 +690,7 @@ async function kjor() {
         });
         const ok = await visPing(ping, mal);
         if (!ok) { $("trapp").innerHTML = '<p class="tom">Ingen rute å vise.</p>'; return; }
+        if (gjett != null && !isNaN(gjett)) { visGjett(gjett, ping, mal, fraTekst); $("gjett").value = ""; }
         if (ruteFeil) throw ruteFeil;
         $("trapp").innerHTML = '<p class="tom">Sporar vegen ruter for ruter. Det tek gjerne 10–20 sekund …</p>';
         const rute = await gpVent(ruteId);
@@ -551,6 +701,7 @@ async function kjor() {
         else $("resultat").classList.add("hidden");
     } finally {
         $("send").disabled = false;
+        $("gjett").disabled = false;
     }
 }
 
@@ -663,6 +814,24 @@ async function visRute(d, ping, mal) {
     const tallNett = new Set(hopp.filter(h => h.asn).map(h => h.asn)).size;
     status(`${oppsummering} Pakken var innom <b>${hopp.length} ruterar</b> i <b>${tallNett} nettverk</b>.` +
         (malNadd ? "" : " Dei siste ruterane før målet ville ikkje svare."), false);
+
+    // Tala som «Forklar ruta» sender til KI-funksjonen. Berre tal og stadnamn – ikkje DNS-namn eller IP-ar.
+    const pst = ping.results[0].result.stats;
+    const ms_ = x => (x == null || isNaN(x)) ? null : Math.min(5000, r1(x));
+    let mStad = await malStad(mal, ping.results[0].result.resolvedAddress);
+    if (!mStad && malNadd && siste.stad) mStad = { by: siste.stad.by || landNamn(siste.stad.land), lat: siste.stad.lat, lon: siste.stad.lon };
+    ruteData = {
+        modus: "rute",
+        fra: reinStad(p.city) || reinStad($("fra").selectedOptions[0].textContent) || "ukjend",
+        fraPos: pos(start), mal, malBy: reinStad(mStad && mStad.by), malPos: pos(mStad),
+        ping: { snitt: ms_(pst.avg), min: ms_(pst.min), maks: ms_(pst.max), sendt: pst.total, tapt: pst.drop || 0 },
+        nettverk: tallNett, naddMalet: !!malNadd,
+        hopp: hopp.slice(0, 30).map(h => ({
+            by: h.stille ? null : reinStad(h.stad ? (h.stad.by || landNamn(h.stad.land)) : null),
+            ms: h.stille ? null : ms_(h.st.avg),
+        })),
+    };
+    $("forklarKort").classList.remove("hidden");
 
     // Ruta i kartet, teikna bit for bit
     pakkeAnim++;
