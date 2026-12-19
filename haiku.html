@@ -87,7 +87,8 @@
   #vurdering[hidden], #knappVurder[hidden] { display: none; }
   #vurderFeil:empty { display: none; }
   .terning { font-size: 3rem; line-height: 1; color: var(--gron); }
-  .terning-tal { font-weight: 700; margin-bottom: 4px; }
+  .terning-tal { font-weight: 700; }
+  #vurdering { align-items: center; }
   #vurderingInfo { color: #5a635a; font-size: 0.85rem; margin-top: 6px; overflow-wrap: anywhere; }
   @media (max-width: 420px) {
     main { margin-top: 20px; }
@@ -121,8 +122,6 @@
       <div class="terning" id="terningSymbol"></div>
       <div>
         <div class="terning-tal" id="terningTal"></div>
-        <div id="grunngjeving"></div>
-        <div id="vurderingInfo"></div>
       </div>
     </div>
   </div>
@@ -250,8 +249,6 @@
       const v = data.vurdering;
       document.getElementById("terningSymbol").textContent = TERNINGAR[v.terning - 1];
       document.getElementById("terningTal").textContent = `Terningkast ${v.terning} på nynorsk haiku-skalaen`;
-      document.getElementById("grunngjeving").textContent = v.grunngjeving;
-      document.getElementById("vurderingInfo").textContent = `Vurdert av ${v.modell} · Pris: ${formaterPris(v.pris)}`;
       vurderingBoks.hidden = false;
       knappVurder.hidden = true;
     } catch (e) {
