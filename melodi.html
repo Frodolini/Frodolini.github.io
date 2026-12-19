@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Kva er melodien?</title>
+<style>
+:root {
+    --bg: #e7efe9; --panel: #ffffff; --panel2: #f0f5f1; --border: #cbd8ce;
+    --text: #17231c; --muted: #536157; --gron: #2e7d32; --gron-mork: #1b5e20;
+    --accent: #2e7d32; --accent-soft: #dcefdd; --bad: #b71c1c; --badbg: #fde3e1;
+    --gull: #b7791f; --scene: #10261a; --scenetekst: #f3f7f4; --lys: #ffd54a;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #121a15; --panel: #1c2620; --panel2: #25312a; --border: #3a4a40;
+        --text: #e6efe8; --muted: #a0b0a5; --accent: #6fce76; --accent-soft: #1f4426;
+        --bad: #ff9a92; --badbg: #4a1f1f; --gull: #f6c85f; --scene: #0a1710;
+        color-scheme: dark;
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 18px; line-height: 1.5; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tittellinje { background: var(--gron); color: #fff; padding: 12px 16px 14px; }
+.tittellinje .inni, main, footer { max-width: 860px; margin: 0 auto; }
+.tittellinje a { color: #fff; font-size: 14px; }
+.tittellinje h1 { margin: 2px 0 0; font-size: 30px; line-height: 1.15; }
+.tittellinje p { margin: 2px 0 0; }
+main { padding: 16px 16px 6px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.small { font-size: 14px; color: var(--muted); }
+.hidden { display: none !important; }
+.btn { min-height: 48px; padding: 0 22px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--gron); background: var(--gron); color: #fff; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--gron-mork); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.sekundar { background: var(--panel2); color: var(--text); border-color: var(--border); }
+.btn.sekundar:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+.btn.stor { min-height: 60px; font-size: 22px; padding: 0 30px; }
+
+/* Rundar */
+.rundar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
+.runde { text-align: center; padding: 8px 4px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); font-size: 13px; color: var(--muted); line-height: 1.3; }
+.runde b { display: block; font-size: 20px; }
+.runde.no { border: 2px solid var(--accent); color: var(--text); }
+.runde.ferdig { background: var(--accent-soft); color: var(--accent); }
+.runde .p { display: block; font-weight: 700; color: var(--gull); }
+
+/* Scena */
+.scene { background: var(--scene); color: var(--scenetekst); border-radius: 16px; padding: 18px; margin-bottom: 16px; position: relative; overflow: hidden; }
+.scene::before { content: ""; position: absolute; inset: -40% -10% auto; height: 120%; background: radial-gradient(ellipse at 50% 0, rgba(255, 213, 74, .18), transparent 60%); pointer-events: none; }
+.vert { display: flex; gap: 14px; align-items: flex-start; position: relative; }
+.vert .ansikt { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--lys); color: #3a2a00; display: grid; place-items: center; font-weight: 900; font-size: 20px; letter-spacing: -.02em; }
+.vert .namn { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lys); }
+.vert .replikk { font-size: 21px; line-height: 1.45; margin-top: 2px; min-height: 2.9em; }
+.vert .replikk em { color: var(--lys); font-style: italic; }
+.vert .replikk.ventar { opacity: .6; font-style: italic; }
+.notar { display: flex; align-items: flex-end; gap: 3px; height: 80px; margin: 18px 0 6px; position: relative; }
+.notar span { flex: 1; min-width: 3px; border-radius: 3px 3px 0 0; background: rgba(255, 255, 255, .18); transition: background .08s, transform .08s; }
+.notar span.pause { background: transparent; }
+.notar span.spelar { background: var(--lys); transform: scaleY(1.08); }
+.kontroll { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; position: relative; }
+.kontroll select { height: 48px; border-radius: 10px; font: inherit; font-size: 16px; padding: 0 10px; background: rgba(255,255,255,.1); color: var(--scenetekst); border: 1px solid rgba(255,255,255,.3); }
+.kontroll select option { color: #000; }
+
+/* Svar */
+.svar { display: flex; flex-wrap: wrap; gap: 10px; }
+.svar input { flex: 1 1 220px; min-width: 0; height: 52px; padding: 8px 14px; font: inherit; font-size: 20px; border: 2px solid var(--border); border-radius: 10px; background: var(--panel2); color: var(--text); }
+.svar input:focus { border-color: var(--accent); outline: none; }
+.ekstra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.ekstra .info { margin-left: auto; }
+.hint { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.feil { color: var(--bad); font-weight: 600; margin-top: 8px; }
+.ferdig { text-align: center; }
+.ferdig .tittel { font-size: clamp(30px, 7vw, 46px); font-weight: 800; color: var(--accent); line-height: 1.15; margin: 4px 0 6px; }
+.ferdig .poeng { margin: 0 0 14px; }
+.total { font-size: 15px; color: var(--muted); }
+.total b { color: var(--gull); font-size: 22px; }
+footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
+@media (max-width: 600px) {
+    body { font-size: 17px; }
+    .tittellinje h1 { font-size: 25px; }
+    .runde { font-size: 0; }
+    .runde b { font-size: 18px; }
+    .runde .p { font-size: 13px; }
+    .vert .replikk { font-size: 18px; }
+    .vert .ansikt { width: 44px; height: 44px; font-size: 16px; }
+    .ekstra .info { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .notar span { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="tittellinje">
+    <div class="inni">
+        <a href="index.html">← IMSTORD si sandkasse</a>
+        <h1>Kva er melodien?</h1>
+        <p>Fem rundar, kvar vanskelegare enn den førre. Med Tore Tangent som programleiar.</p>
+    </div>
+</header>
+
+<main>
+
+<div class="rundar" id="rundar"></div>
+
+<section class="scene" aria-live="polite">
+    <div class="vert">
+        <div class="ansikt" aria-hidden="true">TT</div>
+        <div>
+            <div class="namn">Tore Tangent</div>
+            <div class="replikk" id="replikk">Velkommen til showet! Trykk på «Start showet» når du er klar.</div>
+        </div>
+    </div>
+    <div class="notar" id="notar" aria-hidden="true"></div>
+    <div class="kontroll">
+        <button class="btn stor" id="startKnapp">Start showet</button>
+        <button class="btn stor hidden" id="spelKnapp">▶ Spel melodien</button>
+        <label class="hidden" for="tempo">Tempo</label>
+        <select id="tempo" class="hidden" aria-label="Tempo">
+            <option value="0.72">Sakte</option>
+            <option value="0.55" selected>Normalt</option>
+            <option value="0.42">Raskt</option>
+        </select>
+    </div>
+</section>
+
+<section class="card hidden" id="svarKort">
+    <form class="svar" id="svarForm" autocomplete="off">
+        <label for="gjett" class="hidden">Kva heiter melodien?</label>
+        <input type="text" id="gjett" maxlength="60" placeholder="Kva heiter melodien?">
+        <button class="btn" type="submit" id="svarKnapp">Svar</button>
+    </form>
+    <div class="ekstra">
+        <button class="btn sekundar" id="hintKnapp">Be om hint</button>
+        <button class="btn sekundar" id="gjevOppKnapp">Gje opp</button>
+        <span class="small info" id="forsok"></span>
+    </div>
+    <div class="hint hidden" id="hintBoks"></div>
+    <p class="feil hidden" id="feil"></p>
+</section>
+
+<section class="card ferdig hidden" id="ferdigKort">
+    <div class="small" id="ferdigOver"></div>
+    <div class="tittel" id="ferdigTittel"></div>
+    <p class="poeng" id="ferdigPoeng"></p>
+    <button class="btn" id="nesteKnapp">Neste runde</button>
+</section>
+
+<section class="card">
+    <div class="total">Poeng: <b id="total">0</b> av 15 · <span id="kost"></span></div>
+    <p class="small" style="margin:6px 0 0">3 poeng utan hint, 2 med eitt hint, 1 med to hint. Tre forsøk per runde. Alle melodiane er fri for opphavsrett: folketonar og klassisk musikk.</p>
+</section>
+
+</main>
+
+<footer>Melodiane blir spela av nettlesaren. Programleiaren er Claude Haiku via OpenRouter, styrt av ei Supabase-funksjon. Frode, IM-Stord.</footer>
+
+<script>
+"use strict";
+const URL_VERT = "https://jweqcrfxcfwknthwafiy.supabase.co/functions/v1/melodi-vert";
+const $ = id => document.getElementById(id);
+
+// Notar som «tone+oktav:slag». R = pause. Alle melodiane er fri for opphavsrett.
+const MELODIAR = {
+    ode: "E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:0.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:0.5 C4:2",
+    jakob: "C4:1 D4:1 E4:1 C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 F4:1 G4:2 E4:1 F4:1 G4:2 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4:1 C4:1 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4:1 C4:1 C4:1 G3:1 C4:2 C4:1 G3:1 C4:2",
+    twinkle: "C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 G4:1 G4:1 F4:1 F4:1 E4:1 E4:1 D4:2 C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2",
+    lisa: "G4:1 E4:1 E4:2 F4:1 D4:1 D4:2 C4:1 D4:1 E4:1 F4:1 G4:1 G4:1 G4:2 G4:1 E4:1 E4:2 F4:1 D4:1 D4:2 C4:1 E4:1 G4:1 G4:1 C4:4",
+    jingle: "E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4 F4:1 F4:1 F4:1.5 F4:0.5 F4:1 E4:1 E4:1 E4:0.5 E4:0.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4 F4:1 F4:1 F4:1.5 F4:0.5 F4:1 E4:1 E4:1 E4:0.5 E4:0.5 G4:1 G4:1 F4:1 D4:1 C4:4",
+    stillenatt: "G4:1.5 A4:0.5 G4:1 E4:3 G4:1.5 A4:0.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:0.5 A4:1 G4:1.5 A4:0.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:0.5 A4:1 G4:1.5 A4:0.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:0.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:0.5 D4:1 C4:6",
+    bursdag: "G4:0.75 G4:0.25 A4:1 G4:1 C5:1 B4:2 G4:0.75 G4:0.25 A4:1 G4:1 D5:1 C5:2 G4:0.75 G4:0.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:0.75 F5:0.25 E5:1 C5:1 D5:1 C5:3",
+    elise: "E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1 R:0.5 C4:0.5 E4:0.5 A4:0.5 B4:1 R:0.5 E4:0.5 G#4:0.5 B4:0.5 C5:1 R:0.5 E4:0.5 E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1 R:0.5 C4:0.5 E4:0.5 A4:0.5 B4:1 R:0.5 E4:0.5 C5:0.5 B4:0.5 A4:2",
+    vuggevise: "E4:0.5 E4:0.5 G4:2 E4:0.5 E4:0.5 G4:2 E4:0.5 G4:0.5 C5:1 B4:1.5 A4:0.5 A4:1 G4:1 D4:0.5 E4:0.5 F4:1 D4:1 D4:0.5 E4:0.5 F4:2 D4:0.5 F4:0.5 B4:0.5 A4:0.5 G4:1 B4:1 C5:3",
+    saints: "C4:1 E4:1 F4:1 G4:4 C4:1 E4:1 F4:1 G4:4 C4:1 E4:1 F4:1 G4:2 E4:2 C4:2 E4:2 D4:4 E4:1 E4:1 D4:1 C4:3 C4:1 E4:2 G4:2 G4:1 F4:3 E4:1 F4:1 G4:2 E4:2 C4:2 D4:2 C4:4",
+    noa: "C4:1 C4:1 C4:1 E4:1 D4:1 D4:1 D4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:4 E4:1 E4:1 E4:1 E4:1 G4:2 F4:2 D4:1 D4:1 D4:1 D4:1 F4:2 E4:2 C4:1 C4:1 C4:1 E4:1 D4:1 D4:1 D4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:4",
+    auld: "C4:1 F4:1.5 F4:0.5 F4:1 A4:1 G4:1.5 F4:0.5 G4:1 A4:0.5 G4:0.5 F4:1.5 F4:0.5 A4:1 C5:1 D5:3 D5:1 C5:1.5 A4:0.5 A4:1 F4:1 G4:1.5 F4:0.5 G4:1 A4:0.5 G4:0.5 F4:1.5 D4:0.5 D4:1 C4:1 F4:3",
+    tannenbaum: "C4:1 F4:0.75 F4:0.25 F4:1.5 G4:0.5 A4:0.75 A4:0.25 A4:1.5 A4:0.5 G4:0.5 A4:0.5 A#4:1 E4:1 G4:1 F4:2 C4:1 F4:0.75 F4:0.25 F4:1.5 G4:0.5 A4:0.75 A4:0.25 A4:1.5 A4:0.5 G4:0.5 A4:0.5 A#4:1 E4:1 G4:1 F4:2",
+    nachtmusik: "G4:1 R:0.5 D4:0.5 G4:1 R:0.5 D4:0.5 G4:0.5 D4:0.5 G4:0.5 B4:0.5 D5:2 C5:1 R:0.5 A4:0.5 C5:1 R:0.5 A4:0.5 C5:0.5 A4:0.5 F#4:0.5 A4:0.5 D4:2",
+    brudemarsj: "C4:1 F4:0.75 F4:0.25 F4:2 C4:1 G4:0.75 E4:0.25 F4:2 C4:1 F4:0.75 F4:0.25 F4:2 C4:1 G4:0.75 E4:0.25 F4:2",
+    greensleeves: "A4:0.5 C5:1 D5:0.5 E5:0.75 F5:0.25 E5:0.5 D5:1 B4:0.5 G4:0.75 A4:0.25 B4:0.5 C5:1 A4:0.5 A4:0.75 G#4:0.25 A4:0.5 B4:1 G#4:0.5 E4:1 A4:0.5 C5:1 D5:0.5 E5:0.75 F5:0.25 E5:0.5 D5:1 B4:0.5 G4:0.75 A4:0.25 B4:0.5 C5:0.75 B4:0.25 A4:0.5 G#4:0.75 F#4:0.25 G#4:0.5 A4:2",
+    robat: "C4:1.5 C4:1.5 C4:1 D4:0.5 E4:1.5 E4:1 D4:0.5 E4:1 F4:0.5 G4:3 C5:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 C4:0.5 C4:0.5 C4:0.5 G4:1 F4:0.5 E4:1 D4:0.5 C4:3",
+    turca: "B4:0.25 A4:0.25 G#4:0.25 A4:0.25 C5:1 D5:0.25 C5:0.25 B4:0.25 C5:0.25 E5:1 F5:0.25 E5:0.25 D#5:0.25 E5:0.25 B5:0.25 A5:0.25 G#5:0.25 A5:0.25 B5:0.25 A5:0.25 G#5:0.25 A5:0.25 C6:2",
+    dovregubben: "B3:0.5 C#4:0.5 D4:0.5 E4:0.5 F#4:0.5 D4:0.5 F#4:1 F4:0.5 C#4:0.5 F4:1 E4:0.5 C4:0.5 E4:1 B3:0.5 C#4:0.5 D4:0.5 E4:0.5 F#4:0.5 D4:0.5 F#4:0.5 B4:0.5 A4:0.5 F#4:0.5 D4:0.5 F#4:0.5 A4:2",
+};
+const BRETT = [null,
+    { namn: "Vanleg", kort: "Vanleg" },
+    { namn: "Baklengs", kort: "Baklengs" },
+    { namn: "Annankvar tone", kort: "Annankvar" },
+    { namn: "Baklengs og annankvar tone", kort: "Bakl. + annankv." },
+    { namn: "Utan rytme", kort: "Utan rytme" },
+];
+const TONAR = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8, A: 9, "A#": 10, B: 11 };
+function les(streng) {
+    return streng.trim().split(/\s+/).map(t => {
+        const [n, d] = t.split(":");
+        if (n === "R") return { midi: null, slag: +d };
+        const m = n.match(/^([A-G]#?)(\d)$/);
+        return { midi: 12 * (+m[2] + 1) + TONAR[m[1]], slag: +d };
+    });
+}
+// Lagar versjonen av melodien som høyrer til brettet
+function lagVersjon(notar, brett) {
+    let n = notar.map(x => ({ ...x }));
+    if (brett === 5) return n.filter(x => x.midi != null).map(x => ({ midi: x.midi, slag: 0.5 }));
+    if (brett === 3 || brett === 4) {
+        let i = 0;
+        n = n.map(x => { if (x.midi == null) return x; return (i++ % 2 === 0) ? x : { midi: null, slag: x.slag }; });
+    }
+    if (brett === 2 || brett === 4) n.reverse();
+    return n;
+}
+
+/* ---------- Lyd: enkel piano-aktig synth ---------- */
+let lyd = null, hovud = null;
+function startLyd() {
+    if (!lyd) {
+        lyd = new (window.AudioContext || window.webkitAudioContext)();
+        hovud = lyd.createGain(); hovud.gain.value = 0.5; hovud.connect(lyd.destination);
+    }
+    if (lyd.state === "suspended") lyd.resume();
+}
+function tone(midi, start, lengd, styrke = 0.5) {
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const g = lyd.createGain();
+    g.connect(hovud);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(styrke, start + 0.008);
+    g.gain.exponentialRampToValueAtTime(styrke * 0.35, start + 0.25);
+    g.gain.setTargetAtTime(0.0001, start + Math.max(0.12, lengd), 0.08);
+    [["triangle", 1, 1], ["sine", 2, 0.25], ["sine", 3, 0.08]].forEach(([type, mult, vol]) => {
+        const o = lyd.createOscillator(), og = lyd.createGain();
+        o.type = type; o.frequency.value = f * mult; og.gain.value = vol;
+        o.connect(og).connect(g);
+        o.start(start); o.stop(start + lengd + 0.6);
+    });
+}
+function effekt(rett) {
+    startLyd();
+    const t = lyd.currentTime + 0.05;
+    if (rett) [60, 64, 67, 72, 76].forEach((m, i) => tone(m, t + i * 0.09, 0.5, 0.35));
+    else [[55, 0], [50, 0.28]].forEach(([m, d]) => tone(m, t + d, 0.45, 0.3));
+}
+
+/* ---------- Showet ---------- */
+const state = { rundar: [], runde: 0, poeng: 0, kost: 0, forsok: 0, hint: 0, ferdig: false, spelar: false };
+let dollarkurs = 10;
+fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1&format=sdmx-json")
+    .then(r => r.json()).then(d => { const k = Number(Object.values(Object.values(d.data.dataSets[0].series)[0].observations)[0][0]); if (k > 0) dollarkurs = k; }).catch(() => { });
+
+async function vert(body) {
+    const r = await fetch(URL_VERT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let d = null;
+    try { d = await r.json(); } catch (e) { }
+    if (!r.ok || !d) throw new Error((d && d.error) || "Programleiaren svarar ikkje");
+    if (d.pris) { state.kost += d.pris; $("kost").textContent = `KI-kostnad: ${(state.kost * dollarkurs * 100).toLocaleString("nb-NO", { maximumSignificantDigits: 2 })} øre`; }
+    return d;
+}
+function sei(tekst) {
+    const esc = String(tekst).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    $("replikk").className = "replikk";
+    $("replikk").innerHTML = esc.replace(/\*([^*\n]{1,200})\*/g, "<em>$1</em>");
+}
+function tenkjer() { $("replikk").className = "replikk ventar"; $("replikk").textContent = "Tore tenkjer …"; }
+function visFeil(t) { $("feil").textContent = t; $("feil").classList.toggle("hidden", !t); }
+
+function teiknRundar() {
+    let html = "";
+    for (let i = 1; i <= 5; i++) {
+        const r = state.rundar[i - 1];
+        const k = r && r.ferdig ? "ferdig" : i === state.runde ? "no" : "";
+        html += `<div class="runde ${k}"><b>${i}</b>${BRETT[i].kort}${r && r.ferdig ? `<span class="p">${r.poeng} p</span>` : ""}</div>`;
+    }
+    $("rundar").innerHTML = html;
+}
+function teiknNotar(versjon) {
+    const tonar = versjon.filter(x => x.midi != null).map(x => x.midi);
+    const lo = Math.min(...tonar), hi = Math.max(...tonar);
+    $("notar").innerHTML = versjon.map(x => x.midi == null ? '<span class="pause"></span>'
+        : `<span style="height:${20 + 80 * (x.midi - lo) / Math.max(1, hi - lo)}%"></span>`).join("");
+}
+function oppdaterForsok() {
+    $("forsok").textContent = `Forsøk ${state.forsok} av 3 · hint ${state.hint} av 2 · runden er verd ${3 - state.hint} poeng`;
+    $("hintKnapp").disabled = state.hint >= 2;
+}
+
+async function startShow() {
+    const ids = Object.keys(MELODIAR).sort(() => Math.random() - 0.5).slice(0, 5);
+    state.rundar = ids.map((id, i) => ({ id, brett: i + 1, ferdig: false, poeng: 0 }));
+    state.poeng = 0; state.runde = 0;
+    $("total").textContent = 0;
+    $("startKnapp").classList.add("hidden");
+    await nesteRunde();
+}
+
+async function nesteRunde() {
+    state.runde++;
+    if (state.runde > 5) return finale();
+    state.forsok = 0; state.hint = 0; state.ferdig = false;
+    const r = state.rundar[state.runde - 1];
+    r.versjon = lagVersjon(les(MELODIAR[r.id]), r.brett);
+    teiknRundar(); teiknNotar(r.versjon); oppdaterForsok();
+    $("ferdigKort").classList.add("hidden"); $("hintBoks").classList.add("hidden"); visFeil("");
+    $("svarKort").classList.remove("hidden");
+    $("spelKnapp").classList.remove("hidden"); $("tempo").classList.remove("hidden");
+    $("gjett").value = ""; $("gjett").disabled = false; $("svarKnapp").disabled = false; $("gjevOppKnapp").disabled = false;
+    tenkjer();
+    try { sei((await vert({ handling: "intro", runde: state.runde, brett: r.brett })).replikk); }
+    catch (e) { sei(`Runde ${state.runde}: ${BRETT[r.brett].namn}! Trykk på «Spel melodien».`); }
+    $("spelKnapp").focus();
+}
+
+function spel() {
+    if (state.spelar) return;
+    startLyd();
+    const r = state.rundar[state.runde - 1];
+    const slag = Number($("tempo").value);
+    const stolpar = [...$("notar").children];
+    let t = lyd.currentTime + 0.1;
+    const t0 = t;
+    state.spelar = true; $("spelKnapp").disabled = true;
+    r.versjon.forEach((n, i) => {
+        const lengd = n.slag * slag;
+        if (n.midi != null) {
+            tone(n.midi, t, lengd * 0.92);
+            setTimeout(() => stolpar[i] && stolpar[i].classList.add("spelar"), (t - t0) * 1000 + 100);
+            setTimeout(() => stolpar[i] && stolpar[i].classList.remove("spelar"), (t - t0 + lengd) * 1000 + 60);
+        }
+        t += lengd;
+    });
+    setTimeout(() => { state.spelar = false; $("spelKnapp").disabled = false; $("spelKnapp").textContent = "▶ Spel igjen"; $("gjett").focus(); }, (t - t0) * 1000 + 300);
+}
+
+async function svar(ev) {
+    ev.preventDefault();
+    const g = $("gjett").value.trim();
+    if (g.length < 2 || state.ferdig) return;
+    const r = state.rundar[state.runde - 1];
+    state.forsok++; oppdaterForsok();
+    $("svarKnapp").disabled = true; visFeil("");
+    tenkjer();
+    try {
+        const d = await vert({ handling: "gjett", id: r.id, gjett: g, runde: state.runde, brett: r.brett, forsok: state.forsok });
+        effekt(d.rett);
+        sei(d.replikk);
+        if (d.rett) return rundeSlutt(true, d.tittel);
+        $("gjett").value = "";
+        if (state.forsok >= 3) return gjevOpp(true);
+    } catch (e) {
+        state.forsok--; oppdaterForsok();
+        visFeil(e.message); sei("Oi, mikrofonen datt ut! Prøv ein gong til.");
+    } finally {
+        if (!state.ferdig) { $("svarKnapp").disabled = false; $("gjett").focus(); }
+    }
+}
+
+async function hint() {
+    if (state.hint >= 2 || state.ferdig) return;
+    const r = state.rundar[state.runde - 1];
+    $("hintKnapp").disabled = true;
+    try {
+        const d = await vert({ handling: "hint", id: r.id, nr: state.hint + 1, runde: state.runde });
+        state.hint++;
+        const p = document.createElement("div");
+        p.textContent = d.hint;
+        $("hintBoks").appendChild(p); $("hintBoks").classList.remove("hidden");
+    } catch (e) { visFeil(e.message); }
+    oppdaterForsok();
+}
+
+async function gjevOpp(tomForForsok) {
+    if (state.ferdig) return;
+    const r = state.rundar[state.runde - 1];
+    $("gjevOppKnapp").disabled = true; $("svarKnapp").disabled = true;
+    tenkjer();
+    try {
+        const d = await vert({ handling: "gjevopp", id: r.id, runde: state.runde, brett: r.brett });
+        sei(d.replikk);
+        rundeSlutt(false, d.tittel, tomForForsok === true);
+    } catch (e) { visFeil(e.message); $("gjevOppKnapp").disabled = false; $("svarKnapp").disabled = false; }
+}
+
+function rundeSlutt(rett, tittel, tomForForsok) {
+    state.ferdig = true;
+    const r = state.rundar[state.runde - 1];
+    r.ferdig = true; r.poeng = rett ? 3 - state.hint : 0;
+    state.poeng += r.poeng;
+    $("total").textContent = state.poeng;
+    teiknRundar();
+    $("svarKort").classList.add("hidden");
+    $("ferdigOver").textContent = rett ? "Rett! Melodien var" : tomForForsok ? "Tre forsøk brukt. Melodien var" : "Melodien var";
+    $("ferdigTittel").textContent = tittel;
+    $("ferdigPoeng").textContent = rett ? `+${r.poeng} poeng` : "Ingen poeng denne runden";
+    $("nesteKnapp").textContent = state.runde >= 5 ? "Til finalen!" : `Vidare til runde ${state.runde + 1}`;
+    $("ferdigKort").classList.remove("hidden");
+    $("nesteKnapp").focus();
+}
+
+async function finale() {
+    $("ferdigKort").classList.add("hidden"); $("spelKnapp").classList.add("hidden"); $("tempo").classList.add("hidden");
+    $("notar").innerHTML = "";
+    state.runde = 6; teiknRundar();
+    tenkjer();
+    try { sei((await vert({ handling: "slutt", poeng: state.poeng })).replikk); }
+    catch (e) { sei(`Showet er over! Du fekk ${state.poeng} av 15 poeng.`); }
+    effekt(true);
+    $("startKnapp").textContent = "Nytt show"; $("startKnapp").classList.remove("hidden");
+    $("spelKnapp").textContent = "▶ Spel melodien";
+}
+
+$("startKnapp").addEventListener("click", () => { startLyd(); startShow(); });
+$("spelKnapp").addEventListener("click", spel);
+$("svarForm").addEventListener("submit", svar);
+$("hintKnapp").addEventListener("click", hint);
+$("gjevOppKnapp").addEventListener("click", () => gjevOpp(false));
+$("nesteKnapp").addEventListener("click", () => { $("spelKnapp").textContent = "▶ Spel melodien"; nesteRunde(); });
+teiknRundar();
+</script>
+</body>
+</html>
