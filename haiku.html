@@ -96,6 +96,7 @@
     #haiku, #haikuGratis { font-size: 1.1rem; padding: 16px; }
   }
   .feil { color: #b00020; }
+  .merknad { color: #7a837a; font-size: 0.8rem; margin-top: 28px; }
 </style>
 </head>
 <body>
@@ -126,6 +127,7 @@
       </div>
     </div>
   </div>
+  <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
 </main>
 
 <script>
@@ -158,10 +160,27 @@
     sisteGratisHaiku = "";
   }
 
+  // Prisane frå OpenRouter er i USD. Vi viser dei i øre, med dagens dollarkurs frå Norges Bank.
+  let dollarkurs = 10; // reserve om Norges Bank ikkje svarar
+  const kursLinje = document.getElementById("kurs");
+  fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1&format=sdmx-json")
+    .then((r) => r.json())
+    .then((d) => {
+      const serie = Object.values(d.data.dataSets[0].series)[0];
+      const kurs = Number(Object.values(serie.observations)[0][0]);
+      const dato = d.data.structure.dimensions.observation[0].values[0].id;
+      if (kurs > 0) {
+        dollarkurs = kurs;
+        kursLinje.textContent = `Prisar i øre, rekna om med dollarkurs ${kurs.toLocaleString("nb-NO")} kr (Norges Bank, ${dato.split("-").reverse().join(".")}).`;
+      }
+    })
+    .catch(() => { kursLinje.textContent = "Prisar i øre, rekna om med om lag 10 kr per dollar."; });
+
   function formaterPris(pris) {
     if (pris === null || pris === undefined) return "ukjend";
     if (pris === 0) return "gratis";
-    return "$" + (pris < 0.01 ? pris.toPrecision(2) : pris.toFixed(4));
+    const øre = pris * dollarkurs * 100;
+    return øre.toLocaleString("nb-NO", { maximumSignificantDigits: 2 }) + " øre";
   }
 
   async function lagHaiku() {
