@@ -60,11 +60,27 @@
     line-height: 1.6;
     white-space: pre-line;
   }
-  #info { color: #5a635a; font-size: 0.9rem; overflow-wrap: anywhere; }
+  #info, #infoGratis { color: #5a635a; font-size: 0.9rem; overflow-wrap: anywhere; }
+  #gratisDel { margin-top: 24px; }
+  #gratisDel[hidden] { display: none; }
+  .knapp-sekundar { background: #fff; color: var(--gron); border: 2px solid var(--gron); }
+  .knapp-sekundar:hover { background: #e8f2e8; }
+  #haikuGratis {
+    margin: 16px 0 8px;
+    padding: 20px;
+    background: #fff;
+    border-left: 4px solid #8a948a;
+    border-radius: 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  #haikuGratis:empty { display: none; }
   @media (max-width: 420px) {
     main { margin-top: 20px; }
     button { flex: 1 1 100%; }
-    #haiku { font-size: 1.1rem; padding: 16px; }
+    #haiku, #haikuGratis { font-size: 1.1rem; padding: 16px; }
   }
   .feil { color: #b00020; }
 </style>
@@ -79,6 +95,11 @@
   </div>
   <div id="haiku" aria-live="polite"></div>
   <p id="info"></p>
+  <div id="gratisDel" hidden>
+    <button id="knappGratis" class="knapp-sekundar">Prøv same stikkord med gratis modell</button>
+    <div id="haikuGratis" aria-live="polite"></div>
+    <p id="infoGratis"></p>
+  </div>
 </main>
 
 <script>
@@ -89,6 +110,17 @@
   const knapp = document.getElementById("knapp");
   const haikuBoks = document.getElementById("haiku");
   const info = document.getElementById("info");
+  const gratisDel = document.getElementById("gratisDel");
+  const knappGratis = document.getElementById("knappGratis");
+  const haikuGratis = document.getElementById("haikuGratis");
+  const infoGratis = document.getElementById("infoGratis");
+  let sisteStikkord = "";
+
+  function nullstillGratis() {
+    haikuGratis.textContent = "";
+    infoGratis.textContent = "";
+    infoGratis.className = "";
+  }
 
   function formaterPris(pris) {
     if (pris === null || pris === undefined) return "ukjend";
@@ -104,6 +136,8 @@
     haikuBoks.textContent = "Skriv …";
     info.textContent = "";
     info.className = "";
+    gratisDel.hidden = true;
+    nullstillGratis();
 
     try {
       const svar = await fetch(FUNKSJON_URL, {
@@ -117,6 +151,8 @@
       haikuBoks.textContent = data.haiku;
       const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
       info.textContent = `Modell: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
+      sisteStikkord = stikkord;
+      gratisDel.hidden = false;
     } catch (e) {
       haikuBoks.textContent = "";
       info.textContent = e.message;
@@ -126,7 +162,36 @@
     }
   }
 
+  async function lagGratis() {
+    if (!sisteStikkord) return;
+    knappGratis.disabled = true;
+    haikuGratis.textContent = "Skriv … (gratis modellar kan vera trege)";
+    infoGratis.textContent = "";
+    infoGratis.className = "";
+
+    try {
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stikkord: sisteStikkord, gratis: true }),
+      });
+      const data = await svar.json();
+      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+
+      haikuGratis.textContent = data.haiku;
+      const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
+      infoGratis.textContent = `Gratis modell: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
+    } catch (e) {
+      haikuGratis.textContent = "";
+      infoGratis.textContent = e.message;
+      infoGratis.className = "feil";
+    } finally {
+      knappGratis.disabled = false;
+    }
+  }
+
   knapp.addEventListener("click", lagHaiku);
+  knappGratis.addEventListener("click", lagGratis);
   felt.addEventListener("keydown", (e) => { if (e.key === "Enter") lagHaiku(); });
 </script>
 </body>
