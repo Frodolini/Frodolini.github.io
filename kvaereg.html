@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Kva er eg?</title>
+<style>
+:root {
+    --bg: #e7efe9;
+    --panel: #ffffff;
+    --panel2: #f0f5f1;
+    --border: #cbd8ce;
+    --text: #17231c;
+    --muted: #536157;
+    --gron: #2e7d32;
+    --gron-mork: #1b5e20;
+    --accent: #2e7d32;
+    --accent-soft: #dcefdd;
+    --ja: #2e7d32; --jabg: #dcefdd;
+    --nei: #b71c1c; --neibg: #fde3e1;
+    --delvis: #8a5a00; --delvisbg: #fdf0c9;
+    --uklart: #536157; --uklartbg: #eceff0;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #121a15;
+        --panel: #1c2620;
+        --panel2: #25312a;
+        --border: #3a4a40;
+        --text: #e6efe8;
+        --muted: #a0b0a5;
+        --accent: #6fce76;
+        --accent-soft: #1f4426;
+        --ja: #8be08f; --jabg: #1f4426;
+        --nei: #ff9a92; --neibg: #4a1f1f;
+        --delvis: #f6c85f; --delvisbg: #40330f;
+        --uklart: #a0b0a5; --uklartbg: #2a332e;
+        color-scheme: dark;
+    }
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 18px; line-height: 1.5;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.tittellinje { background: var(--gron); color: #fff; padding: 12px 16px 14px; }
+.tittellinje .inni, main, footer { max-width: 820px; margin: 0 auto; }
+.tittellinje a { color: #fff; font-size: 14px; }
+.tittellinje h1 { margin: 2px 0 0; font-size: 32px; line-height: 1.15; }
+.tittellinje p { margin: 2px 0 0; }
+
+main { padding: 16px 16px 6px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.small { font-size: 14px; color: var(--muted); }
+.hidden { display: none !important; }
+
+.btn {
+    min-height: 48px; padding: 0 22px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--gron); background: var(--gron); color: #fff; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--gron-mork); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.sekundar { background: var(--panel2); color: var(--text); border-color: var(--border); }
+.btn.sekundar:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Start */
+.start { text-align: center; padding: 28px 18px; }
+.start h2 { margin: 0 0 6px; font-size: 26px; }
+.start p { margin: 0 auto 18px; max-width: 560px; }
+
+/* Spelet */
+.topp { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.kategori { font-size: 15px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 14px; }
+.att { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.att .prikk { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
+.att .prikk.brukt { background: var(--border); }
+.att span { font-size: 15px; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+
+.spor { display: flex; gap: 10px; margin-top: 16px; }
+.spor input {
+    flex: 1; min-width: 0; height: 56px; padding: 8px 14px; font: inherit; font-size: 20px;
+    border: 2px solid var(--border); border-radius: 10px; background: var(--panel2); color: var(--text);
+}
+.spor input:focus { border-color: var(--accent); outline: none; }
+.tips { margin-top: 8px; }
+
+.historikk { list-style: none; margin: 16px 0 0; padding: 0; }
+.historikk li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.historikk .nr { color: var(--muted); font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
+.historikk .q { font-size: 20px; overflow-wrap: anywhere; }
+.svar { font-weight: 800; font-size: 18px; border-radius: 8px; padding: 4px 14px; text-align: center; min-width: 84px; }
+.svar.JA { color: var(--ja); background: var(--jabg); }
+.svar.NEI { color: var(--nei); background: var(--neibg); }
+.svar.DELVIS { color: var(--delvis); background: var(--delvisbg); }
+.svar.UKLART { color: var(--uklart); background: var(--uklartbg); font-weight: 600; font-size: 15px; }
+.svar.RETT { color: #fff; background: var(--gron); }
+.svar.ventar { color: var(--muted); background: var(--panel2); font-weight: 400; font-style: italic; }
+.historikk .gratis { grid-column: 2 / -1; font-size: 13px; color: var(--muted); margin-top: -6px; }
+
+.botn { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.botn .kost { margin-left: auto; }
+.feil { color: var(--nei); font-weight: 600; margin-top: 10px; }
+
+/* Slutt */
+.slutt { text-align: center; padding: 26px 18px; }
+.slutt .overskrift { font-size: 22px; font-weight: 700; margin: 0; }
+.slutt .ordet { font-size: clamp(40px, 9vw, 64px); font-weight: 800; color: var(--accent); line-height: 1.1; margin: 8px 0; overflow-wrap: anywhere; }
+.slutt .poeng { font-size: 18px; margin: 0 0 18px; }
+.slutt.tapt .ordet { color: var(--text); }
+
+.stilling { display: flex; flex-wrap: wrap; gap: 6px 22px; font-variant-numeric: tabular-nums; }
+.stilling b { font-size: 22px; }
+
+details { font-size: 16px; }
+details summary { cursor: pointer; font-weight: 700; }
+details p { margin: 8px 0 0; }
+
+footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
+
+@media (max-width: 600px) {
+    body { font-size: 17px; }
+    .tittellinje h1 { font-size: 26px; }
+    .att { margin-left: 0; width: 100%; }
+    .spor { flex-direction: column; }
+    .historikk .q { font-size: 18px; }
+    .svar { min-width: 64px; padding: 4px 10px; }
+    .botn .kost { margin-left: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="tittellinje">
+    <div class="inni">
+        <a href="index.html">← IMSTORD si sandkasse</a>
+        <h1>Kva er eg?</h1>
+        <p>KI-en tenkjer på eit IT-omgrep. Finn det med ti ja/nei-spørsmål.</p>
+    </div>
+</header>
+
+<main>
+
+<section class="card start" id="startKort">
+    <h2>Klar for ein runde?</h2>
+    <p>Spel åleine eller to saman. Spør om kva som helst som kan svarast med ja eller nei. Jo færre spørsmål de brukar, jo fleire poeng.</p>
+    <button class="btn" id="startKnapp">Start ny runde</button>
+    <p class="feil hidden" id="startFeil"></p>
+</section>
+
+<section class="card hidden" id="spelKort">
+    <div class="topp">
+        <span class="kategori" id="kategori"></span>
+        <div class="att" id="att" aria-label="Spørsmål att"></div>
+    </div>
+    <form class="spor" id="sporForm" autocomplete="off">
+        <label for="sporsmal" class="hidden">Spørsmålet ditt</label>
+        <input type="text" id="sporsmal" maxlength="140" placeholder="Er det noko ein kan ta på?">
+        <button class="btn" id="sporKnapp" type="submit">Spør</button>
+    </form>
+    <div class="small tips">Trur du at du veit det? Spør «Er det ein …?». Uklare spørsmål kostar ikkje noko.</div>
+    <p class="feil hidden" id="sporFeil"></p>
+    <ol class="historikk" id="historikk" aria-live="polite"></ol>
+    <div class="botn">
+        <button class="btn sekundar" id="gjevOpp">Gje opp og vis ordet</button>
+        <span class="small kost" id="kost"></span>
+    </div>
+</section>
+
+<section class="card slutt hidden" id="sluttKort" aria-live="polite">
+    <p class="overskrift" id="sluttOverskrift"></p>
+    <div class="ordet" id="sluttOrd"></div>
+    <p class="poeng" id="sluttPoeng"></p>
+    <button class="btn" id="nyKnapp">Ny runde</button>
+</section>
+
+<section class="card hidden" id="stillingKort">
+    <div class="stilling">
+        <div>Rundar <b id="stRundar">0</b></div>
+        <div>Funne <b id="stFunne">0</b></div>
+        <div>Poeng totalt <b id="stPoeng">0</b></div>
+    </div>
+</section>
+
+<section class="card">
+    <details>
+        <summary>Kvifor kan ikkje KI-en avsløre ordet?</summary>
+        <p>Det hemmelege ordet ligg aldri i nettlesaren din. Når ein runde startar, vel ei funksjon på serveren (Supabase) eit ord frå ei liste på 169 IT-omgrep. Nettlesaren får berre ein kryptert «billett» som berre serveren kan opne. Opnar du utviklarverktøya, finn du billetten, men ikkje ordet.</p>
+        <p>Spørsmålet ditt blir sendt til språkmodellen saman med ordet. Modellen kan skrive kva han vil, men koden på serveren slepper berre gjennom eitt av fem ord: JA, NEI, DELVIS, UKLART eller RETT. Så sjølv om nokon lurer modellen med prompt-injection, kjem ordet aldri ut. Vernet sit i koden, ikkje i prompten.</p>
+        <p>Koden sjekkar òg RETT: ordet må faktisk stå i spørsmålet ditt, og du kan ikkje ramse opp mange ord på ein gong.</p>
+    </details>
+</section>
+
+</main>
+
+<footer>Svara kjem frå Claude Haiku via OpenRouter. Ordlista og reglane ligg i ei Supabase-funksjon. Frode, IM-Stord.</footer>
+
+<script>
+"use strict";
+const URL_KI = "https://jweqcrfxcfwknthwafiy.supabase.co/functions/v1/kva-er-eg";
+const $ = id => document.getElementById(id);
+const SVARTEKST = { JA: "Ja", NEI: "Nei", DELVIS: "Delvis", UKLART: "Uklart", RETT: "Rett!" };
+
+let billett = null, maks = 10, brukt = 0, kost = 0, nr = 0;
+const stilling = { rundar: 0, funne: 0, poeng: 0 };
+
+// Prisane frå OpenRouter er i USD. Vi viser dei i øre, med dagens dollarkurs frå Norges Bank.
+let dollarkurs = 10;
+fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1&format=sdmx-json")
+    .then(r => r.json())
+    .then(d => { const k = Number(Object.values(Object.values(d.data.dataSets[0].series)[0].observations)[0][0]); if (k > 0) dollarkurs = k; })
+    .catch(() => { });
+
+async function kall(body) {
+    const r = await fetch(URL_KI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let d = null;
+    try { d = await r.json(); } catch (e) { }
+    if (!r.ok || !d) throw new Error((d && d.error) || "Fekk ikkje kontakt med KI-en");
+    return d;
+}
+
+function teiknAtt() {
+    let html = "";
+    for (let i = 0; i < maks; i++) html += `<div class="prikk${i < brukt ? " brukt" : ""}"></div>`;
+    $("att").innerHTML = html + `<span>${maks - brukt} att</span>`;
+}
+function visKost() {
+    $("kost").textContent = kost > 0 ? `KI-kostnad denne runden: ${(kost * dollarkurs * 100).toLocaleString("nb-NO", { maximumSignificantDigits: 2 })} øre` : "";
+}
+function visFeil(id, tekst) {
+    $(id).textContent = tekst;
+    $(id).classList.toggle("hidden", !tekst);
+}
+
+async function startRunde() {
+    const knapp = $("startKort").classList.contains("hidden") ? $("nyKnapp") : $("startKnapp");
+    knapp.disabled = true;
+    visFeil("startFeil", "");
+    try {
+        const d = await kall({ handling: "ny" });
+        billett = d.billett; maks = d.maks; brukt = 0; kost = 0; nr = 0;
+        $("kategori").textContent = "Kategori: " + d.kategori;
+        $("historikk").innerHTML = "";
+        visFeil("sporFeil", "");
+        teiknAtt(); visKost();
+        $("startKort").classList.add("hidden");
+        $("sluttKort").classList.add("hidden");
+        $("spelKort").classList.remove("hidden");
+        $("sporsmal").disabled = false; $("sporKnapp").disabled = false; $("gjevOpp").disabled = false;
+        $("sporsmal").value = "";
+        $("sporsmal").focus();
+    } catch (e) {
+        if ($("startKort").classList.contains("hidden")) alertISlutt(e.message);
+        else visFeil("startFeil", e.message);
+    } finally {
+        knapp.disabled = false;
+    }
+}
+function alertISlutt(tekst) { $("sluttPoeng").textContent = tekst; }
+
+async function spor(ev) {
+    ev.preventDefault();
+    const q = $("sporsmal").value.replace(/\s+/g, " ").trim();
+    if (q.length < 3 || !billett) { $("sporsmal").focus(); return; }
+    $("sporsmal").disabled = true; $("sporKnapp").disabled = true;
+    visFeil("sporFeil", "");
+
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="nr"></span><span class="q"></span><span class="svar ventar">tenkjer …</span>`;
+    li.querySelector(".q").textContent = q;
+    $("historikk").prepend(li);
+
+    try {
+        const d = await kall({ handling: "spor", billett, sporsmal: q });
+        if (d.pris) kost += d.pris;
+        visKost();
+        const s = li.querySelector(".svar");
+        s.className = "svar " + d.svar;
+        s.textContent = SVARTEKST[d.svar] || d.svar;
+        if (d.svar === "UKLART") {
+            li.querySelector(".nr").textContent = "–";
+            const g = document.createElement("span");
+            g.className = "gratis";
+            g.textContent = "Gå ikkje an å svare ja eller nei på. Kosta ikkje noko spørsmål.";
+            li.appendChild(g);
+        } else {
+            li.querySelector(".nr").textContent = d.brukt;
+        }
+        brukt = d.brukt;
+        teiknAtt();
+        $("sporsmal").value = "";
+        if (d.ferdig) return slutt(d.rett, d.ord, d.brukt);
+        billett = d.billett;
+    } catch (e) {
+        li.remove();
+        visFeil("sporFeil", e.message);
+    } finally {
+        if (billett) { $("sporsmal").disabled = false; $("sporKnapp").disabled = false; $("sporsmal").focus(); }
+    }
+}
+
+function slutt(rett, ord, n) {
+    billett = null;
+    $("sporsmal").disabled = true; $("sporKnapp").disabled = true; $("gjevOpp").disabled = true;
+    stilling.rundar++;
+    const poeng = rett ? maks + 1 - n : 0;
+    if (rett) { stilling.funne++; stilling.poeng += poeng; }
+    $("sluttKort").classList.toggle("tapt", !rett);
+    $("sluttOverskrift").textContent = rett
+        ? (n <= 4 ? "IT-meister! Ordet var" : n <= 7 ? "Godt jobba! Ordet var" : "Like før gong! Ordet var")
+        : "Ordet var";
+    $("sluttOrd").textContent = ord;
+    $("sluttPoeng").textContent = rett
+        ? `Funne på ${n} spørsmål · ${poeng} poeng`
+        : "Ingen poeng denne gongen. Prøv ein ny runde!";
+    $("sluttKort").classList.remove("hidden");
+    $("stRundar").textContent = stilling.rundar;
+    $("stFunne").textContent = stilling.funne;
+    $("stPoeng").textContent = stilling.poeng;
+    $("stillingKort").classList.remove("hidden");
+    $("nyKnapp").focus();
+}
+
+async function gjevOpp() {
+    if (!billett) return;
+    $("gjevOpp").disabled = true;
+    try {
+        const d = await kall({ handling: "gjevopp", billett });
+        slutt(false, d.ord, d.brukt);
+    } catch (e) {
+        visFeil("sporFeil", e.message);
+        $("gjevOpp").disabled = false;
+    }
+}
+
+$("startKnapp").addEventListener("click", startRunde);
+$("nyKnapp").addEventListener("click", startRunde);
+$("sporForm").addEventListener("submit", spor);
+$("gjevOpp").addEventListener("click", gjevOpp);
+</script>
+</body>
+</html>
