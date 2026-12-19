@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Visdomsord-generator</title>
+<style>
+  :root { --gron: #2e7d32; --gron-mork: #1b5e20; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f4f6f4;
+    color: #1d1d1d;
+  }
+  .tittellinje {
+    background: var(--gron);
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  main {
+    max-width: 560px;
+    margin: 32px auto;
+    padding: 0 20px;
+  }
+  label { display: block; font-weight: 600; margin: 18px 0 6px; }
+  label:first-child { margin-top: 0; }
+  .rad { display: flex; flex-wrap: wrap; gap: 8px; }
+  input, select {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid #b7c2b7;
+    border-radius: 6px;
+    background: #fff;
+  }
+  button {
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--gron);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--gron-mork); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  #visdom {
+    margin: 28px 0 8px;
+    min-height: 5.5em;
+    padding: 20px;
+    background: #fff;
+    border-left: 4px solid var(--gron);
+    border-radius: 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  #kjelde { font-style: italic; color: #2b3a2b; margin: 0 0 4px; }
+  #info { color: #5a635a; font-size: 0.9rem; overflow-wrap: anywhere; }
+  .merknad { color: #7a837a; font-size: 0.8rem; margin-top: 28px; }
+  @media (max-width: 420px) {
+    main { margin-top: 20px; }
+    button { flex: 1 1 100%; }
+    #visdom { font-size: 1.1rem; padding: 16px; }
+  }
+  .feil { color: #b00020; }
+</style>
+</head>
+<body>
+<header class="tittellinje">Visdomsord-generator</header>
+<main>
+  <label for="kjeldeval">Frå dei gamle kjeldene</label>
+  <div class="rad">
+    <select id="kjeldeval"></select>
+    <button id="knappKjelde">Tilfeldig visdomsord</button>
+  </div>
+
+  <label for="tema">Nytt frå KI (valfritt tema)</label>
+  <div class="rad">
+    <input id="tema" maxlength="40" placeholder="t.d. tolmod" autocomplete="off">
+    <button id="knappKI">Lag nytt visdomsord</button>
+  </div>
+
+  <div id="visdom" aria-live="polite"></div>
+  <p id="kjelde"></p>
+  <p id="info"></p>
+  <p class="merknad">Orda frå kjeldene er fritt gjengitt på nynorsk. KI-orda er nye og i ånda til dei same tradisjonane.</p>
+</main>
+
+<script>
+  // Edge Function i Supabase-prosjektet «klassetavla» (same nøkkel og modell som haiku)
+  const FUNKSJON_URL = "https://jweqcrfxcfwknthwafiy.supabase.co/functions/v1/visdom";
+
+  // Fritt gjengitt på nynorsk
+  const KJELDER = {
+    "Hávamál (Eddadikta)": [
+      "Fe døyr, frendar døyr, ein sjølv døyr likeins. Men ordet døyr aldri for den som godt ord har vunne.",
+      "Betre bør ber ingen på vegen enn mykje mannevit.",
+      "Den som har vandra vidt, kjenner kva sinn kvar mann har.",
+      "Til ein god ven er vegen aldri lang, om han så bur langt borte.",
+      "Den uvituge vaker heile natta og grublar på alt. Trøytt er han når morgonen kjem, og alt er like ille.",
+      "Ølet er ikkje så godt som folk seier: di meir ein drikk, di mindre vit har ein.",
+    ],
+    "Konfucius, Samtalane": [
+      "Å vita at ein veit det ein veit, og vita at ein ikkje veit det ein ikkje veit – det er kunnskap.",
+      "Gjer ikkje mot andre det du ikkje vil at dei skal gjera mot deg.",
+      "Å læra noko og øva på det til rett tid – er ikkje det ei glede?",
+      "Den edle krev av seg sjølv. Den småtenkte krev av andre.",
+      "Når du ser ein verdig mann, tenk på korleis du kan bli lik han. Når du ser ein uverdig, sjå inn i deg sjølv.",
+    ],
+    "Marcus Aurelius, Meditasjonar": [
+      "Slutt å tala om kva eit godt menneske bør vera. Ver det.",
+      "Verda er forandring. Livet er det tankane dine gjer det til.",
+      "Den beste hemnen er å ikkje bli lik den som gjorde deg urett.",
+      "Det som ikkje er godt for svermen, er ikkje godt for bia heller.",
+      "Du har makt over sinnet ditt, ikkje over det som skjer utanfor. Skjøn det, og du finn styrke.",
+    ],
+    "Epiktet, Enchiridion": [
+      "Somme ting er i vår makt, andre ikkje.",
+      "Det er ikkje tinga som uroar menneska, men meiningane dei har om tinga.",
+      "Krev ikkje at det som skjer, skal skje slik du vil. Vil at det skal skje slik det skjer, så går det deg vel.",
+      "Vil du koma vidare, må du finna deg i å verka dum og uvitande i ytre ting.",
+    ],
+    "Seneca, Brev til Lucilius": [
+      "Medan vi utset livet, renn det forbi.",
+      "Det er ikkje den som har lite, men den som ønskjer seg meir, som er fattig.",
+      "Vi lærer medan vi lærer bort.",
+      "Vi lid oftare i tankane enn i røynda.",
+      "Ingen vind er god for den som ikkje veit kva hamn han skal til.",
+    ],
+    "Laozi, Tao Te King": [
+      "Ei reise på tusen mil byrjar med eitt steg.",
+      "Den som kjenner andre, er klok. Den som kjenner seg sjølv, er opplyst.",
+      "Den som veit, talar ikkje. Den som talar, veit ikkje.",
+      "Ingenting i verda er mjukare og veikare enn vatn, men ingenting er betre til å bryta ned det harde.",
+      "Den som veit at han har nok, er rik.",
+    ],
+    "Dhammapada": [
+      "Hat blir aldri stilla av hat. Berre ved kjærleik blir hat stilla – det er ei evig lov.",
+      "Alt vi er, er resultatet av det vi har tenkt.",
+      "Betre enn tusen tomme ord er eitt ord som gjev fred.",
+      "Den som sigrar over tusen menn i strid, er ingenting mot den som sigrar over seg sjølv.",
+      "Som eit fjell står fast i vinden, står den vise fast mot ros og klander.",
+    ],
+    "Sun Tzu, Krigskunsta": [
+      "Kjenn fienden og kjenn deg sjølv, så kan du gå i hundre slag utan fare.",
+      "Den høgste kunsta er å vinna utan å kjempa.",
+      "All krigføring byggjer på list.",
+      "Den sigrande hæren vinn først og søkjer så kamp. Den tapande kjempar først og søkjer så siger.",
+    ],
+  };
+
+  const kjeldeval = document.getElementById("kjeldeval");
+  const knappKjelde = document.getElementById("knappKjelde");
+  const knappKI = document.getElementById("knappKI");
+  const temaFelt = document.getElementById("tema");
+  const visdomBoks = document.getElementById("visdom");
+  const kjeldeLinje = document.getElementById("kjelde");
+  const info = document.getElementById("info");
+
+  kjeldeval.add(new Option("Alle kjelder", ""));
+  Object.keys(KJELDER).forEach((k) => kjeldeval.add(new Option(k, k)));
+
+  let sist = "";
+  function tilfeldig() {
+    const namn = kjeldeval.value || null;
+    const pool = [];
+    for (const [k, ord] of Object.entries(KJELDER)) {
+      if (!namn || k === namn) ord.forEach((o) => pool.push([k, o]));
+    }
+    let val;
+    do { val = pool[Math.floor(Math.random() * pool.length)]; }
+    while (pool.length > 1 && val[1] === sist);
+    sist = val[1];
+    visdomBoks.textContent = val[1];
+    kjeldeLinje.textContent = "– " + val[0];
+    info.textContent = "";
+    info.className = "";
+  }
+
+  function formaterPris(pris) {
+    if (pris === null || pris === undefined) return "ukjend";
+    if (pris === 0) return "gratis";
+    return "$" + (pris < 0.01 ? pris.toPrecision(2) : pris.toFixed(4));
+  }
+
+  async function lagNytt() {
+    const tema = temaFelt.value.trim();
+    knappKI.disabled = true;
+    visdomBoks.textContent = "Tenkjer …";
+    kjeldeLinje.textContent = "";
+    info.textContent = "";
+    info.className = "";
+
+    try {
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tema }),
+      });
+      const data = await svar.json();
+      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+
+      visdomBoks.textContent = data.visdom;
+      kjeldeLinje.textContent = "– Nytt visdomsord frå KI";
+      const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
+      info.textContent = `Modell: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
+    } catch (e) {
+      visdomBoks.textContent = "";
+      info.textContent = e.message;
+      info.className = "feil";
+    } finally {
+      knappKI.disabled = false;
+    }
+  }
+
+  knappKjelde.addEventListener("click", tilfeldig);
+  knappKI.addEventListener("click", lagNytt);
+  temaFelt.addEventListener("keydown", (e) => { if (e.key === "Enter") lagNytt(); });
+  tilfeldig();
+</script>
+</body>
+</html>
