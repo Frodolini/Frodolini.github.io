@@ -315,7 +315,21 @@
   knappKjelde.addEventListener("click", tilfeldig);
   knappKI.addEventListener("click", lagNytt);
   temaFelt.addEventListener("keydown", (e) => { if (e.key === "Enter") lagNytt(); });
-  tilfeldig();
+  // Tom side når ho blir henta på nytt: nettlesaren kan elles hugse tema, temperatur og kjeldeval.
+  function nullstill() {
+    temaFelt.value = "";
+    tempGlidar.value = 1;
+    kjeldeval.value = "";
+    visTemp();
+    visdomBoks.textContent = "";
+    kjeldeLinje.textContent = "";
+    info.textContent = "";
+    info.className = "";
+    sist = "";
+  }
+  nullstill();
+  // Også når sida kjem attende frå «tilbake»-knappen (bfcache)
+  window.addEventListener("pageshow", (e) => { if (e.persisted) nullstill(); });
 </script>
 </body>
 </html>
