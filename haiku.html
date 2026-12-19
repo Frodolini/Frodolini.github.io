@@ -63,6 +63,8 @@
   #info, #infoGratis { color: #5a635a; font-size: 0.9rem; overflow-wrap: anywhere; }
   #gratisDel { margin-top: 24px; }
   #gratisDel[hidden] { display: none; }
+  .samanlikn { font-weight: 600; margin: 0 0 8px; }
+  .samanlikn-rad { display: flex; flex-wrap: wrap; gap: 8px; }
   .knapp-sekundar { background: #fff; color: var(--gron); border: 2px solid var(--gron); }
   .knapp-sekundar:hover { background: #e8f2e8; }
   #haikuGratis {
@@ -106,7 +108,11 @@
   <div id="haiku" aria-live="polite"></div>
   <p id="info"></p>
   <div id="gratisDel" hidden>
-    <button id="knappGratis" class="knapp-sekundar">Prøv same stikkord med gratis modell</button>
+    <p class="samanlikn">Samanlikn same stikkord med:</p>
+    <div class="samanlikn-rad">
+      <button id="knappGratis" class="knapp-sekundar">Gratis modell</button>
+      <button id="knappEU" class="knapp-sekundar">🇪🇺 Europeisk (Mistral)</button>
+    </div>
     <div id="haikuGratis" aria-live="polite"></div>
     <p id="infoGratis"></p>
     <button id="knappVurder" hidden>Lat betalmodellen gje terningkast</button>
@@ -132,6 +138,7 @@
   const info = document.getElementById("info");
   const gratisDel = document.getElementById("gratisDel");
   const knappGratis = document.getElementById("knappGratis");
+  const knappEU = document.getElementById("knappEU");
   const haikuGratis = document.getElementById("haikuGratis");
   const infoGratis = document.getElementById("infoGratis");
   let sisteStikkord = "";
@@ -191,24 +198,28 @@
     }
   }
 
-  async function lagGratis() {
+  async function lagGratis(europeisk) {
     if (!sisteStikkord) return;
     knappGratis.disabled = true;
+    knappEU.disabled = true;
     nullstillGratis();
-    haikuGratis.textContent = "Skriv … (gratis modellar kan vera trege)";
+    haikuGratis.textContent = europeisk ? "Skriv … (Mistral tenkjer litt først)" : "Skriv … (gratis modellar kan vera trege)";
 
     try {
       const svar = await fetch(FUNKSJON_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stikkord: sisteStikkord, gratis: true }),
+        body: JSON.stringify(europeisk
+          ? { stikkord: sisteStikkord, modell: "europeisk" }
+          : { stikkord: sisteStikkord, gratis: true }),
       });
       const data = await svar.json();
       if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
 
       haikuGratis.textContent = data.haiku;
       const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
-      infoGratis.textContent = `Gratis modell: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
+      const etikett = europeisk ? "Europeisk modell (Frankrike)" : "Gratis modell";
+      infoGratis.textContent = `${etikett}: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
       sisteGratisHaiku = data.haiku;
       knappVurder.hidden = false;
     } catch (e) {
@@ -217,6 +228,7 @@
       infoGratis.className = "feil";
     } finally {
       knappGratis.disabled = false;
+      knappEU.disabled = false;
     }
   }
 
@@ -252,7 +264,8 @@
 
   knapp.addEventListener("click", lagHaiku);
   knappVurder.addEventListener("click", vurderGratis);
-  knappGratis.addEventListener("click", lagGratis);
+  knappGratis.addEventListener("click", () => lagGratis(false));
+  knappEU.addEventListener("click", () => lagGratis(true));
   felt.addEventListener("keydown", (e) => { if (e.key === "Enter") lagHaiku(); });
 </script>
 </body>
