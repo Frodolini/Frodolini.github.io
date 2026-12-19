@@ -77,6 +77,15 @@
     white-space: pre-line;
   }
   #haikuGratis:empty { display: none; }
+  #vurdering {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-top: 12px; padding: 14px 16px;
+    background: #eef6ee; border: 1px solid #cfe3cf; border-radius: 6px;
+  }
+  #vurdering[hidden] { display: none; }
+  .terning { font-size: 3rem; line-height: 1; color: var(--gron); }
+  .terning-tal { font-weight: 700; margin-bottom: 4px; }
+  #vurderingInfo { color: #5a635a; font-size: 0.85rem; margin-top: 6px; overflow-wrap: anywhere; }
   @media (max-width: 420px) {
     main { margin-top: 20px; }
     button { flex: 1 1 100%; }
@@ -99,6 +108,14 @@
     <button id="knappGratis" class="knapp-sekundar">Prøv same stikkord med gratis modell</button>
     <div id="haikuGratis" aria-live="polite"></div>
     <p id="infoGratis"></p>
+    <div id="vurdering" hidden aria-live="polite">
+      <div class="terning" id="terningSymbol"></div>
+      <div>
+        <div class="terning-tal" id="terningTal"></div>
+        <div id="grunngjeving"></div>
+        <div id="vurderingInfo"></div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -115,11 +132,14 @@
   const haikuGratis = document.getElementById("haikuGratis");
   const infoGratis = document.getElementById("infoGratis");
   let sisteStikkord = "";
+  const vurderingBoks = document.getElementById("vurdering");
+  const TERNINGAR = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
   function nullstillGratis() {
     haikuGratis.textContent = "";
     infoGratis.textContent = "";
     infoGratis.className = "";
+    vurderingBoks.hidden = true;
   }
 
   function formaterPris(pris) {
@@ -165,9 +185,8 @@
   async function lagGratis() {
     if (!sisteStikkord) return;
     knappGratis.disabled = true;
+    nullstillGratis();
     haikuGratis.textContent = "Skriv … (gratis modellar kan vera trege)";
-    infoGratis.textContent = "";
-    infoGratis.className = "";
 
     try {
       const svar = await fetch(FUNKSJON_URL, {
@@ -181,6 +200,15 @@
       haikuGratis.textContent = data.haiku;
       const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
       infoGratis.textContent = `Gratis modell: ${data.modell} · Pris: ${formaterPris(data.pris)}${tokens}`;
+
+      const v = data.vurdering;
+      if (v) {
+        document.getElementById("terningSymbol").textContent = TERNINGAR[v.terning - 1];
+        document.getElementById("terningTal").textContent = `Terningkast ${v.terning} på nynorsk haiku-skalaen`;
+        document.getElementById("grunngjeving").textContent = v.grunngjeving;
+        document.getElementById("vurderingInfo").textContent = `Vurdert av ${v.modell} · Pris: ${formaterPris(v.pris)}`;
+        vurderingBoks.hidden = false;
+      }
     } catch (e) {
       haikuGratis.textContent = "";
       infoGratis.textContent = e.message;
