@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Claude-chat</title>
+<style>
+  :root { --gron: #2e7d32; --gron-mork: #1b5e20; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f4f6f4;
+    color: #1d1d1d;
+  }
+  .tilbake { display: block; color: #e6f2e6; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tilbake:hover { text-decoration: underline; }
+  .tittellinje {
+    background: var(--gron);
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  #brukarlinje { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 400; }
+  #brukarlinje[hidden] { display: none; }
+  #brukarlinje img { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; }
+  #brukarlinje button { padding: 4px 10px; font-size: 0.85rem; background: transparent; border: 1px solid #fff; }
+  #brukarlinje button:hover { background: var(--gron-mork); }
+  main { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+  button {
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--gron);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--gron-mork); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+
+  /* Innlogging */
+  #loggInn { text-align: center; padding: 40px 20px; background: #fff; border-radius: 8px; border: 1px solid #dfe6df; }
+  #loggInn[hidden] { display: none; }
+  #loggInn p { color: #4a534a; margin: 0 0 20px; }
+  .github { display: inline-flex; align-items: center; gap: 10px; background: #24292f; }
+  .github:hover { background: #000; }
+  .github svg { width: 20px; height: 20px; fill: #fff; }
+
+  /* Chat */
+  #chat[hidden] { display: none; }
+  #logg { display: flex; flex-direction: column; gap: 12px; min-height: 200px; }
+  .melding { max-width: 88%; }
+  .melding .boble { padding: 12px 14px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+  .melding.user { align-self: flex-end; }
+  .melding.user .boble { background: var(--gron); color: #fff; border-bottom-right-radius: 3px; }
+  .melding.assistant { align-self: flex-start; }
+  .melding.assistant .boble { background: #fff; border: 1px solid #dfe6df; border-left: 4px solid var(--gron); border-bottom-left-radius: 3px; }
+  .melding .info { color: #5a635a; font-size: 0.8rem; margin-top: 4px; overflow-wrap: anywhere; }
+  .melding.ventar .boble { color: #7a837a; font-style: italic; }
+  .tom { color: #7a837a; text-align: center; margin: 40px 0; }
+  form { display: flex; gap: 8px; margin-top: 18px; align-items: flex-end; }
+  textarea {
+    flex: 1; min-width: 0; resize: vertical; min-height: 48px; max-height: 40vh;
+    padding: 12px; font: inherit; font-size: 1rem;
+    border: 1px solid #b7c2b7; border-radius: 6px;
+  }
+  .verktoy { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #sum { color: #5a635a; font-size: 0.85rem; }
+  .knapp-sekundar { background: #fff; color: var(--gron); border: 2px solid var(--gron); padding: 6px 12px; font-size: 0.9rem; }
+  .knapp-sekundar:hover { background: #e8f2e8; }
+  .feil { color: #b00020; }
+  #status:empty { display: none; }
+  .merknad { color: #7a837a; font-size: 0.8rem; margin-top: 28px; }
+  @media (max-width: 420px) { .melding { max-width: 100%; } }
+</style>
+</head>
+<body>
+<header class="tittellinje">
+  <div><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>Claude-chat</div>
+  <div id="brukarlinje" hidden>
+    <img id="avatar" alt="">
+    <span id="brukarnamn"></span>
+    <button id="knappUt">Logg ut</button>
+  </div>
+</header>
+<main>
+  <p id="status" class="feil"></p>
+
+  <section id="loggInn" hidden>
+    <p>Logg inn for å chatte med Claude Sonnet.</p>
+    <button class="github" id="knappGithub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      Logg inn med GitHub
+    </button>
+  </section>
+
+  <section id="chat" hidden>
+    <div id="logg" aria-live="polite"><p class="tom">Skriv noko for å starte samtalen.</p></div>
+    <form id="skjema">
+      <textarea id="tekst" maxlength="4000" placeholder="Skriv ei melding … (Enter sender, Shift+Enter gir ny linje)" rows="2"></textarea>
+      <button id="knappSend" type="submit">Send</button>
+    </form>
+    <div class="verktoy">
+      <span id="sum"></span>
+      <button id="knappNy" class="knapp-sekundar" type="button">Ny samtale</button>
+    </div>
+  </section>
+
+  <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+  // Supabase-prosjektet «klassetavla»: innlogging (Supabase Auth) og Edge Function «chat»
+  const SUPABASE_URL = "https://jweqcrfxcfwknthwafiy.supabase.co";
+  const SUPABASE_NOKKEL = "sb_publishable_AVk07xriWcOERP6DBPpoQw_3NCktPNP"; // offentleg nøkkel, trygg å ha i sida
+  const FUNKSJON_URL = SUPABASE_URL + "/functions/v1/chat";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_NOKKEL);
+
+  const $ = (id) => document.getElementById(id);
+  const status = $("status");
+  let meldingar = [];   // { role, content } – historikken som blir send til modellen
+  let sumUsd = 0;
+
+  // ---- Pris i øre, med dagens dollarkurs frå Norges Bank (som på haiku-sida) ----
+  let dollarkurs = 10;
+  fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1&format=sdmx-json")
+    .then((r) => r.json())
+    .then((d) => {
+      const serie = Object.values(d.data.dataSets[0].series)[0];
+      const kurs = Number(Object.values(serie.observations)[0][0]);
+      const dato = d.data.structure.dimensions.observation[0].values[0].id;
+      if (kurs > 0) {
+        dollarkurs = kurs;
+        $("kurs").textContent = `Prisar i øre, rekna om med dollarkurs ${kurs.toLocaleString("nb-NO")} kr (Norges Bank, ${dato.split("-").reverse().join(".")}).`;
+        visSum();
+      }
+    })
+    .catch(() => {});
+
+  function formaterPris(pris) {
+    if (pris === null || pris === undefined) return "ukjend";
+    if (pris === 0) return "gratis";
+    const øre = pris * dollarkurs * 100;
+    return øre.toLocaleString("nb-NO", { maximumSignificantDigits: 2 }) + " øre";
+  }
+  function visSum() {
+    $("sum").textContent = sumUsd > 0 ? `Samtalen så langt: ${formaterPris(sumUsd)}` : "";
+  }
+
+  // ---- Innlogging ----
+  function visInnlogga(session) {
+    const innlogga = !!session;
+    $("loggInn").hidden = innlogga;
+    $("chat").hidden = !innlogga;
+    $("brukarlinje").hidden = !innlogga;
+    if (innlogga) {
+      const m = session.user.user_metadata || {};
+      $("brukarnamn").textContent = m.user_name || m.full_name || session.user.email || "";
+      if (m.avatar_url) { $("avatar").src = m.avatar_url; $("avatar").hidden = false; } else { $("avatar").hidden = true; }
+      $("tekst").focus();
+    }
+  }
+
+  sb.auth.getSession().then(({ data }) => visInnlogga(data.session));
+  sb.auth.onAuthStateChange((_hending, session) => visInnlogga(session));
+
+  $("knappGithub").addEventListener("click", async () => {
+    status.textContent = "";
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "github",
+      options: { redirectTo: location.origin + location.pathname },
+    });
+    if (error) status.textContent = error.message;
+  });
+  $("knappUt").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    nySamtale();
+  });
+
+  // ---- Chat ----
+  function leggTil(role, tekst, info, ekstraKlasse) {
+    const tom = $("logg").querySelector(".tom");
+    if (tom) tom.remove();
+    const div = document.createElement("div");
+    div.className = "melding " + role + (ekstraKlasse ? " " + ekstraKlasse : "");
+    const boble = document.createElement("div");
+    boble.className = "boble";
+    boble.textContent = tekst;
+    div.appendChild(boble);
+    if (info) {
+      const p = document.createElement("div");
+      p.className = "info" + (ekstraKlasse === "feilmelding" ? " feil" : "");
+      p.textContent = info;
+      div.appendChild(p);
+    }
+    $("logg").appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    return div;
+  }
+
+  async function send(e) {
+    e.preventDefault();
+    const tekst = $("tekst").value.trim();
+    if (!tekst) return;
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { visInnlogga(null); return; }
+
+    $("tekst").value = "";
+    $("knappSend").disabled = true;
+    meldingar.push({ role: "user", content: tekst });
+    leggTil("user", tekst);
+    const ventar = leggTil("assistant", "Claude skriv …", null, "ventar");
+
+    try {
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
+        body: JSON.stringify({ meldingar }),
+      });
+      const d = await svar.json();
+      if (!svar.ok) throw new Error(d.error || "Noko gjekk gale");
+      ventar.remove();
+      meldingar.push({ role: "assistant", content: d.svar });
+      const tokens = d.tokens ? ` (${d.tokens} tokens)` : "";
+      leggTil("assistant", d.svar, `Modell: ${d.modell} · Pris: ${formaterPris(d.pris)}${tokens}`);
+      if (typeof d.pris === "number") { sumUsd += d.pris; visSum(); }
+    } catch (err) {
+      ventar.remove();
+      meldingar.pop(); // ta ut meldinga som ikkje fekk svar, så historikken held seg rein
+      leggTil("assistant", "Fekk ikkje svar.", err.message, "feilmelding");
+      $("tekst").value = tekst;
+    } finally {
+      $("knappSend").disabled = false;
+      $("tekst").focus();
+    }
+  }
+
+  function nySamtale() {
+    meldingar = [];
+    sumUsd = 0;
+    visSum();
+    $("logg").innerHTML = '<p class="tom">Skriv noko for å starte samtalen.</p>';
+  }
+
+  $("skjema").addEventListener("submit", send);
+  $("knappNy").addEventListener("click", nySamtale);
+  $("tekst").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("skjema").requestSubmit(); }
+  });
+</script>
+</body>
+</html>
