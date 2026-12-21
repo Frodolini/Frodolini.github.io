@@ -103,6 +103,7 @@
   .innlegg .info { color: #5a635a; font-size: 0.8rem; margin-top: 6px; }
   .innlegg.ventar p { color: #6a736a; font-style: italic; }
   #slutt { margin-top: 18px; }
+  #knappNeste { display: block; margin: 0 auto 14px; min-width: 160px; scroll-margin: 16px; }
   #sum { margin: 0 0 10px; font-weight: 600; }
   #sum:empty { display: none; }
   .feil { color: #b00020; }
@@ -193,12 +194,19 @@
           </select></label>
         <label>Ordvekslingar
           <select id="rundar"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Tempo
+          <select id="tempo">
+            <option value="roleg">Roleg</option>
+            <option value="sjolv">Eg trykkjer Neste</option>
+            <option value="utan">Utan pause</option>
+          </select></label>
         <button id="knappKjor" type="submit">Kjør debatt</button>
         <button id="knappStopp" type="button" class="knapp-sekundar" hidden>Stopp</button>
       </div>
     </form>
     <div id="logg" aria-live="polite"></div>
     <div id="slutt">
+      <button id="knappNeste" type="button" hidden>Neste ▸</button>
       <p id="feil" class="feil"></p>
       <p id="sum"></p>
       <button id="knappVidare" type="button" class="knapp-sekundar" hidden>Hald fram debatten</button>
@@ -336,9 +344,39 @@
   }
 
   function visKoyrer(på) {
-    $("skjema").querySelectorAll("input, select").forEach((e) => { e.disabled = på; });
+    $("skjema").querySelectorAll("input, select:not(#tempo)").forEach((e) => { e.disabled = på; });
     $("knappKjor").hidden = på;
     $("knappStopp").hidden = !på;
+  }
+
+  // Lesepause etter eit innlegg: 2 sekund pluss 0,4 sekund per ord (25 ord = 12 sekund).
+  // Neste-knappen hoppar vidare. Tempoet kan endrast medan debatten går.
+  function lesepause(tekst, signal) {
+    return new Promise((ferdig, avbrote) => {
+      const knapp = $("knappNeste"), tempo = $("tempo");
+      let klokke;
+      const rydd = () => {
+        clearTimeout(klokke);
+        knapp.hidden = true;
+        knapp.removeEventListener("click", vidare);
+        tempo.removeEventListener("change", start);
+        signal.removeEventListener("abort", stopp);
+      };
+      const vidare = () => { rydd(); ferdig(); };
+      const stopp = () => { rydd(); avbrote(signal.reason); };
+      function start() {
+        clearTimeout(klokke);
+        if (tempo.value === "utan") return vidare();
+        if (tempo.value === "roleg") klokke = setTimeout(vidare, 2000 + 400 * tekst.split(/\s+/).length);
+      }
+      if (signal.aborted) return avbrote(signal.reason);
+      knapp.addEventListener("click", vidare);
+      tempo.addEventListener("change", start);
+      signal.addEventListener("abort", stopp);
+      knapp.hidden = false;
+      start();
+      if (!knapp.hidden) knapp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
   }
 
   // Hentar eitt innlegg om gongen til alle rundane er ferdige, nokon trykkjer Stopp, eller noko feilar.
@@ -381,6 +419,7 @@
         d.opna = true;
         visInnlegg("leiar", "Programleiar", s.svar, info(s));
         visSum();
+        await lesepause(s.svar, signal);
       }
       while (d.innlegg.length < d.rundar * 2) {
         const nr = d.innlegg.length % 2;                 // 0 = A, 1 = B
@@ -390,6 +429,7 @@
         d.innlegg.push(s.svar);
         visInnlegg(nr === 0 ? "a" : "b", nr === 0 ? d.emneA : d.emneB, s.svar, info(s));
         visSum();
+        if (leiar.value || d.innlegg.length < d.rundar * 2) await lesepause(s.svar, signal);
       }
       if (leiar.value) {
         if (!d.domTittel) { d.domTittel = true; $("logg").append(el("p", "runde", "Dommen")); }
