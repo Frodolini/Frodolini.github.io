@@ -115,8 +115,8 @@
     .mot { text-align: center; }
     .innlegg { width: 94%; }
     .verktoy button { margin-left: 0; width: 100%; }
-    .verktoy select#leiar { width: 100%; margin: 4px 0 0; }
-    .verktoy label:first-child { width: 100%; }
+    .verktoy label:has(select:not(#rundar)) { width: 100%; }
+    .verktoy select:not(#rundar) { width: 100%; margin: 4px 0 0; }
   }
 </style>
 </head>
@@ -200,6 +200,13 @@
             <option value="sjolv">Eg trykkjer Neste</option>
             <option value="utan">Utan pause</option>
           </select></label>
+        <label>Stemme
+          <select id="stemme">
+            <option value="">Av</option>
+            <option value="gemini">Gemini 3.8 Flash TTS (Google)</option>
+            <option value="geminilite">Gemini 3.8 Flash Lite TTS (Google, billigare)</option>
+            <option value="eleven">ElevenLabs v4 Turbo</option>
+          </select></label>
         <button id="knappKjor" type="submit">Kjør debatt</button>
         <button id="knappStopp" type="button" class="knapp-sekundar" hidden>Stopp</button>
       </div>
@@ -214,6 +221,7 @@
   </section>
 
   <p class="merknad">Språkmodellar kan ta feil og høyrast like sikre ut. Sjekk påstandane.</p>
+  <p class="merknad">Med stemme på blir teksten send til talemodellen og lese opp. Uttalen av nynorsk kan vere ujamn.</p>
   <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
 </main>
 
@@ -254,8 +262,8 @@
   }
   function visSum() {
     if (!debatt || !(debatt.innlegg.length || debatt.opna)) { $("sum").textContent = ""; return; }
-    const [a, b, leiar] = debatt.usd;
-    $("sum").textContent = `${debatt.ferdig ? "Debatten kosta" : "Så langt"}: ${formaterPris(a + b + leiar)} (${debatt.emneA}: ${formaterPris(a)}, ${debatt.emneB}: ${formaterPris(b)}${debatt.opna || debatt.dom ? ", programleiar: " + formaterPris(leiar) : ""})`;
+    const [a, b, leiar, tale] = debatt.usd;
+    $("sum").textContent = `${debatt.ferdig ? "Debatten kosta" : "Så langt"}: ${formaterPris(a + b + leiar + tale)} (${debatt.emneA}: ${formaterPris(a)}, ${debatt.emneB}: ${formaterPris(b)}${debatt.opna || debatt.dom ? ", programleiar: " + formaterPris(leiar) : ""}${debatt.tale ? ", stemme: " + formaterPris(tale) + (debatt.taleUkjend ? " + ukjend" : "") : ""})`;
   }
 
   // ---- Innlogging ----
@@ -333,6 +341,57 @@
     const vann = dom.vinnar === "A";
     boks.append(tabell, el("p", "vinnar " + (vann ? "a" : "b"), `🏆 Vinnar: ${vann ? d.emneA : d.emneB}`), el("div", "info", info));
     boks.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return boks;
+  }
+
+  // ---- Stemme ----
+  // Same lydelement heile tida. Det blir «låst opp» med ein stille lyd når brukaren trykkjer,
+  // elles kan nettlesaren (særleg Safari) nekte å spele av seinare.
+  const lyd = new Audio();
+  const STILLE = (() => {
+    const pcm = 2400, h = new DataView(new ArrayBuffer(44 + pcm));
+    const t = (p, s) => [...s].forEach((c, i) => h.setUint8(p + i, c.charCodeAt(0)));
+    t(0, "RIFF"); h.setUint32(4, 36 + pcm, true); t(8, "WAVE"); t(12, "fmt "); h.setUint32(16, 16, true);
+    h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 24000, true); h.setUint32(28, 48000, true);
+    h.setUint16(32, 2, true); h.setUint16(34, 16, true); t(36, "data"); h.setUint32(40, pcm, true);
+    return URL.createObjectURL(new Blob([h.buffer], { type: "audio/wav" }));
+  })();
+  function låsOppLyd() {
+    if (!$("stemme").value || !lyd.paused) return;
+    lyd.src = STILLE;
+    lyd.play().catch(() => {});
+  }
+  $("stemme").addEventListener("change", låsOppLyd);
+
+  // Spelar av ein lydfil. Neste hoppar over resten, Stopp avbryt.
+  function spel(url, signal) {
+    return new Promise((ferdig, avbrote) => {
+      const knapp = $("knappNeste");
+      const rydd = () => {
+        knapp.hidden = true;
+        lyd.pause();
+        lyd.removeEventListener("ended", vidare);
+        lyd.removeEventListener("error", feil);
+        knapp.removeEventListener("click", vidare);
+        signal.removeEventListener("abort", stopp);
+      };
+      const vidare = () => { rydd(); ferdig(); };
+      const feil = () => { rydd(); avbrote(new Error("Nettlesaren klarte ikkje å spele av lyden.")); };
+      const stopp = () => { rydd(); avbrote(signal.reason); };
+      if (signal.aborted) return avbrote(signal.reason);
+      lyd.addEventListener("ended", vidare);
+      lyd.addEventListener("error", feil);
+      knapp.addEventListener("click", vidare);
+      signal.addEventListener("abort", stopp);
+      lyd.src = url;
+      lyd.play().catch((e) => {
+        if (signal.aborted) return;
+        rydd();
+        avbrote(new Error(e.name === "NotAllowedError" ? "Nettlesaren stoppa lyden. Trykk Hald fram debatten." : "Klarte ikkje å spele av lyden."));
+      });
+      knapp.hidden = false;
+      knapp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
   }
 
   function nullstill() {
@@ -344,7 +403,7 @@
   }
 
   function visKoyrer(på) {
-    $("skjema").querySelectorAll("input, select:not(#tempo)").forEach((e) => { e.disabled = på; });
+    $("skjema").querySelectorAll("input, select:not(#tempo):not(#stemme)").forEach((e) => { e.disabled = på; });
     $("knappKjor").hidden = på;
     $("knappStopp").hidden = !på;
   }
@@ -391,6 +450,48 @@
     const namn = (veljar) => veljar.selectedOptions[0].text.replace(/ \(.*\)$/, "");
     const info = (s) => `Modell: ${s.modell} · Pris: ${formaterPris(s.pris)}`;
 
+    // Les ein tekst opp med valt stemme, og vis modell og pris under innlegget.
+    async function snakk(tekst, side, boks) {
+      const stemme = $("stemme").value;
+      if (!stemme) return;
+      const linje = el("div", "info", "🔊 Hentar stemme …");
+      boks.append(linje);
+      const { data } = await sb.auth.getSession();
+      if (!data.session) throw new Error("Du er logga ut. Logg inn på nytt.");
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        signal,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
+        body: JSON.stringify({ rolle: "tale", stemme, side, tekst }),
+      });
+      if (!svar.ok) {
+        linje.remove();
+        const f = await svar.json().catch(() => ({}));
+        throw new Error(f.error || "Stemma feila");
+      }
+      const p = svar.headers.get("X-Pris");
+      const pris = p ? Number(p) : null;
+      d.tale = true;
+      if (typeof pris === "number" && pris >= 0) d.usd[3] += pris; else d.taleUkjend = true;
+      linje.textContent = `🔊 Stemme: ${svar.headers.get("X-Modell") || stemme} · Pris: ${formaterPris(pris)}`;
+      visSum();
+      const url = URL.createObjectURL(await svar.blob());
+      try { await spel(url, signal); } finally { URL.revokeObjectURL(url); }
+    }
+
+    // Etter eit innlegg: les opp (om stemma er på), og ta lesepause.
+    async function etter(tekst, side, boks, siste) {
+      if ($("stemme").value) {
+        await snakk(tekst, side, boks);
+        if (siste) return;
+        if ($("tempo").value === "sjolv") await lesepause(tekst, signal);
+        else await new Promise((ok) => setTimeout(ok, 600));
+        signal.throwIfAborted();
+      } else if (!siste) {
+        await lesepause(tekst, signal);
+      }
+    }
+
     // Eitt kall til funksjonen. nr: 0 = A, 1 = B, 2 = programleiar.
     async function spør(nr, veljar, ekstra) {
       const { data } = await sb.auth.getSession();       // fornyar tokenet om det trengst
@@ -417,9 +518,9 @@
       if (leiar.value && !d.opna && !d.innlegg.length) {
         const s = await spør(2, leiar, { rolle: "opning", modellA: $("modellA").value, modellB: $("modellB").value });
         d.opna = true;
-        visInnlegg("leiar", "Programleiar", s.svar, info(s));
+        const boks = visInnlegg("leiar", "Programleiar", s.svar, info(s));
         visSum();
-        await lesepause(s.svar, signal);
+        await etter(s.svar, "leiar", boks, false);
       }
       while (d.innlegg.length < d.rundar * 2) {
         const nr = d.innlegg.length % 2;                 // 0 = A, 1 = B
@@ -427,15 +528,17 @@
         if (d.sistRunde !== runde) { d.sistRunde = runde; $("logg").append(el("p", "runde", `Runde ${runde}`)); }
         const s = await spør(nr, nr === 0 ? $("modellA") : $("modellB"));
         d.innlegg.push(s.svar);
-        visInnlegg(nr === 0 ? "a" : "b", nr === 0 ? d.emneA : d.emneB, s.svar, info(s));
+        const boks = visInnlegg(nr === 0 ? "a" : "b", nr === 0 ? d.emneA : d.emneB, s.svar, info(s));
         visSum();
-        if (leiar.value || d.innlegg.length < d.rundar * 2) await lesepause(s.svar, signal);
+        await etter(s.svar, nr === 0 ? "a" : "b", boks, !leiar.value && d.innlegg.length === d.rundar * 2);
       }
-      if (leiar.value) {
+      if (leiar.value && !d.dom) {
         if (!d.domTittel) { d.domTittel = true; $("logg").append(el("p", "runde", "Dommen")); }
         const s = await spør(2, leiar, { rolle: "dom" });
         d.dom = true;
-        visDom(d, s.dom, info(s));
+        const boks = visDom(d, s.dom, info(s));
+        const vinnar = s.dom.vinnar === "A" ? d.emneA : d.emneB;
+        await snakk(`${s.dom.oppsummering} ${d.emneA} får karakter ${s.dom.karakterA}. ${d.emneB} får karakter ${s.dom.karakterB}. Vinnaren er ${vinnar}!`, "leiar", boks);
       }
       d.ferdig = true;
       visSum();
@@ -458,11 +561,12 @@
     const emneB = $("emneB").value.trim();
     nullstill();
     if (!emneA || !emneB) { $("feil").textContent = "Skriv inn begge emna."; return; }
-    debatt = { emneA, emneB, rundar: Number($("rundar").value), innlegg: [], usd: [0, 0, 0], opna: false, dom: false, ferdig: false };
+    låsOppLyd();
+    debatt = { emneA, emneB, rundar: Number($("rundar").value), innlegg: [], usd: [0, 0, 0, 0], opna: false, dom: false, ferdig: false };
     køyr();
   });
   $("knappStopp").addEventListener("click", () => { if (avbryt) avbryt.abort(); });
-  $("knappVidare").addEventListener("click", () => { if (debatt && !avbryt) køyr(); });
+  $("knappVidare").addEventListener("click", () => { if (debatt && !avbryt) { låsOppLyd(); køyr(); } });
 </script>
 </body>
 </html>
