@@ -263,7 +263,7 @@
   function visSum() {
     if (!debatt || !(debatt.innlegg.length || debatt.opna)) { $("sum").textContent = ""; return; }
     const [a, b, leiar, tale] = debatt.usd;
-    $("sum").textContent = `${debatt.ferdig ? "Debatten kosta" : "Så langt"}: ${formaterPris(a + b + leiar + tale)} (${debatt.emneA}: ${formaterPris(a)}, ${debatt.emneB}: ${formaterPris(b)}${debatt.opna || debatt.dom ? ", programleiar: " + formaterPris(leiar) : ""}${debatt.tale ? ", stemme: " + formaterPris(tale) + (debatt.taleUkjend ? " + ukjend" : "") : ""})`;
+    $("sum").textContent = `${debatt.ferdig ? "Debatten kosta" : "Så langt"}: ${formaterPris(a + b + leiar + tale)} (${debatt.emneA}: ${formaterPris(a)}, ${debatt.emneB}: ${formaterPris(b)}${debatt.opna || debatt.dom ? ", programleiar: " + formaterPris(leiar) : ""}${debatt.tale ? ", stemme: " + formaterPris(tale) + (debatt.taleUkjend > 0 ? " + ukjend" : "") : ""})`;
   }
 
   // ---- Innlogging ----
@@ -438,7 +438,8 @@
     });
   }
 
-  // Hentar eitt innlegg om gongen til alle rundane er ferdige, nokon trykkjer Stopp, eller noko feilar.
+  // Køyrer debatten steg for steg: opning, innlegga og dommen.
+  // Medan eitt steg blir vist og lese opp, blir neste tekst og stemme henta i bakgrunnen.
   async function køyr() {
     const d = debatt;
     avbryt = new AbortController();
@@ -449,40 +450,91 @@
     visKoyrer(true);
     const namn = (veljar) => veljar.selectedOptions[0].text.replace(/ \(.*\)$/, "");
     const info = (s) => `Modell: ${s.modell} · Pris: ${formaterPris(s.pris)}`;
+    const leiar = $("leiar").value ? $("leiar") : null;
 
-    // Les ein tekst opp med valt stemme, og vis modell og pris under innlegget.
-    async function snakk(tekst, side, boks) {
-      const stemme = $("stemme").value;
-      if (!stemme) return;
-      const linje = el("div", "info", "🔊 Hentar stemme …");
-      boks.append(linje);
-      const { data } = await sb.auth.getSession();
+    async function token() {
+      const { data } = await sb.auth.getSession();       // fornyar tokenet om det trengst
       if (!data.session) throw new Error("Du er logga ut. Logg inn på nytt.");
+      return data.session.access_token;
+    }
+
+    // Eitt tekstkall. nr: 0 = A, 1 = B, 2 = programleiar.
+    async function kall(nr, veljar, innlegg, ekstra) {
       const svar = await fetch(FUNKSJON_URL, {
         method: "POST",
         signal,
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
-        body: JSON.stringify({ rolle: "tale", stemme, side, tekst }),
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) },
+        body: JSON.stringify({ emneA: d.emneA, emneB: d.emneB, rundar: d.rundar, modell: veljar.value, innlegg, ...ekstra }),
+      });
+      const s = await svar.json();
+      if (!svar.ok) throw new Error(s.error || "Noko gjekk gale");
+      if (typeof s.pris === "number") d.usd[nr] += s.pris;
+      return s;
+    }
+
+    // Hentar lyden for ein tekst.
+    async function hentLyd(tekst, side) {
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        signal,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) },
+        body: JSON.stringify({ rolle: "tale", stemme: $("stemme").value, side, tekst }),
       });
       if (!svar.ok) {
-        linje.remove();
         const f = await svar.json().catch(() => ({}));
         throw new Error(f.error || "Stemma feila");
       }
       const p = svar.headers.get("X-Pris");
-      const pris = p ? Number(p) : null;
+      return {
+        blob: await svar.blob(),
+        pris: p ? Number(p) : null,
+        genId: svar.headers.get("X-Generation-Id") || "",
+        modell: svar.headers.get("X-Modell") || $("stemme").value,
+      };
+    }
+
+    // Gemini-prisen er ikkje klar med ein gong. Spør nokre gonger i bakgrunnen.
+    async function prisSeinare(genId, linje, modell) {
+      d.taleUkjend = (d.taleUkjend || 0) + 1;
+      for (const sek of [3, 6, 12]) {
+        await new Promise((ok) => setTimeout(ok, sek * 1000));
+        try {
+          const svar = await fetch(FUNKSJON_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) },
+            body: JSON.stringify({ rolle: "talepris", genId }),
+          });
+          const { pris } = await svar.json();
+          if (typeof pris === "number") {
+            d.usd[3] += pris;
+            d.taleUkjend--;
+            linje.textContent = `🔊 Stemme: ${modell} · Pris: ${formaterPris(pris)}`;
+            if (debatt === d) visSum();
+            return;
+          }
+        } catch {}
+      }
+    }
+
+    // Spelar av lyden for eit steg (han er som regel alt henta), og viser modell og pris.
+    async function snakk(lydLøfte, boks) {
+      const linje = el("div", "info", "🔊 Hentar stemme …");
+      boks.append(linje);
+      const lyd = await lydLøfte;
       d.tale = true;
-      if (typeof pris === "number" && pris >= 0) d.usd[3] += pris; else d.taleUkjend = true;
-      linje.textContent = `🔊 Stemme: ${svar.headers.get("X-Modell") || stemme} · Pris: ${formaterPris(pris)}`;
+      if (typeof lyd.pris === "number") d.usd[3] += lyd.pris;
+      linje.textContent = `🔊 Stemme: ${lyd.modell} · Pris: ${lyd.pris === null ? "kjem straks" : formaterPris(lyd.pris)}`;
+      if (lyd.pris === null && lyd.genId) prisSeinare(lyd.genId, linje, lyd.modell);
+      else if (lyd.pris === null) d.taleUkjend = (d.taleUkjend || 0) + 1;
       visSum();
-      const url = URL.createObjectURL(await svar.blob());
+      const url = URL.createObjectURL(lyd.blob);
       try { await spel(url, signal); } finally { URL.revokeObjectURL(url); }
     }
 
-    // Etter eit innlegg: les opp (om stemma er på), og ta lesepause.
-    async function etter(tekst, side, boks, siste) {
+    // Etter eit steg: les opp (om stemma er på), og ta lesepause.
+    async function etter(tekst, side, boks, siste, lydLøfte) {
       if ($("stemme").value) {
-        await snakk(tekst, side, boks);
+        await snakk(lydLøfte || hentLyd(tekst, side), boks);
         if (siste) return;
         if ($("tempo").value === "sjolv") await lesepause(tekst, signal);
         else await new Promise((ok) => setTimeout(ok, 600));
@@ -492,53 +544,66 @@
       }
     }
 
-    // Eitt kall til funksjonen. nr: 0 = A, 1 = B, 2 = programleiar.
-    async function spør(nr, veljar, ekstra) {
-      const { data } = await sb.auth.getSession();       // fornyar tokenet om det trengst
-      if (!data.session) throw new Error("Du er logga ut. Logg inn på nytt.");
-      signal.throwIfAborted();
-      const side = ["a", "b", "leiar"][nr];
-      ventar = visInnlegg(side, [d.emneA, d.emneB, "Programleiar"][nr], `${namn(veljar)} ${ekstra?.rolle === "dom" ? "vurderer debatten" : "skriv"} …`, null, true);
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        signal,
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
-        body: JSON.stringify({ emneA: d.emneA, emneB: d.emneB, rundar: d.rundar, modell: veljar.value, innlegg: d.innlegg, ...ekstra }),
-      });
-      const s = await svar.json();
-      if (!svar.ok) throw new Error(s.error || "Noko gjekk gale");
-      ventar.remove();
-      ventar = null;
-      if (typeof s.pris === "number") d.usd[nr] += s.pris;
-      return s;
+    const domTekst = (dom) =>
+      `${dom.oppsummering} ${d.emneA} får karakter ${dom.karakterA}. ${d.emneB} får karakter ${dom.karakterB}. ` +
+      `Vinnaren er ${dom.vinnar === "A" ? d.emneA : d.emneB}!`;
+
+    // Stega som står att.
+    const steg = [];
+    if (leiar && !d.opna && !d.innlegg.length) steg.push({ type: "opning", side: "leiar", nr: 2 });
+    for (let i = d.innlegg.length; i < d.rundar * 2; i++) steg.push({ type: "innlegg", side: i % 2 ? "b" : "a", nr: i % 2 });
+    if (leiar && !d.dom) steg.push({ type: "dom", side: "leiar", nr: 2 });
+
+    // Hentar tekst, og deretter lyd om stemma er på. innlegg = innlegga før dette steget.
+    function hent(st, innlegg) {
+      const løfte = (async () => {
+        let s;
+        if (st.type === "opning") s = await kall(2, leiar, innlegg, { rolle: "opning", modellA: $("modellA").value, modellB: $("modellB").value });
+        else if (st.type === "dom") s = await kall(2, leiar, innlegg, { rolle: "dom" });
+        else s = await kall(st.nr, st.nr === 0 ? $("modellA") : $("modellB"), innlegg);
+        const tekst = st.type === "dom" ? domTekst(s.dom) : s.svar;
+        const lyd = $("stemme").value ? hentLyd(tekst, st.side) : null;
+        if (lyd) lyd.catch(() => {});
+        return { s, tekst, lyd };
+      })();
+      løfte.catch(() => {});                              // feilen blir vist når steget er på tur
+      return løfte;
     }
 
     try {
-      const leiar = $("leiar");
-      if (leiar.value && !d.opna && !d.innlegg.length) {
-        const s = await spør(2, leiar, { rolle: "opning", modellA: $("modellA").value, modellB: $("modellB").value });
-        d.opna = true;
-        const boks = visInnlegg("leiar", "Programleiar", s.svar, info(s));
+      let innlegg = [...d.innlegg];
+      let neste = steg.length ? hent(steg[0], innlegg) : null;
+      for (let k = 0; k < steg.length; k++) {
+        const st = steg[k];
+        if (st.type === "innlegg") {
+          const runde = Math.floor(innlegg.length / 2) + 1;
+          if (d.sistRunde !== runde) { d.sistRunde = runde; $("logg").append(el("p", "runde", `Runde ${runde}`)); }
+        }
+        if (st.type === "dom" && !d.domTittel) { d.domTittel = true; $("logg").append(el("p", "runde", "Dommen")); }
+
+        // Er steget ikkje henta enno, viser vi kven som skriv.
+        const VENTAR = {};
+        let r = await Promise.race([neste, Promise.resolve(VENTAR)]);
+        if (r === VENTAR) {
+          const veljar = st.nr === 2 ? leiar : st.nr === 0 ? $("modellA") : $("modellB");
+          ventar = visInnlegg(st.side, [d.emneA, d.emneB, "Programleiar"][st.nr], `${namn(veljar)} ${st.type === "dom" ? "vurderer debatten" : "skriv"} …`, null, true);
+          r = await neste;
+          ventar.remove();
+          ventar = null;
+        }
+        signal.throwIfAborted();
+        const { s, tekst, lyd } = r;
+
+        // Start neste steg med ein gong, så det er klart når dette er lese opp.
+        if (st.type === "innlegg") innlegg = [...innlegg, s.svar];
+        neste = k + 1 < steg.length ? hent(steg[k + 1], innlegg) : null;
+
+        let boks;
+        if (st.type === "opning") { d.opna = true; boks = visInnlegg("leiar", "Programleiar", s.svar, info(s)); }
+        else if (st.type === "dom") { d.dom = true; boks = visDom(d, s.dom, info(s)); }
+        else { d.innlegg.push(s.svar); boks = visInnlegg(st.side, st.nr === 0 ? d.emneA : d.emneB, s.svar, info(s)); }
         visSum();
-        await etter(s.svar, "leiar", boks, false);
-      }
-      while (d.innlegg.length < d.rundar * 2) {
-        const nr = d.innlegg.length % 2;                 // 0 = A, 1 = B
-        const runde = Math.floor(d.innlegg.length / 2) + 1;
-        if (d.sistRunde !== runde) { d.sistRunde = runde; $("logg").append(el("p", "runde", `Runde ${runde}`)); }
-        const s = await spør(nr, nr === 0 ? $("modellA") : $("modellB"));
-        d.innlegg.push(s.svar);
-        const boks = visInnlegg(nr === 0 ? "a" : "b", nr === 0 ? d.emneA : d.emneB, s.svar, info(s));
-        visSum();
-        await etter(s.svar, nr === 0 ? "a" : "b", boks, !leiar.value && d.innlegg.length === d.rundar * 2);
-      }
-      if (leiar.value && !d.dom) {
-        if (!d.domTittel) { d.domTittel = true; $("logg").append(el("p", "runde", "Dommen")); }
-        const s = await spør(2, leiar, { rolle: "dom" });
-        d.dom = true;
-        const boks = visDom(d, s.dom, info(s));
-        const vinnar = s.dom.vinnar === "A" ? d.emneA : d.emneB;
-        await snakk(`${s.dom.oppsummering} ${d.emneA} får karakter ${s.dom.karakterA}. ${d.emneB} får karakter ${s.dom.karakterB}. Vinnaren er ${vinnar}!`, "leiar", boks);
+        await etter(tekst, st.side, boks, k === steg.length - 1, lyd);
       }
       d.ferdig = true;
       visSum();
