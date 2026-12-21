@@ -73,6 +73,7 @@
   .side label + label { margin-top: 10px; }
   .a { --farge: #2e7d32; --tone: #1b5e20; }
   .b { --farge: #1565c0; --tone: #0d47a1; }
+  .leiar { --farge: #b26a00; --tone: #7a4700; }
   .mot { font-weight: 700; color: #5a635a; }
   input, select {
     width: 100%; margin-top: 4px; padding: 10px; font: inherit; font-size: 1rem; font-weight: 400;
@@ -92,6 +93,11 @@
   .innlegg { width: 86%; background: #fff; border: 1px solid #dfe6df; border-radius: 10px; padding: 12px 14px; }
   .innlegg.a { align-self: flex-start; border-left: 4px solid var(--farge); }
   .innlegg.b { align-self: flex-end; border-right: 4px solid var(--farge); }
+  .innlegg.leiar { width: 100%; background: #fffaf0; border-color: #ecd9b4; border-top: 4px solid var(--farge); }
+  .dom { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; margin: 14px 0; }
+  .karakter { width: 46px; height: 46px; border-radius: 8px; background: var(--farge); color: #fff; font-size: 1.5rem; font-weight: 700; display: grid; place-items: center; }
+  .dom strong { color: var(--tone); overflow-wrap: anywhere; }
+  .innlegg .vinnar { font-size: 1.15rem; font-weight: 700; color: var(--tone); }
   .innlegg h2 { margin: 0 0 4px; font-size: 1rem; color: var(--tone); overflow-wrap: anywhere; }
   .innlegg p { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .innlegg .info { color: #5a635a; font-size: 0.8rem; margin-top: 6px; }
@@ -108,6 +114,8 @@
     .mot { text-align: center; }
     .innlegg { width: 94%; }
     .verktoy button { margin-left: 0; width: 100%; }
+    .verktoy select#leiar { width: 100%; margin: 4px 0 0; }
+    .verktoy label:first-child { width: 100%; }
   }
 </style>
 </head>
@@ -173,6 +181,16 @@
         </div>
       </div>
       <div class="verktoy">
+        <label>Programleiar (valfri)
+          <select id="leiar">
+            <option value="">Ingen</option>
+            <option value="sonnet">Claude Sonnet 5.5 (Anthropic)</option>
+            <option value="haiku">Claude Haiku 5.5 (Anthropic)</option>
+            <option value="mistral">Mistral 5 Nano (Frankrike)</option>
+            <option value="deepseek">DeepSeek V4.1 Flash (køyrt i USA)</option>
+            <option value="qwen">Qwen4 35B (køyrt i USA)</option>
+            <option value="gratis">Gratis (OpenRouter vel modell)</option>
+          </select></label>
         <label>Ordvekslingar
           <select id="rundar"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
         <button id="knappKjor" type="submit">Kjør debatt</button>
@@ -201,7 +219,7 @@
 
   const $ = (id) => document.getElementById(id);
   const status = $("status");
-  let debatt = null;     // { emneA, emneB, rundar, innlegg: [], usd: [A, B] } – A og B skriv annakvar gong
+  let debatt = null;     // { emneA, emneB, rundar, innlegg: [], usd: [A, B, programleiar], opna, dom }
   let avbryt = null;     // AbortController medan debatten går
 
   // ---- Pris i øre, med dagens dollarkurs frå Norges Bank (som på haiku-sida) ----
@@ -227,10 +245,9 @@
     return øre.toLocaleString("nb-NO", { maximumSignificantDigits: 2 }) + " øre";
   }
   function visSum() {
-    if (!debatt || !debatt.innlegg.length) { $("sum").textContent = ""; return; }
-    const [a, b] = debatt.usd;
-    const ferdig = debatt.innlegg.length === debatt.rundar * 2;
-    $("sum").textContent = `${ferdig ? "Debatten kosta" : "Så langt"}: ${formaterPris(a + b)} (${debatt.emneA}: ${formaterPris(a)}, ${debatt.emneB}: ${formaterPris(b)})`;
+    if (!debatt || !(debatt.innlegg.length || debatt.opna)) { $("sum").textContent = ""; return; }
+    const [a, b, leiar] = debatt.usd;
+    $("sum").textContent = `${debatt.ferdig ? "Debatten kosta" : "Så langt"}: ${formaterPris(a + b + leiar)} (${debatt.emneA}: ${formaterPris(a)}, ${debatt.emneB}: ${formaterPris(b)}${debatt.opna || debatt.dom ? ", programleiar: " + formaterPris(leiar) : ""})`;
   }
 
   // ---- Innlogging ----
@@ -294,6 +311,22 @@
     return boks;
   }
 
+  // Dommen: oppsummering, karakter til kvar side og vinnaren.
+  function visDom(d, dom, info) {
+    const boks = visInnlegg("leiar", "Programleiar", dom.oppsummering, null);
+    const tabell = el("div", "dom");
+    for (const [side, emne, karakter, grunn] of [["a", d.emneA, dom.karakterA, dom.grunnA], ["b", d.emneB, dom.karakterB, dom.grunnB]]) {
+      const tal = el("div", "karakter " + side, String(karakter));
+      tal.setAttribute("aria-label", `Karakter ${karakter} av 6`);
+      const tekst = el("div", side);
+      tekst.append(el("strong", "", emne), el("p", "", grunn));
+      tabell.append(tal, tekst);
+    }
+    const vann = dom.vinnar === "A";
+    boks.append(tabell, el("p", "vinnar " + (vann ? "a" : "b"), `🏆 Vinnar: ${vann ? d.emneA : d.emneB}`), el("div", "info", info));
+    boks.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   function nullstill() {
     debatt = null;
     $("logg").replaceChildren();
@@ -317,35 +350,55 @@
     $("feil").textContent = "";
     $("knappVidare").hidden = true;
     visKoyrer(true);
+    const namn = (veljar) => veljar.selectedOptions[0].text.replace(/ \(.*\)$/, "");
+    const info = (s) => `Modell: ${s.modell} · Pris: ${formaterPris(s.pris)}`;
+
+    // Eitt kall til funksjonen. nr: 0 = A, 1 = B, 2 = programleiar.
+    async function spør(nr, veljar, ekstra) {
+      const { data } = await sb.auth.getSession();       // fornyar tokenet om det trengst
+      if (!data.session) throw new Error("Du er logga ut. Logg inn på nytt.");
+      signal.throwIfAborted();
+      const side = ["a", "b", "leiar"][nr];
+      ventar = visInnlegg(side, [d.emneA, d.emneB, "Programleiar"][nr], `${namn(veljar)} ${ekstra?.rolle === "dom" ? "vurderer debatten" : "skriv"} …`, null, true);
+      const svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        signal,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
+        body: JSON.stringify({ emneA: d.emneA, emneB: d.emneB, rundar: d.rundar, modell: veljar.value, innlegg: d.innlegg, ...ekstra }),
+      });
+      const s = await svar.json();
+      if (!svar.ok) throw new Error(s.error || "Noko gjekk gale");
+      ventar.remove();
+      ventar = null;
+      if (typeof s.pris === "number") d.usd[nr] += s.pris;
+      return s;
+    }
+
     try {
-      while (d.innlegg.length < d.rundar * 2) {
-        const nr = d.innlegg.length % 2;                 // 0 = A, 1 = B
-        const side = nr === 0 ? "a" : "b";
-        const emne = nr === 0 ? d.emneA : d.emneB;
-        const veljar = nr === 0 ? $("modellA") : $("modellB");
-        const { data } = await sb.auth.getSession();     // fornyar tokenet om det trengst
-        if (!data.session) throw new Error("Du er logga ut. Logg inn på nytt.");
-        signal.throwIfAborted();
-
-        const runde = d.innlegg.length / 2 + 1;
-        if (nr === 0 && d.sistRunde !== runde) { d.sistRunde = runde; $("logg").append(el("p", "runde", `Runde ${runde}`)); }
-        ventar = visInnlegg(side, emne, `${veljar.selectedOptions[0].text.replace(/ \(.*\)$/, "")} skriv …`, null, true);
-
-        const svar = await fetch(FUNKSJON_URL, {
-          method: "POST",
-          signal,
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
-          body: JSON.stringify({ emneA: d.emneA, emneB: d.emneB, rundar: d.rundar, modell: veljar.value, innlegg: d.innlegg }),
-        });
-        const s = await svar.json();
-        if (!svar.ok) throw new Error(s.error || "Noko gjekk gale");
-        ventar.remove();
-        ventar = null;
-        d.innlegg.push(s.svar);
-        if (typeof s.pris === "number") d.usd[nr] += s.pris;
-        visInnlegg(side, emne, s.svar, `Modell: ${s.modell} · Pris: ${formaterPris(s.pris)}`);
+      const leiar = $("leiar");
+      if (leiar.value && !d.opna && !d.innlegg.length) {
+        const s = await spør(2, leiar, { rolle: "opning", modellA: $("modellA").value, modellB: $("modellB").value });
+        d.opna = true;
+        visInnlegg("leiar", "Programleiar", s.svar, info(s));
         visSum();
       }
+      while (d.innlegg.length < d.rundar * 2) {
+        const nr = d.innlegg.length % 2;                 // 0 = A, 1 = B
+        const runde = Math.floor(d.innlegg.length / 2) + 1;
+        if (d.sistRunde !== runde) { d.sistRunde = runde; $("logg").append(el("p", "runde", `Runde ${runde}`)); }
+        const s = await spør(nr, nr === 0 ? $("modellA") : $("modellB"));
+        d.innlegg.push(s.svar);
+        visInnlegg(nr === 0 ? "a" : "b", nr === 0 ? d.emneA : d.emneB, s.svar, info(s));
+        visSum();
+      }
+      if (leiar.value) {
+        if (!d.domTittel) { d.domTittel = true; $("logg").append(el("p", "runde", "Dommen")); }
+        const s = await spør(2, leiar, { rolle: "dom" });
+        d.dom = true;
+        visDom(d, s.dom, info(s));
+      }
+      d.ferdig = true;
+      visSum();
     } catch (err) {
       if (ventar) ventar.remove();
       if (debatt === d) {                                // ikkje om brukaren logga ut undervegs
@@ -365,7 +418,7 @@
     const emneB = $("emneB").value.trim();
     nullstill();
     if (!emneA || !emneB) { $("feil").textContent = "Skriv inn begge emna."; return; }
-    debatt = { emneA, emneB, rundar: Number($("rundar").value), innlegg: [], usd: [0, 0] };
+    debatt = { emneA, emneB, rundar: Number($("rundar").value), innlegg: [], usd: [0, 0, 0], opna: false, dom: false, ferdig: false };
     køyr();
   });
   $("knappStopp").addEventListener("click", () => { if (avbryt) avbryt.abort(); });
