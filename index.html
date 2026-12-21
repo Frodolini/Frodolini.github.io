@@ -461,6 +461,8 @@
         </ul>
         <h3>Klasserom, mekanikk og anna</h3>
         <ul>
+            <li data-fag="anna"><a href="nigangen.html">Nigangen</a><span class="merke">Test</span>
+                <span class="forklaring">Øv på 9-gongen med tabellmønster, «tiargongen minus éin» og fingermetoden – og ta knappen i bronse, sølv og gull</span></li>
             <li data-fag="utvikling anna"><a href="klassetavla.html">Klassetavla</a>
                 <span class="forklaring">Felles meldingstavle i sanntid med Supabase – læraren opnar og stengjer, databasen (RLS) seier nei resten av tida</span></li>
             <li data-fag="anna"><a href="klasseskjerm.html">Klasseskjerm</a>
@@ -814,7 +816,8 @@
             { tittel: 'Personvernknappen', href: 'personvernknappen.html', key: 'personvernknappen', mode: 'obj' },
             { tittel: 'Krypteringsknappen', href: 'krypteringsknappen.html', key: 'krypteringsknappen', mode: 'obj' },
             { tittel: 'Innloggingsknappen', href: 'innloggingsknappen.html', key: 'innloggingsknappen', mode: 'obj' },
-            { tittel: 'Phishing-detektiven', href: 'phishingknappen.html', key: 'phishingknappen-', mode: 'prefix' }
+            { tittel: 'Phishing-detektiven', href: 'phishingknappen.html', key: 'phishingknappen-', mode: 'prefix' },
+            { tittel: 'Nigangen', href: 'nigangen.html', key: 'nigangen', mode: 'obj' }
         ];
         const KODE_SERIE = [
             { tittel: 'CMD 101', href: 'cmd101.html', p: 'kode101-cmd-' },
@@ -831,7 +834,7 @@
         ];
         const TILLATNE_PREFIKS = ['kode101-', 'brannmurknappen-', 'phishingknappen-', 'labdrill-best-'];
         const TILLATNE_NOKLAR = new Set([
-            'subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen',
+            'subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen', 'nigangen',
             'imstord_intune_sim_v1', 'imstord_m365_sim_v1', 'windows-brannmur-best', 'skrivarfeilsoking-best',
             'itil-labben-v1', 'hakk-og-fiks-v1', 'ux-katastrofe-v1', 'feilsoking-v1', 'roslabben-v1',
             'testing-ferdig', 'testing-data'
@@ -979,7 +982,7 @@
             };
         }
 
-        const KNAPP_OBJ_NOKLAR = new Set(['subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen']);
+        const KNAPP_OBJ_NOKLAR = new Set(['subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen', 'nigangen']);
         function parseTrygg(raw) { try { return JSON.parse(raw); } catch (_) { return null; } }
         function slaSamanBool(a, b) {
             const ut = Object.assign({}, b || {});

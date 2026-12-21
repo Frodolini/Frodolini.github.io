@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Nigangen: øv på 9-gongen med triks, fingermetoden og tabellmønster, og ta knappen i bronse, sølv og gull.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Nigangen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Grøn tittellinje øvst, éi smal kolonne: faner (Lær / Øv / Ta knappen), oppgåve med talknappar, tilbakemelding. */
+:root{
+  --green:#1e7a3c; --green-ink:#ffffff;
+  --bg:#f3f6f3; --surface:#ffffff; --ink:#17211a; --muted:#5b6a5f; --line:#d3dcd5;
+  --ok:#1e7a3c; --ok-bg:#e3f3e7; --bad:#b3261e; --bad-bg:#fbe9e7;
+  --tier:#1e5aa8; --ein:#b0560e;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --green:#1c6b36; --green-ink:#f2fbf4;
+    --bg:#111612; --surface:#1a211c; --ink:#e7efe9; --muted:#9aaba0; --line:#2f3a32;
+    --ok:#6fd08a; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1a18;
+    --tier:#7fb2f5; --ein:#f0a560;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --green:#1c6b36; --green-ink:#f2fbf4;
+  --bg:#111612; --surface:#1a211c; --ink:#e7efe9; --muted:#9aaba0; --line:#2f3a32;
+  --ok:#6fd08a; --ok-bg:#16301d; --bad:#ff8a80; --bad-bg:#3a1a18;
+  --tier:#7fb2f5; --ein:#f0a560;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45}
+.bar{background:var(--green);color:var(--green-ink);position:sticky;top:0;z-index:5}
+.bar-in{max-width:640px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.bar h1{font-size:17px;font-weight:600;margin:0;flex:1 1 auto}
+.heim{color:var(--green-ink);font-size:14px;text-decoration:none;opacity:.9;white-space:nowrap}
+.heim:hover{text-decoration:underline}
+.heim:focus-visible{outline:2px solid var(--green-ink);outline-offset:2px}
+.stat{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h2{font-size:20px;font-weight:600;margin:0}
+h3{font-size:16px;font-weight:600;margin:0}
+p{margin:0}
+.lead{color:var(--muted)}
+.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.tabs button{flex:1;font:inherit;font-weight:500;color:var(--muted);background:none;border:0;padding:11px 8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--green);color:var(--green-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Lær: tabell */
+.tabell{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums}
+.tabell div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 2px}
+.t{color:var(--tier);font-weight:600}.e{color:var(--ein);font-weight:600}
+.forklar{font-size:15px}
+.forklar .t,.forklar .e{font-family:var(--mono)}
+
+/* Fingermetoden */
+.hender{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap}
+.finger{width:30px;height:74px;border-radius:15px 15px 6px 6px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.finger:nth-child(1),.finger:nth-child(10){height:56px;margin-top:18px}
+.finger:nth-child(2),.finger:nth-child(9){height:68px;margin-top:6px}
+.finger:nth-child(5),.finger:nth-child(6){height:48px;margin-top:26px;border-radius:15px}
+.finger:nth-child(5){margin-right:14px}
+.finger.v{border-color:var(--tier);background:color-mix(in srgb,var(--tier) 18%,transparent)}
+.finger.h{border-color:var(--ein);background:color-mix(in srgb,var(--ein) 18%,transparent)}
+.finger.ned{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);opacity:.85;transform:translateY(16px)}
+.fingersvar{text-align:center;font-size:17px;min-height:2.6em}
+.fingersvar b{font-family:var(--mono);font-size:22px}
+
+/* Oppgåve */
+.oppg{text-align:center;font-family:var(--mono);font-size:44px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em;padding:6px 0}
+.oppg .svar{display:inline-block;min-width:2.2ch;border-bottom:4px solid var(--green);color:var(--green)}
+.oppg .svar.tom{color:var(--muted)}
+.tastar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tastar button{font:inherit;font-family:var(--mono);font-size:24px;font-weight:600;min-height:56px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tastar button:active{transform:scale(.97)}
+.tastar .ok{background:var(--green);color:var(--green-ink);border-color:var(--green);font-family:var(--sans);font-size:19px}
+.tastar .slett{font-family:var(--sans);font-size:18px;color:var(--muted)}
+.fb{border-radius:6px;padding:12px 14px;font-size:15px;min-height:50px;border:1px dashed var(--line);color:var(--muted)}
+.fb.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+.fb b{font-weight:600}
+.rad{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted)}
+.prikkar{display:flex;gap:4px;flex-wrap:wrap}
+.prikk{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.prikk.r{background:var(--ok)}.prikk.f{background:var(--bad)}.prikk.n{outline:2px solid var(--green);outline-offset:1px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;font:inherit;font-size:14px;font-weight:500;color:var(--muted);background:none;border:0;padding:8px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);transition:width .25s}
+
+/* Knappen */
+.nivaa{display:flex;flex-direction:column;gap:8px}
+.niv{font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:6px;padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.niv:hover{border-color:var(--c)}
+.niv:disabled{opacity:.5;cursor:default}
+.niv .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.niv strong{font-weight:600}
+.niv span{font-size:14px;color:var(--muted)}
+.niv .merke{font-size:13px;font-weight:600;color:var(--ok);white-space:nowrap}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;color:var(--muted);font-weight:500}
+input[type=text]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+.go{font:inherit;font-weight:600;background:var(--green);color:var(--green-ink);border:0;border-radius:6px;padding:12px 16px;cursor:pointer;align-self:flex-start}
+.go.sek{background:var(--surface);color:var(--green);border:1px solid var(--green)}
+.badge{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.badge svg{width:170px;height:170px}
+.big{font-family:var(--mono);font-size:26px;font-variant-numeric:tabular-nums}
+.feilliste{margin:0;padding-left:20px;font-family:var(--mono);font-size:15px}
+.knapprad{display:flex;gap:10px;flex-wrap:wrap}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s}
+@media (prefers-reduced-motion: reduce){.shake{animation:none}.fill{transition:none}.finger.ned{transform:none}}
+@media (max-width:380px){.finger{width:25px}.oppg{font-size:38px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <h1>Nigangen</h1>
+  <span class="stat" id="stat" aria-live="polite"></span>
+  <a class="heim" href="index.html">← Til sandkassa</a>
+</div></header>
+
+<main>
+  <p class="lead">Lær 9-gongen med to smarte triks, øv så mykje du vil, og ta knappen i bronse, sølv og gull.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-laer" aria-selected="true" aria-controls="p-laer">Lær</button>
+    <button role="tab" id="tab-ov" aria-selected="false" aria-controls="p-ov">Øv</button>
+    <button role="tab" id="tab-knapp" aria-selected="false" aria-controls="p-knapp">Ta knappen</button>
+  </div>
+
+  <!-- ===== LÆR ===== -->
+  <section id="p-laer" role="tabpanel" aria-labelledby="tab-laer" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <h2>Mønsteret i tabellen</h2>
+      <div class="tabell" id="tabell"></div>
+      <p class="forklar">Sjå på svara: <span class="t">tiarane</span> går eitt steg <b>opp</b>, og <span class="e">einarane</span> går eitt steg <b>ned</b>. Og summen av sifra blir alltid 9: 6 + 3 = 9, 7 + 2 = 9.</p>
+    </div>
+
+    <div class="card">
+      <h2>Triks 1: Tiargongen minus éin</h2>
+      <p class="forklar">9 er éin mindre enn 10. Så rekn <b>10 ×</b> talet, og ta bort talet éin gong.</p>
+      <p class="forklar" style="font-family:var(--mono);font-size:17px">9 × 7 = 70 − 7 = <b>63</b><br>9 × 4 = 40 − 4 = <b>36</b></p>
+      <p class="forklar">Eit anna knep: Tiarsifferet i svaret er alltid <b>éin mindre</b> enn talet du gongar med. 9 × 7 → svaret byrjar på 6. Så finn du einarsifferet slik at summen blir 9: 6 + <b>3</b> = 9 → 63.</p>
+    </div>
+
+    <div class="card">
+      <h2>Triks 2: Fingermetoden</h2>
+      <p class="forklar">Hald fram alle ti fingrane. Skal du rekne 9 × 4, bøyer du ned finger nummer 4. Fingrane til <span class="t">venstre</span> er tiarar, fingrane til <span class="e">høgre</span> er einarar. Trykk på ein finger og prøv:</p>
+      <div class="hender" id="hender" role="group" aria-label="Ti fingrar"></div>
+      <p class="fingersvar" id="fingersvar" aria-live="polite">Trykk på ein finger.</p>
+    </div>
+    <button class="go" type="button" id="tilOv">Eg er klar – la meg øve</button>
+  </section>
+
+  <!-- ===== ØV ===== -->
+  <section id="p-ov" role="tabpanel" aria-labelledby="tab-ov" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="rad">
+      <div class="seg" role="group" aria-label="Kva slags oppgåver">
+        <button type="button" data-ovtype="enkel" aria-pressed="true">9 × talet</button>
+        <button type="button" data-ovtype="blanda" aria-pressed="false">Blanda</button>
+        <button type="button" data-ovtype="hol" aria-pressed="false">Finn talet som manglar</button>
+      </div>
+    </div>
+    <div class="card" id="ovKort">
+      <div class="oppg" id="ovOppg" aria-live="polite"></div>
+      <div class="tastar" id="ovTastar"></div>
+      <div class="fb" id="ovFb" aria-live="polite">Skriv svaret med knappane eller tastaturet, og trykk OK (eller Enter).</div>
+      <div class="rad">
+        <span id="ovTeljar">0 rette · 0 feil</span>
+        <span id="ovRekkje">Rekkje på rad: 0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== KNAPPEN ===== -->
+  <section id="p-knapp" role="tabpanel" aria-labelledby="tab-knapp" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div id="knStart" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field">
+        <label for="namn">Fornamnet ditt (kjem på knappen)</label>
+        <input type="text" id="namn" maxlength="30" autocomplete="given-name" placeholder="Til dømes Kari">
+      </div>
+      <div class="nivaa" id="nivaa"></div>
+    </div>
+
+    <div class="card" id="knSpel" hidden>
+      <div class="rad">
+        <strong id="knTittel" style="color:var(--ink)"></strong>
+        <span class="stat" id="knTid" style="color:var(--ink)"></span>
+      </div>
+      <div class="track"><div class="fill" id="knFill"></div></div>
+      <div class="oppg" id="knOppg" aria-live="polite"></div>
+      <div class="tastar" id="knTastar"></div>
+      <div class="fb" id="knFb" aria-live="polite"></div>
+      <div class="prikkar" id="knPrikkar" aria-hidden="true"></div>
+      <button class="go sek" type="button" id="knAvbryt">Avbryt</button>
+    </div>
+
+    <div class="card" id="knResultat" hidden></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const LAGER = "nigangen";
+  const NAMN_KEY = "kode101-namn";
+
+  const NIVAA = {
+    bronse: { namn:"Bronse", tal:10, tid:0, maksFeil:1, typar:["enkel"],
+      tekst:"9 × 1 til 9 × 10 i tilfeldig rekkjefølgje. Minst 9 av 10 rette.",
+      c:"#c07a3e", lys:"#f0b27a", mork:"#7a4518" },
+    solv: { namn:"Sølv", tal:15, tid:0, maksFeil:0, typar:["enkel","snudd","hol"],
+      tekst:"15 blanda oppgåver – òg «7 × 9» og «9 × ? = 54». Alle må vere rette.",
+      c:"#8a96a3", lys:"#dfe5ea", mork:"#4d5862" },
+    gull: { namn:"Gull", tal:20, tid:60, maksFeil:0, typar:["enkel","snudd","hol"],
+      tekst:"20 blanda oppgåver på under 60 sekund. Alle må vere rette.",
+      c:"#c9a227", lys:"#f7e08a", mork:"#7d6210" }
+  };
+  const REKKJE = ["bronse","solv","gull"];
+
+  /* ---------- lagring (kan feile i privat modus) ---------- */
+  function hentMine(){ try { return JSON.parse(localStorage.getItem(LAGER) || "{}") || {}; } catch(_) { return {}; } }
+  function lagre(niv, namn){
+    try { const m = hentMine(); m[niv] = { namn, dato: new Date().toLocaleDateString("nn-NO") }; localStorage.setItem(LAGER, JSON.stringify(m)); } catch(_) {}
+  }
+  function hentNamn(){ try { return localStorage.getItem(NAMN_KEY) || ""; } catch(_) { return ""; } }
+  function lagreNamn(n){ try { localStorage.setItem(NAMN_KEY, n); } catch(_) {} }
+
+  /* ---------- faner ---------- */
+  const faner = { laer:$("tab-laer"), ov:$("tab-ov"), knapp:$("tab-knapp") };
+  const panel = { laer:$("p-laer"), ov:$("p-ov"), knapp:$("p-knapp") };
+  let aktivFane = "laer";
+  function visFane(f){
+    if (knappAktiv && f !== "knapp") avbrytKnapp();
+    aktivFane = f;
+    for (const k in faner){ faner[k].setAttribute("aria-selected", k===f ? "true":"false"); panel[k].hidden = k!==f; }
+    oppdaterStat();
+    if (f === "knapp") teiknNivaa();
+  }
+  for (const k in faner) faner[k].addEventListener("click", () => visFane(k));
+  $("tilOv").addEventListener("click", () => { visFane("ov"); window.scrollTo(0,0); });
+
+  /* ---------- Lær: tabell ---------- */
+  (function(){
+    let h = "";
+    for (let n=1;n<=10;n++){
+      const s = 9*n, t = Math.floor(s/10), e = s%10;
+      const svar = n===10 ? `<span class="t">9</span><span class="e">0</span>` : (t ? `<span class="t">${t}</span><span class="e">${e}</span>` : `<span class="e">${e}</span>`);
+      h += `<div><span>9 × ${n}</span><span>${svar}</span></div>`;
+    }
+    $("tabell").innerHTML = h;
+  })();
+
+  /* ---------- Lær: fingrar ---------- */
+  (function(){
+    const box = $("hender");
+    for (let i=1;i<=10;i++){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "finger"; b.textContent = i;
+      b.setAttribute("aria-label", "Bøy ned finger " + i);
+      b.addEventListener("click", () => {
+        [...box.children].forEach((f, j) => {
+          f.classList.remove("v","h","ned");
+          if (j+1 < i) f.classList.add("v"); else if (j+1 === i) f.classList.add("ned"); else f.classList.add("h");
+        });
+        const t = i-1, e = 10-i;
+        $("fingersvar").innerHTML = `9 × ${i}: <span class="t">${t}</span> finger${t===1?"":"ar"} til venstre og <span class="e">${e}</span> til høgre → <b><span class="t">${t||""}</span><span class="e">${e}</span></b>`;
+      });
+      box.appendChild(b);
+    }
+  })();
+
+  /* ---------- talknappar ---------- */
+  function lagTastar(el, onSiffer, onSlett, onOk){
+    const keys = ["7","8","9","4","5","6","1","2","3","slett","0","ok"];
+    el.innerHTML = "";
+    keys.forEach(k => {
+      const b = document.createElement("button");
+      b.type = "button";
+      if (k === "slett"){ b.textContent = "⌫ Slett"; b.className = "slett"; b.setAttribute("aria-label","Slett"); b.onclick = onSlett; }
+      else if (k === "ok"){ b.textContent = "OK"; b.className = "ok"; b.onclick = onOk; }
+      else { b.textContent = k; b.onclick = () => onSiffer(k); }
+      el.appendChild(b);
+    });
+  }
+
+  /* ---------- oppgåvelaging ---------- */
+  function tilfeldig(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function stokk(arr){ for (let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+  function lagOppg(type, n){
+    if (type === "enkel") return { type, n, tekst:`9 × ${n} = `, fasit:9*n, hol:false };
+    if (type === "snudd") return { type, n, tekst:`${n} × 9 = `, fasit:9*n, hol:false };
+    return { type:"hol", n, tekst:`9 × `, etter:` = ${9*n}`, fasit:n, hol:true };
+  }
+  function visOppg(el, o, svar){
+    const s = svar === "" ? `<span class="svar tom">?</span>` : `<span class="svar">${svar}</span>`;
+    el.innerHTML = o.hol ? `${o.tekst}${s}${o.etter}` : `${o.tekst}${s}`;
+  }
+  function hint(o){
+    const n = o.n, s = 9*n;
+    if (o.hol){
+      return `9 × <b>${n}</b> = ${s}. Knep: tiarsifferet i ${s} er ${Math.floor(s/10)}, og talet du gongar med er éin meir: <b>${n}</b>.`;
+    }
+    if (n === 1) return `9 × 1 = <b>9</b>. Eitt nital er berre 9.`;
+    if (n === 10) return `9 × 10 = <b>90</b>. Set ein null bak 9.`;
+    return `Rekn 10 × ${n} = ${10*n}, og ta bort ${n}: ${10*n} − ${n} = <b>${s}</b>.`;
+  }
+
+  /* ---------- Øv ---------- */
+  const ov = { type:"enkel", oppg:null, svar:"", rette:0, feil:0, rekkje:0, sist:0, laast:false };
+  let ovVent = null;
+  function nyOvOppg(){
+    clearTimeout(ovVent);
+    let n; do { n = tilfeldig(1,10); } while (n === ov.sist);
+    ov.sist = n;
+    let t = ov.type;
+    if (t === "blanda") t = ["enkel","snudd","hol"][tilfeldig(0,2)];
+    ov.oppg = lagOppg(t, n); ov.svar = ""; ov.laast = false;
+    visOppg($("ovOppg"), ov.oppg, "");
+  }
+  function ovSiffer(d){ if (ov.laast) return; if (ov.svar.length < 3) { ov.svar += d; visOppg($("ovOppg"), ov.oppg, ov.svar); } }
+  function ovSlett(){ if (ov.laast) return; ov.svar = ov.svar.slice(0,-1); visOppg($("ovOppg"), ov.oppg, ov.svar); }
+  function ovOk(){
+    if (ov.laast) { nyOvOppg(); $("ovFb").className="fb"; $("ovFb").textContent="Ny oppgåve. Skriv svaret og trykk OK."; return; }
+    if (ov.svar === "") return;
+    const fb = $("ovFb");
+    if (Number(ov.svar) === ov.oppg.fasit){
+      ov.rette++; ov.rekkje++;
+      fb.className = "fb ok";
+      fb.innerHTML = `<b>Rett!</b> ${ov.rekkje >= 5 && ov.rekkje % 5 === 0 ? `${ov.rekkje} rette på rad – sterkt!` : ""}`;
+      ov.laast = true;
+      ovVent = setTimeout(() => { if (ov.laast) { nyOvOppg(); } }, 700);
+    } else {
+      ov.feil++; ov.rekkje = 0;
+      fb.className = "fb bad";
+      fb.innerHTML = `<b>Ikkje heilt.</b> ${hint(ov.oppg)} Trykk OK for neste.`;
+      const kort = $("ovOppg"); kort.classList.remove("shake"); void kort.offsetWidth; kort.classList.add("shake");
+      ov.laast = true;
+    }
+    $("ovTeljar").textContent = `${ov.rette} rette · ${ov.feil} feil`;
+    $("ovRekkje").textContent = `Rekkje på rad: ${ov.rekkje}`;
+  }
+  lagTastar($("ovTastar"), ovSiffer, ovSlett, ovOk);
+  document.querySelectorAll("[data-ovtype]").forEach(b => b.addEventListener("click", () => {
+    ov.type = b.dataset.ovtype;
+    document.querySelectorAll("[data-ovtype]").forEach(x => x.setAttribute("aria-pressed", x===b ? "true":"false"));
+    $("ovFb").className = "fb"; $("ovFb").textContent = "Skriv svaret og trykk OK.";
+    nyOvOppg();
+  }));
+  nyOvOppg();
+
+  /* ---------- Knappen ---------- */
+  let knappAktiv = false;
+  const kn = { niv:null, liste:[], i:0, svar:"", feil:[], rette:0, start:0, timer:null, laast:false, namn:"" };
+
+  function teiknNivaa(){
+    const mine = hentMine();
+    const box = $("nivaa"); box.innerHTML = "";
+    REKKJE.forEach((k, idx) => {
+      const N = NIVAA[k];
+      const tatt = !!mine[k];
+      const forrige = idx === 0 || !!mine[REKKJE[idx-1]];
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "niv"; b.style.setProperty("--c", N.c);
+      b.disabled = !forrige;
+      b.innerHTML = `<span class="txt"><strong>${N.namn}</strong><span>${N.tekst}${forrige ? "" : " (ta " + NIVAA[REKKJE[idx-1]].namn.toLowerCase() + " først)"}</span></span>` +
+        (tatt ? `<span class="merke">✓ Teken${mine[k] && mine[k].dato ? " " + mine[k].dato : ""}</span>` : "");
+      b.addEventListener("click", () => startKnapp(k));
+      box.appendChild(b);
+    });
+  }
+
+  function startKnapp(k){
+    const namn = $("namn").value.trim();
+    if (!namn){ $("namn").focus(); $("namn").placeholder = "Skriv fornamnet ditt først"; return; }
+    lagreNamn(namn);
+    const N = NIVAA[k];
+    kn.niv = k; kn.namn = namn; kn.i = 0; kn.svar = ""; kn.feil = []; kn.rette = 0; kn.laast = false;
+    // Lag oppgåveliste: kvart tal 1–10 minst éin gong før gjentak
+    const liste = [];
+    while (liste.length < N.tal){
+      const runde = stokk([1,2,3,4,5,6,7,8,9,10]);
+      for (const n of runde){ if (liste.length < N.tal) liste.push(n); }
+    }
+    kn.liste = liste.map((n, i) => lagOppg(N.typar.length === 1 ? N.typar[0] : N.typar[i % N.typar.length], n));
+    if (N.typar.length > 1) stokk(kn.liste);
+    $("knStart").hidden = true; $("knResultat").hidden = true; $("knSpel").hidden = false;
+    $("knTittel").textContent = `${N.namn}knappen`;
+    $("knPrikkar").innerHTML = kn.liste.map(() => `<span class="prikk"></span>`).join("");
+    knappAktiv = true;
+    kn.start = performance.now();
+    clearInterval(kn.timer);
+    kn.timer = setInterval(oppdaterTid, 200);
+    oppdaterTid();
+    visKnOppg();
+    $("knFb").className = "fb"; $("knFb").textContent = N.tid ? "Klokka går – skriv svaret og trykk OK." : "Ta den tida du treng.";
+  }
+  function oppdaterTid(){
+    const N = NIVAA[kn.niv]; if (!N) return;
+    const sek = (performance.now() - kn.start) / 1000;
+    if (N.tid){
+      const att = Math.max(0, N.tid - sek);
+      $("knTid").textContent = `${att.toFixed(0)} s igjen`;
+      $("knTid").style.color = att < 10 ? "var(--bad)" : "var(--ink)";
+      if (att <= 0) ferdigKnapp(true);
+    } else {
+      $("knTid").textContent = `${Math.floor(sek)} s`;
+    }
+  }
+  function visKnOppg(){
+    const o = kn.liste[kn.i];
+    visOppg($("knOppg"), o, kn.svar);
+    $("knFill").style.width = (kn.i / kn.liste.length * 100) + "%";
+    const p = $("knPrikkar").children;
+    for (let j=0;j<p.length;j++) p[j].classList.toggle("n", j === kn.i);
+  }
+  function knSiffer(d){ if (!knappAktiv || kn.laast) return; if (kn.svar.length < 3){ kn.svar += d; visKnOppg(); } }
+  function knSlett(){ if (!knappAktiv || kn.laast) return; kn.svar = kn.svar.slice(0,-1); visKnOppg(); }
+  function knOk(){
+    if (!knappAktiv || kn.laast || kn.svar === "") return;
+    const o = kn.liste[kn.i];
+    const N = NIVAA[kn.niv];
+    const rett = Number(kn.svar) === o.fasit;
+    const prikk = $("knPrikkar").children[kn.i];
+    prikk.classList.remove("n"); prikk.classList.add(rett ? "r" : "f");
+    if (rett){ kn.rette++; $("knFb").className = "fb ok"; $("knFb").innerHTML = "<b>Rett!</b>"; }
+    else {
+      kn.feil.push({ o, gitt: kn.svar });
+      $("knFb").className = "fb bad";
+      $("knFb").innerHTML = `<b>Feil.</b> ${hint(o)}`;
+    }
+    if (kn.feil.length > N.maksFeil){ kn.laast = true; setTimeout(() => ferdigKnapp(false), 1400); return; }
+    kn.i++; kn.svar = "";
+    if (kn.i >= kn.liste.length){ kn.laast = true; setTimeout(() => ferdigKnapp(false), rett ? 300 : 1400); return; }
+    if (!rett){ kn.laast = true; setTimeout(() => { kn.laast = false; visKnOppg(); }, 1400); visOppg($("knOppg"), o, String(o.fasit)); }
+    else visKnOppg();
+  }
+  lagTastar($("knTastar"), knSiffer, knSlett, knOk);
+
+  function avbrytKnapp(){
+    clearInterval(kn.timer); knappAktiv = false;
+    $("knSpel").hidden = true; $("knResultat").hidden = true; $("knStart").hidden = false;
+    teiknNivaa();
+  }
+  $("knAvbryt").addEventListener("click", avbrytKnapp);
+
+  function badgeSvg(N, namn){
+    const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    return `<svg viewBox="0 0 200 200" role="img" aria-label="${N.namn}knappen for nigangen, ${esc(namn)}">
+      <defs><radialGradient id="g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="${N.lys}"/><stop offset="1" stop-color="${N.c}"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="92" fill="${N.mork}"/>
+      <circle cx="100" cy="100" r="82" fill="url(#g)"/>
+      <circle cx="100" cy="100" r="70" fill="none" stroke="${N.mork}" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/>
+      <text x="100" y="62" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" fill="${N.mork}">NIGANGEN</text>
+      <text x="100" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="50" font-weight="600" fill="${N.mork}">9×</text>
+      <text x="100" y="143" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="16" font-weight="600" fill="${N.mork}">${esc(namn.slice(0,14))}</text>
+      <text x="100" y="159" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="${N.mork}">${N.namn.toUpperCase()}</text>
+    </svg>`;
+  }
+
+  function ferdigKnapp(tidUte){
+    if (!knappAktiv) return;
+    clearInterval(kn.timer); knappAktiv = false;
+    const N = NIVAA[kn.niv];
+    const sek = (performance.now() - kn.start) / 1000;
+    const fullfort = kn.i >= kn.liste.length;
+    const bestatt = !tidUte && fullfort && kn.feil.length <= N.maksFeil && (!N.tid || sek <= N.tid);
+    $("knSpel").hidden = true;
+    const r = $("knResultat"); r.hidden = false;
+    let h = "";
+    if (bestatt){
+      lagre(kn.niv, kn.namn);
+      const neste = { bronse:"solv", solv:"gull" }[kn.niv];
+      h += `<div class="badge">${badgeSvg(N, kn.namn)}<h2>Gratulerer, ${kn.namn.replace(/[&<>]/g,"")}!</h2>
+        <p>Du tok ${N.namn.toLowerCase()}knappen i nigangen: <span class="big">${kn.rette}/${kn.liste.length}</span> rette på ${sek.toFixed(1)} sekund.</p></div>`;
+      h += `<div class="knapprad">${neste ? `<button class="go" type="button" data-start="${neste}">Prøv ${NIVAA[neste].namn.toLowerCase()}</button>` : ""}
+        <button class="go sek" type="button" data-tilbake>Tilbake til knappane</button></div>`;
+    } else {
+      const grunn = tidUte ? "Tida rann ut." : (kn.feil.length > N.maksFeil ? (N.maksFeil ? `Du fekk ${kn.feil.length} feil, og grensa er ${N.maksFeil}.` : "Alle må vere rette på dette nivået.") : "");
+      h += `<h2>Nesten!</h2><p>${grunn} Du hadde ${kn.rette} rette.</p>`;
+      if (kn.feil.length){
+        h += `<h3>Desse må du øve meir på</h3><ul class="feilliste">` +
+          kn.feil.map(f => f.o.hol ? `<li>9 × <b>${f.o.n}</b> = ${9*f.o.n} (du skreiv ${f.gitt})</li>` : `<li>${f.o.tekst}<b>${f.o.fasit}</b> (du skreiv ${f.gitt})</li>`).join("") + `</ul>`;
+      }
+      h += `<div class="knapprad"><button class="go" type="button" data-start="${kn.niv}">Prøv igjen</button>
+        <button class="go sek" type="button" data-ov>Øv litt først</button>
+        <button class="go sek" type="button" data-tilbake>Tilbake til knappane</button></div>`;
+    }
+    r.innerHTML = h;
+    r.querySelectorAll("[data-start]").forEach(b => b.addEventListener("click", () => startKnapp(b.dataset.start)));
+    r.querySelectorAll("[data-tilbake]").forEach(b => b.addEventListener("click", avbrytKnapp));
+    r.querySelectorAll("[data-ov]").forEach(b => b.addEventListener("click", () => { avbrytKnapp(); visFane("ov"); }));
+    oppdaterStat();
+  }
+
+  /* ---------- tastatur ---------- */
+  document.addEventListener("keydown", e => {
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const ovAktiv = aktivFane === "ov";
+    const knAktiv = aktivFane === "knapp" && knappAktiv;
+    if (!ovAktiv && !knAktiv) return;
+    if (/^[0-9]$/.test(e.key)){ e.preventDefault(); ovAktiv ? ovSiffer(e.key) : knSiffer(e.key); }
+    else if (e.key === "Backspace"){ e.preventDefault(); ovAktiv ? ovSlett() : knSlett(); }
+    else if (e.key === "Enter"){ e.preventDefault(); ovAktiv ? ovOk() : knOk(); }
+  });
+
+  /* ---------- status i tittellinja ---------- */
+  function oppdaterStat(){
+    const m = hentMine();
+    const s = REKKJE.map(k => m[k] ? ({bronse:"🥉",solv:"🥈",gull:"🥇"})[k] : "").join("");
+    $("stat").textContent = s;
+  }
+
+  $("namn").value = hentNamn();
+  oppdaterStat();
+})();
+</script>
+</body>
+</html>
