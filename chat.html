@@ -84,6 +84,8 @@
   }
   .verktoy { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   #sum { color: #5a635a; font-size: 0.85rem; }
+  .veljar { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: #2b332b; }
+  .veljar select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid #b7c2b7; border-radius: 6px; background: #fff; max-width: 100%; }
   .knapp-sekundar { background: #fff; color: var(--gron); border: 2px solid var(--gron); padding: 6px 12px; font-size: 0.9rem; }
   .knapp-sekundar:hover { background: #e8f2e8; }
   .feil { color: #b00020; }
@@ -110,7 +112,7 @@
       Du er framleis innlogga på <span class="lev">GitHub</span> i denne nettlesaren, så neste gong du trykkjer på same knapp under, kjem du rett inn utan å bli spurd.
       Er du på ein delt maskin: <a id="levUt" href="https://github.com/logout" target="_blank" rel="noopener">logg ut av <span class="lev">GitHub</span> òg</a>, eller bruk eit privat vindauge.
     </div>
-    <p>Logg inn for å chatte med Claude Sonnet.</p>
+    <p>Logg inn for å chatte med Claude og andre språkmodellar.</p>
     <button class="github" id="knappGithub">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       Logg inn med GitHub
@@ -129,6 +131,16 @@
       <button id="knappSend" type="submit">Send</button>
     </form>
     <div class="verktoy">
+      <label class="veljar">Modell:
+        <select id="modell">
+          <option value="sonnet">Claude Sonnet 5.5 (Anthropic)</option>
+          <option value="haiku">Claude Haiku 5.5 (Anthropic)</option>
+          <option value="mistral">Mistral 5 Nano (Frankrike)</option>
+          <option value="deepseek">DeepSeek V4.1 Flash (køyrt i USA)</option>
+          <option value="qwen">Qwen4 35B (køyrt i USA)</option>
+          <option value="gratis">Gratis (OpenRouter vel modell)</option>
+        </select>
+      </label>
       <span id="sum"></span>
       <button id="knappNy" class="knapp-sekundar" type="button">Ny samtale</button>
     </div>
@@ -252,20 +264,22 @@
     $("knappSend").disabled = true;
     meldingar.push({ role: "user", content: tekst });
     leggTil("user", tekst);
-    const ventar = leggTil("assistant", "Claude skriv …", null, "ventar");
+    const valt = $("modell").options[$("modell").selectedIndex];
+    const ventar = leggTil("assistant", `${valt.text.replace(/ \(.*\)$/, "")} skriv …`, null, "ventar");
 
     try {
       const svar = await fetch(FUNKSJON_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
-        body: JSON.stringify({ meldingar }),
+        body: JSON.stringify({ meldingar, modell: $("modell").value }),
       });
       const d = await svar.json();
       if (!svar.ok) throw new Error(d.error || "Noko gjekk gale");
       ventar.remove();
       meldingar.push({ role: "assistant", content: d.svar });
       const tokens = d.tokens ? ` (${d.tokens} tokens)` : "";
-      leggTil("assistant", d.svar, `Modell: ${d.modell} · Pris: ${formaterPris(d.pris)}${tokens}`);
+      const lev = d.leverandor ? ` (køyrt hos ${d.leverandor})` : "";
+      leggTil("assistant", d.svar, `Modell: ${d.modell}${lev} · Pris: ${formaterPris(d.pris)}${tokens}`);
       if (typeof d.pris === "number") { sumUsd += d.pris; visSum(); }
     } catch (err) {
       ventar.remove();
@@ -287,6 +301,15 @@
 
   $("skjema").addEventListener("submit", send);
   $("knappNy").addEventListener("click", nySamtale);
+
+  // Hugs modellvalet i denne nettlesaren (berre ein snarveg – sida verkar utan).
+  try {
+    const lagra = localStorage.getItem("chatModell");
+    if (lagra && [...$("modell").options].some((o) => o.value === lagra)) $("modell").value = lagra;
+  } catch {}
+  $("modell").addEventListener("change", () => {
+    try { localStorage.setItem("chatModell", $("modell").value); } catch {}
+  });
   $("tekst").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("skjema").requestSubmit(); }
   });
