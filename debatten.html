@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KI-debatten</title>
+<style>
+  :root { --gron: #2e7d32; --gron-mork: #1b5e20; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f4f6f4;
+    color: #1d1d1d;
+  }
+  .tilbake { display: block; color: #e6f2e6; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tilbake:hover { text-decoration: underline; }
+  .tittellinje {
+    background: var(--gron);
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  #brukarlinje { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 400; }
+  #brukarlinje[hidden] { display: none; }
+  #brukarlinje img { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; }
+  #brukarlinje button { padding: 4px 10px; font-size: 0.85rem; background: transparent; border: 1px solid #fff; }
+  #brukarlinje button:hover { background: var(--gron-mork); }
+  main { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+  button {
+    padding: 10px 16px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--gron);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--gron-mork); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+
+  /* Innlogging */
+  #loggInn { text-align: center; padding: 40px 20px; background: #fff; border-radius: 8px; border: 1px solid #dfe6df; }
+  #loggInn[hidden] { display: none; }
+  #loggInn p { color: #4a534a; margin: 0 0 20px; }
+  .github { display: inline-flex; align-items: center; gap: 10px; background: #24292f; }
+  .github:hover { background: #000; }
+  #utlogga {
+    text-align: left; margin: 0 0 24px; padding: 14px 16px;
+    background: #fff8e1; border: 1px solid #f0d78a; border-left: 4px solid #c99a06; border-radius: 6px;
+    color: #4a3b00; line-height: 1.5;
+  }
+  #utlogga[hidden] { display: none; }
+  #utlogga strong { display: block; margin-bottom: 4px; }
+  #utlogga a { color: #4a3b00; font-weight: 600; }
+  .github svg { width: 20px; height: 20px; fill: #fff; }
+  #loggInn button { min-width: 240px; justify-content: center; }
+  .google { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+  .google:hover { background: #f2f2f2; }
+  .google svg { width: 20px; height: 20px; }
+  .eller { color: #7a837a; font-size: 0.85rem; margin: 10px 0; }
+
+  /* Oppsett */
+  #debatt[hidden] { display: none; }
+  #skjema { background: #fff; border: 1px solid #dfe6df; border-radius: 8px; padding: 16px; }
+  .sider { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
+  .side { min-width: 0; border: 0; border-top: 4px solid var(--farge); margin: 0; padding: 10px 0 0; }
+  .side label { display: block; font-size: 0.85rem; font-weight: 600; color: #2b332b; }
+  .side label + label { margin-top: 10px; }
+  .a { --farge: #2e7d32; --tone: #1b5e20; }
+  .b { --farge: #1565c0; --tone: #0d47a1; }
+  .mot { font-weight: 700; color: #5a635a; }
+  input, select {
+    width: 100%; margin-top: 4px; padding: 10px; font: inherit; font-size: 1rem; font-weight: 400;
+    border: 1px solid #b7c2b7; border-radius: 6px; background: #fff; color: #1d1d1d;
+  }
+  .verktoy { display: flex; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .verktoy label { font-size: 0.9rem; font-weight: 600; color: #2b332b; }
+  .verktoy select { width: auto; margin: 0 0 0 6px; }
+  .verktoy button { margin-left: auto; }
+  .knapp-sekundar { background: #fff; color: var(--gron); border: 2px solid var(--gron); padding: 8px 14px; }
+  .knapp-sekundar:hover { background: #e8f2e8; }
+  [hidden] { display: none !important; }
+
+  /* Debatten */
+  #logg { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  .runde { text-align: center; color: #5a635a; font-size: 0.85rem; font-weight: 600; margin: 10px 0 0; }
+  .innlegg { width: 86%; background: #fff; border: 1px solid #dfe6df; border-radius: 10px; padding: 12px 14px; }
+  .innlegg.a { align-self: flex-start; border-left: 4px solid var(--farge); }
+  .innlegg.b { align-self: flex-end; border-right: 4px solid var(--farge); }
+  .innlegg h2 { margin: 0 0 4px; font-size: 1rem; color: var(--tone); overflow-wrap: anywhere; }
+  .innlegg p { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .innlegg .info { color: #5a635a; font-size: 0.8rem; margin-top: 6px; }
+  .innlegg.ventar p { color: #6a736a; font-style: italic; }
+  #slutt { margin-top: 18px; }
+  #sum { margin: 0 0 10px; font-weight: 600; }
+  #sum:empty { display: none; }
+  .feil { color: #b00020; }
+  #status:empty { display: none; }
+  .merknad { color: #5a635a; font-size: 0.8rem; margin: 28px 0 0; }
+  .merknad + .merknad { margin-top: 6px; }
+  @media (max-width: 560px) {
+    .sider { grid-template-columns: 1fr; gap: 10px; }
+    .mot { text-align: center; }
+    .innlegg { width: 94%; }
+    .verktoy button { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header class="tittellinje">
+  <div><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>KI-debatten</div>
+  <div id="brukarlinje" hidden>
+    <img id="avatar" alt="">
+    <span id="brukarnamn"></span>
+    <button id="knappUt">Logg ut</button>
+  </div>
+</header>
+<main>
+  <p id="status" class="feil"></p>
+
+  <section id="loggInn" hidden>
+    <div id="utlogga" hidden role="status">
+      <strong>Du er logga ut av debatten – men ikkje av <span class="lev">GitHub</span>.</strong>
+      Du er framleis innlogga på <span class="lev">GitHub</span> i denne nettlesaren, så neste gong du trykkjer på same knapp under, kjem du rett inn utan å bli spurd.
+      Er du på ein delt maskin: <a id="levUt" href="https://github.com/logout" target="_blank" rel="noopener">logg ut av <span class="lev">GitHub</span> òg</a>, eller bruk eit privat vindauge.
+    </div>
+    <p>Logg inn for å la to språkmodellar diskutere. Er du alt innlogga i Claude-chat, gjeld det her òg.</p>
+    <button class="github" id="knappGithub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      Logg inn med GitHub
+    </button>
+    <div class="eller">eller</div>
+    <button class="google" id="knappGoogle">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Logg inn med Google
+    </button>
+  </section>
+
+  <section id="debatt" hidden>
+    <form id="skjema">
+      <div class="sider">
+        <div class="side a">
+          <label>Ein ting
+            <input id="emneA" maxlength="60" required value="Statisk IP" autocomplete="off"></label>
+          <label>Modell
+            <select id="modellA">
+            <option value="sonnet">Claude Sonnet 5.5 (Anthropic)</option>
+            <option value="haiku" selected>Claude Haiku 5.5 (Anthropic)</option>
+            <option value="mistral">Mistral 5 Nano (Frankrike)</option>
+            <option value="deepseek">DeepSeek V4.1 Flash (køyrt i USA)</option>
+            <option value="qwen">Qwen4 35B (køyrt i USA)</option>
+            <option value="gratis">Gratis (OpenRouter vel modell)</option>
+            </select></label>
+        </div>
+        <div class="mot">mot</div>
+        <div class="side b">
+          <label>Ein annan ting
+            <input id="emneB" maxlength="60" required value="Dynamisk IP" autocomplete="off"></label>
+          <label>Modell
+            <select id="modellB">
+            <option value="sonnet" selected>Claude Sonnet 5.5 (Anthropic)</option>
+            <option value="haiku">Claude Haiku 5.5 (Anthropic)</option>
+            <option value="mistral">Mistral 5 Nano (Frankrike)</option>
+            <option value="deepseek">DeepSeek V4.1 Flash (køyrt i USA)</option>
+            <option value="qwen">Qwen4 35B (køyrt i USA)</option>
+            <option value="gratis">Gratis (OpenRouter vel modell)</option>
+            </select></label>
+        </div>
+      </div>
+      <div class="verktoy">
+        <label>Ordvekslingar
+          <select id="rundar"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <button id="knappKjor" type="submit">Kjør debatt</button>
+        <button id="knappStopp" type="button" class="knapp-sekundar" hidden>Stopp</button>
+      </div>
+    </form>
+    <div id="logg" aria-live="polite"></div>
+    <div id="slutt">
+      <p id="feil" class="feil"></p>
+      <p id="sum"></p>
+      <button id="knappVidare" type="button" class="knapp-sekundar" hidden>Hald fram debatten</button>
+    </div>
+  </section>
+
+  <p class="merknad">Språkmodellar kan ta feil og høyrast like sikre ut. Sjekk påstandane.</p>
+  <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+  // Supabase-prosjektet «klassetavla»: innlogging (Supabase Auth) og Edge Function «debatt»
+  const SUPABASE_URL = "https://jweqcrfxcfwknthwafiy.supabase.co";
+  const SUPABASE_NOKKEL = "sb_publishable_AVk07xriWcOERP6DBPpoQw_3NCktPNP"; // offentleg nøkkel, trygg å ha i sida
+  const FUNKSJON_URL = SUPABASE_URL + "/functions/v1/debatt";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_NOKKEL);
+
+  const $ = (id) => document.getElementById(id);
+  const status = $("status");
+  let debatt = null;     // { emneA, emneB, rundar, innlegg: [], usd: [A, B] } – A og B skriv annakvar gong
+  let avbryt = null;     // AbortController medan debatten går
+
+  // ---- Pris i øre, med dagens dollarkurs frå Norges Bank (som på haiku-sida) ----
+  let dollarkurs = 10;
+  fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1&format=sdmx-json")
+    .then((r) => r.json())
+    .then((d) => {
+      const serie = Object.values(d.data.dataSets[0].series)[0];
+      const kurs = Number(Object.values(serie.observations)[0][0]);
+      const dato = d.data.structure.dimensions.observation[0].values[0].id;
+      if (kurs > 0) {
+        dollarkurs = kurs;
+        $("kurs").textContent = `Prisar i øre, rekna om med dollarkurs ${kurs.toLocaleString("nb-NO")} kr (Norges Bank, ${dato.split("-").reverse().join(".")}).`;
+        visSum();
+      }
+    })
+    .catch(() => {});
+
+  function formaterPris(pris) {
+    if (pris === null || pris === undefined) return "ukjend";
+    if (pris === 0) return "gratis";
+    const øre = pris * dollarkurs * 100;
+    return øre.toLocaleString("nb-NO", { maximumSignificantDigits: 2 }) + " øre";
+  }
+  function visSum() {
+    if (!debatt || !debatt.innlegg.length) { $("sum").textContent = ""; return; }
+    const [a, b] = debatt.usd;
+    const ferdig = debatt.innlegg.length === debatt.rundar * 2;
+    $("sum").textContent = `${ferdig ? "Debatten kosta" : "Så langt"}: ${formaterPris(a + b)} (${debatt.emneA}: ${formaterPris(a)}, ${debatt.emneB}: ${formaterPris(b)})`;
+  }
+
+  // ---- Innlogging ----
+  function visInnlogga(session) {
+    const innlogga = !!session;
+    $("loggInn").hidden = innlogga;
+    $("debatt").hidden = !innlogga;
+    $("brukarlinje").hidden = !innlogga;
+    if (innlogga) {
+      $("utlogga").hidden = true;
+      const m = session.user.user_metadata || {};
+      $("brukarnamn").textContent = m.user_name || m.full_name || session.user.email || "";
+      if (m.avatar_url) { $("avatar").src = m.avatar_url; $("avatar").hidden = false; } else { $("avatar").hidden = true; }
+    }
+  }
+
+  sb.auth.getSession().then(({ data }) => visInnlogga(data.session));
+  sb.auth.onAuthStateChange((_hending, session) => visInnlogga(session));
+
+  async function loggInnMed(provider) {
+    status.textContent = "";
+    const { error } = await sb.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: location.origin + location.pathname },
+    });
+    if (error) status.textContent = error.message;
+  }
+  $("knappGithub").addEventListener("click", () => loggInnMed("github"));
+  $("knappGoogle").addEventListener("click", () => loggInnMed("google"));
+
+  // Utloggingsboksen skal nemne den tenesta brukaren faktisk logga inn med.
+  const LEVERANDORAR = {
+    github: { namn: "GitHub", ut: "https://github.com/logout" },
+    google: { namn: "Google", ut: "https://accounts.google.com/Logout" },
+  };
+  $("knappUt").addEventListener("click", async () => {
+    const { data } = await sb.auth.getSession();
+    const lev = LEVERANDORAR[data.session?.user?.app_metadata?.provider] || LEVERANDORAR.github;
+    document.querySelectorAll("#utlogga .lev").forEach((el) => { el.textContent = lev.namn; });
+    $("levUt").href = lev.ut;
+    await sb.auth.signOut();
+    if (avbryt) avbryt.abort();
+    nullstill();
+    $("utlogga").hidden = false; // forklar at GitHub-innlogginga framleis gjeld
+  });
+
+  // ---- Debatten ----
+  function el(tag, klasse, tekst) {
+    const e = document.createElement(tag);
+    if (klasse) e.className = klasse;
+    if (tekst) e.textContent = tekst;
+    return e;
+  }
+
+  function visInnlegg(side, emne, tekst, info, ventar) {
+    const boks = el("article", "innlegg " + side + (ventar ? " ventar" : ""));
+    boks.append(el("h2", "", emne), el("p", "", tekst));
+    if (info) boks.append(el("div", "info", info));
+    $("logg").append(boks);
+    boks.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return boks;
+  }
+
+  function nullstill() {
+    debatt = null;
+    $("logg").replaceChildren();
+    $("feil").textContent = "";
+    $("knappVidare").hidden = true;
+    visSum();
+  }
+
+  function visKoyrer(på) {
+    $("skjema").querySelectorAll("input, select").forEach((e) => { e.disabled = på; });
+    $("knappKjor").hidden = på;
+    $("knappStopp").hidden = !på;
+  }
+
+  // Hentar eitt innlegg om gongen til alle rundane er ferdige, nokon trykkjer Stopp, eller noko feilar.
+  async function køyr() {
+    const d = debatt;
+    avbryt = new AbortController();
+    const signal = avbryt.signal;
+    let ventar = null;
+    $("feil").textContent = "";
+    $("knappVidare").hidden = true;
+    visKoyrer(true);
+    try {
+      while (d.innlegg.length < d.rundar * 2) {
+        const nr = d.innlegg.length % 2;                 // 0 = A, 1 = B
+        const side = nr === 0 ? "a" : "b";
+        const emne = nr === 0 ? d.emneA : d.emneB;
+        const veljar = nr === 0 ? $("modellA") : $("modellB");
+        const { data } = await sb.auth.getSession();     // fornyar tokenet om det trengst
+        if (!data.session) throw new Error("Du er logga ut. Logg inn på nytt.");
+        signal.throwIfAborted();
+
+        const runde = d.innlegg.length / 2 + 1;
+        if (nr === 0 && d.sistRunde !== runde) { d.sistRunde = runde; $("logg").append(el("p", "runde", `Runde ${runde}`)); }
+        ventar = visInnlegg(side, emne, `${veljar.selectedOptions[0].text.replace(/ \(.*\)$/, "")} skriv …`, null, true);
+
+        const svar = await fetch(FUNKSJON_URL, {
+          method: "POST",
+          signal,
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
+          body: JSON.stringify({ emneA: d.emneA, emneB: d.emneB, rundar: d.rundar, modell: veljar.value, innlegg: d.innlegg }),
+        });
+        const s = await svar.json();
+        if (!svar.ok) throw new Error(s.error || "Noko gjekk gale");
+        ventar.remove();
+        ventar = null;
+        d.innlegg.push(s.svar);
+        if (typeof s.pris === "number") d.usd[nr] += s.pris;
+        visInnlegg(side, emne, s.svar, `Modell: ${s.modell} · Pris: ${formaterPris(s.pris)}`);
+        visSum();
+      }
+    } catch (err) {
+      if (ventar) ventar.remove();
+      if (debatt === d) {                                // ikkje om brukaren logga ut undervegs
+        $("feil").textContent = signal.aborted ? "" : "Debatten stoppa: " + err.message;
+        $("knappVidare").hidden = false;
+      }
+    } finally {
+      avbryt = null;
+      visKoyrer(false);
+    }
+  }
+
+  $("skjema").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (avbryt) return;
+    const emneA = $("emneA").value.trim();
+    const emneB = $("emneB").value.trim();
+    nullstill();
+    if (!emneA || !emneB) { $("feil").textContent = "Skriv inn begge emna."; return; }
+    debatt = { emneA, emneB, rundar: Number($("rundar").value), innlegg: [], usd: [0, 0] };
+    køyr();
+  });
+  $("knappStopp").addEventListener("click", () => { if (avbryt) avbryt.abort(); });
+  $("knappVidare").addEventListener("click", () => { if (debatt && !avbryt) køyr(); });
+</script>
+</body>
+</html>
