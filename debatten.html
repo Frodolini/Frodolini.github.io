@@ -114,7 +114,49 @@
   #status:empty { display: none; }
   .merknad { color: #5a635a; font-size: 0.8rem; margin: 28px 0 0; }
   .merknad + .merknad { margin-top: 6px; }
+  /* Scena: teikna debattantar */
+  #scene {
+    position: sticky; top: 0; z-index: 5; margin-top: 16px; padding: 16px 10px 6px;
+    display: flex; justify-content: space-around; align-items: flex-end; gap: 6px;
+    background: #fff; border: 1px solid #dfe6df; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+  }
+  .figur { position: relative; flex: 1 1 0; min-width: 0; max-width: 190px; text-align: center; }
+  .figur svg { display: block; width: 100%; height: clamp(96px, 21vh, 170px); overflow: visible; }
+  .figur .namn {
+    display: block; margin-top: 4px; padding: 2px 8px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+    color: var(--tone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .figur.snakkar .namn { background: var(--farge); color: #fff; }
+  .figur .pokal { position: absolute; top: -4px; right: 8%; font-size: 1.8rem; display: none; }
+  .figur.vinn .pokal { display: block; }
+  .figur.vinn svg { animation: hopp .5s ease-in-out 6 alternate; }
+  .figur .tankar { display: none; }
+  .figur.tenkjer .tankar { display: block; }
+  .tankar circle { animation: tanke 1.2s infinite; }
+  .tankar circle:nth-child(2) { animation-delay: .2s; }
+  .tankar circle:nth-child(3) { animation-delay: .4s; }
+  .figur [data-m] { display: none; }
+  @keyframes hopp { to { transform: translateY(-12px); } }
+  @keyframes tanke { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  .innlegg, .runde { scroll-margin-top: 230px; }
+
+  /* Terningane i dommen */
+  .terning { width: 50px; height: 50px; padding: 7px; border-radius: 10px; background: var(--farge); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+  .terning i { width: 9px; height: 9px; border-radius: 50%; background: #fff; place-self: center; visibility: hidden; }
+  .terning.rullar { animation: rull .32s linear infinite; }
+  .terning.landa { animation: land .35s ease-out; }
+  .dom .gøymd, .vinnar.gøymd { visibility: hidden; }
+  .vinnar.fram { animation: land .45s ease-out; }
+  @keyframes rull { 0% { transform: rotate(0) translateY(0); } 50% { transform: rotate(180deg) translateY(5px); } 100% { transform: rotate(360deg) translateY(0); } }
+  @keyframes land { 0% { transform: scale(1.35); } 60% { transform: scale(.94); } 100% { transform: scale(1); } }
+  #konfetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+  @media (prefers-reduced-motion: reduce) {
+    .figur.vinn svg, .terning.rullar, .terning.landa, .vinnar.fram, .tankar circle { animation: none; }
+  }
   @media (max-width: 560px) {
+    .innlegg, .runde { scroll-margin-top: 180px; }
+    .figur svg { height: clamp(80px, 15vh, 120px); }
+    #scene { padding: 14px 4px 4px; }
     .sider { grid-template-columns: 1fr; gap: 10px; }
     .mot { text-align: center; }
     .innlegg { width: 94%; }
@@ -245,6 +287,7 @@
         <button id="knappStopp" type="button" class="knapp-sekundar" hidden>Stopp</button>
       </div>
     </form>
+    <div id="scene" aria-hidden="true"></div>
     <div id="logg" aria-live="polite"></div>
     <div id="slutt">
       <button id="knappNeste" type="button" hidden>Neste ▸</button>
@@ -365,16 +408,21 @@
   // Dommen: oppsummering, karakter til kvar side og vinnaren.
   function visDom(d, dom, info) {
     const boks = visInnlegg("leiar", "Programleiar", dom.oppsummering, null);
-    const tabell = el("div", "dom");
+    const tabell = el("div", "dom"), sider = [];
     for (const [side, emne, karakter, grunn] of [["a", d.emneA, dom.karakterA, dom.grunnA], ["b", d.emneB, dom.karakterB, dom.grunnB]]) {
-      const tal = el("div", "karakter " + side, String(karakter));
-      tal.setAttribute("aria-label", `Karakter ${karakter} av 6`);
+      const s = { emne, karakter, terning: el("div", "terning " + side), namn: el("strong", "", emne), grunn: el("p", "gøymd", grunn) };
+      s.terning.setAttribute("role", "img");
+      s.terning.setAttribute("aria-label", "Terningen er ikkje kasta enno");
+      for (let i = 0; i < 9; i++) s.terning.append(el("i"));
       const tekst = el("div", side);
-      tekst.append(el("strong", "", emne), el("p", "", grunn));
-      tabell.append(tal, tekst);
+      tekst.append(s.namn, s.grunn);
+      tabell.append(s.terning, tekst);
+      sider.push(s);
     }
     const vann = dom.vinnar === "A";
-    boks.append(tabell, el("p", "vinnar " + (vann ? "a" : "b"), `🏆 Vinnar: ${vann ? d.emneA : d.emneB}`), el("div", "info", info));
+    const linje = el("p", "vinnar gøymd " + (vann ? "a" : "b"), `🏆 Vinnar: ${vann ? d.emneA : d.emneB}`);
+    boks.append(tabell, linje, el("div", "info", info));
+    boks.show = lagShow(sider, linje, vann ? "a" : "b");
     boks.scrollIntoView({ behavior: "smooth", block: "nearest" });
     return boks;
   }
@@ -410,7 +458,7 @@
   // ---- Stemme ----
   // Same lydelement heile tida. Det blir «låst opp» med ein stille lyd når brukaren trykkjer,
   // elles kan nettlesaren (særleg Safari) nekte å spele av seinare.
-  const lyd = new Audio();
+  const lyd = new Audio(), lydelement = lyd;
   const STILLE = (() => {
     const pcm = 2400, h = new DataView(new ArrayBuffer(44 + pcm));
     const t = (p, s) => [...s].forEach((c, i) => h.setUint8(p + i, c.charCodeAt(0)));
@@ -425,6 +473,225 @@
     lyd.play().catch(() => {});
   }
   $("stemme").addEventListener("change", låsOppLyd);
+
+  // ---- Scena: teikna debattantar som snakkar ----
+  // Alt blir teikna i nettlesaren. Munnen følgjer lydstyrken i opplesinga, andletet følgjer modusen.
+  const roleg = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // bryn: [indre, ytre] høgd for venstre og høgre (positivt = ned). smil: positivt = blid.
+  // auge: høgda på auga. gap: kor mykje munnen opnar seg. sving: kor mykje hovudet rører seg.
+  const ANDLET = {
+    noytral:    { bryn: [0, 0, 0, 0],       smil: 4,   skeiv: 0, auge: 11, gap: 1,    sving: 2 },
+    blid:       { bryn: [-5, -1, -5, -1],   smil: 14,  skeiv: 0, auge: 12, gap: 1.15, sving: 5 },
+    sur:        { bryn: [8, -3, 8, -3],     smil: -11, skeiv: 0, auge: 7.5, gap: .7,  sving: 1.5 },
+    sarkastisk: { bryn: [3, 3, -8, -5],     smil: 5,   skeiv: 5, auge: 6.5, gap: .8,  sving: 3 },
+    dramatisk:  { bryn: [-10, 1, -10, 1],   smil: -5,  skeiv: 0, auge: 14, gap: 1.5,  sving: 9 },
+    professor:  { bryn: [-3, -1, -3, -1],   smil: -1,  skeiv: 0, auge: 8,  gap: .55,  sving: .8 },
+    gamal:      { bryn: [3, 1, 3, 1],       smil: 2,   skeiv: 0, auge: 7.5, gap: .85, sving: 2.5 },
+  };
+  const LYS = { a: "#d3ead4", b: "#d2e3f7", leiar: "#f8e6c6" };
+
+  function lagFigur(side) {
+    const f = el("div", "figur " + side);
+    // Fast teikning utan tekst frå brukaren.
+    f.innerHTML = `<svg viewBox="0 0 120 132">
+      <g class="hovud">
+        <g class="antenne"><path d="M60 28V15" stroke="var(--farge)" stroke-width="3"/><circle cx="60" cy="12" r="5" fill="var(--farge)"/></g>
+        <rect x="12" y="54" width="10" height="22" rx="4" fill="var(--farge)"/><rect x="98" y="54" width="10" height="22" rx="4" fill="var(--farge)"/>
+        <rect x="19" y="27" width="82" height="76" rx="23" fill="${LYS[side]}" stroke="var(--farge)" stroke-width="3"/>
+        <g data-m="blid" fill="#f08a8a" opacity=".55"><circle cx="31" cy="77" r="6"/><circle cx="89" cy="77" r="6"/></g>
+        ${[44, 76].map((x) => `<g class="auge"><ellipse cx="${x}" cy="60" rx="10.5" ry="11" fill="#fff" stroke="#333" stroke-width="1.5"/><circle class="pupill" cx="${x}" cy="60" r="4.6" fill="#222"/></g>`).join("")}
+        <g class="bryn" stroke="#333" stroke-width="3.6" stroke-linecap="round"><path/><path/></g>
+        <path class="munn" stroke="#5a1f1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path data-m="dramatisk" d="M32 72q-5 8 0 11q5-3 0-11z" fill="#4aa3e0"/>
+        <g data-m="professor" fill="none" stroke="#333" stroke-width="2.4"><circle cx="44" cy="60" r="14"/><circle cx="76" cy="60" r="14"/><path d="M58 59h4"/>
+          <path d="M60 8L104 22L60 36L16 22Z" fill="#2b2b2b" stroke="none"/><path d="M100 23V40" stroke="#d9a514"/><circle cx="100" cy="42" r="3" fill="#d9a514" stroke="none"/></g>
+        <g data-m="gamal"><path d="M60 80C52 74 40 76 34 85C44 87 54 86 60 82C66 86 76 87 86 85C80 76 68 74 60 80Z" fill="#b9bcbc" stroke="#8b8f8f"/>
+          <path d="M18 37C20 16 48 11 70 14C92 17 102 26 102 37Z" fill="#6d6250"/><path d="M74 37H113C111 30 100 29 90 30Z" fill="#574e3f"/></g>
+        <g data-m="sur" fill="#8d959b"><circle cx="86" cy="13" r="7"/><circle cx="96" cy="9" r="9"/><circle cx="107" cy="13" r="7"/><rect x="84" y="12" width="26" height="8" rx="4"/></g>
+      </g>
+      <path d="M24 132C24 113 40 108 60 108C80 108 96 113 96 132Z" fill="var(--farge)"/>
+      ${side === "leiar" ? '<path d="M60 115L48 109V121ZM60 115L72 109V121Z" fill="#fff"/><g><rect x="91" y="112" width="6" height="20" rx="2" fill="#444"/><circle cx="94" cy="108" r="7.5" fill="#777"/></g>' : ""}
+      <g class="tankar" fill="var(--farge)"><circle cx="98" cy="22" r="3.5"/><circle cx="108" cy="16" r="4.2"/><circle cx="118" cy="8" r="5"/></g>
+    </svg><span class="pokal">🏆</span><span class="namn"></span>`;
+    $("scene").append(f);
+    const q = (s) => f.querySelector(s);
+    return { f, side, hovud: q(".hovud"), antenne: q(".antenne"), munn: q(".munn"), bryn: f.querySelectorAll(".bryn path"), auge: f.querySelectorAll(".auge"),
+      namn: q(".namn"), nivå: 0, blunk: 1500 + Math.random() * 3000, sjåX: 0, sjåY: 0, modus: "noytral" };
+  }
+
+  const scene = (() => {
+    const fig = { a: lagFigur("a"), leiar: lagFigur("leiar"), b: lagFigur("b") };
+    let talar = null, kurve = null, tenkjer = null, slutt = 0, klokke = null, tapar = null;
+
+    function oppdater() {
+      const modus = { a: $("modusA").value, b: $("modusB").value, leiar: $("modusLeiar").value };
+      for (const x of Object.values(fig)) {
+        x.modus = modus[x.side];
+        x.f.querySelectorAll("[data-m]").forEach((e) => { e.style.display = e.dataset.m === x.modus ? "inline" : "none"; });
+        x.antenne.style.display = ["professor", "gamal"].includes(x.modus) ? "none" : "";
+        const u = ANDLET[x.modus].bryn;
+        x.bryn[0].setAttribute("d", `M33 ${43 + u[1]}L53 ${43 + u[0]}`);
+        x.bryn[1].setAttribute("d", `M67 ${43 + u[2]}L87 ${43 + u[3]}`);
+      }
+      fig.a.namn.textContent = $("emneA").value.trim() || "A";
+      fig.b.namn.textContent = $("emneB").value.trim() || "B";
+      fig.leiar.namn.textContent = "Programleiar";
+      fig.leiar.f.hidden = !$("leiar").value;
+    }
+
+    function teikn(no) {
+      requestAnimationFrame(teikn);
+      if ($("debatt").hidden) return;
+      const t = no / 1000, still = roleg();
+      const plass = { a: -1, leiar: 0, b: 1 };
+      for (const x of Object.values(fig)) {
+        if (x.f.hidden) continue;
+        const u = ANDLET[x.modus], snakkar = talar === x.side;
+        let mål = 0;
+        if (snakkar) {
+          if (kurve) mål = kurve[Math.floor(lyd.currentTime * 50)] || 0;
+          else mål = Math.abs(Math.sin(t * 11) * Math.sin(t * 4.3)) * .9;
+        }
+        x.nivå += (mål - x.nivå) * .45;
+        // Munnen: to bogar mellom munnvikene.
+        const o = x.nivå * 17 * u.gap, s = u.smil, y = 87, v = 17 - x.nivå * 4;
+        const vy = y - s * .4 + u.skeiv * .5, hy = y - s * .4 - u.skeiv;
+        x.munn.setAttribute("d", `M${60 - v} ${vy}Q60 ${y + s - o * .35} ${60 + v} ${hy}Q60 ${y + s + o * 1.5} ${60 - v} ${vy}Z`);
+        x.munn.setAttribute("fill", o > 1.5 ? "#7a2626" : "none");
+        // Auga: blunkar, og ser mot den som har ordet.
+        if (no > x.blunk + 130) x.blunk = no + 1800 + Math.random() * 3800;
+        const ope = no > x.blunk ? .1 : 1;
+        let sx = 0, sy = 0;
+        if (tenkjer === x.side) { sx = 2.5; sy = -3.5; }
+        else if (tapar === x.side) sy = 4;
+        else if (talar && !snakkar) sx = Math.sign(plass[talar] - plass[x.side]) * 4.5;
+        x.sjåX += (sx - x.sjåX) * .15; x.sjåY += (sy - x.sjåY) * .15;
+        x.auge.forEach((g) => {
+          g.firstChild.setAttribute("ry", u.auge * ope);
+          const p = g.lastChild;
+          p.setAttribute("transform", `translate(${x.sjåX} ${Math.max(-u.auge + 4, Math.min(u.auge - 4, x.sjåY))})`);
+          p.style.visibility = ope < 1 ? "hidden" : "";
+        });
+        const vri = still || !snakkar ? 0 : Math.sin(t * 2.6) * u.sving * .8;
+        const hopp = still ? 0 : snakkar ? -Math.abs(Math.sin(t * 5)) * u.sving * .5 : Math.sin(t * 1.5 + plass[x.side]) * .8;
+        x.hovud.setAttribute("transform", `translate(0 ${hopp}) rotate(${vri} 60 104)`);
+      }
+    }
+
+    function stille() {
+      clearTimeout(klokke);
+      talar = kurve = null;
+      for (const x of Object.values(fig)) x.f.classList.remove("snakkar");
+    }
+    function tenk(side) {
+      tenkjer = side;
+      for (const x of Object.values(fig)) x.f.classList.toggle("tenkjer", x.side === side);
+    }
+    function snakk(side, nyKurve) {
+      stille(); tenk(null);
+      talar = side;
+      fig[side].f.classList.add("snakkar");
+      const denne = ++slutt;
+      if (nyKurve) nyKurve.then((k) => { if (denne === slutt && talar === side) kurve = k; });
+    }
+    // Utan stemme: snakk ei kort stund medan teksten kjem fram.
+    function prat(side, tekst) {
+      snakk(side);
+      klokke = setTimeout(stille, Math.min(4500, 900 + tekst.split(/\s+/).length * 110));
+    }
+    function vinnar(side) {
+      tapar = side === "a" ? "b" : side === "b" ? "a" : null;
+      for (const x of Object.values(fig)) x.f.classList.toggle("vinn", x.side === side);
+    }
+    function nullstill() { stille(); tenk(null); vinnar(null); }
+
+    ["modusA", "modusB", "modusLeiar", "leiar"].forEach((id) => $(id).addEventListener("change", oppdater));
+    ["emneA", "emneB"].forEach((id) => $(id).addEventListener("input", oppdater));
+    oppdater();
+    requestAnimationFrame(teikn);
+    return { snakk, prat, stille, tenk, vinnar, nullstill, oppdater, fig };
+  })();
+
+  // Lydstyrken 50 gonger i sekundet, frå 0 til 1. Lyden blir lesen av ein kopi, så avspelinga er urørt.
+  async function lydkurve(blob) {
+    try {
+      const b = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await blob.arrayBuffer());
+      const data = b.getChannelData(0), steg = b.sampleRate / 50, ut = [];
+      for (let i = 0; i < data.length; i += steg) {
+        let sum = 0, n = 0;
+        for (let j = Math.floor(i); j < i + steg && j < data.length; j += 4) { sum += data[j] * data[j]; n++; }
+        ut.push(Math.sqrt(sum / (n || 1)));
+      }
+      const topp = [...ut].sort((x, y) => x - y)[Math.floor(ut.length * .95)] || 1;
+      return ut.map((v) => Math.min(1, v / topp));
+    } catch {
+      return null;                                      // då rører munnen seg på slump
+    }
+  }
+
+  // ---- Dommen som show ----
+  const AUGE = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function visTerning(t, tal) {
+    [...t.children].forEach((prikk, i) => { prikk.style.visibility = AUGE[tal].includes(i) ? "visible" : ""; });
+  }
+
+  function konfetti(frå) {
+    if (roleg()) return;
+    const c = el("canvas"), x = c.getContext("2d"), r = frå.getBoundingClientRect();
+    c.id = "konfetti"; c.setAttribute("aria-hidden", "true");
+    c.width = innerWidth; c.height = innerHeight;
+    document.body.append(c);
+    const fargar = ["#2e7d32", "#1565c0", "#f2b705", "#d6336c", "#e8590c", "#7048e8"];
+    const bitar = Array.from({ length: 170 }, (_, i) => {
+      const v = -Math.PI / 2 + (Math.random() - .5) * 2.2, f = 280 + Math.random() * 520;
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, vx: Math.cos(v) * f, vy: Math.sin(v) * f, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * 14, c: fargar[i % fargar.length] };
+    });
+    let start, sist;
+    requestAnimationFrame(function teikn(no) {
+      start ??= no; const dt = Math.min(.05, (no - (sist ?? no)) / 1000); sist = no;
+      if (no - start > 4500) return c.remove();
+      x.clearRect(0, 0, c.width, c.height);
+      x.globalAlpha = Math.min(1, (4500 - (no - start)) / 900);
+      for (const b of bitar) {
+        b.vy += 520 * dt; b.vx *= .985; b.vy = Math.min(b.vy, 260);
+        b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt;
+        x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.scale(1, Math.cos(b.r * 1.7)); x.fillStyle = b.c;
+        x.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * .66); x.restore();
+      }
+      requestAnimationFrame(teikn);
+    });
+  }
+
+  // Styrer avsløringa: terning A, terning B og vinnaren. tider = [rull A, land A, rull B, land B, vinnar] i sekund.
+  function lagShow(sider, vinnarlinje, vinnarside) {
+    let nr = 0, rull = null, ferdig;
+    const slutt = new Promise((ok) => { ferdig = ok; });
+    const land = (s) => {
+      clearInterval(rull);
+      s.terning.classList.remove("rullar"); s.terning.classList.add("landa");
+      visTerning(s.terning, s.karakter);
+      s.terning.setAttribute("aria-label", `Karakter ${s.karakter} av 6`);
+      s.namn.textContent = `${s.emne}: ${s.karakter} av 6`;
+      s.grunn.classList.remove("gøymd");
+    };
+    const startRull = (s) => {
+      if (roleg()) return;
+      s.terning.classList.add("rullar");
+      rull = setInterval(() => visTerning(s.terning, 1 + Math.floor(Math.random() * 6)), 90);
+    };
+    const steg = [() => startRull(sider[0]), () => land(sider[0]), () => startRull(sider[1]), () => land(sider[1]), (fest) => {
+      vinnarlinje.classList.remove("gøymd"); vinnarlinje.classList.add("fram");
+      scene.vinnar(vinnarside);
+      if (fest) konfetti(scene.fig[vinnarside].f);
+      ferdig();
+    }];
+    const neste = (fest) => steg[nr++](fest);
+    return {
+      slutt,
+      tikk(sek, tider) { while (nr < steg.length && sek >= tider[nr]) neste(true); },
+      resten(fest) { while (nr < steg.length) neste(fest); },
+    };
+  }
 
   // Spelar av ein lydfil. Neste hoppar over resten, Stopp avbryt.
   function spel(url, signal) {
@@ -481,6 +748,7 @@
     $("feil").textContent = "";
     $("knappVidare").hidden = true;
     $("knappKopier").hidden = true;
+    scene.nullstill();
     visSum();
   }
 
@@ -601,7 +869,7 @@
     }
 
     // Spelar av lyden for eit steg (han er som regel alt henta), og viser modell og pris.
-    async function snakk(lydLøfte, boks) {
+    async function snakk(lydLøfte, boks, side, tider) {
       const linje = el("div", "info", "🔊 Hentar stemme …");
       boks.append(linje);
       const lyd = await lydLøfte;
@@ -612,25 +880,52 @@
       else if (lyd.pris === null) d.taleUkjend = (d.taleUkjend || 0) + 1;
       visSum();
       const url = URL.createObjectURL(lyd.blob);
-      try { await spel(url, signal); } finally { URL.revokeObjectURL(url); }
+      scene.snakk(side, lydkurve(lyd.blob));
+      const tikk = boks.show && setInterval(() => {
+        const e = lydelement;
+        if (e.src === url && e.duration > 0 && e.duration < Infinity) boks.show.tikk(e.currentTime / e.duration, tider);
+      }, 40);
+      try {
+        await spel(url, signal);
+        boks.show?.resten(true);
+      } finally { clearInterval(tikk); scene.stille(); URL.revokeObjectURL(url); }
     }
 
     // Etter eit steg: les opp (om stemma er på), og ta lesepause.
     async function etter(tekst, side, boks, siste, lydLøfte) {
       if ($("stemme").value) {
-        await snakk(lydLøfte || hentLyd(tekst, side), boks);
+        await snakk(lydLøfte || hentLyd(tekst, side), boks, side, boks.show && domTider());
         if (siste) return;
         if ($("tempo").value === "sjolv") await lesepause(tekst, signal);
         else await new Promise((ok) => setTimeout(ok, 600));
         signal.throwIfAborted();
-      } else if (!siste) {
-        await lesepause(tekst, signal);
+      } else {
+        scene.prat(side, tekst);
+        if (boks.show) {
+          const start = performance.now();
+          const tikk = setInterval(() => boks.show.tikk((performance.now() - start) / 1000, [1.2, 2.6, 3, 4.4, 5.6]), 40);
+          try {
+            await Promise.race([boks.show.slutt, new Promise((_, nei) => signal.addEventListener("abort", () => nei(signal.reason), { once: true }))]);
+          } finally { clearInterval(tikk); }
+        }
+        if (!siste) await lesepause(tekst, signal);
       }
     }
 
-    const domTekst = (dom) =>
-      `${dom.oppsummering} ${d.emneA} får karakter ${dom.karakterA}. ${d.emneB} får karakter ${dom.karakterB}. ` +
-      `Vinnaren er ${dom.vinnar === "A" ? d.emneA : d.emneB}!`;
+    // Dommen slik han blir lesen opp, i fire delar.
+    const domDelar = (dom) => [
+      `${dom.oppsummering} `,
+      `${d.emneA} får karakter ${dom.karakterA}. `,
+      `${d.emneB} får karakter ${dom.karakterB}. `,
+      `Vinnaren er ${dom.vinnar === "A" ? d.emneA : d.emneB}!`,
+    ];
+    const domTekst = (dom) => domDelar(dom).join("");
+    // Når terningane skal rulle og lande, som del av lyden: om lag når karakteren blir lesen.
+    function domTider() {
+      const l = domDelar(d.domSvar).map((t) => t.length), sum = l.reduce((x, y) => x + y);
+      const p1 = l[0] / sum, p2 = (l[0] + l[1]) / sum, p3 = (l[0] + l[1] + l[2]) / sum;
+      return [p1, p2 - .01, p2, p3 - .01, Math.min(.97, p3 + 12 / sum)];
+    }
 
     // Stega som står att.
     const steg = [];
@@ -672,6 +967,7 @@
           if (r !== VENTAR) return r;
           const veljar = st.nr === 2 ? leiar : st.nr === 0 ? $("modellA") : $("modellB");
           const melding = gjer(namn(veljar));
+          scene.tenk(st.side);
           if (ventar) ventar.querySelector(".info").textContent = melding;
           else {
             ventar = visInnlegg(st.side, [d.emneA, d.emneB, "Programleiar"][st.nr], "", melding, true);
@@ -685,6 +981,7 @@
         // Feilar stemma, viser vi teksten likevel. Feilmeldinga kjem når han skal lesast opp.
         if (lyd) await vent(lyd.catch(() => {}), () => "Gjer klar stemma …");
         clearInterval(ventarKlokke);
+        scene.tenk(null);
         if (ventar) ventar.remove();
         ventar = null;
         signal.throwIfAborted();
@@ -695,7 +992,7 @@
 
         let boks;
         if (st.type === "opning") { d.opna = true; boks = visInnlegg("leiar", "Programleiar", s.svar, info(s) + modusInfo(2)); }
-        else if (st.type === "dom") { d.dom = true; boks = visDom(d, s.dom, info(s) + modusInfo(2)); }
+        else if (st.type === "dom") { d.dom = true; d.domSvar = s.dom; boks = visDom(d, s.dom, info(s) + modusInfo(2)); }
         else { d.innlegg.push(s.svar); boks = visInnlegg(st.side, st.nr === 0 ? d.emneA : d.emneB, s.svar, info(s) + modusInfo(st.nr)); }
         visInstruks(boks, s.instruks, st.type === "opning" ? "Dette er heile systemprompten." :
           st.type === "dom" ? "Dommaren fekk i tillegg alle innlegga, men ikkje kva modellar som skreiv dei." :
@@ -708,7 +1005,8 @@
         });
         $("knappKopier").hidden = false;
         visSum();
-        await etter(tekst, st.side, boks, k === steg.length - 1, lyd);
+        try { await etter(tekst, st.side, boks, k === steg.length - 1, lyd); }
+        finally { boks.show?.resten(false); }             // vis heile dommen òg om nokon stoppar eller lyden feilar
       }
       d.ferdig = true;
       visSum();
@@ -720,6 +1018,8 @@
       }
     } finally {
       clearInterval(ventarKlokke);
+      scene.tenk(null);
+      if (signal.aborted) scene.stille();
       avbryt = null;
       visKoyrer(false);
     }
