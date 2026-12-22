@@ -165,6 +165,16 @@
             <option value="qwen">Qwen4 35B (køyrt i USA)</option>
             <option value="gratis">Gratis (OpenRouter vel modell)</option>
             </select></label>
+          <label>Modus
+            <select id="modusA">
+            <option value="noytral">Nøytral</option>
+            <option value="blid">Blid og overivrig</option>
+            <option value="sur">Sur og gretten</option>
+            <option value="sarkastisk">Sarkastisk</option>
+            <option value="dramatisk">Overdramatisk</option>
+            <option value="professor">Tørr professor</option>
+            <option value="gamal">Gamal IT-mann</option>
+            </select></label>
         </div>
         <div class="mot">mot</div>
         <div class="side b">
@@ -178,6 +188,16 @@
             <option value="deepseek">DeepSeek V4.1 Flash (køyrt i USA)</option>
             <option value="qwen">Qwen4 35B (køyrt i USA)</option>
             <option value="gratis">Gratis (OpenRouter vel modell)</option>
+            </select></label>
+          <label>Modus
+            <select id="modusB">
+            <option value="noytral">Nøytral</option>
+            <option value="blid">Blid og overivrig</option>
+            <option value="sur">Sur og gretten</option>
+            <option value="sarkastisk">Sarkastisk</option>
+            <option value="dramatisk">Overdramatisk</option>
+            <option value="professor">Tørr professor</option>
+            <option value="gamal">Gamal IT-mann</option>
             </select></label>
         </div>
       </div>
@@ -450,6 +470,8 @@
     visKoyrer(true);
     const namn = (veljar) => veljar.selectedOptions[0].text.replace(/ \(.*\)$/, "");
     const info = (s) => `Modell: ${s.modell} · Pris: ${formaterPris(s.pris)}`;
+    const modus = [$("modusA"), $("modusB")];
+    const modusInfo = (nr) => modus[nr].value === "noytral" ? "" : ` · Modus: ${modus[nr].selectedOptions[0].text}`;
     const leiar = $("leiar").value ? $("leiar") : null;
 
     async function token() {
@@ -559,8 +581,8 @@
       const løfte = (async () => {
         let s;
         if (st.type === "opning") s = await kall(2, leiar, innlegg, { rolle: "opning", modellA: $("modellA").value, modellB: $("modellB").value });
-        else if (st.type === "dom") s = await kall(2, leiar, innlegg, { rolle: "dom" });
-        else s = await kall(st.nr, st.nr === 0 ? $("modellA") : $("modellB"), innlegg);
+        else if (st.type === "dom") s = await kall(2, leiar, innlegg, { rolle: "dom", modusA: modus[0].value, modusB: modus[1].value });
+        else s = await kall(st.nr, st.nr === 0 ? $("modellA") : $("modellB"), innlegg, { modus: modus[st.nr].value });
         const tekst = st.type === "dom" ? domTekst(s.dom) : s.svar;
         const lyd = $("stemme").value ? hentLyd(tekst, st.side) : null;
         if (lyd) lyd.catch(() => {});
@@ -601,7 +623,7 @@
         let boks;
         if (st.type === "opning") { d.opna = true; boks = visInnlegg("leiar", "Programleiar", s.svar, info(s)); }
         else if (st.type === "dom") { d.dom = true; boks = visDom(d, s.dom, info(s)); }
-        else { d.innlegg.push(s.svar); boks = visInnlegg(st.side, st.nr === 0 ? d.emneA : d.emneB, s.svar, info(s)); }
+        else { d.innlegg.push(s.svar); boks = visInnlegg(st.side, st.nr === 0 ? d.emneA : d.emneB, s.svar, info(s) + modusInfo(st.nr)); }
         visSum();
         await etter(tekst, st.side, boks, k === steg.length - 1, lyd);
       }
