@@ -101,6 +101,10 @@
   .innlegg h2 { margin: 0 0 4px; font-size: 1rem; color: var(--tone); overflow-wrap: anywhere; }
   .innlegg p { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .innlegg .info { color: #5a635a; font-size: 0.8rem; margin-top: 6px; }
+  .innlegg details { margin-top: 8px; font-size: 0.85rem; }
+  .innlegg summary { cursor: pointer; color: var(--tone); font-weight: 600; padding: 4px 0; }
+  .innlegg pre { margin: 6px 0 0; padding: 10px 12px; background: #f4f6f4; border-radius: 6px; font: inherit; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .innlegg .innlegg-merknad { color: #5a635a; font-size: 0.8rem; margin-top: 6px; }
   .innlegg.ventar p { color: #6a736a; font-style: italic; }
   #slutt { margin-top: 18px; }
   #knappNeste { display: block; margin: 0 auto 14px; min-width: 160px; scroll-margin: 16px; }
@@ -247,6 +251,7 @@
       <p id="feil" class="feil"></p>
       <p id="sum"></p>
       <button id="knappVidare" type="button" class="knapp-sekundar" hidden>Hald fram debatten</button>
+      <button id="knappKopier" type="button" class="knapp-sekundar" hidden>Kopier debatten</button>
     </div>
   </section>
 
@@ -374,6 +379,34 @@
     return boks;
   }
 
+  // Instruksen (systemprompten) modellen fekk, slik funksjonen i Supabase sende han.
+  function visInstruks(boks, tekst, merknad) {
+    if (!tekst) return;
+    const d = el("details");
+    d.append(el("summary", "", "Vis instruksen"), el("pre", "", tekst), el("div", "innlegg-merknad", merknad));
+    boks.append(d);
+  }
+
+  // Heile debatten som rein tekst, til faktasjekk eller innlevering.
+  function debattTekst(d) {
+    const linjer = [`KI-debatten: ${d.emneA} mot ${d.emneB}`, new Date().toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" }), ""];
+    for (const u of d.utskrift) linjer.push(u.tittel, u.tekst, `(${u.info})`, "");
+    if (!d.ferdig) linjer.push("Debatten er ikkje ferdig.", "");
+    linjer.push("Laga av språkmodellar. Sjekk påstandane.");
+    return linjer.join("\n");
+  }
+  $("knappKopier").addEventListener("click", async () => {
+    if (!debatt) return;
+    const knapp = $("knappKopier");
+    try {
+      await navigator.clipboard.writeText(debattTekst(debatt));
+      knapp.textContent = "Kopiert ✓";
+    } catch {
+      knapp.textContent = "Klarte ikkje å kopiere";
+    }
+    setTimeout(() => { knapp.textContent = "Kopier debatten"; }, 2000);
+  });
+
   // ---- Stemme ----
   // Same lydelement heile tida. Det blir «låst opp» med ein stille lyd når brukaren trykkjer,
   // elles kan nettlesaren (særleg Safari) nekte å spele av seinare.
@@ -447,6 +480,7 @@
     $("logg").replaceChildren();
     $("feil").textContent = "";
     $("knappVidare").hidden = true;
+    $("knappKopier").hidden = true;
     visSum();
   }
 
@@ -663,6 +697,16 @@
         if (st.type === "opning") { d.opna = true; boks = visInnlegg("leiar", "Programleiar", s.svar, info(s) + modusInfo(2)); }
         else if (st.type === "dom") { d.dom = true; boks = visDom(d, s.dom, info(s) + modusInfo(2)); }
         else { d.innlegg.push(s.svar); boks = visInnlegg(st.side, st.nr === 0 ? d.emneA : d.emneB, s.svar, info(s) + modusInfo(st.nr)); }
+        visInstruks(boks, s.instruks, st.type === "opning" ? "Dette er heile systemprompten." :
+          st.type === "dom" ? "Dommaren fekk i tillegg alle innlegga, men ikkje kva modellar som skreiv dei." :
+          "Modellen fekk i tillegg innlegga så langt i debatten.");
+        const emne = [d.emneA, d.emneB][st.nr];
+        d.utskrift.push({
+          tittel: st.type === "opning" ? "PROGRAMLEIAR" : st.type === "dom" ? "DOMMEN" : `RUNDE ${Math.ceil(d.innlegg.length / 2)}: ${emne}`,
+          tekst: st.type !== "dom" ? s.svar : `${s.dom.oppsummering}\n${d.emneA}: ${s.dom.karakterA} av 6. ${s.dom.grunnA}\n${d.emneB}: ${s.dom.karakterB} av 6. ${s.dom.grunnB}\nVinnar: ${s.dom.vinnar === "A" ? d.emneA : d.emneB}`,
+          info: info(s) + modusInfo(st.nr),
+        });
+        $("knappKopier").hidden = false;
         visSum();
         await etter(tekst, st.side, boks, k === steg.length - 1, lyd);
       }
@@ -692,7 +736,7 @@
     nullstill();
     if (!emneA || !emneB) { $("feil").textContent = "Skriv inn begge emna."; return; }
     låsOppLyd();
-    debatt = { emneA, emneB, rundar: Number($("rundar").value), innlegg: [], usd: [0, 0, 0, 0], opna: false, dom: false, ferdig: false };
+    debatt = { emneA, emneB, rundar: Number($("rundar").value), innlegg: [], usd: [0, 0, 0, 0], opna: false, dom: false, ferdig: false, utskrift: [] };
     køyr();
   });
   $("knappStopp").addEventListener("click", () => { if (avbryt) avbryt.abort(); });
