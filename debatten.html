@@ -212,6 +212,16 @@
             <option value="qwen">Qwen4 35B (køyrt i USA)</option>
             <option value="gratis">Gratis (OpenRouter vel modell)</option>
           </select></label>
+        <label id="leiarModus" hidden>Modus for programleiar
+          <select id="modusLeiar">
+            <option value="noytral">Nøytral</option>
+            <option value="blid">Blid og overivrig</option>
+            <option value="sur">Sur og gretten</option>
+            <option value="sarkastisk">Sarkastisk</option>
+            <option value="dramatisk">Overdramatisk</option>
+            <option value="professor">Tørr professor</option>
+            <option value="gamal">Gamal IT-mann</option>
+          </select></label>
         <label>Ordvekslingar
           <select id="rundar"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
         <label>Tempo
@@ -414,6 +424,24 @@
     });
   }
 
+  // ---- Ventemeldingar ----
+  // Humoren står stort, og kva som faktisk skjer står i den vesle linja under.
+  const VENTETEKST = {
+    start: ["Ryddar klart i studio …", "Sminkar deltakarane …", "Testar mikrofonane. Ein, to, ein, to …", "Leitar etter HDMI-adapteren …", "Heller vatn i glasa …", "Ber publikum slå av mobilen …", "Koplar til straumen. Det hjelpte …"],
+    innlegg: ["Blar i notata …", "Kremtar og rettar på slipset …", "Tek ein slurk vatn …", "Kviskrar med rådgjevarane sine …", "Tel til ti …", "Finn fram det gode argumentet …", "Pudrar nasen …", "Prøver å slå av og på igjen …"],
+    dom: ["Juryen har trekt seg tilbake …", "Leitar etter brillene …", "Tel poeng på fingrane …", "Pussar pokalen …", "Avviser forsøk på smørjing med kanelbollar …", "Kastar mynt. Neida …"],
+  };
+  // Byter melding kvart tredje sekund, i tilfeldig rekkjefølgje utan å gjenta før alle er brukte.
+  function roterMelding(p, type) {
+    let kø = [];
+    const neste = () => {
+      if (!kø.length) kø = [...VENTETEKST[type]].sort(() => Math.random() - 0.5);
+      p.textContent = kø.pop();
+    };
+    neste();
+    return setInterval(neste, 3000);
+  }
+
   function nullstill() {
     debatt = null;
     $("logg").replaceChildren();
@@ -464,13 +492,13 @@
     const d = debatt;
     avbryt = new AbortController();
     const signal = avbryt.signal;
-    let ventar = null;
+    let ventar = null, ventarKlokke = null;
     $("feil").textContent = "";
     $("knappVidare").hidden = true;
     visKoyrer(true);
     const namn = (veljar) => veljar.selectedOptions[0].text.replace(/ \(.*\)$/, "");
     const info = (s) => `Modell: ${s.modell} · Pris: ${formaterPris(s.pris)}`;
-    const modus = [$("modusA"), $("modusB")];
+    const modus = [$("modusA"), $("modusB"), $("modusLeiar")];
     const modusInfo = (nr) => modus[nr].value === "noytral" ? "" : ` · Modus: ${modus[nr].selectedOptions[0].text}`;
     const leiar = $("leiar").value ? $("leiar") : null;
 
@@ -580,8 +608,8 @@
     function hent(st, innlegg) {
       const løfte = (async () => {
         let s;
-        if (st.type === "opning") s = await kall(2, leiar, innlegg, { rolle: "opning", modellA: $("modellA").value, modellB: $("modellB").value });
-        else if (st.type === "dom") s = await kall(2, leiar, innlegg, { rolle: "dom", modusA: modus[0].value, modusB: modus[1].value });
+        if (st.type === "opning") s = await kall(2, leiar, innlegg, { rolle: "opning", modellA: $("modellA").value, modellB: $("modellB").value, modus: modus[2].value });
+        else if (st.type === "dom") s = await kall(2, leiar, innlegg, { rolle: "dom", modusA: modus[0].value, modusB: modus[1].value, modus: modus[2].value });
         else s = await kall(st.nr, st.nr === 0 ? $("modellA") : $("modellB"), innlegg, { modus: modus[st.nr].value });
         const tekst = st.type === "dom" ? domTekst(s.dom) : s.svar;
         const lyd = $("stemme").value ? hentLyd(tekst, st.side) : null;
@@ -603,26 +631,37 @@
         }
         if (st.type === "dom" && !d.domTittel) { d.domTittel = true; $("logg").append(el("p", "runde", "Dommen")); }
 
-        // Er steget ikkje henta enno, viser vi kven som skriv.
+        // Er steget ikkje klart enno, viser vi kven som skriv. Med stemme på ventar teksten til lyden er klar.
         const VENTAR = {};
-        let r = await Promise.race([neste, Promise.resolve(VENTAR)]);
-        if (r === VENTAR) {
+        const vent = async (løfte, gjer) => {
+          const r = await Promise.race([løfte, new Promise((ok) => setTimeout(ok, 0, VENTAR))]);
+          if (r !== VENTAR) return r;
           const veljar = st.nr === 2 ? leiar : st.nr === 0 ? $("modellA") : $("modellB");
-          ventar = visInnlegg(st.side, [d.emneA, d.emneB, "Programleiar"][st.nr], `${namn(veljar)} ${st.type === "dom" ? "vurderer debatten" : "skriv"} …`, null, true);
-          r = await neste;
-          ventar.remove();
-          ventar = null;
-        }
+          const melding = gjer(namn(veljar));
+          if (ventar) ventar.querySelector(".info").textContent = melding;
+          else {
+            ventar = visInnlegg(st.side, [d.emneA, d.emneB, "Programleiar"][st.nr], "", melding, true);
+            ventar.setAttribute("aria-live", "off");       // skjermlesarar slepp å lese kvar spøk
+            ventarKlokke = roterMelding(ventar.querySelector("p"), k === 0 ? "start" : st.type);
+          }
+          return løfte;
+        };
+        const { s, tekst, lyd: ferdigLyd } = await vent(neste, (m) => `${m} ${st.type === "dom" ? "vurderer debatten" : "skriv"} …`);
+        const lyd = $("stemme").value ? ferdigLyd || hentLyd(tekst, st.side) : null;
+        // Feilar stemma, viser vi teksten likevel. Feilmeldinga kjem når han skal lesast opp.
+        if (lyd) await vent(lyd.catch(() => {}), () => "Gjer klar stemma …");
+        clearInterval(ventarKlokke);
+        if (ventar) ventar.remove();
+        ventar = null;
         signal.throwIfAborted();
-        const { s, tekst, lyd } = r;
 
         // Start neste steg med ein gong, så det er klart når dette er lese opp.
         if (st.type === "innlegg") innlegg = [...innlegg, s.svar];
         neste = k + 1 < steg.length ? hent(steg[k + 1], innlegg) : null;
 
         let boks;
-        if (st.type === "opning") { d.opna = true; boks = visInnlegg("leiar", "Programleiar", s.svar, info(s)); }
-        else if (st.type === "dom") { d.dom = true; boks = visDom(d, s.dom, info(s)); }
+        if (st.type === "opning") { d.opna = true; boks = visInnlegg("leiar", "Programleiar", s.svar, info(s) + modusInfo(2)); }
+        else if (st.type === "dom") { d.dom = true; boks = visDom(d, s.dom, info(s) + modusInfo(2)); }
         else { d.innlegg.push(s.svar); boks = visInnlegg(st.side, st.nr === 0 ? d.emneA : d.emneB, s.svar, info(s) + modusInfo(st.nr)); }
         visSum();
         await etter(tekst, st.side, boks, k === steg.length - 1, lyd);
@@ -636,11 +675,15 @@
         $("knappVidare").hidden = false;
       }
     } finally {
+      clearInterval(ventarKlokke);
       avbryt = null;
       visKoyrer(false);
     }
   }
 
+  const visLeiarModus = () => { $("leiarModus").hidden = !$("leiar").value; };
+  $("leiar").addEventListener("change", visLeiarModus);
+  visLeiarModus();
   $("skjema").addEventListener("submit", (e) => {
     e.preventDefault();
     if (avbryt) return;
