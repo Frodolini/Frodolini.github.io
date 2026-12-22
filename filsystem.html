@@ -5,6 +5,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="description" content="Filsystem-labben: sjå kva som skjer på disken med FAT32, exFAT, NTFS, ext4 og Btrfs, vel rett filsystem og løys 12 oppdrag frå brukarstøtta.">
 <style>
+[hidden]{display:none!important}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101511);--ink:light-dark(#141a15,#eaf1ea);--mut:light-dark(#4d5a4f,#a9b8ab);--bar:#1b5e20;--pale:light-dark(#edf5ed,#18211a);--line:light-dark(#c3d0c4,#39483b);--go:light-dark(#1b6e23,#8fdc94);--goink:light-dark(#fff,#0c1a0d);--bad:light-dark(#b3261e,#ff9a90);--free:light-dark(#fff,#2c382f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -25,7 +26,7 @@ code{font:15px/1.5 Consolas,ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 header{background:var(--bar);color:#fff;padding:12px max(4vw,16px)}header>div{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
 h1{font-size:24px;line-height:1.2;margin:0;margin-right:auto}header a{color:#fff;padding:10px 0}
 </style>
-<header><div><h1>Filsystem-labben</h1><a href="#disken">Disken</a><a href="#vel">Vel filsystem</a><a href="#oppdrag">Oppdrag</a><a href="index.html">← IMSTORD si sandkasse</a></div></header>
+<header><div><h1>Filsystem-labben</h1><a href="#disken">Disken</a><a href="#vel">Vel filsystem</a><a href="#oppdrag">Oppdrag</a><a href="#bevis">Øvingsbevis</a><a href="index.html">← IMSTORD si sandkasse</a></div></header>
 <style>
 #lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px 28px;margin-top:16px}
 #grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;background:light-dark(#29352b,#050805);padding:12px;border-radius:12px;transition:opacity .3s}
@@ -33,29 +34,44 @@ h1{font-size:24px;line-height:1.2;margin:0;margin-right:auto}header a{color:#fff
 #grid i{aspect-ratio:1;border-radius:4px;background:var(--free);display:grid;place-items:center;font:700 14px/1 "Segoe UI",system-ui,sans-serif;color:#111;overflow:hidden}
 #grid .meta{background:#8d9a8f}#grid .ghost{background:repeating-linear-gradient(45deg,transparent 0 4px,#8885 4px 7px),var(--free);color:var(--mut)}
 #grid .lost{background:#d93a2f;color:#fff}#grid .snap{outline:2px dashed #fff;outline-offset:-4px;opacity:.75}
-#key{font-size:14px;color:var(--mut);margin:8px 0 14px}
-#msg{background:var(--pale);border-radius:10px;padding:14px 16px;min-height:116px;margin-bottom:14px}#msg.bad h3{color:var(--bad)}#msg p{margin:0}
+#key{font-size:14px;color:var(--mut);margin:12px 0 0}
+#msg{background:var(--pale);border-radius:10px;padding:14px 16px;min-height:116px;margin-block:12px 14px}#msg.bad h3{color:var(--bad)}#msg p{margin:0}
 .file{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.file span{flex:1;line-height:1.3}.file small{display:block;color:var(--mut);font-size:14px}.file b{width:28px;height:28px;border-radius:5px;display:grid;place-items:center;color:#111;flex:none}
 .file button{padding:6px 10px}.gone b{background:none!important;border:1px dashed var(--mut);color:var(--mut)}
 #todo{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 24px}#todo li{display:flex;gap:10px}#todo li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border:2px solid var(--go);border-radius:5px}#todo li.ok::before{content:"✓";background:var(--go);color:var(--goink);font:700 15px/16px sans-serif;text-align:center}
-@media(max-width:760px){#lab{grid-template-columns:minmax(0,1fr)}#grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;padding:8px}#msg{min-height:190px}}
+#grid .half{box-shadow:inset 0 0 0 3px #d93a2f}
+@media(max-width:760px){#lab{display:block}#lab>div{display:contents}#grid{gap:2px;padding:6px;border-radius:8px}#grid i{font-size:12px;border-radius:3px}#msg{min-height:142px;margin-block:8px 0;padding:10px 12px;font-size:15px;line-height:1.4}#msg h3{font-size:16px;margin-bottom:3px}#stage{background:var(--bg);padding-block:8px;margin-bottom:6px}#acts button{padding-inline:11px}#tname{margin-top:18px}}
+@media(max-width:760px) and (min-height:560px){#stage{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}}
 </style>
+<style>
+#lag{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}#lag li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 28px;align-items:center}#lag p{margin:0;color:var(--mut)}#lag strong{color:var(--ink)}
+#lag div{display:grid;grid-template-columns:22% minmax(0,1fr) 24%;gap:4px}#lag div.heil{grid-template-columns:minmax(0,1fr)}#lag span{border-radius:6px;padding:9px 4px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;color:#111;overflow-wrap:anywhere}
+.l1 span{background:#a9b8ab}.l2 span{background:#ffb74d}.l3 span{background:#64b5f6}.l4 span{background:#81c784}
+@media(max-width:760px){#lag li{grid-template-columns:minmax(0,1fr)}#lag{gap:16px}#lag span{font-size:13px}#lag div:not(.heil){grid-template-columns:22% minmax(0,1fr) 33%}}
+</style>
+<section class="band pale" id="lag-paa-lag"><h2>Frå disk til filsystem</h2>
+<p class="lead">Slik kan disken i ein PC med Windows 11 vere delt opp. Filsystemet er det siste laget før sjølve filene.</p>
+<ol id="lag"><li><p><strong>Disk:</strong> sjølve maskinvara</p><div class="heil l1"><span>SSD, 512 GB</span></div></li>
+<li><p><strong>Partisjon:</strong> eit avgrensa område på disken</p><div class="l2"><span>EFI</span><span>Windows</span><span>Gjenoppretting</span></div></li>
+<li><p><strong>Volum:</strong> det operativsystemet kan ta i bruk, ofte med ein bokstav</p><div class="l3"><span>Utan bokstav</span><span>C:</span><span>Utan bokstav</span></div></li>
+<li><p><strong>Filsystem:</strong> kjem på plass når du formaterer volumet</p><div class="l4"><span>FAT32</span><span>NTFS</span><span>NTFS</span></div></li></ol>
+<p class="lead" style="margin:14px 0 0">Figuren er forenkla, og breiddene viser ikkje ekte storleik.</p></section>
 <section class="band" id="disken">
 <h2>Kva skjer på disken når du lagrar?</h2>
 <p class="lead">Disken er delt i ruter. Filsystemet held styr på kva ruter som høyrer til kva fil. Vel eit filsystem og prøv deg fram.</p>
 <div class="row" id="fs" role="group" aria-label="Filsystem"></div>
 <div id="lab"><div>
-<div id="grid" role="img"></div>
-<p id="key">Kvar rute er 0,5 GB her. Ekte klynger er ofte 4 KB. Grå ruter fremst: filsystemet si eiga oversikt. Skraverte: sletta, men innhaldet ligg att.</p>
-<div id="msg" role="status"></div>
+<div id="stage"><div id="grid" role="img"></div>
+<div id="msg" role="status"></div></div>
 <div class="row" id="acts">
 <button data-a="save" data-k="Bilete">Lagre bilete (1 GB)</button><button data-a="save" data-k="Spel">Lagre spel (3 GB)</button><button data-a="save" data-k="Film">Lagre film (5 GB)</button>
-<button data-a="cut">Kutt straumen under lagring</button><button data-a="check">Kontroller disken</button><button data-a="defrag">Defragmenter</button><button data-a="snap">Ta snapshot</button><button data-a="roll">Rull tilbake</button><button data-a="reset">Start på nytt</button>
-</div></div>
+<button data-a="cut">Kutt straumen under lagring</button><button data-a="cutedit">Kutt straumen under endring</button><button data-a="check">Kontroller disken</button><button data-a="defrag">Defragmenter</button><button data-a="snap">Ta snapshot</button><button data-a="roll">Rull tilbake</button><button data-a="reset">Start på nytt</button>
+</div>
+<p id="key">Kvar rute er 0,5 GB her. Ekte klynger er ofte 4 KB. Grå ruter fremst: filsystemet si eiga oversikt. Skraverte: sletta, men innhaldet ligg att. Raud ramme: skadd innhald.</p></div>
 <div><h3 id="tname"></h3><div id="files"></div></div>
 </div>
 </section>
-<section class="band pale"><div><h3>Prøv dette</h3><ul id="todo"></ul></div></section>
+<section class="band pale" id="prov"><div><h3>Prøv dette</h3><ul id="todo"></ul></div></section>
 
 <style>
 #slack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px 40px;align-items:center}#slack label{display:block;font-weight:600;margin-bottom:12px}#slack input,#slack select{display:block;width:100%;min-height:44px;accent-color:var(--go);background:var(--bg);border-radius:8px}
@@ -77,7 +93,7 @@ tr.no{color:var(--mut)}tr.no th{text-decoration:line-through;font-weight:400}tr.
 <p class="lead">Trykk på det disken må klare. Dei som ikkje held mål, blir strokne ut.</p>
 <div class="row" id="need" role="group" aria-label="Krav"></div>
 <table><thead><tr><th>Filsystem</th><th>Møter du her</th><th>Største fil</th><th>Verdt å vite</th></tr></thead><tbody id="tb"></tbody></table>
-<p class="lead" style="margin-top:14px">«Skrive» tyder at det verkar utan tilleggsprogram på ei oppdatert maskin.</p>
+<p class="lead" style="margin-top:14px">«Skrive» tyder at det verkar utan tilleggsprogram på ei oppdatert maskin. ZFS på Linux er unntaket.</p>
 </section>
 
 <style>#cmd{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px 36px}#cmd dl{margin:0}#cmd dt{margin-top:10px}#cmd dd{margin:0;color:var(--mut)}</style>
@@ -90,7 +106,13 @@ tr.no{color:var(--mut)}tr.no th{text-decoration:line-through;font-weight:400}tr.
 <style>
 #quiz{max-width:760px}#opts{display:grid;gap:8px;margin:14px 0}#opts button{text-align:left}#opts .r{background:var(--go);color:var(--goink);opacity:1;font-weight:600}#opts .w{border:2px solid var(--bad);color:var(--bad);opacity:1}#q{font-size:20px;line-height:1.4;font-weight:600}#why{min-height:80px}
 </style>
-<section class="band pale" id="oppdrag"><h2>Oppdrag frå brukarstøtta</h2><div id="quiz"><p id="prog" class="lead"></p><p id="q"></p><div id="opts"></div><p id="why" role="status"></p><button class="go" id="next">Neste</button></div></section>
+<section class="band pale" id="oppdrag"><h2>Oppdrag frå brukarstøtta</h2><div id="quiz"><p id="prog" class="lead"></p><p id="q" tabindex="-1"></p><div id="opts"></div><p id="why" role="status"></p><div class="row"><button class="go" id="ovfeil" hidden></button><button class="go" id="next">Neste</button><button id="omatt" hidden>Start på nytt</button></div></div></section>
+<style>#bklar{border:2px solid #2e7d32;border-radius:12px;padding:20px;max-width:760px;margin-left:0}#bklar p{margin-bottom:8px}#bklar label{display:block;font-weight:600;margin-bottom:14px}#bnamn{display:block;width:100%;max-width:420px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-top:4px}#q:focus{outline:0}
+@media print{body>*:not(#bevis){display:none!important}#bevis h2,#bklar label,#bklar .row{display:none!important}#bevis,#bklar{background:#fff!important;color:#111!important}}</style>
+<section class="band" id="bevis"><h2>Øvingsbevis</h2><p id="blast"></p>
+<div id="bklar" hidden><h3>Øvingsbevis for Filsystem-labben</h3><label for="bnamn">Namnet ditt (kjem med på beviset)<input id="bnamn" maxlength="50" autocomplete="name" placeholder="Skriv fornamn og etternamn"></label>
+<p><strong>Elev:</strong> <span id="bprev"></span></p><p><strong>Resultat:</strong> <span id="bres"></span></p><p>IM-Stord, fullført <span id="bdato"></span></p>
+<div class="row"><button class="go" id="bpng">Last ned bevis (PNG)</button><button id="bprint">Skriv ut eller lagre som PDF</button></div></div></section>
 <footer class="band" style="padding-block:20px"><p class="lead" style="margin-block:0">Disken er ein forenkla modell; filene er oppdikta.</p></footer>
 
 <script>
@@ -99,15 +121,15 @@ const $=i=>document.getElementById(i),N=96,COL=['#ffb74d','#64b5f6','#81c784','#
 const store={get(k){try{return JSON.parse(localStorage.getItem('fslab-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('fslab-'+k,JSON.stringify(v))}catch{}}};
 const FS={
 FAT32:{t:'Filallokeringstabellen (FAT)',max:8,d:'Gammalt og enkelt. Nesten alt kan lese det, men éi fil kan ikkje vere større enn 4 GB, og det finst verken journal eller filrettar.'},
-exFAT:{t:'FAT og bitkart',d:'Laga for minnepinnar og minnekort. Tek store filer, men har verken journal eller filrettar.'},
-NTFS:{t:'Master File Table (MFT)',j:1,smart:1,d:'Standard i Windows. Har journal, filrettar og kryptering.'},
-ext4:{t:'Inode-tabellen',j:1,smart:1,d:'Vanleg standard i Linux. Har journal og Linux-rettar (rwx).'},
+exFAT:{t:'FAT og bitkart',d:'Laga for minnepinnar og minnekort. Tek store filer, men har verken journal eller filrettar. Vel difor «Løys ut» før du dreg ut pinnen.'},
+NTFS:{t:'Master File Table (MFT)',j:1,smart:1,d:'Standard i Windows. Har filrettar, kryptering og ein journal som vernar strukturen i filsystemet.'},
+ext4:{t:'Inode-tabellen',j:1,smart:1,d:'Vanleg standard i Linux. Har Linux-rettar (rwx) og ein journal som vernar strukturen i filsystemet.'},
 Btrfs:{t:'B-tre med filer',cow:1,smart:1,d:'Nyare Linux-filsystem. Skriv aldri rett over gamle data (copy-on-write), og kan difor ta snapshots.'}};
 const SIZE={Bilete:2,Spel:6,Film:10};
-let fs='FAT32',files,gone,snap,lost,crash,n;
+let fs='FAT32',files,gone,snap,lost,crash,n,sett={};
 const lagra=store.get('done');let done=new Set(Array.isArray(lagra)?lagra:[]);
-const TODO=[['frag','Lagre eit spel på FAT32. Kvifor hamnar det i to bitar?'],['big','Prøv å lagre filmen på FAT32.'],['undel','Slett ei fil og hent ho att. Lagre så noko nytt først, og prøv igjen.'],['cutF','Kutt straumen på FAT32 eller exFAT, og rydd opp.'],['cutJ','Kutt straumen på NTFS eller ext4. Kva er annleis?'],['roll','Ta snapshot på Btrfs, endre ei fil og rull tilbake.']];
-const tick=k=>{done.add(k);store.set('done',[...done]);todo()};
+const TODO=[['frag','Lagre eit spel på FAT32. Kvifor hamnar det i to bitar?'],['big','Prøv å lagre filmen på FAT32.'],['undel','Slett ei fil og hent ho att. Lagre så noko nytt først, og prøv igjen.'],['cutF','Kutt straumen på FAT32 eller exFAT, og rydd opp.'],['cutJ','Kutt straumen på NTFS eller ext4. Kva er annleis?'],['cutE','Kutt straumen under endring på NTFS, og så på Btrfs. Kva skjer med fila?'],['roll','Ta snapshot på Btrfs, endre ei fil og rull tilbake.']];
+const tick=k=>{done.add(k);store.set('done',[...done]);todo();bevis()};
 const todo=()=>$('todo').innerHTML=TODO.map(([k,t])=>`<li class="${done.has(k)?'ok':''}"><span>${t}${done.has(k)?' <strong>Gjort</strong>':''}</span></li>`).join('');
 const say=(h,t,bad)=>{$('msg').className=bad?'bad':'';$('msg').innerHTML=`<h3>${h}</h3><p>${t}</p>`};
 const parts=b=>b.reduce((a,x,i)=>a+(i&&x===b[i-1]+1?0:1),0);
@@ -126,16 +148,16 @@ function draw(){
  const m=Array.from({length:N},(_,i)=>i<4?['meta','']:['','']);
  gone.forEach(g=>g.blocks.forEach(b=>{if(!g.over.has(b))m[b]=['ghost',L(g.id)]}));
  (snap||[]).forEach(f=>f.blocks.forEach(b=>m[b]=['snap',L(f.id),C(f.id)]));
- files.forEach(f=>f.blocks.forEach(b=>m[b]=['',L(f.id),C(f.id)]));
- lost.forEach(b=>m[b]=['lost','?']);if(crash)crash.forEach(b=>m[b]=['lost','…']);
+ files.forEach(f=>f.blocks.forEach((b,i)=>m[b]=[f.skadd&&i<f.blocks.length/2?'half':'',L(f.id),C(f.id)]));
+ lost.forEach(b=>m[b]=['lost','?']);if(crash)crash.b.forEach(b=>m[b]=['lost','…']);
  $('grid').innerHTML=m.map(([c,t,k])=>`<i class="${c}"${k?` style="background:${k}"`:''}>${t}</i>`).join('');
  $('grid').className=crash?'off':'';
  $('grid').setAttribute('aria-label',`Disk med ${files.length} filer og ${gb(N-used().size)} ledig`);
  $('tname').textContent=FS[fs].t;
  const x=crash?'disabled':'';
- $('files').innerHTML=files.map(f=>{const p=parts(f.blocks);return `<div class="file"><b style="background:${C(f.id)}">${L(f.id)}</b><span>${f.name}${f.v>1?` (versjon ${f.v})`:''}<small>${gb(f.blocks.length)}, ${p>1?p+' bitar':'samla'}</small></span><button ${x} data-a="edit" data-id="${f.id}" aria-label="Endre ${f.name}">Endre</button><button ${x} data-a="del" data-id="${f.id}" aria-label="Slett ${f.name}">Slett</button></div>`}).join('')
+ $('files').innerHTML=files.map(f=>{const p=parts(f.blocks);return `<div class="file"><b style="background:${C(f.id)}">${L(f.id)}</b><span>${f.name}${f.v>1?` (versjon ${f.v})`:''}<small>${gb(f.blocks.length)}, ${p>1?p+' bitar':'samla'}${f.skadd?', skadd innhald':''}</small></span><button ${x} data-a="edit" data-id="${f.id}" aria-label="Endre ${f.name}">Endre</button><button ${x} data-a="del" data-id="${f.id}" aria-label="Slett ${f.name}">Slett</button></div>`}).join('')
  +gone.slice(-3).map(f=>`<div class="file gone"><b>${L(f.id)}</b><span>${f.name}<small>Sletta</small></span><button ${x} data-a="undel" data-id="${f.id}" aria-label="Hent att ${f.name}">Hent att</button></div>`).join('');
- document.querySelectorAll('#acts button').forEach(b=>{const a=b.dataset.a;b.disabled=!!crash&&a!=='cut'&&a!=='reset';if(a==='cut'){b.textContent=crash?'Slå på straumen':'Kutt straumen under lagring';b.className=crash?'go':''}if(a==='roll')b.hidden=!snap});
+ document.querySelectorAll('#acts button').forEach(b=>{const a=b.dataset.a;const on=crash&&a===crash.a;b.disabled=!!crash&&!on&&a!=='reset';if(a==='cut'||a==='cutedit'){b.textContent=on?'Slå på straumen':'Kutt straumen under '+(a==='cut'?'lagring':'endring');b.className=on?'go':''}if(a==='roll')b.hidden=!snap});
  $('fs').innerHTML=Object.keys(FS).map(k=>`<button data-fs="${k}" aria-pressed="${k===fs}">${k}</button>`).join('')}
 const full=()=>say('Disken er full','Slett ei fil først. Hugs at snapshots også tek plass.',1);
 const A={
@@ -145,17 +167,25 @@ save(b){const k=b.dataset.k;if(FS[fs].max&&SIZE[k]>FS[fs].max){tick('big');retur
  say(`${f.name} er lagra`,p>1?`Fila vart delt i ${p} bitar fordi filsystemet fylte dei første ledige rutene. Det heiter fragmentering, og gjer ein mekanisk harddisk treigare.`:FS[fs].smart?`${fs} leita etter eit samanhengande område, så fila ligg samla.`:'Det var nok ledige ruter etter kvarandre, så fila ligg samla.')},
 edit(b){const f=files.find(f=>f.id===+b.dataset.id);
  if(FS[fs].cow){const nb=pick(f.blocks.length);if(!nb)return full();burn(nb);f.blocks=nb;f.v++;say(`${f.name} er endra`,'Den nye versjonen vart skriven på ein ny plass. Først når han var ferdig, bytte Btrfs over til han. Dette er copy-on-write.'+(snap?' Snapshotet held på den gamle versjonen.':''))}
- else{f.v++;say(`${f.name} er endra`,`${fs} skreiv dei nye dataa rett over dei gamle, i dei same rutene. Den gamle versjonen er borte.`)}},
+ else{f.v++;f.skadd=false;say(`${f.name} er endra`,`${fs} skreiv dei nye dataa rett over dei gamle, i dei same rutene. Den gamle versjonen er borte.`)}},
 del(b){const f=del(+b.dataset.id);say(`${f.name} er sletta`,snap?'Fila er borte frå oversikta. Finst ho i snapshotet, er rutene framleis opptekne der.':'Berre oppføringa i oversikta er fjerna. Innhaldet ligg att til noko anna blir skrive der. På ein SSD kan TRIM tømme rutene ganske fort.')},
 undel(b){const i=gone.findIndex(f=>f.id===+b.dataset.id),g=gone[i],u=used(),held=g.blocks.some(x=>u.has(x)&&!(snap||[]).some(s=>s.id===g.id&&s.blocks.includes(x)));tick('undel');
  if(g.over.size||held){return say('Fila kan ikkje reddast heil',`${g.over.size||'Nokre'} av ${g.blocks.length} ruter er skrivne over med nye data. Difor skal du slutte å bruke disken med ein gong du har sletta noko viktig.`,1)}
- gone.splice(i,1);files.push({id:g.id,name:g.name,blocks:g.blocks,v:g.v});say(`${g.name} er tilbake`,'Ingen hadde skrive over rutene, så eit gjenopprettingsprogram kunne finne innhaldet.')},
-cut(){if(!crash){const b=pick(6);if(!b)return full();crash=b.slice(0,3);burn(crash);return say('Svart skjerm','Straumen gjekk då halve fila var skriven. Slå på straumen og sjå korleis filsystemet taklar det.',1)}
- const c=crash;crash=null;
+ gone.splice(i,1);files.push({id:g.id,name:g.name,blocks:g.blocks,v:g.v,skadd:g.skadd});say(`${g.name} er tilbake`,'Ingen hadde skrive over rutene, så eit gjenopprettingsprogram kunne finne innhaldet.')},
+cut(){if(!crash){const b=pick(6);if(!b)return full();crash={a:'cut',b:b.slice(0,3)};burn(crash.b);return say('Svart skjerm','Straumen gjekk då halve fila var skriven. Slå på straumen og sjå korleis filsystemet taklar det.',1)}
+ const c=crash.b;crash=null;
  if(FS[fs].cow){say('Alt er i orden','Btrfs hadde ikkje bytt over til den nye fila enno. Då gjeld den gamle tilstanden, og dei halvskrivne rutene er ledige.')}
- else if(FS[fs].j){tick('cutJ');say('Journalen rydda opp',`${fs} noterer endringar i ein journal før dei blir gjorde. Ved oppstart såg systemet at lagringa ikkje var ferdig, og rulla ho tilbake. Fila du heldt på med er tapt, men filsystemet er heilt.`)}
- else{lost.push(...c);say('Tre ruter manglar eigar',`${fs} har ingen journal. Rutene er merkte som brukte, men høyrer ikkje til noka fil. Trykk «Kontroller disken».`,1)}},
-check(){if(lost.length){const k=lost.length;lost=[];tick('cutF');say(`${k} tapte ruter er frigjorde`,'Kontrollen gjekk gjennom heile disken og fann ruter utan eigar. I Windows heiter verktøyet chkdsk, i Linux fsck.')}else say('Ingen feil funne','Alle brukte ruter høyrer til ei fil.')},
+ else if(FS[fs].j){tick('cutJ');say('Journalen rydda opp',`${fs} noterer endringar i ein journal før dei blir gjorde. Ved oppstart såg systemet at lagringa ikkje var ferdig, og rulla ho tilbake. Filsystemet er heilt, men fila du heldt på å lagre er tapt. Journalen vernar strukturen, ikkje innhaldet i filene.`)}
+ else{lost.push(...c);say('Tre ruter manglar eigar',`${fs} har ingen journal. Rutene er merkte som brukte, men høyrer ikkje til noka fil. Det same kan skje når du dreg ut ein minnepinne utan å løyse han ut. Trykk «Kontroller disken».`,1)}},
+cutedit(){
+ if(!crash){const f=files.find(f=>f.blocks.length>2)||files[0];if(!f)return say('Ingen filer å endre','Lagre ei fil først.',1);
+  let b=f.blocks;if(FS[fs].cow){b=pick(b.length);if(!b)return full();burn(b)}
+  crash={a:'cutedit',id:f.id,b:b.slice(0,Math.ceil(b.length/2))};return say('Svart skjerm',`Straumen gjekk medan ${f.name} vart endra. Berre halve den nye versjonen vart skriven. Slå på straumen og sjå kva som er att av fila.`,1)}
+ const f=files.find(f=>f.id===crash.id);crash=null;
+ if(FS[fs].cow){sett.b=1;say('Den gamle versjonen overlevde',`Btrfs skreiv endringa på ein ny plass og hadde ikkje bytt over enno. ${f.name} er difor heil, men utan den siste endringa.`)}
+ else{sett.a=1;f.skadd=true;say(`${f.name} er skadd`,`${fs} skreiv rett over dei gamle dataa, så fila er no halvt ny og halvt gammal. ${FS[fs].j?'Journalen held filsystemet heilt, men bergar ikkje innhaldet.':''} Mange program lagrar difor til ei ny fil først, og byter ho inn til slutt.`,1)}
+ if(sett.a&&sett.b)tick('cutE')},
+check(){const sk=files.filter(f=>f.skadd);if(!lost.length&&sk.length)return say('Filsystemet er i orden',`Kontrollen ser berre på strukturen. Han oppdagar ikkje at innhaldet i ${sk[0].name} er skadd. Der treng du backup.`,1);if(lost.length){const k=lost.length;lost=[];tick('cutF');say(`${k} tapte ruter er frigjorde`,'Kontrollen gjekk gjennom heile disken og fann ruter utan eigar. I Windows heiter verktøyet chkdsk, i Linux fsck.')}else say('Ingen feil funne','Alle brukte ruter høyrer til ei fil.')},
 defrag(){if(snap)return say('Ikkje med snapshot','På Btrfs deler filene ruter med snapshotet. Defragmentering bryt delinga, og då kan disken fyllast fort.',1);
  const before=files.filter(f=>parts(f.blocks)>1).length;let i=4;files.forEach(f=>{const nb=[];while(nb.length<f.blocks.length){if(!lost.includes(i))nb.push(i);i++}f.blocks=nb});burn(files.flatMap(f=>f.blocks));
  say(before?'Filene er samla':'Filene er pakka saman',`${before?(before>1?`${before} oppdelte filer ligg no samla. `:'Den oppdelte fila ligg no samla. '):''}Det hjelper på mekaniske harddiskar. Ein SSD er like rask uansett, så der gjev det mest unødvendig slitasje.`)},
@@ -165,7 +195,9 @@ roll(){const ids=new Set(snap.map(f=>f.id));files=snap.map(f=>({...f,blocks:[...
 reset(){seed();say('Klar til bruk',FS[fs].d)}};
 $('disken').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.fs){fs=b.dataset.fs;seed();say(`Disken er formatert med ${fs}`,FS[fs].d+' Formatering fjerna det som låg der, og prøvefilene er lagde inn på nytt.');document.querySelector(`[data-fs="${fs}"]`).focus({preventScroll:true});return}
- A[b.dataset.a]?.(b);draw()});
+ const {a,id}=b.dataset;A[a]?.(b);draw();
+ if(id&&!b.isConnected)($('files').querySelector(`[data-a="${a}"][data-id="${id}"]`)||$('files').querySelector(`[data-id="${id}"]`)||$('files').querySelector('button'))?.focus({preventScroll:true});
+ else if(b.hidden)document.querySelector('[data-a=snap]').focus({preventScroll:true})});
 
 const slack=()=>{const s=+$('sz').value,c=+$('cl').value,k=Math.ceil(s/c);$('szv').textContent=s;$('barr').innerHTML=Array.from({length:k},(_,i)=>`<div><i style="width:${Math.min(1,(s-i*c)/c)*100}%"></i></div>`).join('');
  $('stxt').innerHTML=`<strong>${k*c} KB på disken.</strong> ${k} ${k>1?'klynger':'klynge'} à ${c} KB, og ${k*c-s} KB står ubrukt.`};
@@ -173,14 +205,14 @@ $('sz').oninput=$('cl').onchange=slack;
 
 const NEED=[['win','Windows kan skrive'],['mac','macOS kan skrive'],['lin','Linux kan skrive'],['big','Filer over 4 GB'],['acl','Filrettar'],['snap','Innebygde snapshots']];
 const T=[
-['FAT32','win mac lin','Små minnepinnar, kamera, EFI-partisjonen','4 GB','Verkar nesten overalt, òg i gamalt utstyr'],
-['exFAT','win mac lin big','Minnepinnar, SD-kort, eksterne diskar','Inga praktisk grense','Trygt førsteval når Windows og Mac skal dele'],
+['FAT32','win mac lin','Små minnepinnar, kamera, EFI-partisjonen','4 GB','Verkar nesten overalt. Formateringsvindauget i Windows har lenge stoppa på 32 GB, men større volum går fint å bruke'],
+['exFAT','win mac lin big','Minnepinnar, SD-kort, eksterne diskar','Inga praktisk grense','Godt førsteval når Windows og Mac skal dele. Har ikkje journal, så løys alltid ut trygt'],
 ['NTFS','win lin big acl','C: i Windows, filserverar','16 TB med 4 KB klynger','macOS kan lese, men ikkje skrive'],
 ['ReFS','win big acl','Windows Server, Dev Drive i Windows 11','Inga praktisk grense','Laga for store lager og virtuelle maskiner'],
 ['ext4','lin big acl','Debian, Ubuntu, mange NAS-ar','16 TB','Windows tilbyr å formatere disken. Svar nei!'],
 ['XFS','lin big acl','Red Hat-serverar','Inga praktisk grense','Kan utvidast, men i praksis ikkje krympast'],
 ['Btrfs','lin big acl snap','Fedora, openSUSE, Synology NAS','Inga praktisk grense','Sjekksummar avslører skadde data'],
-['ZFS','big acl snap','TrueNAS, Proxmox','Inga praktisk grense','Filsystem og RAID i eitt. Må ofte installerast ekstra'],
+['ZFS','lin big acl snap','TrueNAS, Proxmox','Inga praktisk grense','Filsystem og RAID i eitt. Innebygd i Proxmox, men krev tilleggspakke i dei fleste andre Linux-variantar'],
 ['APFS','mac big acl snap','Mac, iPhone, iPad','Inga praktisk grense','Windows kan ikkje lese det utan ekstra program']];
 const want=new Set(['win','mac']);
 const tab=()=>{$('need').innerHTML=NEED.map(([k,t])=>`<button data-n="${k}" aria-pressed="${want.has(k)}">${t}</button>`).join('');
@@ -201,17 +233,49 @@ const Q=[ // rett svar står først; rekkjefølgja blir stokka
 ['NAS-en tek snapshot kvar time. Kva må likevel på plass før du kan kalle det backup?',['Ein kopi på eit anna lager','Eit snapshot kvart minutt','Større klynger på volumet','Ein journal på kvar disk'],'Snapshotet ligg på dei same diskane. Ryk dei eller blir NAS-en stolen, er alt borte.'],
 ['Ein PC med SSD er treig, og brukaren vil defragmentere kvar dag. Kva svarar du?',['Det hjelper ikkje, og slit på disken','Det hjelper, men berre om natta','Det er lurt så lenge disken er NTFS','Det må gjerast før kvar oppdatering'],'Ein SSD hentar alle ruter like raskt. Windows køyrer sjølv TRIM på SSD-ar. Leit etter årsaka ein annan stad.']];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-let set,at,pts;
-const start=()=>{set=mix(Q);at=0;pts=0;ask()};
-function ask(){const [q,o]=set[at];$('prog').textContent=`Oppdrag ${at+1} av ${set.length}. ${pts} rette så langt.`;$('q').textContent=q;$('why').textContent='';$('next').hidden=true;
+// Runda blir lagra etter kvart svar, så eleven kan halde fram seinare. ov = øving på feila, tel ikkje som resultat.
+let S=store.get('quiz');
+const okS=x=>x&&Array.isArray(x.ids)&&x.ids.length&&x.ids.every(i=>Q[i])&&Array.isArray(x.feil)&&x.feil.every(i=>Q[i])&&Number.isInteger(x.at)&&x.at>=0&&Number.isInteger(x.pts);
+const ny=(ids,ov)=>{S={ids:mix(ids),at:0,pts:0,feil:[],ov:!!ov};store.set('quiz',S);vis()};
+const alle=()=>ny(Q.map((_,i)=>i));
+const status=k=>$('prog').textContent=`${S.ov?'Øving':'Oppdrag'} ${k} av ${S.ids.length}. ${S.pts} rette så langt.`;
+function vis(){$('ovfeil').hidden=true;$('why').textContent='';
+ if(S.at>=S.ids.length)return resultat();
+ const [q,o]=Q[S.ids[S.at]];status(S.at+1);$('q').textContent=q;$('next').hidden=true;$('omatt').hidden=!S.at;
  $('opts').innerHTML=mix(o).map(t=>`<button>${t}</button>`).join('')}
-$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const [,o,w]=set[at],ok=b.textContent===o[0];if(ok)pts++;
+function resultat(){$('opts').innerHTML='';$('omatt').hidden=true;$('next').hidden=false;$('next').textContent=`Ta alle ${Q.length} på nytt`;
+ const n=S.feil.length;$('ovfeil').hidden=!n;$('ovfeil').textContent=n===1?'Øv på det du bomma på':`Øv på dei ${n} du bomma på`;$('next').className=n?'':'go';
+ const best=+store.get('best')||0;
+ $('prog').textContent=best?`Beste resultat på denne maskina: ${best} av ${Q.length}`:'';
+ if(S.ov){$('q').textContent=n?`Du fekk ${S.pts} av ${S.ids.length} rette i øvinga.`:'No sit alle du bomma på.';$('why').textContent='Øvinga tel ikkje med i resultatet. Ta alle på nytt når du er klar.';return}
+ const m=S.pts>=11?'Gull!':S.pts>=9?'Sølv!':S.pts>=6?'Bronse!':'Ikkje medalje enno.';
+ $('q').textContent=`${m} Du fekk ${S.pts} av ${S.ids.length} rette.`;$('why').textContent='Bronse krev 6, sølv 9 og gull 11 rette.'}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=S.ids[S.at],[,o,w]=Q[i],ok=b.textContent===o[0];
+ if(ok)S.pts++;else S.feil.push(i);S.at++;
+ const slutt=S.at>=S.ids.length;if(slutt&&!S.ov)store.set('best',Math.max(S.pts,+store.get('best')||0));store.set('quiz',S);
  document.querySelectorAll('#opts button').forEach(x=>{x.disabled=true;if(x.textContent===o[0])x.className='r'});if(!ok)b.className='w';
- $('why').textContent=(ok?'Rett! ':'Ikkje heilt. ')+w;$('prog').textContent=`Oppdrag ${at+1} av ${set.length}. ${pts} rette så langt.`;$('next').hidden=false;$('next').textContent=at+1<set.length?'Neste':'Sjå resultatet'};
-$('next').onclick=()=>{if(at>=set.length)return start();if(++at<set.length)return ask();
- const m=pts>=11?'Gull!':pts>=9?'Sølv!':pts>=6?'Bronse!':'Ikkje medalje enno.',best=Math.max(pts,store.get('best')||0);store.set('best',best);
- $('prog').textContent=`Beste resultat på denne maskina: ${best} av ${set.length}`;$('q').textContent=`${m} Du fekk ${pts} av ${set.length} rette.`;$('opts').innerHTML='';$('why').textContent='Bronse krev 6, sølv 9 og gull 11 rette.';$('next').textContent='Prøv igjen'};
-seed();todo();slack();tab();start();
+ $('why').textContent=(ok?'Rett! ':'Ikkje heilt. ')+w;status(S.at);$('omatt').hidden=true;$('next').hidden=false;$('next').className='go';$('next').textContent=slutt?'Sjå resultatet':'Neste';$('next').focus({preventScroll:true});if(slutt)bevis()};
+const gå=f=>()=>{f();$('q').focus({preventScroll:true})};
+$('next').onclick=gå(()=>$('opts').innerHTML||S.at<S.ids.length?vis():alle());
+$('ovfeil').onclick=gå(()=>ny(S.feil,1));$('omatt').onclick=gå(alle);
+
+function bevis(){const d=TODO.filter(([k])=>done.has(k)).length,p=+store.get('best')||0,klar=d>=TODO.length&&p>=9;
+ $('blast').hidden=klar;$('bklar').hidden=!klar;
+ $('blast').innerHTML=`Du låser opp beviset når du har gjort alle ${TODO.length} oppgåvene under «Prøv dette» og fått minst 9 av ${Q.length} rette på oppdraga.<br><strong>No har du ${d} av ${TODO.length} oppgåver og ${p} rette.</strong>`;
+ $('bres').textContent=`Alle ${TODO.length} diskoppgåvene gjorde, og ${p} av ${Q.length} rette på oppdraga.`;const n=new Date();$('bdato').textContent=`${n.getDate()}.${n.getMonth()+1}.${n.getFullYear()}`}
+const visNamn=()=>$('bprev').textContent=$('bnamn').value.trim()||'Ikkje oppgitt';
+try{$('bnamn').value=localStorage.getItem('kode101-namn')||''}catch{}
+visNamn();
+$('bnamn').oninput=()=>{visNamn();try{localStorage.setItem('kode101-namn',$('bnamn').value.trim())}catch{}};
+$('bprint').onclick=()=>print();
+$('bpng').onclick=()=>{const namn=$('bnamn').value.trim(),c=document.createElement('canvas');c.width=1100;c.height=700;const g=c.getContext('2d'),F='"Segoe UI",system-ui,sans-serif';
+ const t=(x,y,font,farge)=>{g.fillStyle=farge;g.font=font+' '+F;g.fillText(x,76,y,948)};
+ g.fillStyle='#f3f6f4';g.fillRect(0,0,1100,700);g.fillStyle='#fff';g.fillRect(36,36,1028,628);g.strokeStyle='#2e7d32';g.lineWidth=6;g.strokeRect(36,36,1028,628);g.fillStyle='#2e7d32';g.fillRect(36,36,1028,124);
+ t('IM-Stord · Vg2 Brukarstøtte og Driftsstøtte','80','bold 20px','#fff');t('Filsystem-labben','132','bold 36px','#fff');t('Øvingsbevis fullført av','214','600 18px','#526158');t(namn||'Elev ved IM-Stord','264','bold 42px','#16211a');t($('bres').textContent,'316','bold 24px','#1b5e20');
+ ['Fragmentering, klynger og 4 GB-grensa i FAT32','Sletting og gjenoppretting av filer','Straumbrot med og utan journal','Copy-on-write og snapshots i Btrfs','Val av filsystem til Windows, macOS, Linux og NAS'].forEach((x,i)=>t('✓ '+x,374+i*42,'20px','#16211a'));
+ t('Fullført '+$('bdato').textContent,622,'18px','#526158');
+ const a=document.createElement('a');a.download=`filsystem-bevis-${(namn||'elev').toLowerCase().replace(/[^a-zæøå0-9]+/g,'-').replace(/^-|-$/g,'')||'elev'}.png`;a.href=c.toDataURL('image/png');a.click()};
+seed();todo();slack();tab();okS(S)?vis():alle();bevis();
 say('Disken er klar',FS.FAT32.d+' Bilete 3 er nettopp sletta, og har etterlate eit hol.');
 }
 </script></body></html>
