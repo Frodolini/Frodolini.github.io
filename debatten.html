@@ -251,7 +251,7 @@
   </section>
 
   <p class="merknad">Språkmodellar kan ta feil og høyrast like sikre ut. Sjekk påstandane.</p>
-  <p class="merknad">Med stemme på blir teksten send til talemodellen og lese opp. Uttalen av nynorsk kan vere ujamn.</p>
+  <p class="merknad">Med stemme på blir teksten send til talemodellen og lese opp. Gemini-stemmene følgjer modusen, ElevenLabs gjer det ikkje. Uttalen av nynorsk kan vere ujamn.</p>
   <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
 </main>
 
@@ -528,7 +528,7 @@
         method: "POST",
         signal,
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) },
-        body: JSON.stringify({ rolle: "tale", stemme: $("stemme").value, side, tekst }),
+        body: JSON.stringify({ rolle: "tale", stemme: $("stemme").value, side, tekst, modus: modus[{ a: 0, b: 1, leiar: 2 }[side]].value }),
       });
       if (!svar.ok) {
         const f = await svar.json().catch(() => ({}));
