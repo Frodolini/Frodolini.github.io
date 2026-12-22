@@ -27,7 +27,7 @@ GitHub Pages i desse repoa blir viste under same domene:
 |---|---|---|
 | Kode 101 | `*101.html` (CMD, PowerShell, Python, C#, Linux, Docker, SQL, Git, HTML/CSS, JavaScript, TypeScript) | `localStorage` i nettlesaren |
 | Knappen | `*knappen.html` (bronse / sølv / gull – subnett, brannmur, VLAN, personvern, kryptering, innlogging, phishing) | `localStorage` i nettlesaren |
-| Vg2-simulatorar & labbar | `intune-simulator`, `m365-admin-simulator`, `windows-brannmur`, `skrivarfeilsoking`, `itil-labben`, `hakk-og-fiks`, `ux-katastrofe`, `roslabben`, `feilsoking`, `testing` | `localStorage` i nettlesaren |
+| Vg2-simulatorar & labbar | `intune-simulator`, `m365-admin-simulator`, `windows-brannmur`, `skrivarfeilsoking`, `itil-labben`, `hakk-og-fiks`, `ux-katastrofe`, `roslabben`, `feilsoking`, `testing`, `filsystem` | `localStorage` i nettlesaren |
 | Kryptografi og innlogging | `rot13`, `hash`, `symmetrisk`, `asymmetrisk`, `passord`, `totp`, `passkeys`, `tpm`, `diffie-hellman`, `sertifikat` | – |
 | Sanntid (Supabase) | `klassetavla.html`, `klasseskjerm.html`, `hjelp.html`, `ressursar.html`, `forbod.html` | Supabase med RLS (gratisprosjekt – kan bli sett på pause etter lang tid utan bruk) |
 | Spel | `plimko*`, `piano*`, `snake3d`, `fagdactle`, `aksjespel*` | Varierer |

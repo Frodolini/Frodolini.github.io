@@ -105,7 +105,7 @@ ext4:{t:'Inode-tabellen',j:1,smart:1,d:'Vanleg standard i Linux. Har journal og 
 Btrfs:{t:'B-tre med filer',cow:1,smart:1,d:'Nyare Linux-filsystem. Skriv aldri rett over gamle data (copy-on-write), og kan difor ta snapshots.'}};
 const SIZE={Bilete:2,Spel:6,Film:10};
 let fs='FAT32',files,gone,snap,lost,crash,n;
-let done=new Set(store.get('done')||[]);
+const lagra=store.get('done');let done=new Set(Array.isArray(lagra)?lagra:[]);
 const TODO=[['frag','Lagre eit spel på FAT32. Kvifor hamnar det i to bitar?'],['big','Prøv å lagre filmen på FAT32.'],['undel','Slett ei fil og hent ho att. Lagre så noko nytt først, og prøv igjen.'],['cutF','Kutt straumen på FAT32 eller exFAT, og rydd opp.'],['cutJ','Kutt straumen på NTFS eller ext4. Kva er annleis?'],['roll','Ta snapshot på Btrfs, endre ei fil og rull tilbake.']];
 const tick=k=>{done.add(k);store.set('done',[...done]);todo()};
 const todo=()=>$('todo').innerHTML=TODO.map(([k,t])=>`<li class="${done.has(k)?'ok':''}"><span>${t}${done.has(k)?' <strong>Gjort</strong>':''}</span></li>`).join('');

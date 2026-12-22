@@ -841,7 +841,7 @@
             'subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen', 'nigangen',
             'imstord_intune_sim_v1', 'imstord_m365_sim_v1', 'windows-brannmur-best', 'skrivarfeilsoking-best',
             'itil-labben-v1', 'hakk-og-fiks-v1', 'ux-katastrofe-v1', 'feilsoking-v1', 'roslabben-v1',
-            'testing-ferdig', 'testing-data'
+            'testing-ferdig', 'testing-data', 'fslab-done', 'fslab-best'
         ]);
 
         const lesJson = (k, std = null) => {
@@ -902,6 +902,10 @@
             const tst = lesJson('testing-ferdig', []);
             const tstN = Array.isArray(tst) ? tst.length : 0;
 
+            const fslab = lesJson('fslab-done', []);
+            const fslabN = Array.isArray(fslab) ? fslab.length : 0;
+            const fslabB = Number(lesJson('fslab-best', 0)) || 0;
+
             const hv = !!(localStorage.getItem('labdrill-best-ov') || localStorage.getItem('labdrill-best-me'));
 
             return [
@@ -915,6 +919,7 @@
                 { tittel: 'Feilsøkingsmetodikk', href: 'feilsoking.html', tekst: (fsPt || fsOsi) ? `Ping ${fsPt}/3 · OSI ${fsOsi}/12` : 'Ikkje starta', ferdig: fsPt >= 3 && fsOsi >= 10 },
                 { tittel: 'ROS-labben', href: 'roslabben.html', tekst: rosN ? `${rosN} hendingar` : 'Ikkje starta', ferdig: rosN >= 6 },
                 { tittel: 'Test, feilsøk & dok.', href: 'testing.html', tekst: tstN ? `${tstN}/6 steg` : 'Ikkje starta', ferdig: tstN >= 6 },
+                { tittel: 'Filsystem-labben', href: 'filsystem.html', tekst: (fslabN || fslabB) ? `Disk ${fslabN}/6 · Oppdrag ${fslabB}/12` : 'Ikkje starta', ferdig: fslabN >= 6 && fslabB >= 9 },
                 { tittel: 'Hyper-V-lab', href: 'hypervlab.html', tekst: hv ? 'Fullført ✓' : 'Ikkje starta', ferdig: hv }
             ];
         }
@@ -997,12 +1002,12 @@
             if (eksRaw === null || eksRaw === undefined) return impRaw;
             if (key === 'kode101-namn') return eksRaw.trim() ? eksRaw : impRaw;
 
-            if (/^kode101-.*-(loyste|besokt)$/.test(key) || key === 'testing-ferdig') {
+            if (/^kode101-.*-(loyste|besokt)$/.test(key) || key === 'testing-ferdig' || key === 'fslab-done') {
                 const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
                 if (Array.isArray(a) && Array.isArray(b)) return JSON.stringify([...new Set([...a, ...b])]);
                 return Array.isArray(a) ? eksRaw : impRaw;
             }
-            if (key === 'windows-brannmur-best' || key === 'skrivarfeilsoking-best') {
+            if (key === 'windows-brannmur-best' || key === 'skrivarfeilsoking-best' || key === 'fslab-best') {
                 return String(Math.max(Number(eksRaw) || 0, Number(impRaw) || 0));
             }
             if (key.startsWith('brannmurknappen-') || key.startsWith('phishingknappen-')) {
