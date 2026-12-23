@@ -14,7 +14,8 @@
     background: #f4f6f4;
     color: #1d1d1d;
   }
-  .tilbake { display: block; color: #e6f2e6; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tilbake { display: block; color: #fff; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tittellinje h1 { font: inherit; margin: 0; }
   .tilbake:hover { text-decoration: underline; }
   .tittellinje {
     background: var(--gron);
@@ -62,7 +63,9 @@
   .google { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
   .google:hover { background: #f2f2f2; }
   .google svg { width: 20px; height: 20px; }
-  .eller { color: #7a837a; font-size: 0.85rem; margin: 10px 0; }
+  #loggInn .tilgang { text-align: left; background: #eef6ee; border: 1px solid #cfe3cf; border-radius: 6px; padding: 12px 14px; line-height: 1.5; color: #1d1d1d; }
+  .tilgang a, .merknad a { color: var(--gron-mork); }
+  .eller { color: #5a635a; font-size: 0.85rem; margin: 10px 0; }
 
   /* Chat */
   #chat[hidden] { display: none; }
@@ -74,8 +77,8 @@
   .melding.assistant { align-self: flex-start; }
   .melding.assistant .boble { background: #fff; border: 1px solid #dfe6df; border-left: 4px solid var(--gron); border-bottom-left-radius: 3px; }
   .melding .info { color: #5a635a; font-size: 0.8rem; margin-top: 4px; overflow-wrap: anywhere; }
-  .melding.ventar .boble { color: #7a837a; font-style: italic; }
-  .tom { color: #7a837a; text-align: center; margin: 40px 0; }
+  .melding.ventar .boble { color: #5a635a; font-style: italic; }
+  .tom { color: #5a635a; text-align: center; margin: 40px 0; }
   form { display: flex; gap: 8px; margin-top: 18px; align-items: flex-end; }
   textarea {
     flex: 1; min-width: 0; resize: vertical; min-height: 48px; max-height: 40vh;
@@ -90,13 +93,13 @@
   .knapp-sekundar:hover { background: #e8f2e8; }
   .feil { color: #b00020; }
   #status:empty { display: none; }
-  .merknad { color: #7a837a; font-size: 0.8rem; margin-top: 28px; }
+  .merknad { color: #5a635a; font-size: 0.8rem; margin-top: 28px; }
   @media (max-width: 420px) { .melding { max-width: 100%; } }
 </style>
 </head>
 <body>
 <header class="tittellinje">
-  <div><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>Claude-chat</div>
+  <div><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a><h1>Claude-chat</h1></div>
   <div id="brukarlinje" hidden>
     <img id="avatar" alt="">
     <span id="brukarnamn"></span>
@@ -104,7 +107,7 @@
   </div>
 </header>
 <main>
-  <p id="status" class="feil"></p>
+  <p id="status" class="feil" role="status"></p>
 
   <section id="loggInn" hidden>
     <div id="utlogga" hidden role="status">
@@ -112,6 +115,7 @@
       Du er framleis innlogga på <span class="lev">GitHub</span> i denne nettlesaren, så neste gong du trykkjer på same knapp under, kjem du rett inn utan å bli spurd.
       Er du på ein delt maskin: <a id="levUt" href="https://github.com/logout" target="_blank" rel="noopener">logg ut av <span class="lev">GitHub</span> òg</a>, eller bruk eit privat vindauge.
     </div>
+    <p class="tilgang"><strong>Berre brukarar som læraren har lagt til, får svar her.</strong> Andre kan logge inn, men blir avviste. <a href="haiku.html">Haiku-generatoren</a>, <a href="kvaereg.html">Kva er eg?</a> og <a href="vaktmeister.html">Passordvaktmeisteren</a> er opne for alle.</p>
     <p>Logg inn for å chatte med Claude og andre språkmodellar.</p>
     <button class="github" id="knappGithub">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -127,7 +131,7 @@
   <section id="chat" hidden>
     <div id="logg" aria-live="polite"><p class="tom">Skriv noko for å starte samtalen.</p></div>
     <form id="skjema">
-      <textarea id="tekst" maxlength="4000" placeholder="Skriv ei melding … (Enter sender, Shift+Enter gir ny linje)" rows="2"></textarea>
+      <textarea id="tekst" aria-label="Melding" maxlength="4000" placeholder="Skriv ei melding … (Enter sender, Shift+Enter gir ny linje)" rows="2"></textarea>
       <button id="knappSend" type="submit">Send</button>
     </form>
     <div class="verktoy">
@@ -146,7 +150,8 @@
     </div>
   </section>
 
-  <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
+  <p class="merknad">Det du skriv, blir sendt til ein språkmodell på nettet. Ikkje skriv namn, passord eller andre personopplysningar. <a href="personvern.html">Personvern</a></p>
+  <p class="merknad" id="kurs" style="margin-top:6px">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -155,6 +160,10 @@
   const SUPABASE_URL = "https://jweqcrfxcfwknthwafiy.supabase.co";
   const SUPABASE_NOKKEL = "sb_publishable_AVk07xriWcOERP6DBPpoQw_3NCktPNP"; // offentleg nøkkel, trygg å ha i sida
   const FUNKSJON_URL = SUPABASE_URL + "/functions/v1/chat";
+  if (!window.supabase) {
+    document.getElementById("status").textContent = "Får ikkje lasta inn innlogginga. Sjekk nettet, og last sida på nytt.";
+    throw new Error("supabase-js er ikkje lasta inn");
+  }
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_NOKKEL);
 
   const $ = (id) => document.getElementById(id);
@@ -195,6 +204,7 @@
     $("chat").hidden = !innlogga;
     $("brukarlinje").hidden = !innlogga;
     if (innlogga) {
+      status.textContent = "";
       $("utlogga").hidden = true;
       const m = session.user.user_metadata || {};
       $("brukarnamn").textContent = m.user_name || m.full_name || session.user.email || "";
@@ -203,7 +213,7 @@
     }
   }
 
-  sb.auth.getSession().then(({ data }) => visInnlogga(data.session));
+  sb.auth.getSession().then(({ data }) => visInnlogga(data.session)).catch(() => visInnlogga(null));
   sb.auth.onAuthStateChange((_hending, session) => visInnlogga(session));
 
   async function loggInnMed(provider) {
@@ -212,7 +222,7 @@
       provider,
       options: { redirectTo: location.origin + location.pathname },
     });
-    if (error) status.textContent = error.message;
+    if (error) status.textContent = "Fekk ikkje starta innlogginga. Prøv igjen om litt.";
   }
   $("knappGithub").addEventListener("click", () => loggInnMed("github"));
   $("knappGoogle").addEventListener("click", () => loggInnMed("google"));
@@ -253,28 +263,56 @@
     return div;
   }
 
+  // Eitt kall til funksjonen, med tidsgrense og feilmeldingar ein elev forstår.
+  async function hentSvar(kropp, signal, hovud) {
+    const styr = new AbortController();
+    let forSeint = false, svar, data = null;
+    const klokke = setTimeout(() => { forSeint = true; styr.abort(); }, 120000);
+    const stopp = () => styr.abort();
+    if (signal) { if (signal.aborted) stopp(); else signal.addEventListener("abort", stopp); }
+    try {
+      svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        signal: styr.signal,
+        headers: { "Content-Type": "application/json", ...hovud },
+        body: JSON.stringify(kropp),
+      });
+      const tekst = await svar.text();
+      try { data = JSON.parse(tekst); } catch { /* ikkje JSON, t.d. ei feilside */ }
+    } catch {
+      if (signal && signal.aborted) throw signal.reason;
+      throw new Error(forSeint ? "KI-en brukte for lang tid. Prøv ein gong til." : "Fekk ikkje kontakt med KI-tenesta. Sjekk nettet og prøv ein gong til.");
+    } finally {
+      clearTimeout(klokke);
+      if (signal) signal.removeEventListener("abort", stopp);
+    }
+    if (svar.ok && data) return data;
+    const melding = data && data.error ? String(data.error) : "";
+    let ut = melding || (svar.status === 429 ? "Mange spør på likt no. Vent litt og prøv igjen." : "KI-tenesta svarar ikkje som ho skal no. Prøv igjen om litt.");
+    if (svar.status !== 429 && /credits|quota|insufficient|limit exceeded/i.test(melding)) ut = "KI-kvoten er brukt opp for no. Sei frå til læraren.";
+    throw Object.assign(new Error(ut), { kode: svar.status });
+  }
+
+  let kall = null; // AbortController for svaret vi ventar på
+
   async function send(e) {
     e.preventDefault();
     const tekst = $("tekst").value.trim();
-    if (!tekst) return;
-    const { data } = await sb.auth.getSession();
-    if (!data.session) { visInnlogga(null); return; }
+    if (!tekst || $("knappSend").disabled) return;
+    $("knappSend").disabled = true; // før første await, elles går eit dobbelttrykk gjennom to gonger
+    const { data } = await sb.auth.getSession().catch(() => ({ data: {} }));
+    if (!data.session) { $("knappSend").disabled = false; visInnlogga(null); return; }
 
+    const mitt = kall = new AbortController();
     $("tekst").value = "";
-    $("knappSend").disabled = true;
     meldingar.push({ role: "user", content: tekst });
     leggTil("user", tekst);
     const valt = $("modell").options[$("modell").selectedIndex];
     const ventar = leggTil("assistant", `${valt.text.replace(/ \(.*\)$/, "")} skriv …`, null, "ventar");
 
     try {
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + data.session.access_token },
-        body: JSON.stringify({ meldingar, modell: $("modell").value }),
-      });
-      const d = await svar.json();
-      if (!svar.ok) throw new Error(d.error || "Noko gjekk gale");
+      const d = await hentSvar({ meldingar, modell: $("modell").value }, mitt.signal, { Authorization: "Bearer " + data.session.access_token });
+      if (!d.svar) throw new Error("Modellen gav tomt svar. Prøv ein gong til.");
       ventar.remove();
       meldingar.push({ role: "assistant", content: d.svar });
       const tokens = d.tokens ? ` (${d.tokens} tokens)` : "";
@@ -282,17 +320,23 @@
       leggTil("assistant", d.svar, `Modell: ${d.modell}${lev} · Pris: ${formaterPris(d.pris)}${tokens}`);
       if (typeof d.pris === "number") { sumUsd += d.pris; visSum(); }
     } catch (err) {
+      if (mitt.signal.aborted) return; // ny samtale eller utlogging medan vi venta
       ventar.remove();
       meldingar.pop(); // ta ut meldinga som ikkje fekk svar, så historikken held seg rein
-      leggTil("assistant", "Fekk ikkje svar.", err.message, "feilmelding");
+      leggTil("assistant", err.kode === 403 ? "Du har ikkje tilgang til chatten. Spør læraren, eller prøv ei av dei opne KI-sidene på framsida." : "Fekk ikkje svar.", err.message, "feilmelding");
       $("tekst").value = tekst;
     } finally {
-      $("knappSend").disabled = false;
-      $("tekst").focus();
+      if (kall === mitt) {
+        kall = null;
+        $("knappSend").disabled = false;
+        if (!$("chat").hidden) $("tekst").focus();
+      }
     }
   }
 
   function nySamtale() {
+    if (kall) { kall.abort(); kall = null; }
+    $("knappSend").disabled = false;
     meldingar = [];
     sumUsd = 0;
     visSum();

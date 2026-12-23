@@ -14,7 +14,8 @@
     background: #f4f6f4;
     color: #1d1d1d;
   }
-  .tilbake { display: block; color: #e6f2e6; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tilbake { display: block; color: #fff; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tittellinje h1 { font: inherit; margin: 0; }
   .tilbake:hover { text-decoration: underline; }
   .tittellinje {
     background: var(--gron);
@@ -66,7 +67,7 @@
   }
   #kjelde { font-style: italic; color: #2b3a2b; margin: 0 0 4px; }
   #info { color: #5a635a; font-size: 0.9rem; overflow-wrap: anywhere; }
-  .merknad { color: #7a837a; font-size: 0.8rem; margin-top: 28px; }
+  .merknad { color: #5a635a; font-size: 0.8rem; margin-top: 28px; }
   .temprad { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
   .temprad input[type=range] { flex: 1; padding: 0; border: 0; accent-color: var(--gron); }
   #tempVerdi { font-weight: 700; min-width: 2.5em; text-align: right; }
@@ -81,7 +82,7 @@
 </style>
 </head>
 <body>
-<header class="tittellinje"><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>Visdomsord-generator</header>
+<header class="tittellinje"><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a><h1>Visdomsord-generator</h1></header>
 <main>
   <label for="kjeldeval">Frå dei gamle kjeldene</label>
   <div class="rad">
@@ -97,16 +98,17 @@
   <div class="temprad">
     <label for="temp" style="margin:0">Temperatur</label>
     <input type="range" id="temp" min="0" max="2" step="0.1" value="1">
-    <span id="tempVerdi">1.0</span>
+    <span id="tempVerdi">1,0</span>
   </div>
   <p class="temphint" id="tempHint"></p>
+  <p class="temphint">Det du skriv, blir sendt til ein språkmodell på nettet. Ikkje skriv namn, passord eller andre personopplysningar. <a href="personvern.html">Personvern</a></p>
   <p class="temphint">Kva er temperatur? Sjå <a href="sprakmodell.html">Slik verkar ein språkmodell</a>.</p>
 
   <div id="visdom" aria-live="polite"></div>
   <p id="kjelde"></p>
-  <p id="info"></p>
+  <p id="info" role="status"></p>
   <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
-  <p class="merknad">Orda frå kjeldene er fritt gjengitt på nynorsk. KI-orda er nye og i ånda til dei same tradisjonane.</p>
+  <p class="merknad">Orda frå kjeldene er fritt attgjevne på nynorsk, ikkje ordrette sitat. KI-orda er nye og i ånda til dei same tradisjonane.</p>
 </main>
 
 <script>
@@ -227,13 +229,13 @@
 
   function visTemp() {
     const t = Number(tempGlidar.value);
-    tempVerdi.textContent = t.toFixed(1);
+    tempVerdi.textContent = t.toFixed(1).replace(".", ",");
     let tekst;
-    if (t === 0) tekst = "0: vel alltid det mest sannsynlege ordet – nesten same svar kvar gong.";
+    if (t === 0) tekst = "0: vel det mest sannsynlege ordet. Du får nesten same svar kvar gong.";
     else if (t <= 0.6) tekst = "Låg: trygt og føreseieleg.";
     else if (t <= 1) tekst = "Normal: variert, men innanfor det rimelege.";
     else if (t <= 1.5) tekst = "Høg: meir kreativt og overraskande. (Over 1 brukar vi Gemma – Claude tillet maks 1.)";
-    else tekst = "Svært høg: sjeldne ord får stor sjanse – ventar oppdikta ord og rot. (Gemma)";
+    else tekst = "Svært høg: sjeldne ord får stor sjanse – rekn med oppdikta ord og rot. (Gemma)";
     tempHint.textContent = tekst;
   }
   tempGlidar.addEventListener("input", visTemp);
@@ -253,6 +255,7 @@
     do { val = pool[Math.floor(Math.random() * pool.length)]; }
     while (pool.length > 1 && val[1] === sist);
     sist = val[1];
+    visNr++;
     visdomBoks.textContent = val[1];
     kjeldeLinje.textContent = "– " + val[0];
     info.textContent = "";
@@ -282,7 +285,41 @@
     return øre.toLocaleString("nb-NO", { maximumSignificantDigits: 2 }) + " øre";
   }
 
+  // Eitt kall til funksjonen, med tidsgrense og feilmeldingar ein elev forstår.
+  async function hentSvar(kropp, signal) {
+    const styr = new AbortController();
+    let forSeint = false, svar, data = null;
+    const klokke = setTimeout(() => { forSeint = true; styr.abort(); }, 90000);
+    const stopp = () => styr.abort();
+    if (signal) { if (signal.aborted) stopp(); else signal.addEventListener("abort", stopp); }
+    try {
+      svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        signal: styr.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(kropp),
+      });
+      const tekst = await svar.text();
+      try { data = JSON.parse(tekst); } catch { /* ikkje JSON, t.d. ei feilside */ }
+    } catch {
+      if (signal && signal.aborted) throw signal.reason;
+      throw new Error(forSeint ? "KI-en brukte for lang tid. Prøv ein gong til." : "Fekk ikkje kontakt med KI-tenesta. Sjekk nettet og prøv ein gong til.");
+    } finally {
+      clearTimeout(klokke);
+      if (signal) signal.removeEventListener("abort", stopp);
+    }
+    if (svar.ok && data) return data;
+    const melding = data && data.error ? String(data.error) : "";
+    let ut = melding || (svar.status === 429 ? "Mange spør på likt no. Vent litt og prøv igjen." : "KI-tenesta svarar ikkje som ho skal no. Prøv igjen om litt.");
+    if (svar.status !== 429 && /credits|quota|insufficient|limit exceeded/i.test(melding)) ut = "KI-kvoten er brukt opp for no. Sei frå til læraren.";
+    throw Object.assign(new Error(ut), { kode: svar.status });
+  }
+
+  let visNr = 0; // siste trykk vinn: eit seint KI-svar skal ikkje skrive over eit nyare visdomsord
+
   async function lagNytt() {
+    if (knappKI.disabled) return; // Enter medan førre kall går
+    const no = ++visNr;
     const tema = temaFelt.value.trim();
     knappKI.disabled = true;
     visdomBoks.textContent = "Tenkjer …";
@@ -291,19 +328,15 @@
     info.className = "";
 
     try {
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tema, temperatur: Number(tempGlidar.value) }),
-      });
-      const data = await svar.json();
-      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+      const data = await hentSvar({ tema, temperatur: Number(tempGlidar.value) });
+      if (no !== visNr) return;
 
       visdomBoks.textContent = data.visdom;
       kjeldeLinje.textContent = "– Nytt visdomsord frå KI";
       const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
-      info.textContent = `Modell: ${data.modell} · Temperatur: ${Number(data.temperatur).toFixed(1)} · Pris: ${formaterPris(data.pris)}${tokens}`;
+      info.textContent = `Modell: ${data.modell} · Temperatur: ${Number(data.temperatur).toFixed(1).replace(".", ",")} · Pris: ${formaterPris(data.pris)}${tokens}`;
     } catch (e) {
+      if (no !== visNr) return;
       visdomBoks.textContent = "";
       info.textContent = e.message;
       info.className = "feil";
@@ -317,6 +350,7 @@
   temaFelt.addEventListener("keydown", (e) => { if (e.key === "Enter") lagNytt(); });
   // Tom side når ho blir henta på nytt: nettlesaren kan elles hugse tema, temperatur og kjeldeval.
   function nullstill() {
+    visNr++;
     temaFelt.value = "";
     tempGlidar.value = 1;
     kjeldeval.value = "";

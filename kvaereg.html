@@ -150,7 +150,7 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
     <h2>Klar for ein runde?</h2>
     <p>Spel åleine eller to saman. Spør om kva som helst som kan svarast med ja eller nei. Jo færre spørsmål de brukar, jo fleire poeng.</p>
     <button class="btn" id="startKnapp">Start ny runde</button>
-    <p class="feil hidden" id="startFeil"></p>
+    <p class="feil hidden" id="startFeil" role="status"></p>
 </section>
 
 <section class="card hidden" id="spelKort">
@@ -163,8 +163,8 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
         <input type="text" id="sporsmal" maxlength="140" placeholder="Er det noko ein kan ta på?">
         <button class="btn" id="sporKnapp" type="submit">Spør</button>
     </form>
-    <div class="small tips">Trur du at du veit det? Spør «Er det ein …?». Uklare spørsmål kostar ikkje noko.</div>
-    <p class="feil hidden" id="sporFeil"></p>
+    <div class="small tips">Trur du at du veit det? Spør «Er det ein …?». Uklare spørsmål kostar ikkje noko.<br>Det du skriv, blir sendt til ein språkmodell på nettet. Ikkje skriv namn, passord eller andre personopplysningar. <a href="personvern.html">Personvern</a></div>
+    <p class="feil hidden" id="sporFeil" role="status"></p>
     <ol class="historikk" id="historikk" aria-live="polite"></ol>
     <div class="botn">
         <button class="btn sekundar" id="gjevOpp">Gje opp og vis ordet</button>
@@ -216,12 +216,34 @@ fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1
     .then(d => { const k = Number(Object.values(Object.values(d.data.dataSets[0].series)[0].observations)[0][0]); if (k > 0) dollarkurs = k; })
     .catch(() => { });
 
-async function kall(body) {
-    const r = await fetch(URL_KI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    let d = null;
-    try { d = await r.json(); } catch (e) { }
-    if (!r.ok || !d) throw new Error((d && d.error) || "Fekk ikkje kontakt med KI-en");
-    return d;
+// Eitt kall til funksjonen, med tidsgrense og feilmeldingar ein elev forstår.
+async function kall(kropp, signal) {
+    const styr = new AbortController();
+    let forSeint = false, svar, data = null;
+    const klokke = setTimeout(() => { forSeint = true; styr.abort(); }, 45000);
+    const stopp = () => styr.abort();
+    if (signal) { if (signal.aborted) stopp(); else signal.addEventListener("abort", stopp); }
+    try {
+        svar = await fetch(URL_KI, {
+            method: "POST",
+            signal: styr.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(kropp),
+        });
+        const tekst = await svar.text();
+        try { data = JSON.parse(tekst); } catch { /* ikkje JSON, t.d. ei feilside */ }
+    } catch {
+        if (signal && signal.aborted) throw signal.reason;
+        throw new Error(forSeint ? "KI-en brukte for lang tid. Prøv ein gong til." : "Fekk ikkje kontakt med KI-tenesta. Sjekk nettet og prøv ein gong til.");
+    } finally {
+        clearTimeout(klokke);
+        if (signal) signal.removeEventListener("abort", stopp);
+    }
+    if (svar.ok && data) return data;
+    const melding = data && data.error ? String(data.error) : "";
+    let ut = melding || (svar.status === 429 ? "Mange spør på likt no. Vent litt og prøv igjen." : "KI-tenesta svarar ikkje som ho skal no. Prøv igjen om litt.");
+    if (svar.status !== 429 && /credits|quota|insufficient|limit exceeded/i.test(melding)) ut = "KI-kvoten er brukt opp for no. Sei frå til læraren.";
+    throw Object.assign(new Error(ut), { kode: svar.status });
 }
 
 function teiknAtt() {
@@ -261,13 +283,22 @@ async function startRunde() {
         knapp.disabled = false;
     }
 }
+// Billetten varer i tre timar. Er han for gammal, må eleven få ein startknapp att.
+function utgatt(e) {
+    if (e.kode !== 400 || !/ny runde/i.test(e.message)) return false;
+    billett = null;
+    $("spelKort").classList.add("hidden"); $("startKort").classList.remove("hidden");
+    visFeil("startFeil", e.message);
+    $("startKnapp").focus();
+    return true;
+}
 function alertISlutt(tekst) { $("sluttPoeng").textContent = tekst; }
 
 async function spor(ev) {
     ev.preventDefault();
     const q = $("sporsmal").value.replace(/\s+/g, " ").trim();
     if (q.length < 3 || !billett) { $("sporsmal").focus(); return; }
-    $("sporsmal").disabled = true; $("sporKnapp").disabled = true;
+    $("sporsmal").disabled = true; $("sporKnapp").disabled = true; $("gjevOpp").disabled = true;
     visFeil("sporFeil", "");
 
     const li = document.createElement("li");
@@ -286,7 +317,7 @@ async function spor(ev) {
             li.querySelector(".nr").textContent = "–";
             const g = document.createElement("span");
             g.className = "gratis";
-            g.textContent = "Gå ikkje an å svare ja eller nei på. Kosta ikkje noko spørsmål.";
+            g.textContent = "Går ikkje an å svare ja eller nei på. Kosta ikkje noko spørsmål.";
             li.appendChild(g);
         } else {
             li.querySelector(".nr").textContent = d.brukt;
@@ -298,9 +329,10 @@ async function spor(ev) {
         billett = d.billett;
     } catch (e) {
         li.remove();
+        if (utgatt(e)) return;
         visFeil("sporFeil", e.message);
     } finally {
-        if (billett) { $("sporsmal").disabled = false; $("sporKnapp").disabled = false; $("sporsmal").focus(); }
+        if (billett) { $("sporsmal").disabled = false; $("sporKnapp").disabled = false; $("gjevOpp").disabled = false; $("sporsmal").focus(); }
     }
 }
 
@@ -328,13 +360,14 @@ function slutt(rett, ord, n) {
 
 async function gjevOpp() {
     if (!billett) return;
-    $("gjevOpp").disabled = true;
+    $("gjevOpp").disabled = true; $("sporKnapp").disabled = true;
     try {
         const d = await kall({ handling: "gjevopp", billett });
         slutt(false, d.ord, d.brukt);
     } catch (e) {
+        if (utgatt(e)) return;
         visFeil("sporFeil", e.message);
-        $("gjevOpp").disabled = false;
+        $("gjevOpp").disabled = false; $("sporKnapp").disabled = false;
     }
 }
 

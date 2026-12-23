@@ -115,6 +115,7 @@ p { margin: 0 0 10px; }
     border-bottom: 1px solid #d0d8d2;
 }
 .kantine-in { padding: 16px; overflow-x: auto; }
+.kantine-in a { color: #1e40af; }
 .kantine-hot {
     cursor: pointer; border-radius: 6px; transition: outline .12s;
     outline: 2px dashed rgba(185, 28, 28, .45); outline-offset: 3px;
@@ -138,7 +139,7 @@ p { margin: 0 0 10px; }
 .btn-stor-ok { font-size: 14px; font-weight: 600; padding: 11px 16px; min-height: 44px; background: #1b5e20; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
 
 .fokus-feil:focus { outline: none !important; }
-.fokus-ok:focus-visible { outline: 3px solid #f59e0b !important; outline-offset: 2px; }
+.fokus-ok:focus-visible { outline: 3px solid #1d4ed8 !important; outline-offset: 2px; }
 
 .val-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .val-knapp {
@@ -188,7 +189,7 @@ p { margin: 0 0 10px; }
             </div>
         </div>
         <h1>Fiks katastrofe-nettsida – UX og universell utforming</h1>
-        <p class="under">Lovkrava (WCAG) finn du på <a href="https://ndla.no/nn/utdanning/informasjonsteknologi-og-medieproduksjon/23f18a24131e" target="_blank" rel="noopener">NDLA</a> – her skal du <strong>fikse dei i praksis</strong>! Klikk på dei stipla områda i «KantineBestilling v0.1» (eller vel 1–10), fiks alle ti feila i sanntid og lag 3 funksjonelle krav.</p>
+        <p class="under">WCAG er den internasjonale standarden for nettsider som alle kan bruke. Lovkrava i Noreg byggjer på nivå A og AA. AAA er strengare og frivillig. Sjå <a href="https://www.uutilsynet.no/" target="_blank" rel="noopener">uutilsynet.no</a> og <a href="https://ndla.no/nn/utdanning/informasjonsteknologi-og-medieproduksjon/23f18a24131e" target="_blank" rel="noopener">NDLA</a>. Her skal du <strong>fikse feila i praksis</strong>. Klikk på dei stipla områda i «KantineBestilling v0.1» (eller vel 1–10), fiks alle ti feila og vel tre funksjonelle krav.</p>
     </div>
 </header>
 
@@ -205,13 +206,14 @@ p { margin: 0 0 10px; }
                 <div class="kantine-ramme" aria-label="Førehandsvising av kantinenettside">
                     <div class="kantine-bar">
                         <span>KantineBestilling <span id="versjonTag">v0.1 (katastrofe)</span></span>
-                        <span id="kontrastMeter" class="kat-kontrast-badge bad">Kontrast: 1.97:1</span>
+                        <span id="kontrastMeter" class="kat-kontrast-badge bad">Kontrast: 2,05:1</span>
                     </div>
                     <div class="kantine-in" id="kantinePreview"></div>
                 </div>
             </div>
             <div class="kort" style="background:var(--surface2);margin:0;" id="uxInspector"></div>
         </div>
+        <p class="dempa" style="margin:14px 0 0;"><strong>Prøv sjølv:</strong> Opne ei nettside du brukar ofte, og trykk Tab mange gonger. Ser du heile tida kvar du er? Kan du bruke menyen utan mus?</p>
     </section>
 
     <!-- DEL 2: BEHOVSKARTLEGGING -> FUNKSJONELLE KRAV -->
@@ -223,7 +225,7 @@ p { margin: 0 0 10px; }
                 <button type="button" class="btn" id="btnNullstillDel2" hidden>Nullstill Del 2</button>
             </span>
         </div>
-        <p class="dempa">Ei IT-løysing startar med behovskartlegging. Les kva elevane og kantinepersonalet faktisk klagar over, og vel det beste <strong>funksjonelle kravet</strong> (konkret kva systemet skal gjere).</p>
+        <p class="dempa">Ei IT-løysing startar med behovskartlegging. Les kva elevane og kantinepersonalet faktisk klagar over, og vel det beste <strong>funksjonelle kravet</strong> (konkret kva systemet skal gjere). Ikkje-funksjonelle krav handlar i staden om korleis systemet skal vere, til dømes raskt, trygt og universelt utforma.</p>
         <div id="kravListe"></div>
     </section>
 
@@ -239,48 +241,48 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": 
 const FLAWS = [
     {
         id: 1, namn: "1. Kontrast",
-        problem: "Innleiinga står med lysegrå tekst (#b5b5b5) på kvit bakgrunn (#ffffff). Kontrasten er berre 1,97:1 – nesten uleseleg i sollys eller for svaksynte.",
-        krav: "WCAG 1.4.3 krev minst 4,5:1 for vanleg tekst.",
+        problem: "Innleiinga står med lysegrå tekst (#b5b5b5) på kvit bakgrunn (#ffffff). Kontrasten er berre 2,05:1 – nesten uleseleg i sollys eller for svaksynte.",
+        krav: "WCAG 1.4.3 (nivå AA): minst 4,5:1 for vanleg tekst og 3:1 for stor tekst.",
         val: [
-            { t: "Gjere teksten feit og leggje på ein mørk skugge rundt bokstavane", ok: false, f: "Feit skrift og skugge gjer teksten tydelegare, men fargekontrasten er framleis 1,97:1." },
-            { t: "Endre tekstfargen til mørk blekkfarge (#16231a, kontrast 15,8:1)", ok: true, f: "Perfekt! Kontrasten hoppa frå 1,97:1 til 15,8:1 (WCAG AAA)." },
+            { t: "Gjere teksten feit og leggje på ein mørk skugge rundt bokstavane", ok: false, f: "Feit skrift og skugge gjer teksten tydelegare, men fargekontrasten er framleis 2,05:1." },
+            { t: "Endre tekstfargen til mørk blekkfarge (#16231a, kontrast 16,3:1)", ok: true, f: "Perfekt! Kontrasten hoppa frå 2,05:1 til 16,3:1. Det held til og med for nivå AAA (7:1)." },
             { t: "Setje ein lys gul bakgrunn bak teksten så han skil seg meir ut", ok: false, f: "Lysegrå på lys gul gjev endå lågare kontrast enn på kvitt." }
         ]
     },
     {
         id: 2, namn: "2. Klikkflate",
-        problem: "«Kjøp»-knappen er knøttliten (18×18 px). På mobilbommar folk med tommelen eller treffer feil vare.",
-        krav: "Tommelfingerregel og WCAG: interaktive knappar bør vere minst 44×44 px.",
+        problem: "«Kjøp»-knappen er knøttliten (18×18 px). På mobil bommar folk med tommelen eller treffer feil vare.",
+        krav: "WCAG 2.2 har minstekravet 24×24 px (2.5.8, nivå AA). 44×44 px (2.5.5, nivå AAA) er ein god tommelfingerregel for mobil.",
         val: [
             { t: "Auke knappen til minst 44×44 px med tydeleg tekst", ok: true, f: "Rett! No er knappen enkel å treffe både med mus og tommel." },
-            { t: "Gjere knappen til eit tydeleg handlevogn-ikon på 24×24 px", ok: false, f: "Eit ikon kan vere bra, men 24 px er framleis for lite å treffe, og ikonet manglar tekst." },
+            { t: "Gjere knappen til eit tydeleg handlevogn-ikon på 24×24 px", ok: false, f: "24 px er berre minstekravet, og er framleis lite for ein tommel. I tillegg manglar ikonet tekst." },
             { t: "Leggje til ein hover-effekt så knappen blir tydelegare", ok: false, f: "Hover finst ikkje på mobil, og knappen er like liten å treffe." }
         ]
     },
     {
         id: 3, namn: "3. Skjemaetikett",
-        problem: "Input-feltet har berre placeholder («Skriv namnet ditt...») og ingen <label>. Når brukaren byrjar å skrive, forsvinn forklaringa – og skjermlesaren veit ikkje kva feltet gjeld.",
-        krav: "WCAG 1.3.1 / 3.3.2: Alle skjemafelt skal ha synleg <label for='...'>.",
+        problem: "Input-feltet har berre placeholder («Skriv namnet ditt...») og ingen <label>. Når brukaren byrjar å skrive, forsvinn forklaringa. Skjermlesaren får heller ikkje noko sikkert namn på feltet.",
+        krav: "WCAG 1.3.1 og 3.3.2 (nivå A): Skjemafelt skal ha ein ledetekst som er kopla til feltet i koden, t.d. med <label for='...'>.",
         val: [
             { t: "Gjere placeholderen mørkare og større så han blir lettare å lese", ok: false, f: "Placeholderen forsvinn framleis så snart du skriv, og skjermlesarar treng ein label." },
-            { t: "Leggje til synleg <label for='elevNamn'> kopla til feltet", ok: true, f: "Blinkskot! No veit både brukaren og skjermlesaren kva feltet gjeld heile tida." },
-            { t: "Leggje forklaringa i title-attributtet, så ho kjem fram ved hover", ok: false, f: "title vises berre ved hover med mus, ikkje på mobil, og blir ofte ikkje lesen opp." }
+            { t: "Leggje forklaringa i title-attributtet, så ho kjem fram ved hover", ok: false, f: "title kjem berre fram ved hover med mus, ikkje på mobil, og blir ofte ikkje lesen opp." },
+            { t: "Leggje til synleg <label for='elevNamn'> kopla til feltet", ok: true, f: "Blinkskot! No veit både brukaren og skjermlesaren kva feltet gjeld heile tida." }
         ]
     },
     {
         id: 4, namn: "4. Feilmelding",
-        problem: "Når brukaren gløymer eit felt, dukkar «ERR_422_FLD3» opp øvst – ingen skjønar kva som er feil eller korleis dei rettar det.",
-        krav: "WCAG 3.3.1 / 3.3.3: Feil skal forklarast i klarspråk med konkret rettleiing.",
+        problem: "Når brukaren gløymer eit felt, dukkar «ERR_422_FLD3» opp. Ingen skjønar kva som er feil eller korleis dei rettar det.",
+        krav: "WCAG 3.3.1 (nivå A): Feilen skal forklarast med tekst. WCAG 3.3.3 (nivå AA): Gi forslag til korleis han kan rettast.",
         val: [
-            { t: "Vise melding i klarspråk: «Skriv inn romnummer eller hentestad.»", ok: true, f: "Rett! Brukaren ser med éin gong kva som manglar og korleis det skal rettast." },
-            { t: "Markere feltet med raud ramme utan å skrive kva som er feil", ok: false, f: "Raud ramme åleine fortel ikkje kva som er feil, og fargeblinde ser det ikkje." },
+            { t: "Vise melding i klarspråk: «Skriv fornamn og klasse, t.d. Kari 2ITA.»", ok: true, f: "Rett! Brukaren ser med éin gong kva som manglar og korleis det skal rettast." },
+            { t: "Markere feltet med raud ramme utan å skrive kva som er feil", ok: false, f: "Raud ramme åleine fortel ikkje kva som er feil, og mange fargeblinde ser henne ikkje." },
             { t: "Vise «Noko gjekk gale. Prøv igjen seinare.» i ein raud boks", ok: false, f: "Meldinga er venleg, men seier ikkje kva felt som er feil eller korleis det skal rettast." }
         ]
     },
     {
         id: 5, namn: "5. Farge åleine",
-        problem: "Utselde varer blir berre merkte med ein liten raud prikk, medan ledige har ein grøn prikk. Fargeblinde (ca. 8 % av gutar) ser ikkje skilnaden.",
-        krav: "WCAG 1.4.1: Farge skal aldri vere einaste måte å vise viktig informasjon på.",
+        problem: "Utselde varer blir berre merkte med ein liten raud prikk, medan ledige har ein grøn prikk. Om lag 8 % av gutar har nedsett fargesyn, og mange av dei ser ikkje skilnaden.",
+        krav: "WCAG 1.4.1 (nivå A): Farge skal aldri vere einaste måte å vise viktig informasjon på.",
         val: [
             { t: "Bytte til blå og lilla prikk i staden for raud og grøn", ok: false, f: "Berre farge utan tekst eller symbol hjelper ikkje skjermlesarar eller alle synshemmingar." },
             { t: "Kombinere farge med tydeleg tekst og symbol: «✓ På lager» og «✕ Utseld»", ok: true, f: "Flott! No forstår både fargeblinde og skjermlesarar lagerstatusen med éin gong." },
@@ -290,17 +292,17 @@ const FLAWS = [
     {
         id: 6, namn: "6. Alt-tekst",
         problem: "Biletet av bagetten manglar alt-tekst. Skjermlesar les opp: «Bilete: IMG_8492_final_v2.JPG»!",
-        krav: "WCAG 1.1.1: Innhaldsbilete må ha kort, beskrivande alt-tekst.",
+        krav: "WCAG 1.1.1 (nivå A): Innhaldsbilete må ha kort, beskrivande alt-tekst.",
         val: [
-            { t: "Leggje inn alt='Grov bagett med ost, skinke og salat'", ok: true, f: "Rett! No får blinde og svaksynte nøyaktig same info om maten." },
             { t: "Leggje inn alt='Bilete av matfoto på nettsida vår IMG_8492'", ok: false, f: "Unngå «Bilete av» og filnamn i alt-teksten – beskriv motivet kort." },
-            { t: "Setje alt='' på produktbileta så skjermlesaren hoppar over all matinfo", ok: false, f: "Tom alt='' er berre for rein pynt, ikkje produktbilete." }
+            { t: "Setje alt='' på produktbileta så skjermlesaren hoppar over all matinfo", ok: false, f: "Tom alt='' er berre for rein pynt, ikkje produktbilete." },
+            { t: "Leggje inn alt='Grov bagett med ost, skinke og salat'", ok: true, f: "Rett! No får blinde og svaksynte nøyaktig same info om maten." }
         ]
     },
     {
         id: 7, namn: "7. Tastaturfokus",
         problem: "Utviklaren skreiv `*:focus { outline: none; }` fordi han syntest fokusramma var stygg. Dermed aner ikkje tastaturbrukarar kvar dei står når dei trykkjer Tab!",
-        krav: "WCAG 2.4.7: Tastaturfokus må alltid vere tydeleg synleg.",
+        krav: "WCAG 2.4.7 (nivå AA): Tastaturfokus må alltid vere tydeleg synleg.",
         val: [
             { t: "Setje outline: none på alle knappar og bruke farge på hover", ok: false, f: "Hover hjelper berre musbrukarar. Tastaturbrukarar ser framleis ikkje kvar dei er." },
             { t: "Bruke tydeleg :focus-visible-ramme (t.d. 3 px kantlinje)", ok: true, f: "Supert! Musbrukarar slepp unødig ramme, medan tastaturbrukarar ser kvar dei er." },
@@ -309,32 +311,32 @@ const FLAWS = [
     },
     {
         id: 8, namn: "8. Lenkjetekst",
-        problem: "Tre lenkjer på sida heiter berre «Klikk her». Skjermlesarar listar ofte opp alle lenkjer på sida – då høyrer brukaren «Klikk her, Klikk her, Klikk her» utan samanheng.",
-        krav: "WCAG 2.4.4: Lenkjeteksten skal gi meining åleine.",
+        problem: "Lenkjene på sida heiter berre «Klikk her». Skjermlesarar listar ofte opp alle lenkjer på sida – då høyrer brukaren «Klikk her, Klikk her, Klikk her» utan samanheng.",
+        krav: "WCAG 2.4.4 (nivå A): Målet med lenkja skal gå fram av lenkjeteksten eller teksten rundt. Best er ein tekst som gir meining åleine (2.4.9, nivå AAA).",
         val: [
-            { t: "Skrive beskrivande lenkjetekst: «Allergenoversikt (PDF)»", ok: true, f: "Rett! No gir kvar lenkje meining sjølv når ho blir lesen ut av samanheng." },
             { t: "Endre teksten til «Les meir her →» med tydeleg pil og farge", ok: false, f: "«Les meir» seier framleis ingenting om kvar lenkja fører." },
-            { t: "Lime inn heile URL-en som lenkjetekst, så folk ser kvar ho går", ok: false, f: "Lange URL-ar med teikn og tal er vonde å lese og høyre på skjermlesar." }
+            { t: "Lime inn heile URL-en som lenkjetekst, så folk ser kvar ho går", ok: false, f: "Lange URL-ar med teikn og tal er vonde å lese og høyre på skjermlesar." },
+            { t: "Skrive beskrivande lenkjetekst: «Allergenoversikt (PDF)»", ok: true, f: "Rett! No gir kvar lenkje meining sjølv når ho blir lesen ut av samanheng." }
         ]
     },
     {
         id: 9, namn: "9. Mobil-layout",
         problem: "Kortrekkja brukar fast min-width: 540px side om side. På mobil må brukaren scrolle sidelengs og zoome for å lese prisen.",
-        krav: "WCAG 1.4.10: Innhald skal brytast pent utan horisontal rulling ned til 320 px breidd.",
+        krav: "WCAG 1.4.10 (nivå AA): Innhald skal brytast pent utan horisontal rulling ned til 320 px breidd.",
         val: [
-            { t: "Skjule bilete og prisar på mobil, og vise dei berre på PC", ok: false, f: "Mobilbrukarar må få same innhald som PC-brukarar." },
             { t: "Bruke responsivt grid, så korta legg seg under kvarandre", ok: true, f: "Rett! Korta tilpassar seg automatisk mobil og PC utan sidelengs rulling." },
+            { t: "Skjule bilete og prisar på mobil, og vise dei berre på PC", ok: false, f: "Mobilbrukarar må få same innhald som PC-brukarar." },
             { t: "Setje skriftstorleiken ned til 10 px på mobil, så alt får plass", ok: false, f: "10 px skrift er for lite å lese, og innhaldet er framleis for breitt." }
         ]
     },
     {
         id: 10, namn: "10. Angre/Stadfesting",
         problem: "Trykkjer du på «Bestill», blir pengane trekte med éin gong utan å vise kva du faktisk bestilte, totalsum eller moglegheit til å angre.",
-        krav: "WCAG 3.3.4 / god UX: Brukaren må kunne sjå over, endre og stadfeste før betaling/innsending.",
+        krav: "WCAG 3.3.4 (nivå AA): Ved betaling og bindande avtalar skal brukaren kunne angre, få feil sjekka, eller sjå over og stadfeste.",
         val: [
-            { t: "Vise ordresamandrag (vare, pris, hentetid) med «Stadfest» og «Avbryt»", ok: true, f: "Perfekt! Det hindrar dyre feilbestillingar og gjev brukaren full kontroll." },
             { t: "Spørje «Er du sikker på at du vil bestille? [OK] [Avbryt]» utan korga", ok: false, f: "Brukaren må sjå sjølve varene og summen for å oppdage feil." },
-            { t: "Sende kvittering på e-post med éin gong, med lenkje for å klage", ok: false, f: "Feilen må førebyggjast før kjøpet går gjennom, ikkje rettast etterpå." }
+            { t: "Sende kvittering på e-post med éin gong, med lenkje for å klage", ok: false, f: "Feilen må førebyggjast før kjøpet går gjennom, ikkje rettast etterpå." },
+            { t: "Vise ordresamandrag (vare, pris, hentetid) med «Stadfest» og «Avbryt»", ok: true, f: "Perfekt! Det hindrar dyre feilbestillingar og gjev brukaren full kontroll." }
         ]
     }
 ];
@@ -353,7 +355,7 @@ const KRAV = [
         id: "k2",
         klage: "«Friminuttet er berre 15 minutt. Når alle står i kø for å hente mat samtidig, rekk eg ikkje ete før timen byrjar!»",
         val: [
-            { t: "Eleven skal kunne velje hentetid og få eit kønummer når maten er klar.", ok: true, f: "Flott! Spreier belastninga i kantina og kuttar ventetida." },
+            { t: "Eleven skal kunne velje hentetid og få melding når maten er klar.", ok: true, f: "Flott! Spreier belastninga i kantina og kuttar ventetida." },
             { t: "Skulen bør utvide storefriminuttet til 30 minutt, så alle rekk å ete.", ok: false, f: "Det er eit organisatorisk vedtak, ikkje eit funksjonelt krav til IT-løysinga." },
             { t: "Kassa skal få raskare maskinvare, så kvar betaling går fortare.", ok: false, f: "Raskare kasse hjelper lite når alle kjem samtidig – og det er ikkje eit krav frå brukarbehovet." }
         ]
@@ -368,6 +370,9 @@ const KRAV = [
         ]
     }
 ];
+
+// Rekkjefølgja alternativa i Del 2 blir viste i. Indeksane i KRAV må stå, framsida les dei.
+const VISING = [[0, 1, 2], [1, 2, 0], [0, 1, 2]];
 
 function loadState() {
     try {
@@ -391,24 +396,25 @@ const save = () => {
 function renderPiller() {
     const done = FLAWS.filter(f => state.fixed[f.id]).length;
     document.getElementById("uxStatus").textContent = `${done} / ${FLAWS.length} fiksa`;
-    document.getElementById("versjonTag").textContent = done === 10 ? "v1.0 (WCAG-klar!)" : `v0.${done} (${10 - done} feil att)`;
+    document.getElementById("versjonTag").textContent = done === 10 ? "v1.0 (alle ti fiksa)" : `v0.${done + 1} (${10 - done} feil att)`;
     const meter = document.getElementById("kontrastMeter");
     if (state.fixed[1]) {
         meter.className = "kat-kontrast-badge ok";
-        meter.textContent = "Kontrast: 15.8:1 (AAA)";
+        meter.textContent = "Kontrast: 16,3:1 (AAA)";
     } else {
         meter.className = "kat-kontrast-badge bad";
-        meter.textContent = "Kontrast: 1.97:1 (FEIL)";
+        meter.textContent = "Kontrast: 2,05:1 (FEIL)";
     }
     document.getElementById("uxPiller").innerHTML = FLAWS.map(f => {
         const cls = ["pille", f.id === state.aktivFlaw ? "aktiv" : "", state.fixed[f.id] ? "ferdig" : ""].filter(Boolean).join(" ");
-        return `<button type="button" class="${cls}" data-flaw="${f.id}">${state.fixed[f.id] ? "✓ " : ""}${esc(f.namn)}</button>`;
+        return `<button type="button" class="${cls}" data-flaw="${f.id}" aria-pressed="${f.id === state.aktivFlaw}">${state.fixed[f.id] ? "✓ " : ""}${esc(f.namn)}</button>`;
     }).join("");
     document.querySelectorAll("#uxPiller .pille").forEach(b => {
         b.addEventListener("click", () => {
             state.aktivFlaw = Number(b.dataset.flaw);
             save();
             renderDel1();
+            document.querySelector("#uxPiller .aktiv").focus();
         });
     });
 }
@@ -446,11 +452,11 @@ function renderPreview() {
                     <input id="demoNamn" type="text" placeholder="Skriv namnet ditt..." class="${f(7) ? "fokus-ok" : "fokus-feil"}" style="width:100%;padding:7px;border:1px solid #b8c4bc;border-radius:6px;background:#fff;color:#111;">
                 </div>
                 <div class="${hot(4)}" data-pick="4" style="font-size:12.5px;padding:6px 8px;border-radius:6px;background:#fee2e2;color:#991b1b;margin-bottom:8px;">
-                    ${f(4) ? "Skriv inn hentestad eller klasse (t.d. Kantine eller 2IT)." : "ERR_422_FLD3"}
+                    ${f(4) ? "Skriv fornamn og klasse, t.d. Kari 2ITA." : "ERR_422_FLD3"}
                 </div>
                 <div class="${hot(10)}" data-pick="10" style="border:1px solid #cfd8d1;border-radius:6px;padding:8px;font-size:12.5px;background:#fff;">
                     ${f(10)
-                        ? '<strong>Ordresamandrag:</strong> 1× Grov bagett (45 kr)<br><div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="btn-stor-ok" style="padding:6px 10px;min-height:36px;font-size:12.5px;">Stadfest</button><button type="button" style="padding:6px 10px;border:1px solid #999;background:#fff;border-radius:6px;color:#111;">Avbryt</button></div>'
+                        ? '<strong>Ordresamandrag:</strong> 1× Grov bagett (45 kr)<br><div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="btn-stor-ok" style="padding:6px 12px;">Stadfest</button><button type="button" style="padding:6px 12px;min-height:44px;font:600 14px var(--body);border:1px solid #767676;background:#fff;border-radius:6px;color:#111;">Avbryt</button></div>'
                         : '<span style="color:#666;">Trykk «Kjøp» – beløp blir trekt direkte utan stadfesting.</span>'}
                 </div>
             </div>
@@ -485,7 +491,7 @@ function renderInspector() {
                 <button type="button" class="val-knapp ${done && v.ok ? "rett" : ""}" data-i="${i}" ${done ? "disabled" : ""}>${esc(v.t)}</button>
             `).join("")}
         </div>
-        <div id="uxFb">${done ? `<div class="msg ok">${esc(flaw.val.find(v => v.ok).f)}</div>` : ""}</div>
+        <div id="uxFb" role="status" tabindex="-1">${done ? `<div class="msg ok">${esc(flaw.val.find(v => v.ok).f)}</div>` : ""}</div>
     `;
     ins.querySelectorAll("#uxChoices .val-knapp").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -495,6 +501,7 @@ function renderInspector() {
                 save();
                 renderDel1();
                 renderBevis();
+                document.getElementById("uxFb").focus({ preventScroll: true });
             } else {
                 btn.classList.add("feil");
                 document.getElementById("uxFb").innerHTML = `<div class="msg bad">${esc(v.f)}</div>`;
@@ -521,7 +528,8 @@ function renderDel2() {
             <div class="krav-kort">
                 <p style="margin-bottom:8px;"><strong>Klage ${idx + 1}:</strong> ${esc(k.klage)}</p>
                 <div class="val-liste">
-                    ${k.val.map((v, i) => {
+                    ${VISING[idx].map(i => {
+                        const v = k.val[i];
                         let cls = "val-knapp";
                         if (svart) {
                             if (v.ok) cls += " rett";
@@ -530,7 +538,7 @@ function renderDel2() {
                         return `<button type="button" class="${cls}" data-k="${k.id}" data-i="${i}" ${svart ? "disabled" : ""}>${esc(v.t)}</button>`;
                     }).join("")}
                 </div>
-                ${svart ? `<div class="msg ${ok ? "ok" : "bad"}">${esc(k.val[valt].f)}</div>` : ""}
+                ${svart ? `<div class="msg ${ok ? "ok" : "bad"}" id="fb-${k.id}" role="status" tabindex="-1">${esc(k.val[valt].f)}</div>` : ""}
                 ${svart && !ok ? `<button type="button" class="btn" data-provigjen="${k.id}" style="margin-top:10px;">↻ Prøv denne på nytt</button>` : ""}
             </div>
         `;
@@ -541,6 +549,7 @@ function renderDel2() {
             save();
             renderDel2();
             renderBevis();
+            document.getElementById("fb-" + btn.dataset.k).focus({ preventScroll: true });
         });
     });
     box.querySelectorAll("button[data-provigjen]").forEach(btn => {
@@ -570,7 +579,7 @@ function renderBevis() {
         return;
     }
     const lagraNamn = localStorage.getItem("kode101-namn") || "";
-    const dato = new Date().toLocaleDateString("nn-NO");
+    const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
     wrap.innerHTML = `
         <div class="bevis-boks">
             <div class="mono" style="font-size:12px;color:var(--muted);">IM-STORD · VG2 UTVIKLING</div>
@@ -612,7 +621,7 @@ function renderBevis() {
         g.fillStyle = "#526158"; g.font = '600 18px "Segoe UI", system-ui, sans-serif';
         g.fillText("ØVINGSBEVIS FULLFØRT AV", 76, 214);
         g.fillStyle = "#16211a"; g.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
-        g.fillText(navn || "Elev ved IM-Stord", 76, 264);
+        g.fillText(navn || "Elev ved IM-Stord", 76, 264, 940);
         g.fillStyle = "#1b5e20"; g.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
         g.fillText("Alle UX-feil og kravoppgåver fullførte!", 76, 316);
         g.fillStyle = "#16211a"; g.font = '20px "Segoe UI", system-ui, sans-serif';
@@ -637,6 +646,7 @@ document.getElementById("btnTema").addEventListener("click", () => {
     r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
 });
 document.getElementById("btnNullstill").addEventListener("click", () => {
+    if (!confirm("Vil du slette framdrifta di i denne labben og starte på nytt?")) return;
     state = { aktivFlaw: 1, fixed: {}, krav: {} };
     save();
     renderDel1(); renderDel2(); renderBevis();

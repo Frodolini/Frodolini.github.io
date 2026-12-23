@@ -259,13 +259,13 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 4
     <p class="small" id="tokTal" style="margin-top:8px"></p>
     <div class="note"><b>Kva er talet under?</b>Modellen har ei fast liste over alle token han kjenner. Talet er nummeret tokenet har i lista. Same token får same nummer kvar gong: «og» er alltid nummer <span id="ogNr"></span>. Det er desse nummera modellen reknar med, ikkje bokstavane.</div>
     <div class="note"><b>Legg merke til</b>Vanlege ord blir eitt token. Lange og sjeldne ord blir delte i fleire bitar. Prøv namnet ditt, eller eit langt ord som «fylkeskommunen».</div>
-    <p class="small">Oppdelinga her er forenkla. Ekte modellar har ei fast liste med rundt 100 000 token.</p>
+    <p class="small">Oppdelinga her er forenkla. Ekte modellar har ei fast liste med mange fleire token, ofte mellom 100 000 og 250 000.</p>
 </section>
 
 <section class="card">
     <p class="steg">Steg 2</p>
     <h2>Modellen gjettar det neste ordet</h2>
-    <p>Denne sida har ein bitte liten språkmodell. Han har lese <span id="talSetn"></span> korte setningar og talt opp kva ord som plar kome etter kvarandre. Start ei setning, og sjå kva modellen trur kjem no.</p>
+    <p>Denne sida har ein bitte liten språkmodell. Han har lese <span id="talSetn"></span> korte setningar og talt opp kva ord som plar kome etter kvarandre. Start ei setning, og sjå kva ord modellen reknar som mest sannsynleg no. Vi seier at modellen «les» og «gjettar», men alt er teljing og rekning.</p>
     <div class="chips" id="startar"></div>
     <label for="prompt">Starten på setninga</label>
     <input type="text" id="prompt" autocomplete="off" maxlength="80">
@@ -288,8 +288,8 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 4
     <h2>Kvifor diktar KI opp svar?</h2>
     <p>Modellen har ikkje noko leksikon å slå opp i. Han har berre lært kva ord som plar følgje kvarandre. Prøv dei tre setningane, og sjå kva som skjer når modellen ikkje har lese svaret.</p>
     <div class="row" id="demoar"></div>
-    <div id="demoUt"></div>
-    <div class="note"><b>Dette heiter hallusinasjon</b>Modellen seier aldri «det veit eg ikkje» av seg sjølv. Han lagar alltid eit ord som passar i mønsteret, anten det er sant eller ikkje. Det feile svaret kjem like kjapt og like sjølvsikkert som det rette.</div>
+    <div id="demoUt" role="status"></div>
+    <div class="note"><b>Dette heiter hallusinasjon</b>Den vesle modellen har ingen måte å seie «det veit eg ikkje» på. Han vel alltid eit ord som passar i mønsteret, anten det er sant eller ikkje. Store modellar er trena til å seie frå når dei er usikre, men dei klarer det ikkje kvar gong. Eit feil svar ser ofte like sikkert ut som eit rett.</div>
     <h3>Slik vernar du deg</h3>
     <ul class="tett">
         <li><b>Sjekk viktige fakta</b> mot ei kjelde du stolar på. Særleg namn, tal, årstal, sitat og lenkjer.</li>
@@ -314,7 +314,7 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 4
         <span class="prikkar" id="prikkar"></span>
         <button class="btn primary" id="trinnNeste">Neste →</button>
     </div>
-    <div class="note" style="margin-top:14px"><b>Trening og inferens</b>Å lage modellen heiter <b>trening</b>. Det tek veker eller månader på tusenvis av GPU-ar, og blir gjort éin gong. Å bruke den ferdige modellen heiter <b>inferens</b>. Det er det som skjer kvar gong du sender ein prompt.</div>
+    <div class="note" style="margin-top:14px"><b>Trening og inferens</b>Å lage modellen heiter <b>trening</b>. Det tek veker eller månader på tusenvis av GPU-ar, og er gjort på førehand. Modellen får òg øve på døme og tilbakemeldingar frå menneske, så han svarar på spørsmålet ditt i staden for berre å halde fram teksten. Å bruke den ferdige modellen heiter <b>inferens</b>. Det er det som skjer kvar gong du sender ein prompt.</div>
     <h3>Mythbusters viser skilnaden på CPU og GPU</h3>
     <p>I 2008 bygde Adam og Jamie frå Mythbusters to paintball-robotar for NVIDIA. Den første skyt éi og éi kule og brukar lang tid på eit smilefjes. Slik jobbar ein CPU. Den andre har 1100 løp som skyt på likt, og Mona Lisa står ferdig på 80 millisekund. Slik jobbar ein GPU.</p>
     <div class="row">
@@ -349,7 +349,7 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 4
 <section class="card">
     <h2>Sjekk deg sjølv</h2>
     <div id="quiz"></div>
-    <p id="quizRes" style="font-weight:700; margin-top:12px"></p>
+    <p id="quizRes" role="status" style="font-weight:700; margin-top:12px"></p>
     <button type="button" class="btn" id="quizNullstill" hidden>↻ Ta quizen på nytt</button>
 </section>
 
@@ -502,7 +502,7 @@ function les(tekst) { return (tekst.match(/[A-Za-zÀ-ÿ0-9-]+/g) || []); }
 
 /* ---------- Steg 2: skrivemaskina ---------- */
 const STARTAR = ["Eg likar å", "I dag er det", "Ein hund er", "Elevane lærer", "Læraren", "Om kvelden"];
-let start = [], nye = [], gar = false;
+let start = [], nye = [], gar = false, klokke;
 const MAKS = 25;
 const ferdigSetn = () => nye[nye.length - 1] === "." || nye.length >= MAKS;
 function visMaskin() {
@@ -524,7 +524,7 @@ function visMaskin() {
 function leggTil(o) { nye.push(o); visMaskin(); }
 function modellenVel() { const alle = [...start, ...nye]; leggTil(trekk(sannsyn(gjett(alle).tab, +$("temp").value))); }
 function nyStart(tekst, oppdaterFelt) {
-    gar = false; start = les(tekst); nye = [];
+    clearTimeout(klokke); gar = false; start = les(tekst); nye = [];
     if (oppdaterFelt) $("prompt").value = tekst;
     visMaskin();
 }
@@ -536,7 +536,7 @@ $("eitt").onclick = () => { if (!ferdigSetn()) modellenVel(); };
 $("ferdig").onclick = () => {
     if (gar || ferdigSetn()) return;
     gar = true;
-    const steg = () => { if (!gar) return; modellenVel(); if (ferdigSetn()) { gar = false; visMaskin(); } else setTimeout(steg, 260); };
+    const steg = () => { if (!gar) return; modellenVel(); if (ferdigSetn()) { gar = false; visMaskin(); } else klokke = setTimeout(steg, 450); };
     steg();
 };
 $("nullstill").onclick = () => nyStart($("prompt").value, false);
@@ -601,8 +601,8 @@ const TRINN = [
     ["Inferensprogrammet tek imot", "Programmet set meldinga di i kø og lagar éin lang tekst: instruksane frå tenesta, heile samtalen så langt og den nye meldinga di. Modellen hugsar nemleg ingenting sjølv. Alt blir sendt inn på nytt kvar gong.", [2]],
     ["Teksten blir til token", "Den lange teksten blir delt i token, og kvart token blir bytt ut med nummeret sitt. Det er det same som du såg i steg 1.", [2]],
     ["GPU-en reknar", "Modellen ligg klar i minnet på GPU-en: milliardar av tal som heiter parametrar. Token-nummera blir sende gjennom lag etter lag i det nevrale nettet. Det er milliardar av gongestykke, og GPU-en gjer tusenvis av dei på likt.", [3]],
-    ["Ut kjem ei liste med sannsyn", "Svaret frå GPU-en er ikkje ein tekst. Det er eitt tal for kvart token i tokenlista, om lag 100 000 tal, som seier kor sannsynleg det er at akkurat det tokenet kjem no. Det er søylene du såg i steg 2.", [3]],
-    ["Programmet vel eitt token, og så ein runde til", "Inferensprogrammet vel eitt token ut frå sannsyna og temperaturen. Tokenet blir lagt til bak teksten, og heile den nye teksten blir send gjennom GPU-en på nytt. Éin runde for kvart token i svaret.", [2, 3]],
+    ["Ut kjem ei liste med sannsyn", "Svaret frå GPU-en er ikkje ein tekst. Det er eitt tal for kvart token i tokenlista, ofte over 100 000 tal, som seier kor sannsynleg det er at akkurat det tokenet kjem no. Det er søylene du såg i steg 2.", [3]],
+    ["Programmet vel eitt token, og så ein runde til", "Inferensprogrammet vel eitt token ut frå sannsyna og temperaturen. Tokenet blir lagt til bak teksten, og GPU-en reknar ein ny runde med det nye tokenet på plass. Éin runde for kvart token i svaret.", [2, 3]],
     ["Svaret strøymer tilbake til deg", "Kvart nytt token blir gjort om til tekst og sendt til deg med ein gong. Difor ser det ut som om svaret blir skrive medan du ser på. Rundane stoppar når modellen vel eit eige stopp-token, eller når svaret har vorte langt nok.", [0, 1, 2]],
 ];
 let trinn = 0;

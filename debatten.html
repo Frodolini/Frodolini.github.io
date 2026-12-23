@@ -14,7 +14,8 @@
     background: #f4f6f4;
     color: #1d1d1d;
   }
-  .tilbake { display: block; color: #e6f2e6; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tilbake { display: block; color: #fff; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tittellinje h1 { font: inherit; margin: 0; }
   .tilbake:hover { text-decoration: underline; }
   .tittellinje {
     background: var(--gron);
@@ -62,7 +63,9 @@
   .google { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; }
   .google:hover { background: #f2f2f2; }
   .google svg { width: 20px; height: 20px; }
-  .eller { color: #7a837a; font-size: 0.85rem; margin: 10px 0; }
+  #loggInn .tilgang { text-align: left; background: #eef6ee; border: 1px solid #cfe3cf; border-radius: 6px; padding: 12px 14px; line-height: 1.5; color: #1d1d1d; }
+  .tilgang a, .merknad a { color: var(--gron-mork); }
+  .eller { color: #5a635a; font-size: 0.85rem; margin: 10px 0; }
 
   /* Oppsett */
   #debatt[hidden] { display: none; }
@@ -126,7 +129,7 @@
 </head>
 <body>
 <header class="tittellinje">
-  <div><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>KI-debatten</div>
+  <div><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a><h1>KI-debatten</h1></div>
   <div id="brukarlinje" hidden>
     <img id="avatar" alt="">
     <span id="brukarnamn"></span>
@@ -134,7 +137,7 @@
   </div>
 </header>
 <main>
-  <p id="status" class="feil"></p>
+  <p id="status" class="feil" role="status"></p>
 
   <section id="loggInn" hidden>
     <div id="utlogga" hidden role="status">
@@ -142,6 +145,7 @@
       Du er framleis innlogga på <span class="lev">GitHub</span> i denne nettlesaren, så neste gong du trykkjer på same knapp under, kjem du rett inn utan å bli spurd.
       Er du på ein delt maskin: <a id="levUt" href="https://github.com/logout" target="_blank" rel="noopener">logg ut av <span class="lev">GitHub</span> òg</a>, eller bruk eit privat vindauge.
     </div>
+    <p class="tilgang"><strong>Berre brukarar som læraren har lagt til, får svar her.</strong> Andre kan logge inn, men blir avviste. <a href="haiku.html">Haiku-generatoren</a>, <a href="kvaereg.html">Kva er eg?</a> og <a href="vaktmeister.html">Passordvaktmeisteren</a> er opne for alle.</p>
     <p>Logg inn for å la to språkmodellar diskutere. Er du alt innlogga i Claude-chat, gjeld det her òg.</p>
     <button class="github" id="knappGithub">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -241,22 +245,23 @@
             <option value="geminilite">Gemini 3.8 Flash Lite TTS (Google, billigare)</option>
             <option value="eleven">ElevenLabs v4 Turbo</option>
           </select></label>
-        <button id="knappKjor" type="submit">Kjør debatt</button>
+        <button id="knappKjor" type="submit">Køyr debatten</button>
         <button id="knappStopp" type="button" class="knapp-sekundar" hidden>Stopp</button>
       </div>
     </form>
     <div id="logg" aria-live="polite"></div>
     <div id="slutt">
       <button id="knappNeste" type="button" hidden>Neste ▸</button>
-      <p id="feil" class="feil"></p>
+      <p id="feil" class="feil" role="status"></p>
       <p id="sum"></p>
       <button id="knappVidare" type="button" class="knapp-sekundar" hidden>Hald fram debatten</button>
       <button id="knappKopier" type="button" class="knapp-sekundar" hidden>Kopier debatten</button>
     </div>
   </section>
 
+  <p class="merknad">Det du skriv, blir sendt til ein språkmodell på nettet. Ikkje skriv namn, passord eller andre personopplysningar. <a href="personvern.html">Personvern</a></p>
   <p class="merknad">Språkmodellar kan ta feil og høyrast like sikre ut. Sjekk påstandane.</p>
-  <p class="merknad">Med stemme på blir teksten send til talemodellen og lese opp. Gemini-stemmene følgjer modusen, ElevenLabs gjer det ikkje. Uttalen av nynorsk kan vere ujamn.</p>
+  <p class="merknad">Med stemme på blir teksten send til talemodellen og lesen opp. Gemini-stemmene følgjer modusen, ElevenLabs gjer det ikkje. Uttalen av nynorsk kan vere ujamn.</p>
   <p class="merknad" id="kurs">Prisar i øre, rekna om med om lag 10 kr per dollar.</p>
 </main>
 
@@ -266,6 +271,10 @@
   const SUPABASE_URL = "https://jweqcrfxcfwknthwafiy.supabase.co";
   const SUPABASE_NOKKEL = "sb_publishable_AVk07xriWcOERP6DBPpoQw_3NCktPNP"; // offentleg nøkkel, trygg å ha i sida
   const FUNKSJON_URL = SUPABASE_URL + "/functions/v1/debatt";
+  if (!window.supabase) {
+    document.getElementById("status").textContent = "Får ikkje lasta inn innlogginga. Sjekk nettet, og last sida på nytt.";
+    throw new Error("supabase-js er ikkje lasta inn");
+  }
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_NOKKEL);
 
   const $ = (id) => document.getElementById(id);
@@ -308,6 +317,7 @@
     $("debatt").hidden = !innlogga;
     $("brukarlinje").hidden = !innlogga;
     if (innlogga) {
+      status.textContent = "";
       $("utlogga").hidden = true;
       const m = session.user.user_metadata || {};
       $("brukarnamn").textContent = m.user_name || m.full_name || session.user.email || "";
@@ -315,7 +325,7 @@
     }
   }
 
-  sb.auth.getSession().then(({ data }) => visInnlogga(data.session));
+  sb.auth.getSession().then(({ data }) => visInnlogga(data.session)).catch(() => visInnlogga(null));
   sb.auth.onAuthStateChange((_hending, session) => visInnlogga(session));
 
   async function loggInnMed(provider) {
@@ -324,7 +334,7 @@
       provider,
       options: { redirectTo: location.origin + location.pathname },
     });
-    if (error) status.textContent = error.message;
+    if (error) status.textContent = "Fekk ikkje starta innlogginga. Prøv igjen om litt.";
   }
   $("knappGithub").addEventListener("click", () => loggInnMed("github"));
   $("knappGoogle").addEventListener("click", () => loggInnMed("google"));
@@ -520,6 +530,36 @@
     });
   }
 
+  // Eitt kall til funksjonen, med tidsgrense og feilmeldingar ein elev forstår.
+  async function hentSvar(kropp, signal, hovud) {
+    const styr = new AbortController();
+    let forSeint = false, svar, data = null;
+    const klokke = setTimeout(() => { forSeint = true; styr.abort(); }, 120000);
+    const stopp = () => styr.abort();
+    if (signal) { if (signal.aborted) stopp(); else signal.addEventListener("abort", stopp); }
+    try {
+      svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        signal: styr.signal,
+        headers: { "Content-Type": "application/json", ...hovud },
+        body: JSON.stringify(kropp),
+      });
+      const tekst = await svar.text();
+      try { data = JSON.parse(tekst); } catch { /* ikkje JSON, t.d. ei feilside */ }
+    } catch {
+      if (signal && signal.aborted) throw signal.reason;
+      throw new Error(forSeint ? "KI-en brukte for lang tid. Prøv ein gong til." : "Fekk ikkje kontakt med KI-tenesta. Sjekk nettet og prøv ein gong til.");
+    } finally {
+      clearTimeout(klokke);
+      if (signal) signal.removeEventListener("abort", stopp);
+    }
+    if (svar.ok && data) return data;
+    const melding = data && data.error ? String(data.error) : "";
+    let ut = melding || (svar.status === 429 ? "Mange spør på likt no. Vent litt og prøv igjen." : "KI-tenesta svarar ikkje som ho skal no. Prøv igjen om litt.");
+    if (svar.status !== 429 && /credits|quota|insufficient|limit exceeded/i.test(melding)) ut = "KI-kvoten er brukt opp for no. Sei frå til læraren.";
+    throw Object.assign(new Error(ut), { kode: svar.status });
+  }
+
   // Køyrer debatten steg for steg: opning, innlegga og dommen.
   // Medan eitt steg blir vist og lese opp, blir neste tekst og stemme henta i bakgrunnen.
   async function køyr() {
@@ -544,37 +584,39 @@
 
     // Eitt tekstkall. nr: 0 = A, 1 = B, 2 = programleiar.
     async function kall(nr, veljar, innlegg, ekstra) {
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        signal,
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) },
-        body: JSON.stringify({ emneA: d.emneA, emneB: d.emneB, rundar: d.rundar, modell: veljar.value, innlegg, ...ekstra }),
-      });
-      const s = await svar.json();
-      if (!svar.ok) throw new Error(s.error || "Noko gjekk gale");
+      const s = await hentSvar({ emneA: d.emneA, emneB: d.emneB, rundar: d.rundar, modell: veljar.value, innlegg, ...ekstra }, signal, { Authorization: "Bearer " + (await token()) });
+      if (ekstra.rolle === "dom" ? !s.dom : !s.svar) throw new Error("Modellen gav tomt svar.");
       if (typeof s.pris === "number") d.usd[nr] += s.pris;
       return s;
     }
 
     // Hentar lyden for ein tekst.
     async function hentLyd(tekst, side) {
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        signal,
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) },
-        body: JSON.stringify({ rolle: "tale", stemme: $("stemme").value, side, tekst, modus: modus[{ a: 0, b: 1, leiar: 2 }[side]].value }),
-      });
-      if (!svar.ok) {
-        const f = await svar.json().catch(() => ({}));
-        throw new Error(f.error || "Stemma feila");
-      }
-      const p = svar.headers.get("X-Pris");
-      return {
-        blob: await svar.blob(),
-        pris: p ? Number(p) : null,
-        genId: svar.headers.get("X-Generation-Id") || "",
-        modell: svar.headers.get("X-Modell") || $("stemme").value,
-      };
+      const tid = new AbortController();                  // stopp-knappen, eller 90 sekund utan lyd
+      const klokke = setTimeout(() => tid.abort(new Error("Stemma brukte for lang tid.")), 90000);
+      signal.addEventListener("abort", () => tid.abort(signal.reason), { once: true });
+      try {
+        const svar = await fetch(FUNKSJON_URL, {
+          method: "POST",
+          signal: tid.signal,
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await token()) },
+          body: JSON.stringify({ rolle: "tale", stemme: $("stemme").value, side, tekst, modus: modus[{ a: 0, b: 1, leiar: 2 }[side]].value }),
+        });
+        if (!svar.ok) {
+          const f = await svar.json().catch(() => ({}));
+          throw new Error(f.error || "Stemma feila");
+        }
+        const p = svar.headers.get("X-Pris");
+        return {
+          blob: await svar.blob(),
+          pris: p ? Number(p) : null,
+          genId: svar.headers.get("X-Generation-Id") || "",
+          modell: svar.headers.get("X-Modell") || $("stemme").value,
+        };
+      } catch (e) {
+        if (e instanceof TypeError) throw new Error("Fekk ikkje kontakt med stemmetenesta. Sjekk nettet.");
+        throw e;
+      } finally { clearTimeout(klokke); }
     }
 
     // Gemini-prisen er ikkje klar med ein gong. Spør nokre gonger i bakgrunnen.
@@ -716,7 +758,7 @@
       if (ventar) ventar.remove();
       if (debatt === d) {                                // ikkje om brukaren logga ut undervegs
         $("feil").textContent = signal.aborted ? "" : "Debatten stoppa: " + err.message;
-        $("knappVidare").hidden = false;
+        $("knappVidare").hidden = err.kode === 403;        // utan tilgang hjelper det ikkje å prøve igjen
       }
     } finally {
       clearInterval(ventarKlokke);

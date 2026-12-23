@@ -36,11 +36,11 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 220px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 22px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
 header.topp button:hover { background: var(--gron-mork); }
 
-.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; padding: 5px 12px; border-radius: 16px; background: rgba(255,255,255,.15); white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; padding: 5px 12px; border-radius: 16px; background: var(--gron-mork); white-space: nowrap; }
 .status .prikk { width: 11px; height: 11px; border-radius: 50%; background: #bbb; }
 .status.open .prikk { background: #7CFC7C; box-shadow: 0 0 8px #7CFC7C; }
 .status.stengd .prikk { background: #ff8a80; }
@@ -139,7 +139,8 @@ body.storskjerm h2 { font-size: 26px; }
                 </div>
                 <button class="send" id="sendknapp" type="submit">Send</button>
             </div>
-            <div class="melding-ut" id="melding-ut"></div>
+            <div class="melding-ut" id="melding-ut" role="status"></div>
+            <p style="margin:0;font-size:13px;color:var(--gra)">Alle som finn sida, kan lese det som står her. Bruk fornamn eller kallenamn, og skriv ikkje noko privat.</p>
         </form>
     </section>
 
@@ -175,9 +176,16 @@ create policy "Innlegging berre når tavla er open" on meldingar
 const SUPABASE_URL = "https://jweqcrfxcfwknthwafiy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_AVk07xriWcOERP6DBPpoQw_3NCktPNP"; // offentleg nøkkel – tryggleiken ligg i RLS
 
+const el = id => document.getElementById(id);
+if (!window.supabase) {
+    // Biblioteket kom ikkje ned (t.d. blokkert på nettet). Sei det, i staden for å stå på «Koplar til …».
+    el("statustekst").textContent = "Får ikkje kontakt";
+    document.querySelector(".stengd-boks").textContent = "Får ikkje lasta inn det sida treng. Sjekk nettet, og last sida på nytt.";
+    el("liste").innerHTML = '<li class="tom">Klarte ikkje hente meldingar.</li>';
+    el("sendknapp").disabled = true;
+}
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const el = id => document.getElementById(id);
 const liste = el("liste");
 let erOpen = false;
 let tal = 0;
@@ -190,6 +198,7 @@ function visStatus(open) {
     s.classList.toggle("stengd", !open);
     el("statustekst").textContent = open ? "Open" : "Stengd";
     document.body.classList.toggle("er-stengd", !open);
+    document.querySelector(".stengd-boks").textContent = "Tavla er stengd. Læraren opnar ho når timen startar.";
     el("sendknapp").disabled = !open;
 }
 
@@ -197,7 +206,7 @@ function tid(iso) {
     const d = new Date(iso);
     const idag = new Date().toDateString() === d.toDateString();
     const kl = d.toLocaleTimeString("nn-NO", { hour: "2-digit", minute: "2-digit" });
-    return idag ? kl : d.toLocaleDateString("nn-NO", { day: "numeric", month: "short" }) + " " + kl;
+    return idag ? kl : d.toLocaleDateString(["nn-NO", "nb-NO"], { day: "numeric", month: "short" }) + " " + kl;
 }
 
 function lagElement(m, ny) {
@@ -235,8 +244,10 @@ async function hentAlt() {
         db.from("innstillingar").select("open").eq("id", 1).single(),
         db.from("meldingar").select("id, namn, tekst, oppretta").order("oppretta", { ascending: false }).limit(100)
     ]);
-    if (inn.error) { el("statustekst").textContent = "Får ikkje kontakt"; console.error(inn.error); }
-    else visStatus(inn.data.open);
+    if (inn.error) {
+        el("statustekst").textContent = "Får ikkje kontakt"; console.error(inn.error);
+        document.querySelector(".stengd-boks").textContent = "Får ikkje kontakt med databasen. Last sida på nytt om litt.";
+    } else visStatus(inn.data.open);
 
     liste.innerHTML = "";
     sett.clear(); tal = 0;
@@ -280,7 +291,7 @@ el("skjema").addEventListener("submit", async e => {
         ut.className = "melding-ut feil";
         if (error.code === "42501") ut.textContent = "Avvist av databasen: tavla er stengd (RLS, kode 42501).";
         else if (error.code === "23514") ut.textContent = "Avvist: for lang eller tom tekst (kode 23514).";
-        else ut.textContent = "Noko gjekk gale: " + error.message;
+        else ut.textContent = "Fekk ikkje sendt meldinga. Sjekk nettet og prøv ein gong til. (" + (error.code || error.message) + ")";
         return;
     }
     try { localStorage.setItem("klassetavla-namn", namn); } catch (e) {}

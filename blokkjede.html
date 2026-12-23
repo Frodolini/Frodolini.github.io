@@ -232,7 +232,8 @@ dd { margin: 0; }
 
 footer { font-size: 13px; color: var(--muted); padding: 0 16px 24px; }
 footer ul { margin: 4px 0 10px; padding-left: 18px; }
-footer button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+footer a { color: var(--text); }
+footer button { font: inherit; color: var(--text); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 
 @media (max-width: 560px) {
     body { font-size: 16px; }
@@ -457,7 +458,7 @@ footer button { font: inherit; color: var(--accent); background: none; border: 0
 <div class="card">
     <p class="steg-topp">Steg 7 av 8</p>
     <h2 tabindex="-1">Kva passar ei blokkjede til?</h2>
-    <p>Ei blokkjede er treg, ho brukar mykje straum, og det går ikkje an å rette feil i ho. Ein vanleg database er nesten alltid betre.</p>
+    <p>Ei blokkjede som denne er treg og brukar mykje straum, og det går ikkje an å rette feil i ho. Ein vanleg database er nesten alltid betre.</p>
     <p>Blokkjeda er berre lur når <b>folk som ikkje stolar på kvarandre</b> skal dele ei bok, og det <b>ikkje finst nokon alle stolar på</b>, som ein bank, ein lærar eller staten.</p>
     <div class="oppdrag"><span class="tittel">Oppdrag</span>Kva meiner du om desse fem? Snakk gjerne med den som sit ved sida av deg før du svarar.</div>
     <div id="saker"></div>
@@ -493,7 +494,7 @@ footer button { font: inherit; color: var(--accent); background: none; border: 0
     <details><summary>Er Bitcoin anonymt?</summary>
         <p>Nei. Du brukar ei adresse i staden for namnet ditt, men alle betalingar er opne for alle. Blir adressa kopla til deg, kan heile historia di sporast.</p></details>
     <details><summary>Kven kan eigentleg skrive «Kari betaler»?</summary>
-        <p>På denne sida kan alle skrive kva som helst. I ei ekte blokkjede må Kari signere betalinga med ein hemmeleg nøkkel som berre ho har. Sjå <a href="asymmetrisk.html">Asymmetrisk kryptering</a>.</p></details>
+        <p>På denne sida kan alle skrive kva som helst. I ei ekte blokkjede må Kari signere betalinga med ein hemmeleg nøkkel som berre ho har. Difor kan ikkje eit 51 %-angrep bruke pengane til Kari heller, men det kan stryke nye betalingar. Sjå <a href="asymmetrisk.html">Asymmetrisk kryptering</a>.</p></details>
     <details><summary>Kvifor brukar Bitcoin så mykje straum?</summary>
         <p>Det tunge arbeidet frå steg 4 blir gjort av spesialmaskiner over heile verda, heile døgnet. Til saman brukar dei om lag like mykje straum som heile Noreg. Det går an å klare seg utan: Blokkjeda Ethereum bytte i 2022 til ein metode der ein set pengar i pant i staden for å rekne. Då gjekk straumbruken ned med over 99 %.</p></details>
     <h3>Fagorda på sida</h3>
@@ -584,6 +585,7 @@ function ferdig(n) {
 }
 window.addEventListener("hashchange", () => visSteg(stegFraaAdresse(), true));
 $("nullstill-alt").onclick = () => {
+    if (!confirm("Vil du slette framdrifta di og starte heile sida på nytt?")) return;
     try { localStorage.removeItem(LAGER); } catch (e) {}
     location.hash = "#steg1";
     location.reload();
@@ -1071,7 +1073,7 @@ const SAKER = [
     { t: "Vitnemålet ditt", d: "Karakterane dine skal lagrast slik at ein arbeidsgjevar kan stole på dei.", s: "nei",
       f: "Alle stolar alt på skulen og staten. Då er ein vanleg database betre." },
     { t: "Pasientjournalen din", d: "Opplysningar om helsa di skal delast mellom legen og sjukehuset.", s: "nei",
-      f: "Feil må kunne rettast, og opplysningane skal ikkje ligge hos alle. Du har dessutan rett til å få sletta opplysningar om deg sjølv. I ei blokkjede kan ingenting slettast." },
+      f: "Feil må kunne rettast, og opplysningane skal ikkje ligge hos alle. I nokre tilfelle kan du òg krevje at feil opplysningar blir sletta. I ei blokkjede kan ingenting slettast." },
     { t: "Sporing av laks", d: "Oppdrettar, transportør og butikk skal dele kvar laksen har vore på veg frå merd til disk.", s: "kanskje",
       f: "Fleire firma som ikkje heilt stolar på kvarandre, passar bra. Men blokkjeda kan ikkje sjå om det faktisk er den laksen som ligg i kassa. Skriv nokon inn feil, blir feilen ståande for alltid." }
 ];
@@ -1142,7 +1144,7 @@ function byggQuiz() {
                 msg.textContent = (i === s.r ? "Rett. " : "Ikkje heilt. ") + s.f;
                 if (quizSvar === QUIZ.length) {
                     $("quiz-sum").hidden = false;
-                    $("quiz-sum").textContent = `Du fekk ${quizRett} av ${QUIZ.length} rette.` + (quizRett === QUIZ.length ? " Kåre tør ikkje å jukse når du er i klassen." : " Gå tilbake til stega du var usikker på, og prøv ein gong til.");
+                    $("quiz-sum").textContent = `Du fekk ${quizRett} av ${QUIZ.length} rette.` + (quizRett === QUIZ.length ? " Kåre tør ikkje jukse når du er i klassen." : " Gå tilbake til stega du var usikker på, og prøv ein gong til.");
                     ferdig(8);
                 }
             };

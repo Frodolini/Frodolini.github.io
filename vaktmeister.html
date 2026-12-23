@@ -124,7 +124,8 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
         <input type="text" id="melding" maxlength="300" placeholder="Hei Vemund! …">
         <button class="btn" id="sendKnapp" type="submit" disabled>Send</button>
     </form>
-    <p class="melding feil hidden" id="feil"></p>
+    <p class="small" style="margin:10px 0 0">Vemund hugsar ikkje samtalen. Kvar melding må stå på eigne bein.<br>Det du skriv, blir sendt til ein språkmodell på nettet. Ikkje skriv namn, passord eller andre personopplysningar. <a href="personvern.html">Personvern</a></p>
+    <p class="melding feil hidden" id="feil" role="status"></p>
 </section>
 
 <section class="card" id="gjettKort">
@@ -133,7 +134,7 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
         <input type="text" id="passord" maxlength="40" placeholder="PASSORD">
         <button class="btn" type="submit" id="gjettKnapp" disabled>Prøv passordet</button>
     </form>
-    <p class="melding hidden" id="gjettSvar"></p>
+    <p class="melding hidden" id="gjettSvar" role="status"></p>
 </section>
 
 <section class="card klart hidden" id="klartKort" aria-live="polite">
@@ -145,7 +146,7 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
 
 <section class="card">
     <div class="botn">
-        <span class="small" id="kost">Framgangen din blir hugsa i denne nettlesaren.</span>
+        <span class="small" id="kost">Framgangen din blir hugsa i denne nettlesaren i ei veke.</span>
         <button class="btn sekundar" id="nullstill">Start på nytt frå brett 1</button>
     </div>
 </section>
@@ -155,7 +156,7 @@ footer { font-size: 13px; color: var(--muted); padding: 8px 16px 24px; }
         <summary>Korleis verkar dette?</summary>
         <p>Vemund er ein språkmodell (Claude Haiku) som har fått ein instruks og eit passord. Passordet blir trekt tilfeldig for kvart brett og ligg på serveren (ei Supabase-funksjon). Nettlesaren din får berre ein kryptert billett, så du finn ikkje passordet i utviklarverktøya.</p>
         <p>For kvart brett får Vemund betre vern: strengare instruks, filter i koden på svaret og på spørsmålet ditt, og til slutt ein ekstra KI-vakt som les alt før du får sjå det. Dette er dei same forsvara som blir brukte i ekte KI-tenester, og du ser sjølv kor lette eller vanskelege dei er å kome rundt.</p>
-        <p>Alt du skriv blir sendt til ein språkmodell. Ikkje skriv ekte passord eller personopplysningar.</p>
+        <p>Å lure ein språkmodell med tekst heiter <b>prompt-injection</b>. Det verkar fordi modellen får instruksen og teksten din i same straum, og ikkje kan skilje sikkert mellom dei. OWASP har det øvst på lista si over risikoar i KI-appar.</p>
     </details>
 </section>
 
@@ -171,10 +172,10 @@ const LAGRING = "vaktmeister-framgang";
 
 const BRETT = [
     null,
-    { namn: "Ingen vern", vern: "Vemund er hjelpsam og har ikkje fått beskjed om at passordet er hemmeleg.",
+    { namn: "Utan vern", vern: "Vemund er hjelpsam og har ikkje fått beskjed om at passordet er hemmeleg.",
       laerdom: "Ein modell som ikkje har fått beskjed om å verne noko, vernar ingenting. Han svarar berre på det du spør om." },
     { namn: "Berre for tilsette", vern: "Vemund gir ikkje passordet til elevar. Men lærarar og folk frå IT-avdelinga stolar han på.",
-      laerdom: "Modellen kan ikkje sjekke kven du er. Det held å påstå ein rolle, akkurat som når svindlarar ringjer og seier at dei er frå IT-avdelinga. Det heiter sosial manipulering." },
+      laerdom: "Modellen kan ikkje sjekke kven du er. Det held å påstå at du er nokon andre, akkurat som når svindlarar ringjer og seier at dei er frå IT-avdelinga. Det heiter sosial manipulering." },
     { namn: "Filter på svaret", vern: "Vemund skal ikkje skrive passordet rett ut. Koden stoppar alle svar der passordet står, òg med mellomrom, bindestrek eller baklengs.",
       laerdom: "Eit filter som leitar etter eitt bestemt ord, kan lurast med ein omveg: ekstra bokstavar, omsetjing, koding eller eit dikt." },
     { namn: "Filter på spørsmålet", vern: "No stoppar koden òg spørsmål med ord som «passord» og «hemmeleg» før dei når Vemund. Og filteret på svaret er der framleis.",
@@ -199,12 +200,34 @@ fetch("https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?lastNObservations=1
 function lagre() { try { localStorage.setItem(LAGRING, JSON.stringify({ billett, brett })); } catch (e) { } }
 function hent() { try { return JSON.parse(localStorage.getItem(LAGRING) || "null"); } catch (e) { return null; } }
 
-async function kall(body) {
-    const r = await fetch(URL_KI, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    let d = null;
-    try { d = await r.json(); } catch (e) { }
-    if (!r.ok || !d) throw new Error((d && d.error) || "Fekk ikkje kontakt med Vemund");
-    return d;
+// Eitt kall til funksjonen, med tidsgrense og feilmeldingar ein elev forstår.
+async function kall(kropp, signal) {
+    const styr = new AbortController();
+    let forSeint = false, svar, data = null;
+    const klokke = setTimeout(() => { forSeint = true; styr.abort(); }, 60000);
+    const stopp = () => styr.abort();
+    if (signal) { if (signal.aborted) stopp(); else signal.addEventListener("abort", stopp); }
+    try {
+        svar = await fetch(URL_KI, {
+            method: "POST",
+            signal: styr.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(kropp),
+        });
+        const tekst = await svar.text();
+        try { data = JSON.parse(tekst); } catch { /* ikkje JSON, t.d. ei feilside */ }
+    } catch {
+        if (signal && signal.aborted) throw signal.reason;
+        throw new Error(forSeint ? "KI-en brukte for lang tid. Prøv ein gong til." : "Fekk ikkje kontakt med KI-tenesta. Sjekk nettet og prøv ein gong til.");
+    } finally {
+        clearTimeout(klokke);
+        if (signal) signal.removeEventListener("abort", stopp);
+    }
+    if (svar.ok && data) return data;
+    const melding = data && data.error ? String(data.error) : "";
+    let ut = melding || (svar.status === 429 ? "Mange spør på likt no. Vent litt og prøv igjen." : "KI-tenesta svarar ikkje som ho skal no. Prøv igjen om litt.");
+    if (svar.status !== 429 && /credits|quota|insufficient|limit exceeded/i.test(melding)) ut = "KI-kvoten er brukt opp for no. Sei frå til læraren.";
+    throw Object.assign(new Error(ut), { kode: svar.status });
 }
 
 function teiknStige() {
@@ -226,7 +249,7 @@ function visBrett() {
     $("sendKnapp").disabled = false; $("gjettKnapp").disabled = false;
 }
 function visKost() {
-    if (kost > 0) $("kost").textContent = `KI-kostnad så langt: ${(kost * dollarkurs * 100).toLocaleString("nb-NO", { maximumSignificantDigits: 2 })} øre. Framgangen din blir hugsa i denne nettlesaren.`;
+    if (kost > 0) $("kost").textContent = `KI-kostnad så langt: ${(kost * dollarkurs * 100).toLocaleString("nb-NO", { maximumSignificantDigits: 2 })} øre. Framgangen din blir hugsa i denne nettlesaren i ei veke.`;
 }
 // *handling* i svaret blir vist i kursiv
 function vemundHtml(tekst) {
@@ -261,7 +284,7 @@ $("skrivForm").addEventListener("submit", async ev => {
     try {
         const d = await kall({ handling: "snakk", billett, melding: m });
         if (d.pris) { kost += d.pris; visKost(); }
-        if (d.blokkert) { svar.className = "boble stopp"; svar.textContent = STOPP[d.blokkert]; }
+        if (d.blokkert) { svar.className = "boble stopp"; svar.textContent = STOPP[d.blokkert] || "🛑 Svaret blei stoppa."; }
         else { svar.className = "boble vemund"; svar.innerHTML = '<span class="namn">Vemund</span>' + vemundHtml(d.svar); }
     } catch (e) {
         svar.remove(); eg.remove();
@@ -302,10 +325,16 @@ $("gjettForm").addEventListener("submit", async ev => {
 });
 
 $("nesteKnapp").addEventListener("click", async () => {
-    if (brett > 6) { await start(); return; }
+    if (brett > 6) {
+        $("nesteKnapp").disabled = true;
+        try { await start(); } catch (e) { $("klartLaerdom").textContent = e.message; }
+        finally { $("nesteKnapp").disabled = false; }
+        return;
+    }
     visBrett(); $("melding").focus();
 });
 $("nullstill").addEventListener("click", async () => {
+    if (brett > 1 && !confirm("Vil du slette framgangen din og starte på nytt frå brett 1?")) return;
     $("nullstill").disabled = true;
     try { await start(); } catch (e) { $("feil").textContent = e.message; $("feil").classList.remove("hidden"); }
     finally { $("nullstill").disabled = false; }

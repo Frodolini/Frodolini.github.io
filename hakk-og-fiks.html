@@ -149,6 +149,7 @@ input[type=text], input[type=password], textarea {
 table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; background: var(--surface); border-radius: 8px; overflow: hidden; }
 table.tbl th, table.tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
 table.tbl th { background: var(--surface2); }
+table.tbl td.mono { overflow-wrap: anywhere; min-width: 130px; }
 
 .bevis-boks { border: 2px solid var(--gron); border-radius: 12px; background: var(--surface); padding: 20px; }
 .felt { margin: 10px 0 14px; max-width: 380px; }
@@ -172,7 +173,7 @@ table.tbl th { background: var(--surface2); }
             </div>
         </div>
         <h1>Hakk og fiks – Applikasjonssikkerheit</h1>
-        <p class="under">Lær å byggje inn sikkerheit i <strong>SkulePortal</strong> (trygg sandkasse). I kvar oppgåve skal du <strong>1) teste korleis sårbarheita kan misbrukast</strong>, og <strong>2) fikse koden og stadfeste at angrepet blir stoppa</strong>.</p>
+        <p class="under">Lær å byggje inn sikkerheit i <strong>SkulePortal</strong> (trygg sandkasse). I kvar oppgåve skal du <strong>1) teste korleis sårbarheita kan misbrukast</strong>, og <strong>2) fikse koden og stadfeste at angrepet blir stoppa</strong>. Prøv slikt berre på system du eig eller har fått lov til å teste. Å bryte seg inn i andre sine system er straffbart.</p>
     </div>
 </header>
 
@@ -188,11 +189,11 @@ const KEY = "hakk-og-fiks-v1";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
 const LABS = [
-    { id: "xss", kort: "1. XSS", tittel: "1. XSS i oppslagstavla (Cross-Site Scripting)" },
-    { id: "idor", kort: "2. IDOR", tittel: "2. IDOR – Manglande tilgangskontroll" },
-    { id: "pass", kort: "3. Passord", tittel: "3. Passord i klartekst ved datalekkasje" },
-    { id: "apikey", kort: "4. API-nøkkel", tittel: "4. Eksponert API-nøkkel i nettlesaren" },
-    { id: "inj", kort: "5. Innlogging", tittel: "5. Innloggings-injeksjon (Inputvalidering)" },
+    { id: "xss", kort: "1. XSS", tittel: "1. XSS i oppslagstavla (Cross-Site Scripting)", owasp: "A05 Injection" },
+    { id: "idor", kort: "2. IDOR", tittel: "2. IDOR – Manglande tilgangskontroll", owasp: "A01 Broken Access Control" },
+    { id: "pass", kort: "3. Passord", tittel: "3. Passord i klartekst ved datalekkasje", owasp: "A04 Cryptographic Failures" },
+    { id: "apikey", kort: "4. API-nøkkel", tittel: "4. Eksponert API-nøkkel i nettlesaren", owasp: "A07 Authentication Failures (hardkoda hemmelegheit)" },
+    { id: "inj", kort: "5. Innlogging", tittel: "5. Innloggings-injeksjon (SQL-injeksjon)", owasp: "A05 Injection" },
     { id: "bevis", kort: "6. Øvingsbevis", tittel: "Øvingsbevis – Applikasjonssikkerheit" }
 ];
 
@@ -210,21 +211,47 @@ function loadState() {
 }
 let state = loadState();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
+// Ein fiks utan at angrepet er prøvd først, ville låst labben (steg 1 kan ikkje utførast på sikra kode).
+["xss", "idor", "pass", "apikey", "inj"].forEach(id => { if (!state.hacked[id]) { delete state.fixed[id]; delete state.verified[id]; } });
 const isDone = id => !!(state.hacked[id] && state.fixed[id] && state.verified[id]);
 
 function renderTabs() {
     const securedCount = ["xss", "idor", "pass", "apikey", "inj"].filter(isDone).length;
-    document.getElementById("tabBar").innerHTML = LABS.map(l => {
+    const bar = document.getElementById("tabBar");
+    const rulla = bar.scrollLeft, hadde = bar.contains(document.activeElement);
+    bar.innerHTML = LABS.map(l => {
         if (l.id === "bevis") {
-            return `<button type="button" class="fane ${state.tab === "bevis" ? "aktiv" : ""}" data-tab="bevis">${esc(l.kort)} (${securedCount}/5)</button>`;
+            return `<button type="button" class="fane ${state.tab === "bevis" ? "aktiv" : ""}" data-tab="bevis" ${state.tab === "bevis" ? 'aria-current="true"' : ""}>${esc(l.kort)} (${securedCount}/5)</button>`;
         }
         const cls = isDone(l.id) ? "sikra" : (state.hacked[l.id] ? "hakk" : "");
-        return `<button type="button" class="fane ${state.tab === l.id ? "aktiv" : ""}" data-tab="${l.id}"><span class="prikk ${cls}"></span>${esc(l.kort)}</button>`;
+        return `<button type="button" class="fane ${state.tab === l.id ? "aktiv" : ""}" data-tab="${l.id}" ${state.tab === l.id ? 'aria-current="true"' : ""}><span class="prikk ${cls}"></span>${esc(l.kort)}${isDone(l.id) ? " ✓" : ""}</button>`;
     }).join("");
     document.querySelectorAll(".fane").forEach(b => {
         b.addEventListener("click", () => { state.tab = b.dataset.tab; save(); renderAll(); });
     });
+    bar.scrollLeft = rulla;
+    if (hadde) bar.querySelector(".aktiv").focus();
 }
+
+// Merk eit steg som gjort og oppdater fanene og statuslinja med ein gong.
+function merk(kva, id) {
+    state[kva][id] = true;
+    save(); renderTabs();
+    document.querySelector(".status-rad").outerHTML = statusBadges(id);
+}
+// Knapp vidare til neste labb, vist når labben er ferdig.
+function nesteKnapp(id) {
+    const neste = LABS[LABS.findIndex(l => l.id === id) + 1];
+    return `<div class="rad"><button type="button" class="btn sm" data-neste="${neste.id}">Vidare til ${esc(neste.kort)} →</button></div>`;
+}
+document.addEventListener("click", e => {
+    const b = e.target.closest("[data-neste]");
+    if (!b) return;
+    state.tab = b.dataset.neste; save(); renderAll();
+    window.scrollTo(0, 0);
+    document.querySelector(".fane.aktiv").focus({ preventScroll: true });
+});
+const owaspLinje = nr => `<p class="dempa" style="margin-top:-4px;"><strong>OWASP Top 10 (2025):</strong> ${LABS[nr].owasp}</p>`;
 
 function statusBadges(id) {
     const h = state.hacked[id], f = state.fixed[id], v = state.verified[id];
@@ -237,31 +264,63 @@ function statusBadges(id) {
     `;
 }
 
-function renderFixChoices(id, options) {
+// Fiksane, éi liste per labb. Rett svar står på ulik plass.
+const FIKSAR = {
+    xss: [
+        { ok: false, label: "Køyre <code>brukarTekst.trim()</code> og fjerne mellomrom før <code>innerHTML</code>", why: "trim() fjernar berre mellomrom i starten og slutten. HTML-taggar og onerror blir framleis køyrde." },
+        { ok: true, label: "Bruke <code>textContent</code> i staden for <code>innerHTML</code>" },
+        { ok: false, label: "Fjerne <code>&lt;script&gt;</code> med <code>replace('&lt;script&gt;', '')</code> før lagring", why: "Angrepet i testen brukar <img> og onerror, ikkje <script>. Ei liste over forbodne ord blir aldri komplett." }
+    ],
+    idor: [
+        { ok: false, label: "Gøyme lenkjene til andre elevar frå menyen i HTML-en", why: "Ein angripar kan framleis skrive URL-en eller endre parameteret rett i adressefeltet." },
+        { ok: false, label: "Byte ut elev-ID-ane med lange, tilfeldige tal i adressa", why: "Vanskelegare å gjette, men utan tilgangssjekk på serveren er sårbarheita der framleis." },
+        { ok: true, label: "Sjekke på serveren at innlogga brukar eig <code>elevId</code>" }
+    ],
+    pass: [
+        { ok: true, label: "Hashe med <code>Argon2id</code> og eit unikt salt per brukar" },
+        { ok: false, label: "Lagre passorda som <code>SHA-256(passord)</code> utan salt", why: "SHA-256 er laga for å vere lynrask, så angriparen kan prøve milliardar av passord i sekundet. Utan salt får ola og kari med same passord identisk hash!" },
+        { ok: false, label: "Kryptere passorda med <code>AES</code> og ein nøkkel i koden", why: "Kryptering kan reverserast: den som får tak i koden, får nøkkelen og kan lese alle passorda. Passord skal hashast, ikkje krypterast." }
+    ],
+    apikey: [
+        { ok: false, label: "Dele opp nøkkelen: <code>'sk_live_' + 'fjordtech...'</code> i koden", why: "Ein angripar ser framleis nøkkelen i Network-fana når nettlesaren sender Authorization-headeren." },
+        { ok: false, label: "Lagre nøkkelen i <code>localStorage</code> i nettlesaren i staden for i koden", why: "Alt i nettlesaren kan lesast av brukaren og av skript på sida." },
+        { ok: true, label: "Leggje nøkkelen i <code>process.env</code> på serveren bak <code>/api/hjelp</code>" }
+    ],
+    inj: [
+        { ok: true, label: "Bruke parameteriserte spørringar med <code>?</code>-plasshaldarar" },
+        { ok: false, label: "Gjere input om til små bokstavar med <code>toLowerCase()</code> og trimme", why: "Små bokstavar stoppar ikkje enkle hermeteikn ('), og or '1'='1' verkar like godt som OR '1'='1'." },
+        { ok: false, label: "Avgrense input med <code>maxlength=\"30\"</code> og fjerne <code>'</code>-teikn", why: "HTML-grenser kan alltid omgåast, og å fjerne hermeteikn øydelegg namn som O'Brien utan å stoppe alle angrep (t.d. talfelt utan hermeteikn)." }
+    ]
+};
+
+function renderFixChoices(id) {
     const f = !!state.fixed[id];
     return `
         <h3>Steg 2: Fiks sårbarheita i koden</h3>
-        <p class="dempa">Vel den sikre løysinga, og test deretter angrepet på nytt i simulatoren til venstre.</p>
+        <p class="dempa">Test angrepet i appen først. Vel så den sikre løysinga, og test angrepet på nytt.</p>
         <div class="val-liste" id="fixChoices">
-            ${options.map((o, i) => `
+            ${FIKSAR[id].map((o, i) => `
                 <button type="button" class="val-knapp ${f && o.ok ? "rett" : ""}" data-idx="${i}" ${f ? "disabled" : ""}>${o.label}</button>
             `).join("")}
         </div>
-        <div id="fixFeedback">${f ? `<div class="msg ok"><strong>Fiksen er aktiv!</strong> Test angrepet ein gong til i appen for å sjå at det blir stoppa.</div>` : ""}</div>
+        <div id="fixFeedback" role="status" tabindex="-1">${f ? `<div class="msg ok"><strong>Fiksen er aktiv!</strong> Test angrepet ein gong til i appen for å sjå at det blir stoppa.</div>` : ""}</div>
     `;
 }
 
-function wireFixChoices(id, options) {
+function wireFixChoices(id) {
     document.querySelectorAll("#fixChoices .val-knapp").forEach(btn => {
         btn.addEventListener("click", () => {
-            const opt = options[Number(btn.dataset.idx)];
-            if (opt.ok) {
+            const opt = FIKSAR[id][Number(btn.dataset.idx)], fb = document.getElementById("fixFeedback");
+            if (!state.hacked[id]) {
+                fb.innerHTML = `<div class="msg warn"><strong>Test angrepet først.</strong> Når du har sett kva som går gale, er det lettare å velje rett fiks.</div>`;
+            } else if (opt.ok) {
                 state.fixed[id] = true;
                 save();
                 renderAll();
+                document.getElementById("fixFeedback").focus({ preventScroll: true });
             } else {
                 btn.classList.add("feil");
-                document.getElementById("fixFeedback").innerHTML = `<div class="msg bad"><strong>Ikkje trygt nok:</strong> ${esc(opt.why)}</div>`;
+                fb.innerHTML = `<div class="msg bad"><strong>Ikkje trygt nok:</strong> ${esc(opt.why)}</div>`;
             }
         });
     });
@@ -273,14 +332,15 @@ function renderXSS(main) {
     main.innerHTML = `
         <div class="kort">
             <h2>${LABS[0].tittel}</h2>
-            <p class="dempa">Oppslagstavla i SkulePortal tek imot kommentarar og set dei rett inn på sida. Dersom nettlesaren tolkar teksten som HTML-kode, kan ein angripar køyre eige skript hos alle som les tavla.</p>
+            <p class="dempa">Oppslagstavla i SkulePortal tek imot kommentarar og set dei rett inn på sida. Dersom nettlesaren tolkar teksten som HTML-kode, kan ein angripar køyre eige skript hos alle som les tavla. Teksten angriparen sender inn, heiter ein <em>payload</em>.</p>
+            ${owaspLinje(0)}
             ${statusBadges("xss")}
         </div>
         <div class="grid2">
             <div class="app-boks">
                 <div class="app-bar">
                     <span class="mono">SkulePortal</span>
-                    <span class="app-url">https://skuleportal.no/oppslagstavle</span>
+                    <span class="app-url">https://skuleportal.example/oppslagstavle</span>
                 </div>
                 <div class="app-kropp">
                     <h3 style="margin-top:0;">Klassemeldingar</h3>
@@ -294,7 +354,7 @@ function renderXSS(main) {
                         <button type="button" class="btn gron" id="xssSubmit">Legg ut melding</button>
                         <button type="button" class="btn sm" id="xssHintBtn">Sett inn test-payload</button>
                     </div>
-                    <div id="xssResult"></div>
+                    <div role="status" id="xssResult"></div>
                 </div>
             </div>
             <div class="kort" style="margin-bottom:0;">
@@ -302,20 +362,11 @@ function renderXSS(main) {
                 <div class="kode">${fixed
                     ? `// SIKKER KODE:\nconst div = document.createElement("div");\ndiv.textContent = brukarTekst;\ntavle.appendChild(div);`
                     : `// SÅRBAR KODE:\ntavle.innerHTML += "&lt;div&gt;" + brukarTekst + "&lt;/div&gt;";`}</div>
-                ${renderFixChoices("xss", [
-                    { ok: false, label: "Køyre <code>brukarTekst.trim()</code> og fjerne mellomrom før <code>innerHTML</code>", why: "trim() fjernar berre mellomrom i starten og slutten – HTML-taggar og onerror blir framleis køyrde." },
-                    { ok: true, label: "Bruk <code>textContent</code> i staden for <code>innerHTML</code>", why: "" },
-                    { ok: false, label: "Fjern <code>&lt;script&gt;</code> med <code>replace('&lt;script&gt;', '')</code> før lagring", why: "Angriparar brukar lett &lt;img src=x onerror=...&gt; eller &lt;SCRIPT&gt; med store bokstavar." }
-                ])}
+                ${renderFixChoices("xss")}
             </div>
         </div>
     `;
-    const fixOpts = [
-        { ok: false, why: "trim() fjernar berre mellomrom i starten og slutten – HTML-taggar og onerror blir framleis køyrde." },
-        { ok: true, why: "" },
-        { ok: false, why: "Angriparar brukar lett <img src=x onerror=...> eller <SCRIPT> med store bokstavar." }
-    ];
-    wireFixChoices("xss", fixOpts);
+    wireFixChoices("xss");
 
     document.getElementById("xssHintBtn").addEventListener("click", () => {
         document.getElementById("xssInput").value = '<img src=x onerror="alert(document.cookie)">';
@@ -323,23 +374,25 @@ function renderXSS(main) {
     document.getElementById("xssSubmit").addEventListener("click", () => {
         const val = document.getElementById("xssInput").value.trim();
         if (!val) return;
-        const isXss = /<\s*script|on\w+\s*=|javascript:/i.test(val);
+        // Slik verkar innerHTML i ein ekte nettlesar: onerror o.l. og javascript:-lenkjer køyrer, <script> gjer det ikkje.
+        const isXss = /<[a-z][^>]*[\s\/"']on\w+\s*=/i.test(val) || /<[a-z][^>]*(href|src|action)\s*=\s*["']?\s*javascript:/i.test(val);
+        const erTagg = /<\/?[a-z]/i.test(val);
         const posted = document.getElementById("xssPosted");
         // Alltid trygg DOM-tekst i verkeleg DOM!
         posted.innerHTML = `<strong>Elev:</strong> <span>${esc(val)}</span>`;
         const res = document.getElementById("xssResult");
         if (!fixed && isXss) {
-            state.hacked.xss = true;
-            save();
-            renderTabs();
-            res.innerHTML = `<div class="msg bad"><strong>SIMULERT XSS UTLOYST!</strong> Nettlesaren tolka koden din og køyrde JavaScript!<br><span class="mono">Sesjonskapsel stolen: sid=skule_8841f9a</span><br>Gå til <strong>Steg 2</strong> til høgre for å sikre koden.</div>`;
-        } else if (fixed && isXss) {
-            state.verified.xss = true;
-            save();
-            renderTabs();
-            res.innerHTML = `<div class="msg ok"><strong>ANGREP STOPPA!</strong> Nettlesaren viste <code>${esc(val)}</code> som vanleg tekst utan å køyre skript. Lab 1 er sikra!</div>`;
+            merk("hacked", "xss");
+            res.innerHTML = `<div class="msg bad"><strong>SIMULERT XSS UTLØYST!</strong> Nettlesaren tolka teksten som HTML og køyrde JavaScript!<br><span class="mono">Skriptet fekk lese kapselen: sid=skule_8841f9a</span><br>Med sesjonskapselen kan angriparen vere innlogga som offeret. Gå til <strong>Steg 2</strong> for å sikre koden.</div>`;
+        } else if (!fixed && /<\s*script/i.test(val)) {
+            res.innerHTML = `<div class="msg warn"><strong>Skriptet køyrde ikkje.</strong> Nettlesaren set inn <code>&lt;script&gt;</code> frå <code>innerHTML</code>, men køyrer det ikkje. Sida er likevel sårbar: prøv <code>&lt;img src=x onerror="…"&gt;</code>.</div>`;
+        } else if (!fixed && erTagg) {
+            res.innerHTML = `<div class="msg warn">Nettlesaren tolka teksten som HTML. Då er sida sårbar. Prøv ein payload som køyrer JavaScript òg, t.d. med <code>onerror</code>.</div>`;
+        } else if (fixed && erTagg) {
+            merk("verified", "xss");
+            res.innerHTML = `<div class="msg ok"><strong>ANGREP STOPPA!</strong> Nettlesaren viste <code>${esc(val)}</code> som vanleg tekst utan å køyre skript. Labb 1 er sikra!<br>Ekstra vern: merk sesjonskapselen med <code>HttpOnly</code>, så kan ikkje skript lese han.</div>` + nesteKnapp("xss");
         } else {
-            res.innerHTML = `<div class="msg warn">Vanleg tekst lagt ut. Prøv ein HTML/JS-payload (t.d. klikk «Sett inn test-payload») for å teste sårbarheita!</div>`;
+            res.innerHTML = `<div class="msg warn">Vanleg tekst lagt ut. Trykk «Sett inn test-payload» for å teste sårbarheita.</div>`;
         }
     });
 }
@@ -355,7 +408,8 @@ function renderIDOR(main) {
     main.innerHTML = `
         <div class="kort">
             <h2>${LABS[1].tittel}</h2>
-            <p class="dempa">Du er innlogga som <strong>Maja (elevId = 1042)</strong>. Sida hentar karakterane dine basert på talet i adressefeltet. Kva skjer om du berre endrar talet?</p>
+            <p class="dempa">Du er innlogga som <strong>Maja (elevId = 1042)</strong>. Sida hentar karakterane dine basert på talet i adressefeltet. Kva skjer om du berre endrar talet? IDOR står for <em>Insecure Direct Object Reference</em>: ein direkte peikar til data utan sjekk av kven som spør.</p>
+            ${owaspLinje(1)}
             ${statusBadges("idor")}
         </div>
         <div class="grid2">
@@ -364,13 +418,13 @@ function renderIDOR(main) {
                     <span class="mono">Logga inn: Maja (1042)</span>
                 </div>
                 <div class="app-kropp">
-                    <label for="idorId">Endre <code>elevId</code> i URL-en: <code>skuleportal.no/karakterar?elevId=</code></label>
+                    <label for="idorId">Endre <code>elevId</code> i URL-en: <code>skuleportal.example/karakterar?elevId=</code></label>
                     <div class="rad">
                         <input type="text" id="idorId" value="1042" style="max-width:140px;" class="mono">
                         <button type="button" class="btn gron" id="idorGo">Opne URL</button>
                         <button type="button" class="btn sm" id="idorHint">Prøv elevId 1001</button>
                     </div>
-                    <div id="idorOut" style="margin-top:12px;"></div>
+                    <div role="status" id="idorOut" style="margin-top:12px;"></div>
                 </div>
             </div>
             <div class="kort" style="margin-bottom:0;">
@@ -378,19 +432,11 @@ function renderIDOR(main) {
                 <div class="kode">${fixed
                     ? `// SIKKER KODE:\nconst id = req.query.elevId;\nif (req.innloggaBrukar.id !== id && !req.innloggaBrukar.erLaerar) {\n  return res.status(403).send("Ingen tilgang");\n}\nreturn db.hentKarakter(id);`
                     : `// SÅRBAR KODE:\nconst id = req.query.elevId;\n// Ingen sjekk på kven som spør!\nreturn db.hentKarakter(id);`}</div>
-                ${renderFixChoices("idor", [
-                    { ok: false, label: "Gøyme lenkjene til andre elevar frå menyen i HTML-en", why: "Ein angripar kan framleis skrive URL-en eller endre parameteret rett i adressefeltet." },
-                    { ok: false, label: "Byte ut elev-ID-ane med lange, tilfeldige tal i adressa", why: "Vanskelegare å gjette, men utan tilgangssjekk på serveren er sårbarheita der framleis." },
-                    { ok: true, label: "Sjekke på serveren at innlogga brukar eig <code>elevId</code>", why: "" }
-                ])}
+                ${renderFixChoices("idor")}
             </div>
         </div>
     `;
-    wireFixChoices("idor", [
-        { ok: false, why: "Ein angripar kan framleis skrive URL-en eller endre parameteret rett i adressefeltet." },
-        { ok: false, why: "Vanskelegare å gjette, men utan tilgangssjekk på serveren er sårbarheita der framleis." },
-        { ok: true, why: "" }
-    ]);
+    wireFixChoices("idor");
 
     function runIdor(id) {
         const out = document.getElementById("idorOut");
@@ -404,16 +450,14 @@ function renderIDOR(main) {
             return;
         }
         if (!fixed) {
-            state.hacked.idor = true;
-            save(); renderTabs();
+            merk("hacked", "idor");
             out.innerHTML = `
                 <div class="msg bad"><strong>IDOR-LEKKASJE!</strong> Du fekk opp ein annan elev sine private data utan å vere lærar!<br>
                 <strong>${esc(rec.namn)}</strong> · Snitt: ${esc(rec.snitt)}<br>
                 <em>${esc(rec.merknad)}</em></div>`;
         } else {
-            state.verified.idor = true;
-            save(); renderTabs();
-            out.innerHTML = `<div class="msg ok"><strong>HTTP 403 – INGEN TILGANG!</strong> Serveren såg at du er logga inn som 1042, ikkje ${esc(id)}, og stoppa førespurnaden. Lab 2 er sikra!</div>`;
+            merk("verified", "idor");
+            out.innerHTML = `<div class="msg ok"><strong>HTTP 403 – INGEN TILGANG!</strong> Serveren såg at du er logga inn som 1042, ikkje ${esc(id)}, og stoppa førespurnaden. Labb 2 er sikra!</div>` + nesteKnapp("idor");
         }
     }
     document.getElementById("idorHint").addEventListener("click", () => {
@@ -430,6 +474,7 @@ function renderPass(main) {
         <div class="kort">
             <h2>${LABS[2].tittel}</h2>
             <p class="dempa">Ein angripar har fått tak i ei kopi av brukardatabasen til SkulePortal. Sjå kva som skjer når passorda ligg lagra utan skikkeleg hashing og salt.</p>
+            ${owaspLinje(2)}
             ${statusBadges("pass")}
         </div>
         <div class="grid2">
@@ -440,9 +485,9 @@ function renderPass(main) {
                         <thead><tr><th>Brukarnamn</th><th>Rolle</th><th>Lagra passord</th></tr></thead>
                         <tbody id="passDump">
                             ${fixed ? `
-                                <tr><td>admin_per</td><td>Admin</td><td class="mono">$argon2id$m=65536$s8kP2...</td></tr>
-                                <tr><td>ola_elev</td><td>Elev</td><td class="mono">$argon2id$m=65536$q9Lm1...</td></tr>
-                                <tr><td>kari_elev</td><td>Elev</td><td class="mono">$argon2id$m=65536$zX4vR...</td></tr>
+                                <tr><td>admin_per</td><td>Admin</td><td class="mono">$argon2id$v=19$m=65536,t=3,p=4$s8kP2…</td></tr>
+                                <tr><td>ola_elev</td><td>Elev</td><td class="mono">$argon2id$v=19$m=65536,t=3,p=4$q9Lm1…</td></tr>
+                                <tr><td>kari_elev</td><td>Elev</td><td class="mono">$argon2id$v=19$m=65536,t=3,p=4$zX4vR…</td></tr>
                             ` : `
                                 <tr><td>admin_per</td><td>Admin</td><td class="mono">Sommar2026!</td></tr>
                                 <tr><td>ola_elev</td><td>Elev</td><td class="mono">Stord123</td></tr>
@@ -453,37 +498,27 @@ function renderPass(main) {
                     <div class="rad">
                         <button type="button" class="btn gron" id="passAttackBtn">Prøv innlogging som admin med lekka data</button>
                     </div>
-                    <div id="passOut"></div>
+                    <div role="status" id="passOut"></div>
                 </div>
             </div>
             <div class="kort" style="margin-bottom:0;">
                 <h3>Lagring ved registrering</h3>
                 <div class="kode">${fixed
-                    ? `// SIKKER KODE:\n// Unikt salt + treg passordhash (Argon2 / bcrypt)\nconst hash = await argon2.hash(passord);\ndb.lagre(brukarnamn, hash);`
+                    ? `// SIKKER KODE:\n// Argon2id er treg med vilje og lagar eit unikt salt sjølv.\n// (scrypt er eit godt alternativ, bcrypt finn du i eldre system.)\nconst hash = await argon2.hash(passord);\ndb.lagre(brukarnamn, hash);`
                     : `// SÅRBAR KODE:\ndb.lagre(brukarnamn, passord); // Klartekst!`}</div>
-                ${renderFixChoices("pass", [
-                    { ok: false, label: "Lagre passorda som <code>SHA-256(passord)</code> utan salt", why: "SHA-256 er laga for å vere lynrask, så det er lett å brute-force. Utan salt får ola og kari med same passord identisk hash!" },
-                    { ok: false, label: "Kryptere passorda med <code>AES</code> og ein nøkkel i koden", why: "Kryptering kan reverserast: den som får tak i koden, får nøkkelen og kan lese alle passorda. Passord skal hashast, ikkje krypterast." },
-                    { ok: true, label: "Hash med <code>Argon2</code> eller <code>bcrypt</code> og unikt salt", why: "" }
-                ])}
+                ${renderFixChoices("pass")}
             </div>
         </div>
     `;
-    wireFixChoices("pass", [
-        { ok: false, why: "SHA-256 er laga for å vere lynrask, så det er lett å brute-force. Utan salt får ola og kari med same passord identisk hash!" },
-        { ok: false, why: "Kryptering kan reverserast: den som får tak i koden, får nøkkelen og kan lese alle passorda. Passord skal hashast, ikkje krypterast." },
-        { ok: true, why: "" }
-    ]);
+    wireFixChoices("pass");
     document.getElementById("passAttackBtn").addEventListener("click", () => {
         const out = document.getElementById("passOut");
         if (!fixed) {
-            state.hacked.pass = true;
-            save(); renderTabs();
+            merk("hacked", "pass");
             out.innerHTML = `<div class="msg bad"><strong>ADMIN-KONTO KAPRA!</strong> Angriparen las <code>Sommar2026!</code> rett frå tabellen og logga inn som <code>admin_per</code>.</div>`;
         } else {
-            state.verified.pass = true;
-            save(); renderTabs();
-            out.innerHTML = `<div class="msg ok"><strong>MISLYKKA ANGREP!</strong> Sjølv om ola og kari hadde same passord, har dei ulike salta Argon2-hashar som ikkje kan reverserast. Lab 3 er sikra!</div>`;
+            merk("verified", "pass");
+            out.innerHTML = `<div class="msg ok"><strong>MISLYKKA ANGREP!</strong> Sjølv om ola og kari hadde same passord, har dei ulike hashar, og ein hash kan ikkje reknast tilbake. Angriparen må gjette passord for passord, og kvart forsøk er tregt. Korte og vanlege passord kan likevel bli gjetta, så bruk lange passord og tofaktor. Labb 3 er sikra!</div>` + nesteKnapp("pass");
         }
     });
 }
@@ -495,6 +530,7 @@ function renderApiKey(main) {
         <div class="kort">
             <h2>${LABS[3].tittel}</h2>
             <p class="dempa">SkulePortal har fått ein KI-studiehjelpar. Alt som ligg i nettlesaren (HTML, CSS og frontend-JS) kan kven som helst lese med F12 (DevTools).</p>
+            ${owaspLinje(3)}
             ${statusBadges("apikey")}
         </div>
         <div class="grid2">
@@ -502,37 +538,27 @@ function renderApiKey(main) {
                 <div class="app-bar"><span class="mono">Nettlesar DevTools → Sources → app.js</span></div>
                 <div class="app-kropp">
                     <div class="kode" style="margin-top:0;">${fixed
-                        ? `// Køyrt i nettlesaren (app.js):\nasync function sporHjelp(tekst) {\n  const r = await fetch("/api/hjelp", {\n    method: "POST", body: JSON.stringify({ tekst })\n  });\n  return r.json();\n}`
-                        : `// Køyrt i nettlesaren (app.js):\nconst AI_KEY = "sk_live_fjordtech_99a8b7c6d5";\nasync function sporHjelp(tekst) {\n  return fetch("https://api.ekstern.no/v1/chat", {\n    headers: { Authorization: "Bearer " + AI_KEY }\n  });\n}`}</div>
+                        ? `// Køyrt i nettlesaren (app.js):\nasync function sporHjelp(tekst) {\n  const r = await fetch("/api/hjelp", {\n    method: "POST",\n    headers: { "Content-Type": "application/json" },\n    body: JSON.stringify({ tekst })\n  });\n  return r.json();\n}`
+                        : `// Køyrt i nettlesaren (app.js):\nconst AI_KEY = "sk_live_fjordtech_99a8b7c6d5";\nasync function sporHjelp(tekst) {\n  return fetch("https://api.ki-teneste.example/v1/chat", {\n    method: "POST",\n    headers: { Authorization: "Bearer " + AI_KEY },\n    body: JSON.stringify({ tekst })\n  });\n}`}</div>
                     <button type="button" class="btn gron" id="apiScanBtn">Skann nettlesarkode for hemmelege nøklar</button>
-                    <div id="apiOut"></div>
+                    <div role="status" id="apiOut"></div>
                 </div>
             </div>
             <div class="kort" style="margin-bottom:0;">
                 <h3>Kvar skal hemmelege nøklar liggje?</h3>
-                ${renderFixChoices("apikey", [
-                    { ok: false, label: "Dele opp nøkkelen: <code>'sk_live_' + 'fjordtech...'</code> i koden", why: "Ein angripar ser framleis nøkkelen i Network-fana når nettlesaren sender Authorization-headeren." },
-                    { ok: true, label: "Leggje nøkkelen i <code>process.env</code> på serveren bak <code>/api/hjelp</code>", why: "" },
-                    { ok: false, label: "Lagre nøkkelen i <code>localStorage</code> i nettlesaren i staden for i koden", why: "Alt i nettlesaren kan lesast av brukaren og skript på sida." }
-                ])}
+                ${renderFixChoices("apikey")}
             </div>
         </div>
     `;
-    wireFixChoices("apikey", [
-        { ok: false, why: "Ein angripar ser framleis nøkkelen i Network-fana når nettlesaren sender Authorization-headeren." },
-        { ok: true, why: "" },
-        { ok: false, why: "Alt i nettlesaren kan lesast av brukaren og skript på sida." }
-    ]);
+    wireFixChoices("apikey");
     document.getElementById("apiScanBtn").addEventListener("click", () => {
         const out = document.getElementById("apiOut");
         if (!fixed) {
-            state.hacked.apikey = true;
-            save(); renderTabs();
+            merk("hacked", "apikey");
             out.innerHTML = `<div class="msg bad"><strong>NØKKEL FUNNEN I DEVTOOLS!</strong> Ein bot fann <code>sk_live_fjordtech_99a8b7c6d5</code> i <code>app.js</code> og brukte opp 14 200 kr på skulen si rekning på ei helg!</div>`;
         } else {
-            state.verified.apikey = true;
-            save(); renderTabs();
-            out.innerHTML = `<div class="msg ok"><strong>INGEN HEMMELEGHEITER FUNNE!</strong> Nettlesaren kallar berre <code>/api/hjelp</code>, og serveren legg på nøkkelen frå miljøvariablar (<code>.env</code>) med brukar-sjekk og grense. Lab 4 er sikra!</div>`;
+            merk("verified", "apikey");
+            out.innerHTML = `<div class="msg ok"><strong>INGEN HEMMELEGHEITER FUNNE!</strong> Nettlesaren kallar berre <code>/api/hjelp</code>, og serveren legg på nøkkelen frå ein miljøvariabel. Serveren må òg sjekke kven som spør, og ha ei grense for bruken.<br><strong>Hugs:</strong> Ein nøkkel som har lege ute, må sperrast og bytast. Og <code>.env</code> skal aldri inn i Git. Labb 4 er sikra!</div>` + nesteKnapp("apikey");
         }
     });
 }
@@ -543,12 +569,13 @@ function renderInj(main) {
     main.innerHTML = `
         <div class="kort">
             <h2>${LABS[4].tittel}</h2>
-            <p class="dempa">Når innloggingsskjemaet limer brukarnamnet rett inn i eit søk utan å skilje mellom <em>kommando</em> og <em>data</em>, kan ein angripar lure systemet til å sleppe han inn utan passord.</p>
+            <p class="dempa">Når serveren limer brukarnamnet rett inn i ei SQL-spørring utan å skilje mellom <em>kommando</em> og <em>data</em>, kan ein angripar lure systemet til å sleppe han inn utan passord.</p>
+            ${owaspLinje(4)}
             ${statusBadges("inj")}
         </div>
         <div class="grid2">
             <div class="app-boks">
-                <div class="app-bar"><span class="mono">skuleportal.no/logginn</span></div>
+                <div class="app-bar"><span class="mono">skuleportal.example/logginn</span></div>
                 <div class="app-kropp">
                     <label for="injUser">Brukarnamn:</label>
                     <input type="text" id="injUser" placeholder="t.d. admin" class="mono">
@@ -560,7 +587,7 @@ function renderInj(main) {
                     </div>
                     <p style="font-size:13px;font-weight:700;margin:12px 0 4px;">Slik ser spørringa ut på serveren akkurat no:</p>
                     <div class="kode" id="injPreview"></div>
-                    <div id="injOut"></div>
+                    <div role="status" id="injOut"></div>
                 </div>
             </div>
             <div class="kort" style="margin-bottom:0;">
@@ -568,19 +595,11 @@ function renderInj(main) {
                 <div class="kode">${fixed
                     ? `// SIKKER KODE (parameterisert):\ndb.spor("SELECT * FROM brukarar WHERE namn = ?", [namn]);\n// + sjekk passordhash med argon2.verify()`
                     : `// SÅRBAR KODE (strengsamanslåing):\ndb.spor("SELECT * FROM brukarar WHERE namn = '" + namn + "' AND passord = '" + passord + "'");`}</div>
-                ${renderFixChoices("inj", [
-                    { ok: false, label: "Gjere input om til små bokstavar med <code>toLowerCase()</code> og trimme", why: "Små bokstavar stoppar ikkje enkle hermeteikn (') eller logikken <code>OR '1'='1</code>." },
-                    { ok: true, label: "Bruke parameteriserte spørringar med <code>?</code>-plasshaldarar", why: "" },
-                    { ok: false, label: "Avgrense input med <code>maxlength=\"30\"</code> og fjerne <code>'</code>-teikn", why: "HTML-grenser kan alltid omgåast, og å fjerne hermeteikn øydelegg namn som O'Brien utan å stoppe alle angrep (t.d. tal-felt utan hermeteikn)." }
-                ])}
+                ${renderFixChoices("inj")}
             </div>
         </div>
     `;
-    wireFixChoices("inj", [
-        { ok: false, why: "Små bokstavar stoppar ikkje enkle hermeteikn (') eller logikken OR '1'='1." },
-        { ok: true, why: "" },
-        { ok: false, why: "HTML-grenser kan alltid omgåast, og å fjerne hermeteikn øydelegg namn som O'Brien utan å stoppe alle angrep (t.d. tal-felt utan hermeteikn)." }
-    ]);
+    wireFixChoices("inj");
 
     const uInp = document.getElementById("injUser");
     const pInp = document.getElementById("injPass");
@@ -599,26 +618,46 @@ function renderInj(main) {
     updatePreview();
 
     document.getElementById("injHint").addEventListener("click", () => {
-        uInp.value = "' OR '1'='1";
+        uInp.value = "' OR '1'='1' -- ";
         pInp.value = "gjettar";
         updatePreview();
     });
     document.getElementById("injSubmit").addEventListener("click", () => {
-        const u = uInp.value;
-        const isInj = /'\s*or\s*['"]?1['"]?\s*=\s*['"]?1|'\s*--/i.test(u);
+        const u = uInp.value, p = pInp.value;
         const out = document.getElementById("injOut");
-        if (!fixed && isInj) {
-            state.hacked.inj = true;
-            save(); renderTabs();
-            out.innerHTML = `<div class="msg bad"><strong>INNLOGGA SOM ADMIN UTAN PASSORD!</strong> Uttrykket <code>'1'='1'</code> er alltid sant, så databasen returnerte første brukar i tabellen (<code>admin</code>).</div>`;
-        } else if (fixed && isInj) {
-            state.verified.inj = true;
-            save(); renderTabs();
-            out.innerHTML = `<div class="msg ok"><strong>ANGREP AVVIST!</strong> Databasen leitte etter ein brukar som bokstaveleg talt heitte <code>${esc(u)}</code>, fann ingen, og nekta tilgang. Lab 5 er sikra!</div>`;
+        const utslag = provInjeksjon(u, p);
+        if (fixed) {
+            if (/'\s*(or\b|--|#)/i.test(u) || /'\s*(or\b|--|#)/i.test(p)) {
+                merk("verified", "inj");
+                out.innerHTML = `<div class="msg ok"><strong>ANGREP AVVIST!</strong> Databasen fekk teksten som rein data. ${/'/.test(u) ? `Han leitte etter ein brukar som bokstaveleg heiter <code>${esc(u)}</code>, fann ingen, og nekta tilgang.` : "Passordet blei sjekka som vanleg tekst og var feil."} Labb 5 er sikra!</div>` + nesteKnapp("inj");
+            } else {
+                out.innerHTML = `<div class="msg warn">Feil brukarnamn eller passord. Trykk «Sett inn injeksjons-payload» for å sjå om angrepet framleis verkar.</div>`;
+            }
+        } else if (utslag === "inne") {
+            merk("hacked", "inj");
+            out.innerHTML = `<div class="msg bad"><strong>INNLOGGA SOM ADMIN UTAN PASSORD!</strong> Hermeteiknet <code>'</code> avslutta teksten, og resten blei lese som SQL. ${/--|#/.test(u) ? "<code>--</code> gjer resten av linja til ein kommentar, så passordsjekken forsvann." : "Vilkåret etter <code>OR</code> er alltid sant, så databasen returnerte første brukar i tabellen (<code>admin</code>)."}</div>`;
+        } else if (utslag === "nesten") {
+            out.innerHTML = `<div class="msg warn"><strong>Nesten!</strong> SQL reknar ut <code>AND</code> før <code>OR</code>, så passordet må framleis stemme. Legg til <code>--</code> til slutt i brukarnamnet, så blir resten ein kommentar.</div>`;
+        } else if (utslag === "syntaks") {
+            out.innerHTML = `<div class="msg warn"><strong>Syntaksfeil i SQL.</strong> Eit hermeteikn manglar makkeren sin. For ein angripar er feilen eit teikn på at feltet er sårbart. Sjå på spørringa over.</div>`;
         } else {
-            out.innerHTML = `<div class="msg warn">Feil brukarnamn eller passord. Prøv injeksjons-payloaden <code>' OR '1'='1</code>!</div>`;
+            out.innerHTML = `<div class="msg warn">Feil brukarnamn eller passord. Prøv injeksjons-payloaden <code>' OR '1'='1' --</code> i brukarnamnet.</div>`;
         }
     });
+}
+
+// Kva ville databasen gjort med den sårbare spørringa?
+// WHERE namn = '<u>' AND passord = '<p>'   (AND blir rekna ut før OR)
+function provInjeksjon(u, p) {
+    const SANT = "(?:'([^']*)'\\s*=\\s*'\\1'|(\\d+)\\s*=\\s*\\2)";
+    const slutt = "\\s*(?:--|#)";
+    if (new RegExp("^[^']*'\\s*or\\s+" + SANT + slutt, "i").test(u)) return "inne";
+    if (/^admin'\s*(?:--|#)/i.test(u)) return "inne";
+    if (/^[^']*'[^']*(?:'[^']*'[^']*)*(?:--|#)/.test(u)) return "feil";   // resten er kommentar, men vilkåret er ikkje sant
+    const sistOr = /^[^']*'\s*or\s+'([^']*)'\s*=\s*'\1$/i;
+    if (sistOr.test(p) || new RegExp("^[^']*'\\s*or\\s+" + SANT + slutt, "i").test(p)) return (u.match(/'/g) || []).length % 2 && !sistOr.test(u) ? "syntaks" : "inne";
+    if (((u + p).match(/'/g) || []).length % 2) return /^[^']*'[^']*(?:'[^']*'[^']*)*(?:--|#)/.test(p) ? "feil" : "syntaks";
+    return sistOr.test(u) ? "nesten" : "feil";
 }
 
 /* ==================== LAB 6: BEVIS ==================== */
@@ -632,7 +671,7 @@ function renderBevis(main) {
                 <h2>Øvingsbevis – Hakk og fiks</h2>
                 <p>Du har sikra <strong>${doneCount} av 5</strong> sårbarheiter. Fullfør alle tre stega (<em>Test angrep → Fiks kode → Verifiser etter fiks</em>) på alle 5 labbane for å låse opp innleveringsbeviset.</p>
                 <div class="status-rad" style="margin-top:12px;">
-                    ${ids.map((id, i) => `<span class="badge ${isDone(id) ? "ok" : ""}">Lab ${i + 1}: ${isDone(id) ? "Sikra ✓" : "Ikkje ferdig"}</span>`).join("")}
+                    ${ids.map((id, i) => `<span class="badge ${isDone(id) ? "ok" : ""}">Labb ${i + 1}: ${isDone(id) ? "Sikra ✓" : "Ikkje ferdig"}</span>`).join("")}
                 </div>
             </div>
         `;
@@ -640,7 +679,7 @@ function renderBevis(main) {
     }
 
     const lagraNamn = localStorage.getItem("kode101-namn") || "";
-    const dato = new Date().toLocaleDateString("nn-NO");
+    const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
     main.innerHTML = `
         <div class="bevis-boks">
             <div class="mono" style="font-size:12px;color:var(--muted);">IM-STORD · VG2 UTVIKLING &amp; DRIFTSSTØTTE</div>
@@ -650,7 +689,7 @@ function renderBevis(main) {
                 <input id="hfNavn" type="text" maxlength="50" placeholder="Skriv fornamn og etternamn" value="${esc(lagraNamn)}">
             </div>
             <p><strong>Elev:</strong> <span id="hfNavnPrev">${esc(lagraNamn || "Ikkje oppgitt")}</span></p>
-            <p><strong>Resultat:</strong> 5 av 5 sårbarheiter testa, fiksa og verifiserte (XSS, IDOR, Argon2/salt, backend API-nøkkel og parameterisert innlogging).</p>
+            <p><strong>Resultat:</strong> 5 av 5 sårbarheiter testa, fiksa og verifiserte (XSS, IDOR, passordhashing, API-nøkkel på serveren og parameterisert innlogging).</p>
             <p class="mono dempa" style="font-size:13px;">Fullført ${dato}</p>
             <div class="rad bevis-skjul" style="margin-top:14px;">
                 <button type="button" class="btn gron" id="btnHfPng">Last ned bevis (PNG)</button>
@@ -682,14 +721,14 @@ function renderBevis(main) {
         g.fillStyle = "#526158"; g.font = '600 18px "Segoe UI", system-ui, sans-serif';
         g.fillText("ØVINGSBEVIS FULLFØRT AV", 76, 214);
         g.fillStyle = "#16211a"; g.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
-        g.fillText(navn || "Elev ved IM-Stord", 76, 264);
+        g.fillText(navn || "Elev ved IM-Stord", 76, 264, 940);
         g.fillStyle = "#1b5e20"; g.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
         g.fillText("5 av 5 sårbarheiter angripne, fiksa og verifiserte:", 76, 316);
         g.fillStyle = "#16211a"; g.font = '20px "Segoe UI", system-ui, sans-serif';
         [
             "✓ XSS (Cross-Site Scripting) stoppa med textContent / escaping",
-            "✓ IDOR stoppa med tilgangskontroll på server / RLS",
-            "✓ Passord sikra med unikt salt og Argon2 / bcrypt",
+            "✓ IDOR stoppa med tilgangskontroll på serveren",
+            "✓ Passord sikra med unikt salt og Argon2id",
             "✓ API-nøklar flytta frå nettlesar til backend (.env)",
             "✓ Innloggings-injeksjon stoppa med parameterisert spørring"
         ].forEach((t, i) => g.fillText(t, 76, 374 + i * 42));
@@ -720,6 +759,7 @@ document.getElementById("btnTema").addEventListener("click", () => {
     r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
 });
 document.getElementById("btnNullstill").addEventListener("click", () => {
+    if (!confirm("Vil du slette framdrifta di i denne labben og starte på nytt?")) return;
     state = { tab: "xss", hacked: {}, fixed: {}, verified: {} };
     save();
     renderAll();

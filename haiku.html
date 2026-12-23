@@ -14,7 +14,8 @@
     background: #f4f6f4;
     color: #1d1d1d;
   }
-  .tilbake { display: block; color: #e6f2e6; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tilbake { display: block; color: #fff; font-size: 0.85rem; font-weight: 400; text-decoration: none; margin-bottom: 2px; }
+  .tittellinje h1 { font: inherit; margin: 0; }
   .tilbake:hover { text-decoration: underline; }
   .tittellinje {
     background: var(--gron);
@@ -98,19 +99,24 @@
     #haiku, #haikuGratis { font-size: 1.1rem; padding: 16px; }
   }
   .feil { color: #b00020; }
-  .merknad { color: #7a837a; font-size: 0.8rem; margin-top: 28px; }
+  .hint { color: #5a635a; font-size: 0.9rem; margin: 8px 0 0; }
+  .hint a { color: var(--gron-mork); }
+  .intro { margin: 0 0 18px; line-height: 1.5; }
+  .merknad { color: #5a635a; font-size: 0.8rem; margin-top: 28px; }
 </style>
 </head>
 <body>
-<header class="tittellinje"><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a>Haiku-generator</header>
+<header class="tittellinje"><a class="tilbake" href="index.html">← IMSTORD si sandkasse</a><h1>Haiku-generator</h1></header>
 <main>
+  <p class="intro">Haiku er eit japansk dikt på tre linjer, vanlegvis med 5, 7 og 5 stavingar. Tel stavingane i svaret. Språkmodellar bommar ofte, for dei les <a href="sprakmodell.html" style="color:var(--gron-mork)">token</a>, ikkje stavingar.</p>
   <label for="stikkord">Stikkord</label>
   <div class="rad">
     <input id="stikkord" maxlength="40" placeholder="t.d. haustregn" autocomplete="off">
-    <button id="knapp">Haiku generator</button>
+    <button id="knapp">Lag haiku</button>
   </div>
+  <p class="hint">Det du skriv, blir sendt til ein språkmodell på nettet. Ikkje skriv namn, passord eller andre personopplysningar. <a href="personvern.html">Personvern</a></p>
   <div id="haiku" aria-live="polite"></div>
-  <p id="info"></p>
+  <p id="info" role="status"></p>
   <div id="gratisDel" hidden>
     <p class="samanlikn">Samanlikn same stikkord med:</p>
     <div class="samanlikn-rad">
@@ -118,9 +124,9 @@
       <button id="knappEU" class="knapp-sekundar">🇪🇺 Europeisk (Mistral)</button>
     </div>
     <div id="haikuGratis" aria-live="polite"></div>
-    <p id="infoGratis"></p>
+    <p id="infoGratis" role="status"></p>
     <button id="knappVurder" hidden>Lat betalmodellen gje terningkast</button>
-    <p id="vurderFeil" class="feil"></p>
+    <p id="vurderFeil" class="feil" role="status"></p>
     <div id="vurdering" hidden aria-live="polite">
       <div class="terning" id="terningSymbol"></div>
       <div>
@@ -185,9 +191,43 @@
     return øre.toLocaleString("nb-NO", { maximumSignificantDigits: 2 }) + " øre";
   }
 
+  // Eitt kall til funksjonen, med tidsgrense og feilmeldingar ein elev forstår.
+  async function hentSvar(kropp, signal) {
+    const styr = new AbortController();
+    let forSeint = false, svar, data = null;
+    const klokke = setTimeout(() => { forSeint = true; styr.abort(); }, 120000);
+    const stopp = () => styr.abort();
+    if (signal) { if (signal.aborted) stopp(); else signal.addEventListener("abort", stopp); }
+    try {
+      svar = await fetch(FUNKSJON_URL, {
+        method: "POST",
+        signal: styr.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(kropp),
+      });
+      const tekst = await svar.text();
+      try { data = JSON.parse(tekst); } catch { /* ikkje JSON, t.d. ei feilside */ }
+    } catch {
+      if (signal && signal.aborted) throw signal.reason;
+      throw new Error(forSeint ? "KI-en brukte for lang tid. Prøv ein gong til." : "Fekk ikkje kontakt med KI-tenesta. Sjekk nettet og prøv ein gong til.");
+    } finally {
+      clearTimeout(klokke);
+      if (signal) signal.removeEventListener("abort", stopp);
+    }
+    if (svar.ok && data) return data;
+    const melding = data && data.error ? String(data.error) : "";
+    let ut = melding || (svar.status === 429 ? "Mange spør på likt no. Vent litt og prøv igjen." : "KI-tenesta svarar ikkje som ho skal no. Prøv igjen om litt.");
+    if (svar.status !== 429 && /credits|quota|insufficient|limit exceeded/i.test(melding)) ut = "KI-kvoten er brukt opp for no. Sei frå til læraren.";
+    throw Object.assign(new Error(ut), { kode: svar.status });
+  }
+
+  let omgang = 0; // aukar for kvar ny haiku, så eit seint svar ikkje hamnar under feil stikkord
+
   async function lagHaiku() {
     const stikkord = felt.value.trim();
+    if (knapp.disabled) return; // Enter medan førre kall går
     if (!stikkord) { felt.focus(); return; }
+    omgang++;
 
     knapp.disabled = true;
     haikuBoks.textContent = "Skriv …";
@@ -197,13 +237,7 @@
     nullstillGratis();
 
     try {
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stikkord }),
-      });
-      const data = await svar.json();
-      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+      const data = await hentSvar({ stikkord });
 
       haikuBoks.textContent = data.haiku;
       const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
@@ -221,21 +255,17 @@
 
   async function lagGratis(europeisk) {
     if (!sisteStikkord) return;
+    const no = omgang;
     knappGratis.disabled = true;
     knappEU.disabled = true;
     nullstillGratis();
-    haikuGratis.textContent = europeisk ? "Skriv … (Mistral tenkjer litt først)" : "Skriv … (gratis modellar kan vera trege)";
+    haikuGratis.textContent = europeisk ? "Skriv … (Mistral brukar litt lenger tid)" : "Skriv … (gratis modellar kan vere trege)";
 
     try {
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(europeisk
+      const data = await hentSvar(europeisk
           ? { stikkord: sisteStikkord, modell: "europeisk" }
-          : { stikkord: sisteStikkord, gratis: true }),
-      });
-      const data = await svar.json();
-      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+          : { stikkord: sisteStikkord, gratis: true });
+      if (no !== omgang) return;
 
       haikuGratis.textContent = data.haiku;
       const tokens = data.tokens ? ` (${data.tokens} tokens)` : "";
@@ -244,6 +274,7 @@
       sisteGratisHaiku = data.haiku;
       knappVurder.hidden = false;
     } catch (e) {
+      if (no !== omgang) return;
       haikuGratis.textContent = "";
       infoGratis.textContent = e.message;
       infoGratis.className = "feil";
@@ -255,27 +286,24 @@
 
   async function vurderGratis() {
     if (!sisteGratisHaiku) return;
+    const denne = sisteGratisHaiku;
     knappVurder.disabled = true;
     knappVurder.textContent = "Vurderer …";
     vurderFeil.textContent = "";
 
     try {
-      const svar = await fetch(FUNKSJON_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stikkord: sisteStikkord, vurder: true, haiku: sisteGratisHaiku }),
-      });
-      const data = await svar.json();
-      if (!svar.ok) throw new Error(data.error || "Noko gjekk gale");
+      const data = await hentSvar({ stikkord: sisteStikkord, vurder: true, haiku: sisteGratisHaiku });
+      if (denne !== sisteGratisHaiku) return; // ein ny haiku har kome i mellomtida
 
       const v = data.vurdering;
+      if (!v || !TERNINGAR[v.terning - 1]) throw new Error("Vurderinga feila. Prøv igjen.");
       document.getElementById("terningSymbol").textContent = TERNINGAR[v.terning - 1];
       document.getElementById("terningTal").textContent = `Terningkast ${v.terning} på nynorsk haiku-skalaen`;
       document.getElementById("vurderingInfo").textContent = `Vurdert av ${v.modell} · Pris: ${formaterPris(v.pris)}`;
       vurderingBoks.hidden = false;
       knappVurder.hidden = true;
     } catch (e) {
-      vurderFeil.textContent = e.message;
+      if (denne === sisteGratisHaiku) vurderFeil.textContent = e.message;
     } finally {
       knappVurder.disabled = false;
       knappVurder.textContent = "Lat betalmodellen gje terningkast";

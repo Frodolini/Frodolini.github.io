@@ -178,7 +178,7 @@ dd { margin: 0; }
 
 footer { font-size: 13px; color: var(--muted); padding: 0 16px 24px; }
 footer ul { margin: 4px 0 10px; padding-left: 18px; }
-footer button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+footer button { font: inherit; color: var(--text); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 
 @media (max-width: 560px) {
     body { font-size: 16px; }
@@ -567,6 +567,7 @@ function ferdig(n) {
 }
 window.addEventListener("hashchange", () => visSteg(stegFraaAdresse(), true));
 $("nullstill-alt").onclick = () => {
+    if (!confirm("Vil du slette alt du har gjort på denne sida, òg testane og README-en din?")) return;
     try { localStorage.removeItem(LAGER); localStorage.removeItem(DATALAGER); } catch (e) {}
     location.hash = "#steg1";
     location.reload();
@@ -597,7 +598,11 @@ function lesTal(el) { const t = el.value.trim(); return t === "" ? NaN : Number(
 let data = { testar: [{ a: 30, p: 120 }, { a: 3, p: 0 }], kode: NORA_KODE, readme: { kva: "", bruk: "", test: "", manglar: "" }, kommentar: false };
 try {
     const d = JSON.parse(localStorage.getItem(DATALAGER) || "null");
-    if (d && Array.isArray(d.testar) && typeof d.kode === "string" && d.readme) data = d;
+    if (d && Array.isArray(d.testar) && typeof d.kode === "string" && d.readme) {
+        data = d;
+        data.testar = d.testar.filter(t => t && Number.isInteger(t.a) && Number.isInteger(t.p)).slice(0, 15);   // berre tal, òg frå ei importert framdriftsfil
+        for (const k of ["kva", "bruk", "test", "manglar"]) if (typeof d.readme[k] !== "string") d.readme[k] = "";
+    }
 } catch (e) {}
 function lagre() { try { localStorage.setItem(DATALAGER, JSON.stringify(data)); } catch (e) {} }
 
@@ -884,7 +889,7 @@ byggQuiz();
 const MILJO_CASES = [
     { q: "Du lagar ein ny billettfunksjon og vil prøve ein rask idé medan koden halvt krasjar.", a: 0, opts: ["Utvikling (Dev)", "Test / Staging", "Produksjon (Prod)"], f: "Uferdig kode som kan krasje skal haldast lokalt i utviklingsmiljøet." },
     { q: "Du har retta koden og skal teste med oppdikta data om alt verkar før brukarane får oppdateringa.", a: 1, opts: ["Utvikling (Dev)", "Test / Staging", "Produksjon (Prod)"], f: "Testmiljøet speglar produksjon utan å setje ekte brukarar eller ekte kundedata i fare." },
-    { q: "Du treng testbrukarar til å prøve ny innlogging. Bør du kopiere ekte elevlister med fødselsnummer over til testmiljøet?", a: 1, opts: ["Ja, berre slik veit du at det verkar på ekte data", "Nei – bruk oppdikta testdata (GDPR og sikkerheit)", "Ja, så lenge du slettar listene når testen er ferdig"], f: "Testmiljø har ofte svakare sikkerheit – bruk alltid oppdikta testdata!" }
+    { q: "Du treng testbrukarar til å prøve ny innlogging. Bør du kopiere ekte elevlister med fødselsnummer over til testmiljøet?", a: 2, opts: ["Ja, berre slik veit du at det verkar på ekte data", "Ja, så lenge du slettar listene når testen er ferdig", "Nei, bruk oppdikta testdata (GDPR og sikkerheit)"], f: "Testmiljø har ofte svakare sikkerheit – bruk alltid oppdikta testdata!" }
 ];
 function byggMiljoQuiz() {
     const b = $("miljoQuiz");
@@ -892,7 +897,7 @@ function byggMiljoQuiz() {
         <div style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);">
             <p style="margin:0 0 6px;font-size:14.5px;"><b>${idx + 1}.</b> ${esc(m.q)}</p>
             <div class="row">${m.opts.map((o, i) => `<button type="button" class="btn" data-mc="${idx}" data-mo="${i}" style="font-size:13.5px;padding:5px 10px;">${esc(o)}</button>`).join("")}</div>
-            <div class="msg" id="mc-fb-${idx}" hidden style="margin-top:8px;"></div>
+            <div class="msg" id="mc-fb-${idx}" hidden role="status" style="margin-top:8px;"></div>
         </div>
     `).join("");
     b.querySelectorAll("button[data-mc]").forEach(btn => {
@@ -902,6 +907,7 @@ function byggMiljoQuiz() {
             fb.hidden = false;
             if (o === m.a) {
                 btn.classList.add("rett");
+                btn.parentElement.querySelectorAll("button").forEach(x => x.disabled = true);
                 fb.className = "msg ok";
                 fb.textContent = "Rett! " + m.f;
             } else {
@@ -923,7 +929,7 @@ function teiknTstBevis() {
         return;
     }
     const lagra = localStorage.getItem("kode101-namn") || "";
-    const dato = new Date().toLocaleDateString("nn-NO");
+    const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
     box.innerHTML = `
         <div class="bevis-boks">
             <div style="font-family:monospace;font-size:12px;color:var(--muted);">IM-STORD · VG2 UTVIKLING</div>
@@ -958,7 +964,7 @@ function teiknTstBevis() {
         g.fillStyle = "#fff"; g.font = 'bold 20px sans-serif'; g.fillText("IM-STORD · VG2 UTVIKLING", 76, 80);
         g.font = 'bold 36px sans-serif'; g.fillText("Test, feilsøk og dokumenter – Øvingsbevis", 76, 128);
         g.fillStyle = "#536157"; g.font = '600 18px sans-serif'; g.fillText("FULLFØRT AV", 76, 208);
-        g.fillStyle = "#17231c"; g.font = 'bold 42px sans-serif'; g.fillText(n || "Elev ved IM-Stord", 76, 258);
+        g.fillStyle = "#17231c"; g.font = 'bold 42px sans-serif'; g.fillText(n || "Elev ved IM-Stord", 76, 258, 940);
         g.fillStyle = "#1b5e20"; g.font = 'bold 24px sans-serif'; g.fillText("Alle 6 steg i test- og dokumentasjonslabben er løyste!", 76, 314);
         g.fillStyle = "#17231c"; g.font = '20px sans-serif';
         ["✓ Testtilfelle, grenseverdiar og regresjonstesting", "✓ Steg-for-steg feilsøking (debugging) og Dev/Test/Prod", "✓ Kvifor-kommentarar og teknisk README.md"].forEach((t, i) => g.fillText(t, 76, 374 + i * 42));
