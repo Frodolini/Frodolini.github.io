@@ -351,6 +351,10 @@ function avstand(a, b) { // haversine, km
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 const minRtt = km => 2 * km / FIBER_KM_PER_MS; // minste moglege tur-retur i ms
+// Lysfartsjekk: kan maskina stå der når svaret kom så fort? (litt slakk for unøyaktige plasseringar)
+const muleg = (start, stad, minMs) => minMs == null || minRtt(avstand(start, stad)) <= minMs * 1.05 + 1;
+// Er databasen meir enn 1000 km feil, er svaret truleg frå ein CDN-server i nærleiken (same grense i ping-forklar)
+const truleCdn = (start, stad, minMs) => !muleg(start, stad, minMs) && avstand(start, stad) - minMs * FIBER_KM_PER_MS / 2 > 1000;
 function erPrivat(ip) {
     if (!ip) return false;
     if (ip.includes(":")) return /^(fc|fd|fe80)/i.test(ip);
@@ -592,7 +596,7 @@ async function visGjett(gjett, ping, mal, fraTekst) {
             fra: reinStad(p.city) || reinStad(fraTekst) || "ukjend",
             fraPos: pos({ lat: p.latitude, lon: p.longitude }),
             mal, malBy: reinStad(stad && stad.by), malPos: pos(stad),
-            gjett: r1(gjett), faktisk,
+            gjett: r1(gjett), faktisk, minst: r1(r.result.stats.min ?? r.result.stats.avg),
         });
         $("gjettTekst").className = "tekst";
         $("gjettTekst").textContent = d.tekst;
@@ -751,11 +755,10 @@ async function visRute(d, ping, mal) {
         if (h.asn) h.asNamn = kortAs(await asNamn(h.asn));
         if (erPrivat(h.ip)) { h.stad = { ...start, by: "lokalt nett", kjelde: "privat" }; return; }
         const minMs = h.st.min ?? h.st.avg;
-        const muleg = loc => loc && (minMs == null || minRtt(avstand(start, loc)) <= minMs * 1.05 + 1);
         const kode = bykodFraNamn(h.namn);
-        if (kode && muleg(kode)) { h.stad = { ...kode, kjelde: "namn" }; return; }
+        if (kode && muleg(start, kode, minMs)) { h.stad = { ...kode, kjelde: "namn" }; return; }
         const g = await geoIp(h.ip);
-        if (g && muleg(g)) h.stad = { ...g, kjelde: "geoip" };
+        if (g && muleg(start, g, minMs)) h.stad = { ...g, kjelde: "geoip" };
     }));
     // Fjern plasseringar frå databasen som gir ein stor omveg (t.d. tilbake til hovudkontoret)
     for (let runde = 0; runde < 3; runde++) {
@@ -772,6 +775,20 @@ async function visRute(d, ping, mal) {
     const malNadd = siste && siste.ip === ping.results[0].result.resolvedAddress;
     const maks = Math.max(...hopp.filter(h => !h.stille).map(h => h.st.avg || 0), 1);
 
+    // Målet: seier databasen «USA» medan svaret kom på 2 ms, er det truleg eit CDN.
+    // Då reknar vi med at serveren står nær den siste kjende byen på vegen.
+    const pst = ping.results[0].result.stats;
+    let mStad = await malStad(mal, ping.results[0].result.resolvedAddress);
+    const cdn = !!mStad && truleCdn(start, mStad, pst.min);
+    let naer = null;
+    if (cdn) {
+        const kjende = [{ stad: { ...start, by: p.city }, min: 0 },
+            ...hopp.filter(h => !h.stille && !(h === siste && malNadd) && h.stad && h.stad.kjelde !== "privat").map(h => ({ stad: h.stad, min: h.st.min ?? h.st.avg }))];
+        const k = kjende.filter(k => k.stad.by && pst.min - k.min < 3 && muleg(start, k.stad, pst.min)).pop();
+        if (k) naer = k.stad;
+        if (malNadd) siste.stad = naer ? { lat: naer.lat, lon: naer.lon, by: naer.by, kjelde: "cdn" } : undefined;
+    }
+
     // Trappa: éi stripe per ruter, lengda er tida dit og tilbake
     let forrigeAs = null, html = "";
     hopp.forEach(h => {
@@ -785,9 +802,10 @@ async function visRute(d, ping, mal) {
         }
         const stad = h.stad ? (h.stad.by || landNamn(h.stad.land)) : "Ukjend stad";
         const erMal = h === siste && malNadd;
+        const stadTekst = erMal && cdn ? (naer ? `Nær ${stad}, truleg CDN` : "Ukjend stad, truleg CDN") : stad;
         html += `<div class="hopp${erMal ? " mal" : ""}" title="${esc(h.namn || h.ip)}"><span class="nr">${h.nr}</span>` +
             `<div class="midt"><div class="spor"><div class="stripe" style="width:${100 * (h.st.avg || 0) / maks}%;background:${rttFarge(h.st.avg)}"></div></div>` +
-            `<div class="kven"><b>${esc(stad)}</b> · ${esc(h.namn || h.ip)}</div></div>` +
+            `<div class="kven"><b>${esc(stadTekst)}</b> · ${esc(h.namn || h.ip)}</div></div>` +
             `<span class="tid" style="color:${rttFarge(h.st.avg)}">${ms(h.st.avg)} ms</span></div>`;
     });
 
@@ -816,14 +834,12 @@ async function visRute(d, ping, mal) {
         (malNadd ? "" : " Dei siste ruterane før målet ville ikkje svare."), false);
 
     // Tala som «Forklar ruta» sender til KI-funksjonen. Berre tal og stadnamn – ikkje DNS-namn eller IP-ar.
-    const pst = ping.results[0].result.stats;
     const ms_ = x => (x == null || isNaN(x)) ? null : Math.min(5000, r1(x));
-    let mStad = await malStad(mal, ping.results[0].result.resolvedAddress);
     if (!mStad && malNadd && siste.stad) mStad = { by: siste.stad.by || landNamn(siste.stad.land), lat: siste.stad.lat, lon: siste.stad.lon };
     ruteData = {
         modus: "rute",
         fra: reinStad(p.city) || reinStad($("fra").selectedOptions[0].textContent) || "ukjend",
-        fraPos: pos(start), mal, malBy: reinStad(mStad && mStad.by), malPos: pos(mStad),
+        fraPos: pos(start), mal, malBy: reinStad(mStad && mStad.by), malPos: pos(mStad), naerBy: reinStad(naer && naer.by),
         ping: { snitt: ms_(pst.avg), min: ms_(pst.min), maks: ms_(pst.max), sendt: pst.total, tapt: pst.drop || 0 },
         nettverk: tallNett, naddMalet: !!malNadd,
         hopp: hopp.slice(0, 30).map(h => ({
@@ -861,9 +877,10 @@ async function visRute(d, ping, mal) {
         L.polyline(bit, { color: rttFarge(t), weight: 4, opacity: .9 }).addTo(ruteLag);
         const erMal = q.hopp.includes(siste) && malNadd, sisteP = i === punkt.length - 1;
         const by = q.hopp[0].stad.by || landNamn(q.hopp[0].stad.land);
+        const malBy = erMal && cdn ? `nær ${by}` : by;
         const m = L.circleMarker(bit[bit.length - 1], { radius: erMal ? 9 : 6, color: erMal ? "#991b1b" : "#334155", fillColor: rttFarge(t), fillOpacity: 1, weight: 2 }).addTo(ruteLag);
         m.bindPopup(`<b>${esc(by)}</b><br>Ruter ${q.hopp.map(h => h.nr).join(", ")}<br>${ms(t)} ms tur-retur`);
-        m.bindTooltip(sisteP ? `${erMal ? "Mål: " : ""}${esc(by)} · ${ms(t)} ms` : `${esc(by)} · ${ms(t)} ms`, { permanent: sisteP, direction: "auto", className: "rtt" });
+        m.bindTooltip(sisteP ? `${erMal ? "Mål: " : ""}${esc(malBy)} · ${ms(t)} ms` : `${esc(by)} · ${ms(t)} ms`, { permanent: sisteP, direction: "auto", className: "rtt" });
         if (!roleg) await sleep(350);
     }
     if (mi === koyring) animerPakke(heileBana);
