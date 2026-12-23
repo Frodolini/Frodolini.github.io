@@ -447,7 +447,7 @@ function animerPakke(bane, rundar = 3) {
     const VEG = 1700, t0 = performance.now();
     (function steg(no) {
         if (mi !== pakkeAnim) return;
-        const t = (no - t0) / VEG;
+        const t = Math.max(0, (no - t0) / VEG); // første biletet kan ha tidsstempel litt før t0
         if (t >= rundar * 2) { ruteLag.removeLayer(prikk); return; }
         const fase = t % 2, f = fase < 1 ? fase : 2 - fase;
         const x = f * (bane.length - 1), i = Math.min(bane.length - 2, Math.floor(x)), d = x - i;
