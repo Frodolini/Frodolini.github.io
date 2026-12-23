@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ekte TypeScript-kompilator i nettlesaren: typar, interface, union-typar, null-sikkerheit og generics.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>TypeScript 101</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -39,7 +40,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -67,11 +68,15 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } #leksjon .utdrag pre { padding-top: 10px; } #leksjon table.juks td:first-child { white-space: normal; } #leksjon code, #leksjon table.juks td { overflow-wrap: anywhere; } }
+/* Editorfargar med god nok kontrast (temaet har nesten uleselege kommentarar og linjenummer) */
+.cm-s-material-darker span.cm-comment { color: #98a6ab; }
+.cm-s-material-darker .CodeMirror-linenumber { color: #8c979c; }
+.cm-s-material-darker span.cm-tag { color: #ff8a98; }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -204,33 +209,35 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .verktoy button { background: #3a3a3a; color: #eee; border: 1px solid #4a4a4a; border-radius: 5px; padding: 6px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
 .verktoy button:hover:not(:disabled) { background: #474747; }
 .verktoy button:disabled { opacity: .45; cursor: default; }
-.verktoy #knappKoyr { background: var(--gron); border-color: var(--gron-mork); font-weight: bold; }
+.verktoy #knappKoyr { background: var(--gron); border-color: var(--gron-mork); color: #fff; font-weight: bold; }
 .verktoy #knappKoyr:hover:not(:disabled) { background: var(--gron-mork); }
-.verktoy .snarveg { margin-left: auto; font-size: 12px; color: #8a8a8a; }
+.verktoy .snarveg { margin-left: auto; font-size: 12px; color: #a0a0a0; }
 #editorboks { flex: 3 1 0; min-height: 140px; overflow: hidden; }
 #editorboks .CodeMirror, #editorboks textarea { height: 100%; font-family: var(--mono); font-size: 14.5px; }
 #editorboks textarea { width: 100%; background: #212121; color: #eee; border: none; padding: 8px; resize: none; tab-size: 4; }
 .CodeMirror .feillinje { background: rgba(255, 70, 70, .28) !important; }
 .konsolltittel { font-size: 12px; color: #9a9a9a; padding: 4px 12px; background: #252525; letter-spacing: .05em; }
 #konsoll { flex: 2 1 0; min-height: 120px; overflow-y: auto; padding: 8px 12px; font-family: var(--mono); font-size: 14px; line-height: 1.45; background: #141414; white-space: pre-wrap; word-break: break-word; }
-#konsoll .tom { color: #6a6a6a; }
-#konsoll .info { color: #7a7a7a; font-style: italic; }
+#konsoll .tom { color: #9a9a9a; }
+#konsoll .info { color: #9a9a9a; font-style: italic; }
 #konsoll .err { color: #ff7b72; }
 #konsoll .warn { color: #f2cc60; }
 #konsoll .alert { border: 1px solid #555; border-radius: 4px; padding: 2px 8px; display: inline-block; background: #262626; }
 #konsoll .inrad { display: flex; align-items: baseline; }
 #konsoll .inrad input { flex: 1; background: transparent; border: none; border-bottom: 1px solid #5aa0ef; color: #fff; font: inherit; outline: none; padding: 0 2px; min-width: 60px; }
 #konsoll .inn { color: #8cc4ff; }
+#konsoll .avbryt { font: inherit; font-family: var(--font); font-size: 12.5px; margin-left: 8px; padding: 2px 10px; border: 1px solid #555; border-radius: 5px; background: #333; color: #eee; cursor: pointer; }
+#konsoll .avbryt:disabled { opacity: .5; }
 @media (max-width: 900px) { .verktoy .snarveg { display: none; } }
 
 /* Typefeil, typelinje og hjelpeboble */
 .CodeMirror .tsfeil { text-decoration: underline wavy #ff6b6b; text-decoration-skip-ink: none; text-underline-offset: 3px; }
-.vtittel .tsstatus { font-size: 12.5px; color: #9a9a9a; padding: 1px 8px; border-radius: 10px; background: #333; white-space: nowrap; }
+.vtittel .tsstatus { font-size: 12.5px; color: #b5b5b5; padding: 1px 8px; border-radius: 10px; background: #333; white-space: nowrap; }
 .vtittel .tsstatus.ok { color: #7ee787; }
 .vtittel .tsstatus.feil { color: #ff7b72; }
 .vtittel .tsstatus.lastar { color: #f2cc60; }
 #typelinje { font-family: var(--mono); font-size: 13px; padding: 4px 12px; min-height: 26px; background: #252526; color: #d4d4d4; border-top: 1px solid #111; border-bottom: 3px solid #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#typelinje .svak { color: #7a7a7a; font-family: var(--font); font-style: italic; }
+#typelinje .svak { color: #9a9a9a; font-family: var(--font); font-style: italic; }
 #typelinje .feil { color: #ff8a80; }
 #typelinje .ti { color: #5aa0ef; }
 .tk { color: #c792ea; }
@@ -241,7 +248,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 #tstipp .doc { color: #aaa; margin-top: 4px; }
 #tstipp .tfeil { color: #ff8a80; font-family: var(--mono); white-space: pre-wrap; margin-top: 4px; }
 #tstipp .type + .tfeil { border-top: 1px solid #3a3a3a; padding-top: 5px; }
-#tstipp .nr { color: #888; }
+#tstipp .nr { color: #a0a0a0; }
 #tstipp .hjelp { margin: 4px 0 2px; }
 #konsoll .ok { color: #7ee787; }
 #konsoll .jskode { display: block; color: #d4d4d4; background: #1e1e1e; border-left: 3px solid #3178c6; padding: 6px 10px; margin: 2px 0 4px; }
@@ -316,9 +323,22 @@ const KURS = {
 /* Hjelparar for leksjonane (funksjonsdeklarasjonar, så dei finst før LEKSJONAR blir laga) */
 function htmlEsc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
 function ex(kode) { return `<div class="eksempel"><pre>${htmlEsc(kode)}</pre></div>`; }
+function utdrag(kode) { return `<div class="eksempel utdrag"><pre>${htmlEsc(kode)}</pre></div>`; }   // utan «Prøv»: kan ikkje køyrast åleine
 function rein(k) { return String(k).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1"); }
 function utLinjer(ctx) { return String(ctx.utdata || "").split("\n").map(s => s.trim()).filter(Boolean); }
-function harLinje(ctx, verdi) { return utLinjer(ctx).some(l => l === String(verdi) || l.split(/[\s:=,]+/).includes(String(verdi))); }
+/* Inneheld utskrifta ordet/verdien som eige ord? */
+function harLinje(ctx, verdi) { return new RegExp("(^|[^\\wæøåÆØÅ])" + String(verdi) + "($|[^\\wæøåÆØÅ])", "m").test(ctx.utdata || ""); }
+/* Tala i utskrifta. «1-2-3» er tre positive tal. */
+function talTekst(ctx) { return String(ctx.utdata || "").match(/(?<![\wæøå])-\d+(?:\.\d+)?|\d+(?:\.\d+)?/gi) || []; }
+/* Finst talet x i utskrifta (òg avrunda, t.d. 3.33 for 10/3)? */
+function harTal(ctx, x) { return talTekst(ctx).some(t => Math.abs(Number(t) - x) <= (t.includes(".") ? 0.5 * 10 ** -t.split(".")[1].length : 0) + 1e-9); }
+/* Gjennomsnittet av den første talltabellen i koden, med og utan tal som blir lagde til med push */
+function snittIKoden(k) {
+    const m = /=\s*\[([\d\s.,]+)\]/.exec(k); if (!m) return [];
+    const t = m[1].split(",").filter(x => x.trim()).map(Number), p = [...k.matchAll(/\.push\s*\(\s*([\d.]+)\s*\)/g)].map(x => Number(x[1]));
+    const sn = l => l.reduce((a, b) => a + b, 0) / l.length;
+    return [sn(t), sn([...t, ...p])];
+}
 /* ok = koden hadde ingen typefeil, vart køyrd og krasja ikkje */
 function ok(ctx) { return !!ctx.koyrt && !ctx.feil && !ctx.stoppa; }
 function tsFeil(ctx, ...kodar) { return (ctx.tsfeil || []).some(f => kodar.includes(f.kode)); }
@@ -327,7 +347,7 @@ function svarTekst(ctx) { return (ctx.input || []).filter(v => typeof v === "str
 /* Eit eige interface (ikkje Elev frå eksempelet) og eit objekt med den typen */
 function eigeInterface(k) {
     const namn = [...k.matchAll(/\binterface\s+([A-Za-zÆØÅæøå_]\w*)\s*\{/g)].map(m => m[1]).filter(n => n !== "Elev");
-    return namn.some(n => new RegExp(":\\s*" + n + "\\s*=\\s*\\{").test(k) && (k.match(new RegExp("\\binterface\\s+" + n + "\\s*\\{([^}]*)\\}")) || ["", ""])[1].split(/[;\n]/).filter(s => /\w\s*\??\s*:/.test(s)).length >= 3);
+    return namn.some(n => new RegExp(":\\s*" + n + "\\s*=\\s*\\{").test(k) && (k.match(new RegExp("\\binterface\\s+" + n + "\\s*\\{([^}]*)\\}")) || ["", ""])[1].split(/[;,\n]/).filter(s => /\w\s*\??\s*:/.test(s)).length >= 3);
 }
 const UNION_SN = /:\s*(string\s*\|\s*number|number\s*\|\s*string)\b/;
 
@@ -361,15 +381,13 @@ ${ex(`function leggSaman(a: number, b: number) {\n    return a + b;\n}\n\nconsol
     { id: "l1o3", tekst: "Trykk <b>Vis JavaScript</b> og sjå kva som har skjedd med <code>: number</code>.", hint: ["Knappen står over editoren, ved sida av ▶ Køyr."],
       sjekk: c => !!c.visteJs },
     { id: "l1o4", tekst: "Lag funksjonen <code>gonge(a: number, b: number)</code> som returnerer produktet, og skriv ut <code>gonge(6, 7)</code>.", hint: ["Kopier <code>leggSaman</code> og byt namn og <code>+</code> med <code>*</code>.", "<code>function gonge(a: number, b: number) {<br>&nbsp;&nbsp;&nbsp;&nbsp;return a * b;<br>}<br>console.log(gonge(6, 7));</code>"],
-      sjekk: c => ok(c) && /gonge\s*(=\s*)?\(\s*\w+\s*:\s*number\s*,\s*\w+\s*:\s*number\s*\)/.test(rein(c.kode)) && harLinje(c, 42) },
+      sjekk: c => ok(c) && /gonge\s*(=\s*)?\(\s*\w+\s*:\s*number\s*,\s*\w+\s*:\s*number\s*\)/.test(rein(c.kode)) && harTal(c, 42) },
   ]},
 
 { id: "l2", tittel: "Typar og typeinferens", laerer: "grunntypane <code>string</code>, <code>number</code> og <code>boolean</code>, typeannotasjonar og korleis TypeScript gjettar typen sjølv.",
   start: `let namn: string = "Kari";
-let alder: number = 17;
-let erElev: boolean = true;
 
-console.log(namn, alder, erElev);
+console.log(namn);
 `,
   html: `
 <p>Dei tre vanlegaste typane er:</p>
@@ -387,14 +405,14 @@ ${ex(`let by = "Stord";   // TypeScript skjønar: string\nby = 5410;          //
 <p><b>Hald musa over</b> (eller klikk på) eit variabelnamn i editoren, så ser du typen i linja under koden. Prøv med <code>const</code> òg: då blir typen sjølve verdien, t.d. <code>const pi: 3.14</code>, fordi ein konstant aldri kan endrast.</p>
 <div class="tips">💡 Vanleg stil: la TypeScript gjette når verdien er openberr, og skriv typen når det gjer koden tydelegare – særleg på parametrar i funksjonar (neste leksjon).</div>`,
   oppgaver: [
-    { id: "l2o1", tekst: "Lag tre variablar med typeannotasjon – éin <code>string</code>, éin <code>number</code> og éin <code>boolean</code> – og skriv dei ut.", hint: ["Startkoden har alt dette – køyr han, eller byt til dine eigne verdiar."],
+    { id: "l2o1", tekst: "Lag tre variablar med typeannotasjon – éin <code>string</code>, éin <code>number</code> og éin <code>boolean</code> – og skriv dei ut.", hint: ["Startkoden har alt éin <code>string</code>. Legg til to til.", "<code>let alder: number = 17;</code><br><code>let erElev: boolean = true;</code><br><code>console.log(namn, alder, erElev);</code>"],
       sjekk: c => { const r = rein(c.kode); return ok(c) && /:\s*string\b/.test(r) && /:\s*number\b/.test(r) && /:\s*boolean\b/.test(r) && /\b(true|false)\b/.test(c.utdata); } },
     { id: "l2o2", tekst: "Prøv å gi <code>alder</code> ein tekst, t.d. <code>alder = \"sytten\";</code>, og køyr.", hint: ["Skriv linja <code>alder = \"sytten\";</code> under <code>let alder: number = 17;</code>"],
       sjekk: c => tsMelding(c, /Type 'string' is not assignable to type 'number'/) && /\balder\s*=\s*["'`]/.test(rein(c.kode)) },
     { id: "l2o3", tekst: "Lag ein variabel <b>utan</b> typeannotasjon, t.d. <code>let by = \"Stord\";</code>, og gi han eit tal etterpå. Sjå at TypeScript har gjetta typen!", hint: ["Klikk på <code>by</code> og sjå typen i linja under koden.", "<code>let by = \"Stord\";</code><br><code>by = 5410;</code>"],
       sjekk: c => tsMelding(c, /Type 'number' is not assignable to type 'string'/) && /\blet\s+\w+\s*=\s*["'`]/.test(rein(c.kode)) },
     { id: "l2o4", tekst: "Rekn ut kor mange sekund det er i eitt døgn med <code>number</code>-variablar (t.d. timar, minutt, sekund), og skriv ut svaret.", hint: ["Eit døgn har 24 timar, ein time har 60 minutt og eit minutt har 60 sekund.", "<code>const timar: number = 24;</code> … og så <code>console.log(timar * minutt * sekund);</code>"],
-      sjekk: c => ok(c) && /:\s*number\b/.test(rein(c.kode)) && !/86400/.test(rein(c.kode)) && harLinje(c, 86400) },
+      sjekk: c => ok(c) && /:\s*number\b/.test(rein(c.kode)) && !/86400/.test(rein(c.kode)) && harTal(c, 86400) },
   ]},
 
 { id: "l3", tittel: "Funksjonar med typar", laerer: "å gi parametrar og returverdi typar, og bruke <code>void</code>, valfrie parametrar med <code>?</code> og standardverdiar.",
@@ -408,7 +426,7 @@ console.log(areal(4, 5));
 <p>På funksjonar er typar ekstra nyttige. Du skriv typen på kvar parameter, og typen på svaret (<b>returtypen</b>) etter parentesen:</p>
 ${ex(`function areal(breidd: number, hogd: number): number {\n    return breidd * hogd;\n}\nconsole.log(areal(4, 5));`)}
 <p>No veit både du, kompilatoren og VS Code kva funksjonen tek imot og gir tilbake. Kallar du han feil, får du beskjed:</p>
-${ex(`areal(4);          // ✖ Expected 2 arguments, but got 1.\nareal(4, "5");     // ✖ Argument of type 'string' is not assignable ...`)}
+${ex(`function areal(breidd: number, hogd: number): number {\n    return breidd * hogd;\n}\nareal(4);          // ✖ Expected 2 arguments, but got 1.\nareal(4, "5");     // ✖ Argument of type 'string' is not assignable ...`)}
 <p>I <b>strict</b>-modus (som simulatoren brukar) må parametrar ha type. Utan type ville dei fått typen <code>any</code> («kva som helst»), og det godtek ikkje kompilatoren:</p>
 ${ex(`function dobbel(x) {   // ✖ Parameter 'x' implicitly has an 'any' type.\n    return x * 2;\n}`)}
 <h3>void, valfrie parametrar og standardverdiar</h3>
@@ -419,11 +437,11 @@ ${ex(`function hels(namn: string, tittel?: string): void {\n    if (tittel) {\n 
     { id: "l3o1", tekst: "Skriv ein funksjon der parameteren manglar type, t.d. <code>function dobbel(x) { return x * 2; }</code>, og les feilen.", hint: ["Trykk «Prøv» på eksempelet med <code>dobbel</code> og køyr."],
       sjekk: c => tsFeil(c, 7006) },
     { id: "l3o2", tekst: "Lag funksjonen <code>tilFahrenheit(c: number): number</code> (F = C · 1.8 + 32) og skriv ut kva 100 °C er i Fahrenheit.", hint: ["<code>return c * 1.8 + 32;</code>", "<code>console.log(tilFahrenheit(100));</code> skal gi 212."],
-      sjekk: c => ok(c) && /\(\s*\w+\s*:\s*number\s*\)\s*:\s*number/.test(rein(c.kode)) && harLinje(c, 212) },
+      sjekk: c => ok(c) && /\(\s*[\wæøåÆØÅ]+\s*:\s*number\s*\)\s*:\s*number/.test(rein(c.kode)) && harTal(c, 212) },
     { id: "l3o3", tekst: "Kall ein funksjon med for få argument og sjå kva kompilatoren seier.", hint: ["T.d. <code>console.log(areal(4));</code>"],
       sjekk: c => tsFeil(c, 2554, 2555) },
     { id: "l3o4", tekst: "Lag ein funksjon med ein valfri parameter (<code>?</code>) og kall han både med og utan det valfrie argumentet.", hint: ["Sjå <code>hels</code> i eksempelet – trykk «Prøv».", "Den valfrie parameteren må stå sist: <code>(namn: string, tittel?: string)</code>"],
-      sjekk: c => ok(c) && /\(\s*[^)]*\w+\s*\?\s*:/.test(rein(c.kode)) && utLinjer(c).length >= 2 },
+      sjekk: c => ok(c) && /\(\s*[^)]*[\wæøåÆØÅ]+\s*\?\s*:/.test(rein(c.kode)) && utLinjer(c).length >= 2 },
   ]},
 
 { id: "l4", tittel: "Tabellar og tuplar", laerer: "å gi tabellar (arrays) typar som <code>number[]</code>, bruke <code>filter</code> og <code>map</code>, og lage tuplar.",
@@ -436,7 +454,7 @@ console.log(karakterar);
 <p>Ein tabell der alle elementa er tal, har typen <code>number[]</code> («tabell av tal»). Ein tabell av tekst er <code>string[]</code>:</p>
 ${ex(`const karakterar: number[] = [4, 5, 3, 6];\nconst fag: string[] = ["Norsk", "Matte", "IT"];`)}
 <p>No passar TypeScript på innhaldet. Du får ikkje leggje tekst i ein talltabell ved eit uhell:</p>
-${ex(`karakterar.push(5);       // ✔\nkarakterar.push("seks");  // ✖ Argument of type 'string' is not assignable to parameter of type 'number'.`)}
+${ex(`const karakterar: number[] = [4, 5, 3, 6];\nkarakterar.push(5);       // ✔\nkarakterar.push("seks");  // ✖ Argument of type 'string' is not assignable to parameter of type 'number'.`)}
 <p>Gjennomsnitt med ei løkke, som i JavaScript:</p>
 ${ex(`const karakterar: number[] = [4, 5, 3, 6];\nlet sum = 0;\nfor (const k of karakterar) {\n    sum += k;\n}\nconsole.log("Snitt:", sum / karakterar.length);`)}
 <h3>filter og map</h3>
@@ -448,11 +466,11 @@ ${ex(`const elev: [string, number] = ["Kari", 17];\nconsole.log(elev[0] + " er "
 <div class="tips">💡 Du kan òg skrive <code>Array&lt;number&gt;</code> i staden for <code>number[]</code>. Det betyr det same – meir om <code>&lt; &gt;</code> i leksjonen om generics.</div>`,
   oppgaver: [
     { id: "l4o1", tekst: "Lag ein tabell av typen <code>number[]</code> med karakterane dine og skriv ut gjennomsnittet.", hint: ["Bruk løkka frå eksempelet – trykk «Prøv».", "Gjennomsnitt = summen delt på <code>karakterar.length</code>."],
-      sjekk: c => { const r = rein(c.kode); return ok(c) && /:\s*number\s*\[\s*\]/.test(r) && /\.length\b/.test(r) && /\d/.test(c.utdata); } },
+      sjekk: c => { const r = rein(c.kode); return ok(c) && /:\s*(number\s*\[\s*\]|Array\s*<\s*number\s*>)/.test(r) && snittIKoden(r).some(x => harTal(c, x)); } },
     { id: "l4o2", tekst: "Prøv å <code>push</code>-e ein tekst inn i talltabellen og les feilen.", hint: ["<code>karakterar.push(\"seks\");</code>"],
       sjekk: c => tsFeil(c, 2345) && /\.push\s*\(\s*["'`]/.test(rein(c.kode)) },
     { id: "l4o3", tekst: "Bruk <code>filter</code> til å lage ein ny tabell med berre karakterane som er 5 eller betre, og skriv han ut.", hint: ["<code>const gode = karakterar.filter(k => k >= 5);</code>", "<code>console.log(gode);</code>"],
-      sjekk: c => ok(c) && /\.filter\s*\(/.test(rein(c.kode)) && c.utdata.includes("[") },
+      sjekk: c => ok(c) && /\.filter\s*\(/.test(rein(c.kode)) && utLinjer(c).some(l => /\[.*\d.*\]/.test(l) && l.match(/\d+(\.\d+)?/g).every(t => Number(t) >= 5)) },
     { id: "l4o4", tekst: "Lag ein tuppel av typen <code>[string, number]</code> og skriv ut begge delane.", hint: ["<code>const elev: [string, number] = [\"Kari\", 17];</code>", "Hent delane med <code>elev[0]</code> og <code>elev[1]</code>."],
       sjekk: c => ok(c) && /:\s*\[\s*string\s*,\s*number\s*\]/.test(rein(c.kode)) && c.utdata.trim() !== "" },
   ]},
@@ -471,7 +489,7 @@ console.log(kari.namn + " går i " + kari.klasse);
 <p>Eit <b>interface</b> er ei «oppskrift» på eit objekt: kva eigenskapar det skal ha, og kva type kvar eigenskap har.</p>
 ${ex(`interface Elev {\n    namn: string;\n    alder: number;\n    klasse: string;\n}\n\nconst kari: Elev = { namn: "Kari", alder: 17, klasse: "1IMA" };\nconsole.log(kari.namn);`)}
 <p>Kompilatoren sjekkar at objektet følgjer oppskrifta – at ingen eigenskapar manglar, og at ingen er feilstava:</p>
-${ex(`const ola: Elev = { namn: "Ola", alder: 16 };\n// ✖ Property 'klasse' is missing in type ...\n\nconst per: Elev = { namn: "Per", alder: 16, klase: "1IMB" };\n// ✖ Object literal may only specify known properties ...`)}
+${ex(`interface Elev {\n    namn: string;\n    alder: number;\n    klasse: string;\n}\n\nconst ola: Elev = { namn: "Ola", alder: 16 };\n// ✖ Property 'klasse' is missing in type ...\n\nconst per: Elev = { namn: "Per", alder: 16, klase: "1IMB" };\n// ✖ Object literal may only specify known properties ...`)}
 <p>Bonus: skriv <code>kari.</code> i VS Code, så får du ei liste over alle eigenskapane. Det er ein av grunnane til at så mange brukar TypeScript.</p>
 <h3>Valfrie og readonly-eigenskapar</h3>
 ${ex(`interface Brukar {\n    readonly id: number;   // kan ikkje endrast\n    brukarnamn: string;\n    epost?: string;        // valfri\n}\n\nconst b: Brukar = { id: 1, brukarnamn: "kari17" };\nb.brukarnamn = "kari_17";  // ✔\nb.id = 2;                  // ✖ Cannot assign to 'id' because it is a read-only property.`)}
@@ -482,9 +500,9 @@ ${ex(`interface Elev {\n    namn: string;\n    alder: number;\n    klasse: strin
     { id: "l5o1", tekst: "Lag ditt eige <code>interface</code> (t.d. <code>Spel</code>, <code>Bil</code> eller <code>Datamaskin</code>) med minst tre eigenskapar. Lag eit objekt av typen og skriv ut ein eigenskap.", hint: ["Gjer som med <code>Elev</code>, men med eit anna namn og andre eigenskapar.", "<code>interface Spel { tittel: string; aar: number; flerspelar: boolean; }</code><br><code>const s: Spel = { tittel: \"Minecraft\", aar: 2011, flerspelar: true };</code>"],
       sjekk: c => ok(c) && eigeInterface(rein(c.kode)) && c.utdata.trim() !== "" },
     { id: "l5o2", tekst: "Lag eit objekt der ein påkravd eigenskap manglar, og les feilen.", hint: ["T.d. <code>const ola: Elev = { namn: \"Ola\", alder: 16 };</code>"],
-      sjekk: c => tsFeil(c, 2741, 2739) },
+      sjekk: c => tsFeil(c, 2741, 2739, 2740) },
     { id: "l5o3", tekst: "Lag ein tabell med minst to objekt av ein interface-type og skriv ut alle med ei løkke.", hint: ["Sjå eksempelet «Tabell av objekt» – trykk «Prøv».", "Typen på tabellen er <code>Elev[]</code> (eller <code>Spel[]</code> …)."],
-      sjekk: c => { const r = rein(c.kode); return ok(c) && /:\s*[A-ZÆØÅ]\w*\s*\[\s*\]\s*=/.test(r) && /\bfor\b|\.forEach\s*\(|\.map\s*\(/.test(r) && utLinjer(c).length >= 2; } },
+      sjekk: c => { const r = rein(c.kode); return ok(c) && /:\s*([A-ZÆØÅ][\wæøåÆØÅ]*\s*\[\s*\]|Array\s*<\s*[A-ZÆØÅ][\wæøåÆØÅ]*\s*>)\s*=/.test(r) && /\bfor\b|\bwhile\b|\.forEach\s*\(|\.map\s*\(/.test(r) && utLinjer(c).length >= 2; } },
     { id: "l5o4", tekst: "Gjer ein eigenskap <code>readonly</code> og prøv å endre han.", hint: ["Sjå eksempelet med <code>Brukar</code>.", "<code>readonly id: number;</code> i interfacet, og så <code>b.id = 2;</code>"],
       sjekk: c => tsFeil(c, 2540) },
   ]},
@@ -508,11 +526,11 @@ ${ex(`type Val = "stein" | "saks" | "papir";\n\nfunction slaar(a: Val, b: Val): 
 <div class="tips">💡 Literal-typar er ofte betre enn vanleg <code>string</code>: kompilatoren fangar skrivefeil, og VS Code foreslår dei lovlege verdiane medan du skriv.</div>`,
   oppgaver: [
     { id: "l6o1", tekst: "Gi <code>mittVal</code> ein verdi som ikkje er lov, t.d. <code>\"brett\"</code>, og les feilen.", hint: ["<code>mittVal = \"brett\";</code>"],
-      sjekk: c => tsFeil(c, 2322, 2820) && /\btype\s+\w+\s*=\s*["']/.test(rein(c.kode)) },
+      sjekk: c => tsFeil(c, 2322, 2820) && /\btype\s+[\wæøåÆØÅ]+\s*=\s*\|?\s*["'\d]/.test(rein(c.kode)) },
     { id: "l6o2", tekst: "Lag din eigen literal-type med minst tre verdiar (t.d. <code>Retning</code> eller <code>Terning</code>), og ein variabel av typen som du skriv ut.", hint: ["<code>type Retning = \"opp\" | \"ned\" | \"venstre\" | \"hogre\";</code>", "<code>let r: Retning = \"opp\";</code><br><code>console.log(r);</code>"],
-      sjekk: c => { const r = rein(c.kode); const lit = `(?:"[^"]*"|'[^']*'|-?\\d+)`; return ok(c) && [...r.matchAll(new RegExp(`\\btype\\s+(\\w+)\\s*=\\s*\\|?\\s*${lit}\\s*\\|\\s*${lit}\\s*\\|\\s*${lit}`, "g"))].some(m => m[1] !== "Val" && new RegExp(":\\s*" + m[1] + "\\b").test(r)) && c.utdata.trim() !== ""; } },
+      sjekk: c => { const r = rein(c.kode); const lit = `(?:"[^"]*"|'[^']*'|-?\\d+)`; return ok(c) && [...r.matchAll(new RegExp(`\\btype\\s+([\\wæøåÆØÅ]+)\\s*=\\s*\\|?\\s*${lit}\\s*\\|\\s*${lit}\\s*\\|\\s*${lit}`, "g"))].some(m => m[1] !== "Val" && new RegExp(":\\s*" + m[1] + "(?![\\wæøåÆØÅ])").test(r)) && c.utdata.trim() !== ""; } },
     { id: "l6o3", tekst: "Lag funksjonen <code>slaar(a: Val, b: Val): boolean</code> og vis at han kan gi både <code>true</code> og <code>false</code>.", hint: ["Trykk «Prøv» på det siste eksempelet."],
-      sjekk: c => ok(c) && /\(\s*\w+\s*:\s*(\w+)\s*,\s*\w+\s*:\s*\1\s*\)\s*:\s*boolean/.test(rein(c.kode)) && harLinje(c, "true") && harLinje(c, "false") },
+      sjekk: c => ok(c) && /\(\s*[\wæøåÆØÅ]+\s*:\s*([\wæøåÆØÅ]+)\s*,\s*[\wæøåÆØÅ]+\s*:\s*\1\s*\)\s*:\s*boolean/.test(rein(c.kode)) && harLinje(c, "true") && harLinje(c, "false") },
     { id: "l6o4", tekst: "Lag ein variabel av typen <code>string | number</code>. Gi han først eit tal og så ein tekst, og skriv han ut begge gongene.", hint: ["<code>let id: string | number = 42;</code><br><code>console.log(id);</code><br><code>id = \"A-42\";</code><br><code>console.log(id);</code>"],
       sjekk: c => ok(c) && UNION_SN.test(rein(c.kode)) && utLinjer(c).length >= 2 },
   ]},
@@ -535,7 +553,7 @@ ${ex(`function vis(id: string | number) {\n    if (typeof id === "string") {\n  
 ${ex(`const svar = prompt("Kva heiter du?");\nconsole.log(svar.toUpperCase());\n// ✖ 'svar' is possibly 'null'.`)}
 <p>I JavaScript ville programmet krasja med <code>TypeError</code> når nokon trykte Avbryt. TypeScript tvingar deg til å tenkje på det på førehand. Løysinga er å sjekke med <code>if</code>:</p>
 ${ex(`const svar = prompt("Kva heiter du?");\nif (svar !== null) {\n    console.log("Hei, " + svar.toUpperCase() + "!");\n} else {\n    console.log("Du avbraut.");\n}`)}
-<p>I simulatoren svarar du i konsollen. Trykk <b>Esc</b> i staden for Enter for å «trykkje Avbryt» – då gir <code>prompt</code> <code>null</code>.</p>
+<p>I simulatoren svarar du i konsollen. Trykk knappen <b>Avbryt</b> (eller <b>Esc</b>) i staden for Enter – då gir <code>prompt</code> <code>null</code>.</p>
 <h3>?. og ??</h3>
 <table class="juks">
 <tr><td>a?.b</td><td>hent <code>b</code> berre om <code>a</code> ikkje er <code>null</code>/<code>undefined</code> (elles blir svaret <code>undefined</code>)</td></tr>
@@ -546,9 +564,9 @@ ${ex(`const svar = prompt("Kva heiter du?");\nconst namn = svar ?? "ukjend";\nco
   oppgaver: [
     { id: "l7o1", tekst: "Skriv <code>const svar = prompt(\"Namn?\");</code> og prøv <code>svar.toUpperCase()</code> utan sjekk. Les feilen.", hint: ["Trykk «Prøv» på det andre eksempelet."],
       sjekk: c => tsFeil(c, 18047, 2531) },
-    { id: "l7o2", tekst: "Køyr startkoden to gonger: éin gong der du svarar, og éin gong der du trykkjer <b>Esc</b>.", hint: ["Når programmet spør, skriv namnet ditt og trykk Enter. Køyr så på nytt og trykk Esc."],
+    { id: "l7o2", tekst: "Køyr startkoden to gonger: éin gong der du svarar, og éin gong der du trykkjer <b>Avbryt</b> (eller Esc).", hint: ["Når programmet spør, skriv namnet ditt og trykk Enter. Køyr så på nytt og trykk Avbryt."],
       sjekk: (() => { let svart = false, avbrote = false; return c => { if (!ok(c) || !/prompt\s*\(/.test(c.kode) || !/null/.test(rein(c.kode))) return false; if (svarTekst(c).length) svart = true; if ((c.input || []).includes(null)) avbrote = true; return svart && avbrote; }; })() },
-    { id: "l7o3", tekst: "Bruk <code>??</code> til å gi ein standardverdi når brukaren avbryt, og test det med <b>Esc</b>.", hint: ["Trykk «Prøv» på det siste eksempelet, køyr og trykk Esc."],
+    { id: "l7o3", tekst: "Bruk <code>??</code> til å gi ein standardverdi når brukaren avbryt, og test det med <b>Avbryt</b> (eller Esc).", hint: ["Trykk «Prøv» på det siste eksempelet, køyr og trykk Avbryt."],
       sjekk: c => ok(c) && /\?\?/.test(rein(c.kode)) && (c.input || []).includes(null) },
     { id: "l7o4", tekst: "Lag ein funksjon som tek inn <code>string | number</code> og brukar <code>typeof</code> til å gjere ulike ting for tekst og tal. Kall han med begge.", hint: ["Sjå det første eksempelet med <code>vis</code>.", "<code>if (typeof id === \"string\") { ... } else { ... }</code>"],
       sjekk: c => { const r = rein(c.kode); return ok(c) && UNION_SN.test(r) && /typeof\s+\w+\s*===?\s*["'](string|number)["']/.test(r) && utLinjer(c).length >= 2; } },
@@ -635,21 +653,21 @@ for (const elev of elevar) {
 <p>Køyr ofte. Får du ein raud bølgjestrek, les meldinga før du endrar noko.</p>
 <div class="tips">💡 Startkoden for leksjonen står i editoren. Har du rota det til, trykk <b>Tilbakestill kode</b>.</div>
 <h3>Byggjeklossar du kan få bruk for</h3>
-<p>Summere ein tabell:</p>
-${ex(`let sum = 0;\nfor (const k of tal) {\n    sum += k;\n}`)}
+<p>Dette er bitar du set inn i programmet ditt, ikkje heile program. Summere ein tabell:</p>
+${utdrag(`let sum = 0;\nfor (const k of tal) {\n    sum += k;\n}`)}
 <p>Valfri eigenskap og standardverdi:</p>
-${ex(`interface Elev {\n    namn: string;\n    kallenamn?: string;\n}\n// ...\nconsole.log(elev.kallenamn ?? elev.namn);`)}
+${utdrag(`interface Elev {\n    namn: string;\n    kallenamn?: string;\n}\n// ...\nconsole.log(elev.kallenamn ?? elev.namn);`)}
 <p>Finne den største verdien:</p>
-${ex(`let beste: Elev | undefined = undefined;\nfor (const e of elevar) {\n    if (beste === undefined || snitt(e.karakterar) > snitt(beste.karakterar)) {\n        beste = e;\n    }\n}`)}`,
+${utdrag(`let beste: Elev | undefined = undefined;\nfor (const e of elevar) {\n    if (beste === undefined || snitt(e.karakterar) > snitt(beste.karakterar)) {\n        beste = e;\n    }\n}`)}`,
   oppgaver: [
     { id: "l10o1", tekst: "Gjer ferdig <code>snitt</code> slik at Kari får 5.0 og Ola 3.7.", hint: ["Summer tala med ei løkke og del på <code>tal.length</code>.", "<code>let sum = 0;<br>for (const k of tal) { sum += k; }<br>return sum / tal.length;</code>"],
       sjekk: c => { const l = utLinjer(c); return ok(c) && l.some(x => /Kari/.test(x) && /(^|[^\d.])5(\.0+)?\s*$/.test(x)) && l.some(x => /Ola/.test(x) && /3\.(7|6{2,}7?)/.test(x)); } },
     { id: "l10o2", tekst: "Legg til deg sjølv (eller ein oppdikta elev) i <code>elevar</code>. Prøv òg ein klasse som ikkje finst i <code>Klasse</code>, og sjå kva som skjer.", hint: ["Legg til ei ny linje i tabellen: <code>{ namn: \"Deg\", klasse: \"1IMA\", karakterar: [4, 5] },</code>"],
-      sjekk: c => ok(c) && (rein(c.kode).match(/\{\s*namn\s*:/g) || []).length >= 3 && utLinjer(c).length >= 3 },
+      sjekk: c => ok(c) && (rein(c.kode).match(/[{,]\s*namn\s*:\s*["'`]/g) || []).length >= 3 && utLinjer(c).length >= 3 },
     { id: "l10o3", tekst: "Legg til den valfrie eigenskapen <code>kallenamn?: string</code> i <code>Elev</code>. Gi éin elev eit kallenamn, og skriv ut kallenamnet når det finst (bruk <code>??</code>).", hint: ["I interfacet: <code>kallenamn?: string;</code>", "I løkka: <code>console.log((elev.kallenamn ?? elev.namn) + ...);</code>"],
-      sjekk: c => { const r = rein(c.kode); return ok(c) && /kallenamn\s*\?\s*:\s*string/.test(r) && /\?\?/.test(r) && /kallenamn\s*:\s*["'`]/.test(r); } },
-    { id: "l10o4", tekst: "Lag funksjonen <code>beste(elevar: Elev[]): Elev | undefined</code> som finn eleven med høgast snitt, og skriv ut namnet.", hint: ["Sjå det siste byggjeklossen over.", "Til slutt: <code>console.log(\"Best:\", beste(elevar)?.namn);</code>"],
-      sjekk: c => { const r = rein(c.kode); return ok(c) && /\bbeste\s*\(\s*\w+\s*:\s*Elev\s*\[\s*\]\s*\)\s*:\s*(Elev\s*\|\s*undefined|undefined\s*\|\s*Elev)\b/.test(r) && /\bbeste\s*\(\s*\w+\s*\)/.test(r.replace(/function\s+beste\s*\([^)]*\)/, "")) && c.utdata.trim() !== ""; } },
+      sjekk: c => { const r = rein(c.kode); return ok(c) && /kallenamn\s*\?\s*:\s*string/.test(r) && /\?\?/.test(r) && [...r.matchAll(/kallenamn\s*:\s*["'`]([^"'`]+)["'`]/g)].some(m => c.utdata.includes(m[1])); } },
+    { id: "l10o4", tekst: "Lag funksjonen <code>beste(elevar: Elev[]): Elev | undefined</code> som finn eleven med høgast snitt, og skriv ut namnet.", hint: ["Sjå den siste byggjeklossen over.", "Til slutt: <code>console.log(\"Best:\", beste(elevar)?.namn);</code>"],
+      sjekk: c => { const r = rein(c.kode); return ok(c) && /\bbeste\s*\(\s*\w+\s*:\s*Elev\s*\[\s*\]\s*\)\s*:\s*(Elev\s*\|\s*undefined|undefined\s*\|\s*Elev)\b/.test(r) && /\bbeste\s*\(\s*[\wæøåÆØÅ]+\s*\)/.test(r.replace(/function\s+beste\s*\([^)]*\)/, "")) && c.utdata.trim() !== ""; } },
   ]},
 
 { id: "l11", tittel: "Vidare til ekte TypeScript", laerer: "korleis du brukar TypeScript utan simulatoren – i VS Code, med <code>tsc</code> og i nettprosjekt.",
@@ -663,7 +681,7 @@ console.log(melding);
 <p><b>VS Code</b> (code.visualstudio.com) har TypeScript innebygd. Lag ei fil <code>main.ts</code>, så får du dei same raude bølgjestrekane, typeinfo når du held musa over, og forslag medan du skriv. VS Code er sjølv skrive i TypeScript.</p>
 <h3>2. Kompilatoren tsc</h3>
 <p>Installer <b>Node.js</b> (nodejs.org) og så TypeScript i terminalen:</p>
-${ex(`npm install -g typescript\ntsc --init        # lagar tsconfig.json\ntsc main.ts       # sjekkar typane og lagar main.js\nnode main.js      # køyrer JavaScript-koden`)}
+${utdrag(`npm install -g typescript\ntsc --init        # lagar tsconfig.json\ntsc               # sjekkar typane og lagar main.js\nnode main.js      # køyrer JavaScript-koden`)}
 <p>I <code>tsconfig.json</code> styrer du innstillingane. Simulatoren brukar <code>"strict": true</code> – bruk det i eigne prosjekt òg.</p>
 <h3>3. Køyr .ts-filer direkte</h3>
 <p>Nyare versjonar av Node.js kan køyre <code>.ts</code>-filer direkte med <code>node main.ts</code>. Då blir typane berre fjerna, ikkje <i>sjekka</i> – det gjer framleis <code>tsc</code> og VS Code.</p>
@@ -696,10 +714,10 @@ ${ex(`npm install -g typescript\ntsc --init        # lagar tsconfig.json\ntsc ma
 ];
 
 const LAERAR_HTML = `<ul>
-<li><b>Ekte TypeScript:</b> simulatoren lastar den offisielle TypeScript-kompilatoren (versjon 5.9, frå cdn.jsdelivr.net eller unpkg.com) og sjekkar koden med <code>strict: true</code>. Feilmeldingane og TS-nummera er dei same som i VS Code og <code>tsc</code>, med nynorsk 💡-forklaring under.</li>
+<li><b>Ekte TypeScript:</b> simulatoren lastar den offisielle TypeScript-kompilatoren (versjon 5.9, frå cdn.jsdelivr.net eller unpkg.com). Installerer elevane TypeScript sjølve, får dei versjon 7 eller nyare. Han er mykje raskare, men kan ikkje lastast i ei nettside på same måte. Alt i kurset er likt i begge. Simulatoren sjekkar koden med <code>strict: true</code>. Feilmeldingane og TS-nummera er dei same som i VS Code og <code>tsc</code>, med nynorsk 💡-forklaring under.</li>
 <li><b>Første lasting:</b> kompilatoren er stor (nokre megabyte) og blir lasta i bakgrunnen når sida opnar. På trege maskinar kan det ta nokre sekund. Etterpå ligg han i hurtigminnet til nettlesaren. Blokkerer skulenettet desse CDN-ane, verkar ikkje simulatoren.</li>
 <li><b>Køyring:</b> kode med typefeil blir ikkje køyrd. Utan typefeil blir typane fjerna, og JavaScript-koden køyrer i ein Web Worker som i JavaScript 101.</li>
-<li><b>Simulert:</b> <code>prompt</code> og <code>alert</code> kjem i konsollen. <kbd>Esc</kbd> i staden for Enter svarar som «Avbryt» (<code>null</code>). <code>prompt</code> verkar ikkje inne i eigne funksjonar, og <code>document</code> finst ikkje.</li>
+<li><b>Simulert:</b> <code>prompt</code> og <code>alert</code> kjem i konsollen. Knappen Avbryt (eller <kbd>Esc</kbd>) i staden for Enter gir <code>null</code>. <code>prompt</code> verkar ikkje inne i eigne funksjonar, og <code>document</code> finst ikkje.</li>
 <li><b>Føresetnad:</b> kurset byggjer på JavaScript 101 og forklarar ikkje variablar, vilkår og løkker på nytt.</li>
 <li><b>Lagring:</b> framdrift og kode blir berre lagra i nettlesaren til eleven (localStorage). Byter eleven maskin eller nettlesar, startar han/ho på nytt.</li>
 <li><b>I timen:</b> la elevane jobbe i sitt eige tempo, og bruk kursbeviset (Skriv ut / PDF) som dokumentasjon. Mange oppgåver går ut på å <i>lage</i> ein typefeil og lese meldinga – det er meininga.</li>
@@ -757,6 +775,7 @@ function oppdaterFramdrift() {
 
 function teiknListe() {
     const ol = document.getElementById("leksjonsliste");
+    const fokus = [...ol.children].indexOf(document.activeElement && document.activeElement.closest("li"));   // hald på tastaturfokus
     ol.innerHTML = "";
     LEKSJONAR.forEach((l, i) => {
         const st = leksjonStatus(l);
@@ -764,8 +783,11 @@ function teiknListe() {
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
         li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
-        li.querySelector("button").onclick = () => visLeksjon(i);
+        const b = li.querySelector("button");
+        b.onclick = () => visLeksjon(i);
+        if (i === aktivIndeks) b.setAttribute("aria-current", "true");
         ol.appendChild(li);
+        if (i === fokus) b.focus({ preventScroll: true });
     });
     oppdaterFramdrift();
 }
@@ -787,7 +809,7 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
-    el.querySelectorAll(".eksempel").forEach(ex => {
+    el.querySelectorAll(".eksempel:not(.utdrag)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
         b.type = "button"; b.className = "prov"; b.textContent = "Prøv";
@@ -795,6 +817,7 @@ function visLeksjon(i, rull = true) {
         b.onclick = () => { if (typeof simLim === "function") simLim(pre.dataset.kode ?? pre.textContent); };
         ex.appendChild(b);
     });
+    el.querySelectorAll(".eksempel pre").forEach(p => { if (p.scrollWidth > p.clientWidth) p.tabIndex = 0; });   // kan rullast med piltastane
     const ul = el.querySelector(".oppgaver");
     if (ul) l.oppgaver.forEach(o => ul.appendChild(lagOppgaveEl(o)));
     el.querySelector(".forre").onclick = () => visLeksjon(i - 1);
@@ -847,15 +870,16 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(3200, 1500 + 400 * tekst.split(" ").length));   // tid nok til å lese
 }
 
 /* ================== OPPGÅVESJEKK ================== */
 /* Kall etter KVAR kommando/køyring. Sjekkar alle oppgåver i alle leksjonar. */
 function sjekkOppgaver(ctx) {
     const nye = [];
+    const urort = String(ctx.kode).trim() === String(STARTKODE[LEKSJONAR[aktivIndeks].id] || "").trim();   // urørt startkode skal ikkje løyse oppgåver i andre leksjonar
     for (const o of ALLE_OPPGAVER) {
-        if (loyste.has(o.id)) continue;
+        if (loyste.has(o.id) || (urort && o.leksjon !== LEKSJONAR[aktivIndeks])) continue;
         let ok = false;
         try { ok = !!o.sjekk(ctx); } catch (e) { ok = false; }
         if (ok) { loyste.add(o.id); nye.push(o); }
@@ -878,6 +902,8 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else if (window.matchMedia("(max-width: 900px)").matches) {   // på mobil ligg oppgåvene utanfor skjermen
+        toast(nye.length === 1 ? `✔ Bra! Oppgåve ${aktiv.oppgaver.findIndex(o => o.id === nye[0].id) + 1} er løyst.` : `✔ Bra! ${nye.length} oppgåver er løyste.`);
     }
     teiknFullfort();
     teiknListe();
@@ -904,7 +930,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -920,10 +946,16 @@ document.getElementById("bevisNamn").addEventListener("input", e => {
     teiknBevis();
 });
 document.getElementById("knappBevis").onclick = opneBevis;
-document.getElementById("bevisLukk").onclick = () => document.getElementById("bevisbakgrunn").classList.remove("vis");
-document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") e.target.classList.remove("vis"); });
+function lukkBevis() {
+    const b = document.getElementById("bevisbakgrunn");
+    if (!b.classList.contains("vis")) return;
+    b.classList.remove("vis");
+    document.getElementById("knappBevis").focus();
+}
+document.getElementById("bevisLukk").onclick = lukkBevis;
+document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") lukkBevis(); });
 document.getElementById("bevisSkriv").onclick = () => window.print();
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("bevisbakgrunn").classList.remove("vis"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lukkBevis(); });
 
 /* ================== START PÅ NYTT ================== */
 document.getElementById("knappNullstill").onclick = () => {
@@ -950,8 +982,10 @@ if (window.CodeMirror) {
         extraKeys: {
             "Ctrl-Enter": () => koyr(), "Cmd-Enter": () => koyr(),
             "Tab": c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    "),
+            "Esc": c => c.getInputField().blur(),      // så ein kan gå vidare med Tab utan mus
         },
     });
+    cm.getInputField().setAttribute("aria-label", "Kode. Trykk Esc for å gå ut av editoren.");
     cm.on("change", () => { fjernFeilmerke(); planleggLagring(); planleggSjekk(); skjulTipp(); });
     cm.on("cursorActivity", planleggTypelinje);
 } else {
@@ -975,7 +1009,12 @@ function markerLinje(n) {
     cm.addLineClass(feilLinje, "background", "feillinje");
     cm.scrollIntoView({ line: feilLinje, ch: 0 }, 60);
 }
-function simLim(t) { settKode(t); lagreKode(); if (cm) cm.focus(); else kodefelt.focus(); }
+function simLim(t) {
+    settKode(t); lagreKode();
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (cm) cm.focus(); else kodefelt.focus();
+    toast("Koden er limt inn i editoren. Trykk ▶ Køyr. (Ctrl+Z angrar)");
+}
 function simByttLeksjon(l) {
     if (aktivKodeId) lagreKode();
     aktivKodeId = l.id;
@@ -983,7 +1022,7 @@ function simByttLeksjon(l) {
     if (cm) cm.clearHistory();
     fjernFeilmerke();
 }
-document.getElementById("knappTilbake").onclick = () => { settKode(STARTKODE[aktivKodeId] || ""); lagreKode(); };
+document.getElementById("knappTilbake").onclick = () => { settKode(STARTKODE[aktivKodeId] || ""); lagreKode(); toast("Startkoden for leksjonen er sett tilbake. (Ctrl+Z angrar)"); };
 document.getElementById("knappTom").onclick = () => { konsoll.innerHTML = '<span class="tom">Utdata frå programmet ditt kjem her.</span>'; };
 document.getElementById("knappJs").onclick = () => visJavaScript();
 knappKoyr.onclick = () => koyr();
@@ -1274,6 +1313,7 @@ function hjelpTs(kode, melding) {
             const [, n, forslag] = x;
             if (n === "print") return "I TypeScript (og JavaScript) skriv du ut med <code>console.log(...)</code>. <code>print</code> er Python.";
             if (n === "input") return "Spør brukaren med <code>prompt(\"...\")</code>. <code>input</code> er Python.";
+            if (/^(document|window|localStorage|setTimeout|setInterval|fetch|require|process)$/.test(n)) return `Simulatoren har ikkje ${kt(n)}. Det finst i nettlesaren eller i Node.js. Prøv det i eit ekte prosjekt (sjå siste leksjon).`;
             if (n === "Console") return "Det heiter <code>console.log</code> med liten <code>c</code>.";
             return `Namnet ${kt(n)} finst ikkje.` + (forslag ? ` Meinte du ${kt(forslag)}?` : " Har du laga variabelen eller funksjonen? Sjekk stavinga. Skulle det vere tekst, manglar du hermeteikn.");
         }
@@ -1339,6 +1379,7 @@ function hjelpTs(kode, melding) {
     case 2769:
         return "Ingen av variantane av funksjonen passar med argumenta du sender inn. Sjekk typane på argumenta.";
     case 2693:
+        if (/^'Console'/.test(m)) return "Det heiter <code>console.log</code> med liten <code>c</code>.";
         if ((x = m.match(/^'(.+?)' only refers to a type/))) return `${kt(x[1])} er ein type, ikkje ein verdi. Typar står etter kolon, t.d. ${kt("let a: " + x[1] + " = ...")}.`;
         break;
     case 2493:
@@ -1357,9 +1398,9 @@ function hjelpTs(kode, melding) {
         if ((x = m.match(/^'(.+?)' expected/))) return `TypeScript ventar ${kt(x[1])} her. Ofte manglar eit teikn rett før den understreka staden – eller på linja over.`;
         break;
     case 1002:
-        return "Teksten manglar sluttermeteikn. Tekst må starte og slutte med same hermeteikn, t.d. <code>\"Hei\"</code>.";
+        return "Teksten manglar hermeteikn på slutten. Tekst må starte og slutte med same hermeteikn, t.d. <code>\"Hei\"</code>.";
     case 1160:
-        return "Malstrengen manglar den baklengse hermeteiknet <code>`</code> til slutt.";
+        return "Malstrengen manglar det baklengse hermeteiknet <code>`</code> til slutt.";
     case 1128:
         return "Her står det noko TypeScript ikkje ventar. Ofte er det ein <code>}</code> for mykje, eller noko manglar like før.";
     case 1109:
@@ -1544,23 +1585,30 @@ function visInput(q) {
     const s = document.createElement("span"); s.textContent = q ? q + " " : ""; rad.appendChild(s);
     const inp = document.createElement("input");
     inp.type = "text"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", "Svar (Enter = OK, Esc = Avbryt)");
-    inp.placeholder = "Enter = OK · Esc = Avbryt";
+    inp.placeholder = "Enter = OK";
     rad.appendChild(inp);
+    const avbryt = document.createElement("button");      // Esc finst ikkje på mobil
+    avbryt.type = "button"; avbryt.className = "avbryt"; avbryt.textContent = "Avbryt"; avbryt.title = "Svar null (Esc)";
+    avbryt.onclick = () => svarPaa(null);
+    rad.appendChild(avbryt);
     konsoll.appendChild(rad); konsoll.scrollTop = konsoll.scrollHeight;
     inp.focus({ preventScroll: true });
     inp.addEventListener("keydown", e => {
         if (e.key !== "Enter" && e.key !== "Escape") return;
         e.preventDefault(); e.stopPropagation();
-        const v = e.key === "Escape" ? null : inp.value;
+        svarPaa(e.key === "Escape" ? null : inp.value);
+    });
+    function svarPaa(v) {
         const svar = document.createElement("span");
         svar.className = v === null ? "info" : "inn";
         svar.textContent = v === null ? "(Avbryt → null)" : v;
+        avbryt.remove();
         inp.replaceWith(svar);
         konsoll.appendChild(document.createTextNode("\n"));
         if (kjoring) kjoring.input.push(v);
         settStatus("Køyrer …", "koyrer");
         if (worker) worker.postMessage({ t: "svar", v });
-    });
+    }
 }
 
 function visFeil(namn, melding, jsLinje, kol) {
@@ -1598,7 +1646,7 @@ function stopp() {
 
 function avslutt(korleis) {
     if (worker) { worker.terminate(); worker = null; }
-    konsoll.querySelectorAll(".inrad input").forEach(i => { i.disabled = true; });
+    konsoll.querySelectorAll(".inrad input, .inrad button").forEach(i => { i.disabled = true; });
     korer = false;
     knappKoyr.disabled = false; knappStopp.disabled = true;
     const k = kjoring; kjoring = null;

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ekte JavaScript i nettlesaren: variablar, prompt, vilkår, løkker, arrays og funksjonar.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>JavaScript 101</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -39,7 +40,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -67,11 +68,15 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } #leksjon .utdrag pre { padding-top: 10px; } #leksjon table.juks td:first-child { white-space: normal; } #leksjon code, #leksjon table.juks td { overflow-wrap: anywhere; } }
+/* Editorfargar med god nok kontrast (temaet har nesten uleselege kommentarar og linjenummer) */
+.cm-s-material-darker span.cm-comment { color: #98a6ab; }
+.cm-s-material-darker .CodeMirror-linenumber { color: #8c979c; }
+.cm-s-material-darker span.cm-tag { color: #ff8a98; }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -204,17 +209,17 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .verktoy button { background: #3a3a3a; color: #eee; border: 1px solid #4a4a4a; border-radius: 5px; padding: 6px 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
 .verktoy button:hover:not(:disabled) { background: #474747; }
 .verktoy button:disabled { opacity: .45; cursor: default; }
-.verktoy #knappKoyr { background: var(--gron); border-color: var(--gron-mork); font-weight: bold; }
+.verktoy #knappKoyr { background: var(--gron); border-color: var(--gron-mork); color: #fff; font-weight: bold; }
 .verktoy #knappKoyr:hover:not(:disabled) { background: var(--gron-mork); }
-.verktoy .snarveg { margin-left: auto; font-size: 12px; color: #8a8a8a; }
+.verktoy .snarveg { margin-left: auto; font-size: 12px; color: #a0a0a0; }
 #editorboks { flex: 3 1 0; min-height: 140px; overflow: hidden; border-bottom: 3px solid #111; }
 #editorboks .CodeMirror, #editorboks textarea { height: 100%; font-family: var(--mono); font-size: 14.5px; }
 #editorboks textarea { width: 100%; background: #212121; color: #eee; border: none; padding: 8px; resize: none; tab-size: 4; }
 .CodeMirror .feillinje { background: rgba(255, 70, 70, .28) !important; }
 .konsolltittel { font-size: 12px; color: #9a9a9a; padding: 4px 12px; background: #252525; letter-spacing: .05em; }
 #konsoll { flex: 2 1 0; min-height: 120px; overflow-y: auto; padding: 8px 12px; font-family: var(--mono); font-size: 14px; line-height: 1.45; background: #141414; white-space: pre-wrap; word-break: break-word; }
-#konsoll .tom { color: #6a6a6a; }
-#konsoll .info { color: #7a7a7a; font-style: italic; }
+#konsoll .tom { color: #9a9a9a; }
+#konsoll .info { color: #9a9a9a; font-style: italic; }
 #konsoll .err { color: #ff7b72; }
 #konsoll .warn { color: #f2cc60; }
 #konsoll .alert { border: 1px solid #555; border-radius: 4px; padding: 2px 8px; display: inline-block; background: #262626; }
@@ -290,9 +295,38 @@ const KURS = {
 /* Hjelparar for leksjonane (funksjonsdeklarasjonar, så dei finst før LEKSJONAR blir laga) */
 function htmlEsc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
 function ex(kode) { return `<div class="eksempel"><pre>${htmlEsc(kode)}</pre></div>`; }
+function utdrag(kode) { return `<div class="eksempel utdrag"><pre>${htmlEsc(kode)}</pre></div>`; }   // utan «Prøv»: kan ikkje køyrast åleine
 function rein(k) { return String(k).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1"); }
 function utLinjer(ctx) { return ctx.utdata.split("\n").map(s => s.trim()).filter(Boolean); }
-function harLinje(ctx, verdi) { return utLinjer(ctx).some(l => l === String(verdi) || l.split(/[\s:=,]+/).includes(String(verdi))); }
+/* Inneheld utskrifta ordet/verdien som eige ord? */
+function harLinje(ctx, verdi) { return new RegExp("(^|[^\\wæøåÆØÅ])" + String(verdi) + "($|[^\\wæøåÆØÅ])", "m").test(ctx.utdata || ""); }
+/* Tala i utskrifta. «1-2-3» er tre positive tal. */
+function talTekst(ctx) { return String(ctx.utdata || "").match(/(?<![\wæøå])-\d+(?:\.\d+)?|\d+(?:\.\d+)?/gi) || []; }
+/* Finst talet x i utskrifta (òg avrunda, t.d. 3.33 for 10/3)? */
+function harTal(ctx, x) { return talTekst(ctx).some(t => Math.abs(Number(t) - x) <= (t.includes(".") ? 0.5 * 10 ** -t.split(".")[1].length : 0) + 1e-9); }
+/* Kjem tala i seq i rett rekkjefølgje? Er utskrifta berre tal, skal det ikkje vere eit tal for mykje i kvar ende (t.d. 0 eller 11). */
+function rekkjeOk(ctx, seq) {
+    const t = talTekst(ctx).map(Number), steg = seq[1] - seq[0], n = seq.length;
+    let j = 0; for (const x of t) if (x === seq[j]) j++;
+    if (j < n) return false;
+    if (/[^\d\s,;-]/.test(ctx.utdata)) return true;
+    return t.some((_, i) => seq.every((v, k) => t[i + k] === v) && t[i - 1] !== seq[0] - steg && t[i + n] !== seq[n - 1] + steg);
+}
+/* Namnet på ein funksjon med nøyaktig to parametrar, som òg blir kalla */
+function toParamFunksjon(k) {
+    const N = "[\\wæøåÆØÅ$]+", P = N + "\\s*(?:=[^,)]*)?";
+    const m = new RegExp("(?:function\\s+(" + N + ")\\s*|(?:const|let|var)\\s+(" + N + ")\\s*=\\s*(?:function\\s*)?)\\(\\s*" + P + ",\\s*" + P + "\\)").exec(k);
+    if (!m) return false;
+    const namn = (m[1] || m[2]).replace(/\$/g, "\\$"), rest = k.replace(m[0], "");
+    return new RegExp("(^|[^\\wæøåÆØÅ$])" + namn + "\\s*\\(").test(rest);
+}
+const UTDRAG_IP = /\d+\.\d+\.\d+\.\d+/g;
+/* Kor mange element får lista? Tel i [ ... ] og legg til kvar push. */
+function listeLengd(k) {
+    const m = /=\s*\[([^\]]*)\]/.exec(k); if (!m) return 0;
+    const tel = s => s.split(",").filter(x => x.trim()).length;
+    return tel(m[1]) + [...k.matchAll(/\.push\s*\(([^)]*)\)/g)].reduce((n, p) => n + tel(p[1]), 0);
+}
 function ok(ctx) { return !ctx.feil && !ctx.stoppa; }
 function tal(s) { const n = Number(String(s).replace(",", ".")); return isNaN(n) ? null : n; }
 
@@ -312,12 +346,12 @@ ${ex(`// Dette er ein kommentar\nconsole.log("Linje 1");\nconsole.log("Linje 2")
       sjekk: c => ok(c) && /console\.log/.test(c.kode) && /hei,?\s*verda/i.test(c.utdata) },
     { id: "l1o2", tekst: "Skriv ut namnet ditt på éi linje og klassen din (t.d. <code>1IMA</code>) på neste linje.", hint: ["Bruk to <code>console.log</code> etter kvarandre.", "<code>console.log(\"Kari\");</code><br><code>console.log(\"1IMA\");</code>"],
       sjekk: c => ok(c) && (rein(c.kode).match(/console\.log\s*\(/g) || []).length >= 2 && utLinjer(c).length >= 2 },
-    { id: "l1o3", tekst: "Skriv ein kommentar med <code>//</code> som fortel kva programmet gjer, og køyr programmet.", hint: ["Ein kommentar kan stå på eiga linje: <code>// Programmet helsar</code>"],
-      sjekk: c => ok(c) && /(^|\s)\/\/\s*\S/.test(c.kode) && c.utdata.trim() !== "" },
+    { id: "l1o3", tekst: "Skriv ein kommentar med <code>//</code> som fortel kva programmet gjer, og køyr programmet.", hint: ["Ein kommentar kan stå på eiga linje: <code>// Programmet helsar</code>", "Skriv din eigen kommentar. Den som stod i startkoden, tel ikkje."],
+      sjekk: c => ok(c) && [...c.kode.matchAll(/(^|\s)\/\/\s*(\S.*)$/gm)].some(m => !LEKSJONAR.some(l => l.start.includes(m[2].trim()))) && c.utdata.trim() !== "" },
   ]},
 
 { id: "l2", tittel: "Variablar og rekning", laerer: "å lagre verdiar i variablar med <code>let</code> og <code>const</code>, rekne med <code>+ - * /</code> og finne typen med <code>typeof</code>.",
-  start: `let alder = 17;\nconsole.log(alder);\n`,
+  start: `let by = "Stord";\nconsole.log(by);\n`,
   html: `
 <p>Ein <b>variabel</b> er som ei boks med namn på, der du kan leggje ein verdi. I JavaScript lagar du han med <code>let</code>:</p>
 ${ex(`let alder = 17;\nconsole.log("Alder:", alder);\nalder = alder + 1;\nconsole.log("Neste år:", alder);`)}
@@ -327,11 +361,11 @@ ${ex(`const bitPerByte = 8;\nconsole.log(5 * bitPerByte);\nconsole.log(7 / 2);\n
 ${ex(`console.log(typeof 17);\nconsole.log(typeof "17");\nconsole.log(typeof true);`)}`,
   oppgaver: [
     { id: "l2o1", tekst: "Lag ein variabel <code>alder</code> med <code>let</code>, gi han alderen din og skriv han ut.", hint: ["<code>let alder = 16;</code> og så <code>console.log(alder);</code>"],
-      sjekk: c => ok(c) && /\blet\s+alder\s*=/.test(rein(c.kode)) && /console\.log\s*\([^)]*alder/.test(rein(c.kode)) && /\d/.test(c.utdata) },
+      sjekk: c => ok(c) && /\blet\s+alder\s*=/.test(rein(c.kode)) && /console\.log\s*\([^\n]*alder/.test(rein(c.kode)) && /\d/.test(c.utdata) },
     { id: "l2o2", tekst: "Rekn ut kor mange bit det er i 5 byte (1 byte = 8 bit). Bruk ein variabel og <code>*</code>, og skriv ut svaret.", hint: ["Lag t.d. <code>const bitPerByte = 8;</code>", "<code>console.log(5 * bitPerByte);</code> skal gi 40."],
-      sjekk: c => ok(c) && /\*/.test(rein(c.kode)) && /\b(let|const|var)\b/.test(rein(c.kode)) && !/\b40\b/.test(rein(c.kode)) && harLinje(c, 40) },
+      sjekk: c => ok(c) && /\*/.test(rein(c.kode)) && /\b(let|const|var)\b/.test(rein(c.kode)) && !/\b40\b/.test(rein(c.kode)) && harTal(c, 40) },
     { id: "l2o3", tekst: "Lag ein <code>const</code> og prøv å gi han ein ny verdi etterpå. Køyr og les feilmeldinga.", hint: ["<code>const pi = 3.14;</code><br><code>pi = 3;</code>", "Her er det meininga at det skal bli feil!"],
-      sjekk: c => c.feiltype === "TypeError" && /constant/i.test(c.feil || "") },
+      sjekk: c => c.feiltype === "TypeError" && /\bconst\b/.test(rein(c.kode)) && /const|readonly/i.test(c.feil || "") },
     { id: "l2o4", tekst: "Bruk <code>typeof</code> til å skrive ut typen til både <code>17</code> og <code>\"17\"</code>.", hint: ["To linjer: <code>console.log(typeof 17);</code> og <code>console.log(typeof \"17\");</code>"],
       sjekk: c => ok(c) && /typeof/.test(c.kode) && harLinje(c, "number") && harLinje(c, "string") },
   ]},
@@ -370,9 +404,9 @@ ${ex(`let a = Number(prompt("Første tal:"));\nlet b = Number(prompt("Andre tal:
     { id: "l4o1", tekst: "Spør brukaren om namnet og hels på han/ho. Skriv namnet ditt når programmet spør.", hint: ["Startkoden gjer dette – trykk ▶ Køyr og svar i konsollen."],
       sjekk: c => ok(c) && /prompt\s*\(/.test(c.kode) && c.input.length >= 1 && c.input[0].trim() !== "" && c.utdata.includes(c.input[0].trim()) },
     { id: "l4o2", tekst: "Spør om to tal og skriv ut summen. Sjekk at 2 og 3 gir 5 – ikkje 23!", hint: ["Bruk <code>Number(prompt(...))</code> for begge tala.", "<code>let a = Number(prompt(\"Tal 1:\"));</code> – og same for <code>b</code>. Så <code>console.log(a + b);</code>"],
-      sjekk: c => { if (!ok(c) || c.input.length < 2) return false; const a = tal(c.input[0]), b = tal(c.input[1]); return a !== null && b !== null && /Number\s*\(|parseInt|parseFloat|\+\s*prompt/.test(c.kode) && harLinje(c, a + b); } },
+      sjekk: c => { if (!ok(c) || c.input.length < 2) return false; const a = tal(c.input[0]), b = tal(c.input[1]); return a !== null && b !== null && /Number\s*\(|parseInt|parseFloat|\+\s*prompt/.test(c.kode) && harTal(c, a + b); } },
     { id: "l4o3", tekst: "Spør brukaren kor gammal han/ho er, og skriv ut kor gammal personen blir om 10 år.", hint: ["Hugs <code>Number(...)</code> rundt <code>prompt</code>.", "<code>console.log(\"Om 10 år er du \" + (alder + 10));</code>"],
-      sjekk: c => { if (!ok(c) || c.input.length < 1) return false; const a = tal(c.input[c.input.length - 1]); return a !== null && /prompt/.test(c.kode) && /10/.test(rein(c.kode)) && harLinje(c, a + 10); } },
+      sjekk: c => { if (!ok(c) || c.input.length < 1) return false; const a = tal(c.input[c.input.length - 1]); return a !== null && /prompt/.test(c.kode) && /10/.test(rein(c.kode)) && harTal(c, a + 10); } },
   ]},
 
 { id: "l5", tittel: "Vilkår med if", laerer: "å la programmet velje med <code>if</code>, <code>else if</code> og <code>else</code>, og samanlikne med <code>=== &lt; &gt;</code>, <code>&amp;&amp;</code> og <code>||</code>.",
@@ -388,9 +422,9 @@ ${ex(`let temp = 22;\nif (temp > 20 && temp < 30) {\n    console.log("Perfekt ba
     { id: "l5o1", tekst: "Lag ein passordsjekk med <code>if</code> og <code>else</code>. Køyr han og prøv både rett og feil passord.", hint: ["Startkoden er ein passordsjekk – byt gjerne passordet.", "Køyr to gonger: éin gong med rett og éin gong med feil passord."],
       sjekk: (() => { const sett = new Set(); return c => { if (!ok(c) || !/\bif\s*\(/.test(c.kode) || !/\belse\b/.test(c.kode) || !c.input.length) return false; sett.add(c.utdata.trim()); return sett.size >= 2; }; })() },
     { id: "l5o2", tekst: "Lag eit program med <code>else if</code> som deler inn i minst tre grupper (t.d. alder eller karakter).", hint: ["Sjå det andre eksempelet over.", "<code>if (...) { } else if (...) { } else { }</code>"],
-      sjekk: c => ok(c) && /\belse\s+if\b/.test(rein(c.kode)) && c.utdata.trim() !== "" },
+      sjekk: c => ok(c) && (rein(c.kode).match(/\belse\s+if\b/g) || []).length + (/\belse\b(?!\s*if\b)/.test(rein(c.kode)) ? 1 : 0) >= 2 && /\belse\s+if\b/.test(rein(c.kode)) && c.utdata.trim() !== "" },
     { id: "l5o3", tekst: "Bruk <code>&amp;&amp;</code> eller <code>||</code> i eit vilkår, t.d. at alderen må vere mellom 13 og 19.", hint: ["<code>if (alder >= 13 && alder <= 19) { ... }</code>"],
-      sjekk: c => ok(c) && /\bif\s*\([^)]*(&&|\|\|)/.test(rein(c.kode)) && c.utdata.trim() !== "" },
+      sjekk: c => ok(c) && /\bif\s*\([^{\n]*(&&|\|\|)/.test(rein(c.kode)) && c.utdata.trim() !== "" },
   ]},
 
 { id: "l6", tittel: "Løkker", laerer: "å gjenta kode med <code>for</code> og <code>while</code>, og å stoppe ei evig løkke.",
@@ -400,14 +434,14 @@ ${ex(`let temp = 22;\nif (temp > 20 && temp < 30) {\n    console.log("Perfekt ba
 ${ex(`for (let i = 1; i <= 5; i++) {\n    console.log("Runde " + i);\n}`)}
 <p><code>while</code> held fram så lenge vilkåret er sant. Fint når du ikkje veit kor mange rundar det blir – som i «gjett talet»:</p>
 ${ex(`const hemmeleg = Math.floor(Math.random() * 100) + 1;\nlet gjett = 0;\nwhile (gjett !== hemmeleg) {\n    gjett = Number(prompt("Gjett eit tal (1-100):"));\n    if (gjett < hemmeleg) console.log("For lågt");\n    else if (gjett > hemmeleg) console.log("For høgt");\n}\nconsole.log("Riktig!");`)}
-<p><code>Math.random()</code> gir eit tilfeldig tal mellom 0 og 1, og <code>Math.floor</code> rundar ned.</p>
+<p><code>Math.random()</code> gir eit tilfeldig desimaltal frå 0 og opp til (men ikkje med) 1. Gongar du med 100, rundar ned med <code>Math.floor</code> og legg til 1, får du eit heiltal frå 1 til 100.</p>
 <p>Gløymer du å endre vilkåret, får du ei <b>evig løkke</b>. I ein ekte nettlesar kan fana henge seg opp. Her trykkjer du berre <b>■ Stopp</b>.</p>
 ${ex(`while (true) {\n    console.log("Hjelp, eg kjem meg ikkje ut!");\n}`)}`,
   oppgaver: [
     { id: "l6o1", tekst: "Skriv ut tala frå 1 til 10 med ei <code>for</code>-løkke.", hint: ["Endre vilkåret i startkoden.", "<code>for (let i = 1; i <= 10; i++)</code>"],
-      sjekk: c => { if (!ok(c) || !/\bfor\s*\(/.test(c.kode)) return false; const l = utLinjer(c).join(" "); return /\b1\b[\s\S]*\b5\b[\s\S]*\b10\b/.test(l) && !/\b11\b/.test(l); } },
-    { id: "l6o2", tekst: "Skriv ut 7-gangen (7, 14, 21 … 70) med ei løkke.", hint: ["Gong løkkevariabelen med 7.", "<code>console.log(i * 7);</code> eller <code>console.log(\`\${i} x 7 = \${i * 7}\`);</code>"],
-      sjekk: c => ok(c) && /\b(for|while)\b/.test(c.kode) && !/\b70\b/.test(rein(c.kode)) && harLinje(c, 49) && harLinje(c, 70) },
+      sjekk: c => ok(c) && /\bfor\s*\(/.test(rein(c.kode)) && rekkjeOk(c, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) },
+    { id: "l6o2", tekst: "Skriv ut 7-gongen (7, 14, 21 … 70) med ei løkke.", hint: ["Gong løkkevariabelen med 7.", "<code>console.log(i * 7);</code> eller <code>console.log(\`\${i} x 7 = \${i * 7}\`);</code>"],
+      sjekk: c => ok(c) && /\b(for|while)\b/.test(rein(c.kode)) && rekkjeOk(c, [7, 14, 21, 28, 35, 42, 49, 56, 63, 70]) },
     { id: "l6o3", tekst: "Lag «gjett talet» med <code>while</code>, <code>Math.random</code> og <code>prompt</code>, og spel til du vinn.", hint: ["Bruk eksempelet over – trykk «Prøv».", "Gjett 50 først, så halvparten av det som er att kvar gong."],
       sjekk: c => ok(c) && /\bwhile\b/.test(c.kode) && /Math\.random/.test(c.kode) && c.input.length >= 2 },
     { id: "l6o4", tekst: "Køyr ei evig løkke og stopp ho med <b>■ Stopp</b>.", hint: ["Bruk det siste eksempelet: <code>while (true) { ... }</code>"],
@@ -415,22 +449,22 @@ ${ex(`while (true) {\n    console.log("Hjelp, eg kjem meg ikkje ut!");\n}`)}`,
   ]},
 
 { id: "l7", tittel: "Lister (arrays)", laerer: "å lagre fleire verdiar i ein array, hente ut med indeks, leggje til med <code>push</code> og gå gjennom alle.",
-  start: `let ipar = ["10.120.12.1", "8.8.8.8", "1.1.1.1"];\nconsole.log(ipar[0]);\n`,
+  start: `let ipar = ["10.120.12.1", "8.8.8.8", "1.1.1.1"];\nconsole.log(ipar);\n`,
   html: `
 <p>Ein <b>array</b> (liste) lagrar fleire verdiar i éin variabel. Du hentar ut med <b>indeks</b> i hakeparentes – og teljinga startar på <b>0</b>:</p>
 ${ex(`let ipar = ["10.120.12.1", "8.8.8.8", "1.1.1.1"];\nconsole.log(ipar[0]);       // første\nconsole.log(ipar.length);   // talet på element`)}
 <p>Med <code>push</code> legg du til nye element bak i lista:</p>
-${ex(`ipar.push("192.168.1.1");\nconsole.log(ipar);`)}
+${ex(`let ipar = ["10.120.12.1", "8.8.8.8", "1.1.1.1"];\nipar.push("192.168.1.1");\nconsole.log(ipar);`)}
 <p>Med <code>for...of</code> går du gjennom alle elementa, eitt om gongen:</p>
-${ex(`for (const ip of ipar) {\n    console.log("Pingar " + ip);\n}`)}
+${ex(`let ipar = ["10.120.12.1", "8.8.8.8", "1.1.1.1"];\nfor (const ip of ipar) {\n    console.log("Pingar " + ip);\n}`)}
 <div class="tips">💡 Ein indeks som ikkje finst, gir <code>undefined</code> – ikkje feil. <code>ipar[10]</code> er <code>undefined</code>.</div>`,
   oppgaver: [
     { id: "l7o1", tekst: "Lag ein array med minst tre IP-adresser og skriv ut den <b>første</b>.", hint: ["Indeksen til det første elementet er 0.", "<code>console.log(ipar[0]);</code>"],
-      sjekk: c => ok(c) && /\[\s*["'`][^\]]+,[^\]]+,[^\]]+\]/.test(rein(c.kode)) && /\[0\]/.test(rein(c.kode)) && /\d+\.\d+\.\d+\.\d+/.test(c.utdata) },
+      sjekk: c => { const r = rein(c.kode), m = /\[\s*["'`](\d+\.\d+\.\d+\.\d+)["'`]\s*,[^\]]+,[^\]]+\]/.exec(r); return ok(c) && !!m && /\[\s*0\s*\]|\.at\s*\(\s*0\s*\)/.test(r) && utLinjer(c).some(l => { const ip = l.match(UTDRAG_IP) || []; return ip.length === 1 && ip[0] === m[1]; }); } },
     { id: "l7o2", tekst: "Legg til ei ny adresse med <code>push</code> og skriv ut kor mange adresser lista har no.", hint: ["<code>ipar.push(\"192.168.1.1\");</code>", "<code>console.log(ipar.length);</code>"],
-      sjekk: c => ok(c) && /\.push\s*\(/.test(rein(c.kode)) && /\.length/.test(rein(c.kode)) && /\b[4-9]\b/.test(c.utdata) },
+      sjekk: c => ok(c) && /\.push\s*\(/.test(rein(c.kode)) && /\.length/.test(rein(c.kode)) && harTal({ utdata: c.utdata.replace(UTDRAG_IP, " ") }, listeLengd(rein(c.kode))) },
     { id: "l7o3", tekst: "Gå gjennom heile lista med ei løkke og skriv ut kvar adresse på eiga linje.", hint: ["<code>for (const ip of ipar) { console.log(ip); }</code>"],
-      sjekk: c => ok(c) && (/\bfor\s*\(\s*(const|let|var)\s+\w+\s+of\b/.test(c.kode) || /\.forEach\s*\(/.test(c.kode) || /\bfor\s*\([^)]*\.length/.test(c.kode)) && utLinjer(c).filter(l => /\d+\.\d+\.\d+\.\d+/.test(l)).length >= 3 },
+      sjekk: c => ok(c) && /\b(for|while)\s*\(|\.forEach\s*\(/.test(rein(c.kode)) && utLinjer(c).filter(l => (l.match(UTDRAG_IP) || []).length === 1).length >= 3 },
   ]},
 
 { id: "l8", tittel: "Funksjonar", laerer: "å lage eigne funksjonar med parametrar og <code>return</code>.",
@@ -445,11 +479,11 @@ ${ex(`function erMyndig(alder) {\n    return alder >= 18;\n}\nconsole.log(erMynd
 <div class="tips">💡 Du vil òg sjå «pilfunksjonar»: <code>const dobbel = x => x * 2;</code> Det er ein kortare måte å skrive det same på.</div>`,
   oppgaver: [
     { id: "l8o1", tekst: "Køyr <code>bytesTilKB</code> og kall han med eit nytt tal, t.d. <code>bytesTilKB(10240)</code>.", hint: ["Legg til ei ny linje: <code>console.log(bytesTilKB(10240));</code> – svaret er 10."],
-      sjekk: c => ok(c) && /function\s+\w+|=>/.test(c.kode) && /\breturn\b|=>/.test(c.kode) && utLinjer(c).length >= 2 },
+      sjekk: c => ok(c) && /\bbytesTilKB\s*\(\s*(?!2048\s*\))[^)\s]/.test(rein(c.kode).replace(/function\s+bytesTilKB\s*\(/, "")) && /\breturn\b|=>/.test(rein(c.kode)) && talTekst(c).length >= 1 },
     { id: "l8o2", tekst: "Lag ein funksjon med <b>to</b> parametrar (t.d. <code>areal(breidd, hogd)</code>) som brukar <code>return</code>, og skriv ut svaret.", hint: ["<code>function areal(b, h) { return b * h; }</code>", "<code>console.log(areal(4, 5));</code>"],
-      sjekk: c => ok(c) && /(function\s+\w+\s*\(\s*\w+\s*,\s*\w+\s*\)|\(\s*\w+\s*,\s*\w+\s*\)\s*=>)[\s\S]*/.test(rein(c.kode)) && /\breturn\b|=>\s*[^{]/.test(rein(c.kode)) && /\d/.test(c.utdata) },
+      sjekk: c => ok(c) && toParamFunksjon(rein(c.kode)) && /\breturn\b|=>\s*[^{]/.test(rein(c.kode)) && /\d/.test(c.utdata) },
     { id: "l8o3", tekst: "Lag funksjonen <code>sterktPassord(pw)</code> som gir <code>true</code> om passordet har minst 12 teikn. Test han med eit kort og eit langt passord.", hint: ["Bruk <code>pw.length</code>.", "<code>return pw.length >= 12;</code> – og skriv ut <code>sterktPassord(\"abc\")</code> og <code>sterktPassord(\"lang-og-sikker-setning\")</code>."],
-      sjekk: c => ok(c) && /sterktPassord/.test(c.kode) && /\.length/.test(c.kode) && /\breturn\b|=>/.test(c.kode) && harLinje(c, "true") && harLinje(c, "false") },
+      sjekk: c => ok(c) && /sterktPassord/.test(c.kode) && /\.length/.test(c.kode) && /\b1[12]\b/.test(rein(c.kode)) && /\breturn\b|=>/.test(c.kode) && harLinje(c, "true") && harLinje(c, "false") },
   ]},
 
 { id: "l9", tittel: "Vidare til ekte JavaScript", laerer: "korleis du køyrer JavaScript utan simulatoren – i nettlesaren, i ei HTML-fil og i VS Code.",
@@ -457,16 +491,17 @@ ${ex(`function erMyndig(alder) {\n    return alder >= 18;\n}\nconsole.log(erMynd
   html: `
 <p>Gratulerer – no kan du det viktigaste: variablar, input, vilkår, løkker, lister og funksjonar. Her er tre måtar å halde fram på:</p>
 <h3>1. Konsollen i nettlesaren</h3>
-<p>Trykk <b>F12</b> (eller Ctrl+Shift+J) i Chrome eller Edge, og vel fana <b>Console</b>. Der kan du skrive JavaScript direkte – på kva nettside som helst.</p>
+<p>Trykk <b>F12</b> (eller Ctrl+Shift+J) i Chrome eller Edge, og vel fana <b>Console</b>. Der kan du skrive JavaScript direkte, på kva nettside som helst. <b>Lim aldri inn kode du ikkje forstår</b>, sjølv om nokon ber deg om det. Svindlarar kan bruke konsollen til å ta over kontoen din.</p>
 <h3>2. Ei HTML-fil med &lt;script&gt;</h3>
 <p>Lag ei fil <code>index.html</code> i Notisblokk eller VS Code og opne ho i nettlesaren. <code>console.log</code> kjem i F12-konsollen, og <code>prompt</code>/<code>alert</code> kjem som sprettoppvindauge:</p>
-${ex(`<!DOCTYPE html>\n<html>\n<body>\n  <h1>Mitt program</h1>\n  <script>\n    let namn = prompt("Kva heiter du?");\n    alert("Hei, " + namn + "!");\n    document.querySelector("h1").textContent = "Hei, " + namn;\n  <\/script>\n</body>\n</html>`)}
+${utdrag(`<!DOCTYPE html>\n<html lang="nn">\n<head>\n  <meta charset="utf-8">\n  <title>Mitt program</title>\n</head>\n<body>\n  <h1>Mitt program</h1>\n  <script>\n    let namn = prompt("Kva heiter du?");\n    alert("Hei, " + namn + "!");\n    document.querySelector("h1").textContent = "Hei, " + namn;\n  <\/script>\n</body>\n</html>`)}
 <p>Med <code>document</code> kan JavaScript endre sjølve nettsida – det er det som gjer JavaScript så nyttig.</p>
 <h3>3. VS Code og Node.js</h3>
 <p>Installer <b>VS Code</b> (code.visualstudio.com) og <b>Node.js</b> (nodejs.org). Lagre koden som <code>main.js</code> og køyr han i terminalen med <code>node main.js</code>. Node.js har ikkje <code>prompt</code> – der les ein input på ein annan måte.</p>
 <h3>Skilnader frå simulatoren</h3>
 <ul>
 <li>Her kjem <code>prompt</code> i konsollen. I nettlesaren kjem han som eit vindauge.</li>
+<li>Her kan ikkje <code>prompt</code> stå inne i ein funksjon du lagar sjølv. Hent svaret først, og send det inn som parameter.</li>
 <li>Her kan du stoppe evige løkker. I ein ekte nettlesar kan fana fryse – lukk ho då.</li>
 <li>Simulatoren har ikkje nettsida (<code>document</code>) – det må du prøve i ei ekte HTML-fil.</li>
 </ul>
@@ -547,6 +582,7 @@ function oppdaterFramdrift() {
 
 function teiknListe() {
     const ol = document.getElementById("leksjonsliste");
+    const fokus = [...ol.children].indexOf(document.activeElement && document.activeElement.closest("li"));   // hald på tastaturfokus
     ol.innerHTML = "";
     LEKSJONAR.forEach((l, i) => {
         const st = leksjonStatus(l);
@@ -554,8 +590,11 @@ function teiknListe() {
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
         li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
-        li.querySelector("button").onclick = () => visLeksjon(i);
+        const b = li.querySelector("button");
+        b.onclick = () => visLeksjon(i);
+        if (i === aktivIndeks) b.setAttribute("aria-current", "true");
         ol.appendChild(li);
+        if (i === fokus) b.focus({ preventScroll: true });
     });
     oppdaterFramdrift();
 }
@@ -577,7 +616,7 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
-    el.querySelectorAll(".eksempel").forEach(ex => {
+    el.querySelectorAll(".eksempel:not(.utdrag)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
         b.type = "button"; b.className = "prov"; b.textContent = "Prøv";
@@ -585,6 +624,7 @@ function visLeksjon(i, rull = true) {
         b.onclick = () => { if (typeof simLim === "function") simLim(pre.dataset.kode ?? pre.textContent); };
         ex.appendChild(b);
     });
+    el.querySelectorAll(".eksempel pre").forEach(p => { if (p.scrollWidth > p.clientWidth) p.tabIndex = 0; });   // kan rullast med piltastane
     const ul = el.querySelector(".oppgaver");
     if (ul) l.oppgaver.forEach(o => ul.appendChild(lagOppgaveEl(o)));
     el.querySelector(".forre").onclick = () => visLeksjon(i - 1);
@@ -637,15 +677,16 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(3200, 1500 + 400 * tekst.split(" ").length));   // tid nok til å lese
 }
 
 /* ================== OPPGÅVESJEKK ================== */
 /* Kall etter KVAR kommando/køyring. Sjekkar alle oppgåver i alle leksjonar. */
 function sjekkOppgaver(ctx) {
     const nye = [];
+    const urort = String(ctx.kode).trim() === String(STARTKODE[LEKSJONAR[aktivIndeks].id] || "").trim();   // urørt startkode skal ikkje løyse oppgåver i andre leksjonar
     for (const o of ALLE_OPPGAVER) {
-        if (loyste.has(o.id)) continue;
+        if (loyste.has(o.id) || (urort && o.leksjon !== LEKSJONAR[aktivIndeks])) continue;
         let ok = false;
         try { ok = !!o.sjekk(ctx); } catch (e) { ok = false; }
         if (ok) { loyste.add(o.id); nye.push(o); }
@@ -668,6 +709,8 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else if (window.matchMedia("(max-width: 900px)").matches) {   // på mobil ligg oppgåvene utanfor skjermen
+        toast(nye.length === 1 ? `✔ Bra! Oppgåve ${aktiv.oppgaver.findIndex(o => o.id === nye[0].id) + 1} er løyst.` : `✔ Bra! ${nye.length} oppgåver er løyste.`);
     }
     teiknFullfort();
     teiknListe();
@@ -694,7 +737,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -710,10 +753,16 @@ document.getElementById("bevisNamn").addEventListener("input", e => {
     teiknBevis();
 });
 document.getElementById("knappBevis").onclick = opneBevis;
-document.getElementById("bevisLukk").onclick = () => document.getElementById("bevisbakgrunn").classList.remove("vis");
-document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") e.target.classList.remove("vis"); });
+function lukkBevis() {
+    const b = document.getElementById("bevisbakgrunn");
+    if (!b.classList.contains("vis")) return;
+    b.classList.remove("vis");
+    document.getElementById("knappBevis").focus();
+}
+document.getElementById("bevisLukk").onclick = lukkBevis;
+document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") lukkBevis(); });
 document.getElementById("bevisSkriv").onclick = () => window.print();
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("bevisbakgrunn").classList.remove("vis"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lukkBevis(); });
 
 /* ================== START PÅ NYTT ================== */
 document.getElementById("knappNullstill").onclick = () => {
@@ -737,8 +786,10 @@ if (window.CodeMirror) {
         extraKeys: {
             "Ctrl-Enter": () => koyr(), "Cmd-Enter": () => koyr(),
             "Tab": c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    "),
+            "Esc": c => c.getInputField().blur(),      // så ein kan gå vidare med Tab utan mus
         },
     });
+    cm.getInputField().setAttribute("aria-label", "Kode. Trykk Esc for å gå ut av editoren.");
     cm.on("change", () => { fjernFeilmerke(); planleggLagring(); });
 } else {
     kodefelt.addEventListener("keydown", e => {
@@ -758,7 +809,12 @@ function markerLinje(n) {
     cm.addLineClass(feilLinje, "background", "feillinje");
     cm.scrollIntoView({ line: feilLinje, ch: 0 }, 60);
 }
-function simLim(t) { settKode(t); lagreKode(); if (cm) cm.focus(); else kodefelt.focus(); }
+function simLim(t) {
+    settKode(t); lagreKode();
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (cm) cm.focus(); else kodefelt.focus();
+    toast("Koden er limt inn i editoren. Trykk ▶ Køyr. (Ctrl+Z angrar)");
+}
 function simByttLeksjon(l) {
     if (aktivKodeId) lagreKode();
     aktivKodeId = l.id;
@@ -766,7 +822,7 @@ function simByttLeksjon(l) {
     if (cm) cm.clearHistory();
     fjernFeilmerke();
 }
-document.getElementById("knappTilbake").onclick = () => { settKode(STARTKODE[aktivKodeId] || ""); lagreKode(); };
+document.getElementById("knappTilbake").onclick = () => { settKode(STARTKODE[aktivKodeId] || ""); lagreKode(); toast("Startkoden for leksjonen er sett tilbake. (Ctrl+Z angrar)"); };
 document.getElementById("knappTom").onclick = () => { konsoll.innerHTML = '<span class="tom">Utdata frå programmet ditt kjem her.</span>'; };
 knappKoyr.onclick = () => koyr();
 knappStopp.onclick = () => stopp();
@@ -813,7 +869,13 @@ const console = { log: function () { __ut("log", arguments); }, info: function (
 function prompt(q) { __flush(); postMessage({ t: "input", q: q === undefined ? "" : String(q) }); return new Promise(function (r) { __svar = r; }); }
 function alert(m) { __flush(); postMessage({ t: "alert", s: m === undefined ? "" : String(m) }); }
 onmessage = function (e) { if (e.data && e.data.t === "svar" && __svar) { var r = __svar; __svar = null; r(e.data.v); } };
-function __ferdig() { __flush(); postMessage({ t: "ferdig" }); }
+var __tid = new Set(), __slutt = false;
+function __ferdig() { __slutt = true; __sjekkSlutt(); }
+function __sjekkSlutt() { __flush(); if (__slutt && !__tid.size) postMessage({ t: "ferdig" }); }
+function __kall(f, a) { try { f.apply(null, a); } catch (e) { __feil(e); } }
+const setTimeout = function (f, ms) { var a = Array.prototype.slice.call(arguments, 2), id = self.setTimeout(function () { __tid.delete(id); __kall(f, a); __sjekkSlutt(); }, ms); __tid.add(id); return id; };
+const setInterval = function (f, ms) { var a = Array.prototype.slice.call(arguments, 2), id = self.setInterval(function () { __kall(f, a); __flush(); }, ms); __tid.add(id); return id; };
+const clearTimeout = function (id) { self.clearTimeout(id); __tid.delete(id); if (__slutt) self.setTimeout(__sjekkSlutt, 0); }, clearInterval = clearTimeout;
 function __feil(e) { __flush(); if (e && e.message === "__formykje") return; postMessage({ t: "feil", namn: e && e.name || "Error", melding: e && e.message !== undefined ? String(e.message) : String(e), stack: e && e.stack || "" }); }
 `.replace(/\n\s*/g, " ");
 
@@ -842,7 +904,7 @@ function koyr() {
         const m = melding.match(/^(\w*Error):\s*([\s\S]*)$/);
         let namn = m ? m[1] : "Error", tekst = m ? m[2] : melding, linje = e.lineno ? e.lineno - 1 : null;
         // Feil som peikar forbi siste linje kjem av innpakkinga rundt koden: då manglar det ein } eller )
-        if (namn === "SyntaxError" && kjoring && linje > kjoring.linjer) { tekst = "Unexpected end of input"; linje = null; }
+        if (namn === "SyntaxError" && kjoring && linje > kjoring.linjer) { tekst = /'\}'/.test(tekst) ? "Unexpected token '}'" : "Unexpected end of input"; linje = null; }
         visFeil(namn, tekst, linje, e.colno);
     };
 }
@@ -916,18 +978,18 @@ function hjelpFor(namn, m) {
     let x;
     if (namn === "SyntaxError") {
         if (/await is only valid|reserved word/.test(m)) return "I simulatoren kan <code>prompt</code> berre brukast utanfor eigne funksjonar. Hent svaret først, og send verdien inn i funksjonen som parameter.";
-        if (/missing \) after argument list/.test(m)) return "Det manglar ein sluttparentes <code>)</code> – eller eit hermeteikn, komma eller <code>+</code> inni parentesen. Sjå på linja som er raud.";
-        if (/Invalid or unexpected token/.test(m)) return "Ofte manglar eit hermeteikn: tekst må starte og slutte med same hermeteikn, t.d. <code>\"Hei\"</code>. Sjekk òg at du ikkje har kopiert inn «typografiske» hermeteikn.";
-        if (/Unexpected end of input/.test(m)) return "Programmet sluttar før det er ferdig. Oftast manglar ein <code>}</code> eller <code>)</code> – kvar <code>{</code> må ha ein <code>}</code>.";
+        if (/missing \) after argument list|Expected '\)'/.test(m)) return "Det manglar ein sluttparentes <code>)</code> – eller eit hermeteikn, komma eller <code>+</code> inni parentesen. Sjå på linja som er raud.";
+        if (/Invalid or unexpected token|string literal contains an unescaped line break|Unexpected EOF|unterminated string/i.test(m)) return "Ofte manglar eit hermeteikn: tekst må starte og slutte med same hermeteikn, t.d. <code>\"Hei\"</code>. Sjekk òg at du ikkje har kopiert inn «typografiske» hermeteikn.";
+        if (/Unexpected end of (input|script)|end of script|missing \} after/.test(m)) return "Programmet sluttar før det er ferdig. Oftast manglar ein <code>}</code> eller <code>)</code> – kvar <code>{</code> må ha ein <code>}</code>.";
         if (/Unexpected token '\}'/.test(m)) return "Det er ein <code>}</code> for mykje, eller noko manglar like før han.";
-        if (/has already been declared/.test(m)) return "Du har laga same variabel to gonger med <code>let</code>/<code>const</code>. Bruk <code>let</code> berre første gongen – etterpå skriv du berre <code>namn = ny verdi</code>.";
+        if (/has already been declared|redeclaration of|Cannot declare a .* twice/.test(m)) return "Du har laga same variabel to gonger med <code>let</code>/<code>const</code>. Bruk <code>let</code> berre første gongen – etterpå skriv du berre <code>namn = ny verdi</code>.";
         if (/Unexpected (identifier|string|number)/.test(m)) return "Noko står på feil plass. Ofte manglar eit <code>+</code> mellom tekst og variabel, eit komma, eller eit hermeteikn. Sjå på den raude linja.";
         if (/Unexpected token 'else'/.test(m)) return "<code>else</code> må kome rett etter <code>}</code> frå <code>if</code>-blokka. Sjekk krøllparentesane.";
         return "Dette er ein <b>syntaksfeil</b> – ein skrivefeil som gjer at JavaScript ikkje forstår koden. Ingenting blir køyrt. Sjå på den raude linja og linja over.";
     }
     if (namn === "ReferenceError") {
-        if (/before initialization/.test(m)) return "Du brukar variabelen før linja der han blir laga med <code>let</code>/<code>const</code>. Flytt den linja høgare opp.";
-        if ((x = m.match(/^(\S+) is not defined/))) {
+        if (/before initialization|uninitialized variable/.test(m)) return "Du brukar variabelen før linja der han blir laga med <code>let</code>/<code>const</code>. Flytt den linja høgare opp.";
+        if ((x = m.match(/^(\S+) is not defined/) || m.match(/^Can't find variable: (\S+)/))) {
             const v = x[1];
             if (/^Console$/.test(v)) return "JavaScript skil mellom store og små bokstavar: det heiter <code>console.log</code> med liten <code>c</code>.";
             if (v === "print") return "I JavaScript skriv du ut med <code>console.log(...)</code>. <code>print</code> er Python.";
@@ -937,13 +999,13 @@ function hjelpFor(namn, m) {
         }
     }
     if (namn === "TypeError") {
-        if (/Assignment to constant/.test(m)) return "Ein <code>const</code> kan ikkje få ny verdi. Bruk <code>let</code> om verdien skal kunne endrast.";
-        if (/console\.\w+ is not a function/.test(m)) return "Hugs små bokstavar: <code>console.log</code>.";
+        if (/assignment to const|readonly property/i.test(m)) return "Ein <code>const</code> kan ikkje få ny verdi. Bruk <code>let</code> om verdien skal kunne endrast.";
+        if (/console\.\w+ is not a function/.test(m)) return "Sjekk stavinga: det heiter <code>console.log</code> med små bokstavar. Simulatoren kjenner berre <code>log</code>, <code>info</code>, <code>warn</code>, <code>error</code> og <code>clear</code>.";
         if (/is not a function/.test(m)) return "Du prøver å kalle noko som ikkje er ein funksjon. Sjekk stavinga (t.d. <code>toUpperCase</code> med stor U og C) og at du har laga funksjonen.";
-        if (/Cannot read properties of (undefined|null)/.test(m)) return "Du prøver å hente noko frå ein verdi som er <code>undefined</code>. Ofte er indeksen i lista for stor (teljinga startar på 0), eller variabelen har ikkje fått nokon verdi.";
+        if (/Cannot read properties of (undefined|null)|(is|can't access property .*) (undefined|null)|is not an object/.test(m)) return "Du prøver å hente noko frå ein verdi som er <code>undefined</code>. Ofte er indeksen i lista for stor (teljinga startar på 0), eller variabelen har ikkje fått nokon verdi.";
         if (/is not iterable/.test(m)) return "<code>for...of</code> må gå gjennom ei liste (array) eller ein streng.";
     }
-    if (namn === "RangeError" && /call stack/.test(m)) return "Funksjonen kallar seg sjølv om og om att utan å stoppe. Han treng eit vilkår som gjer at han sluttar.";
+    if (namn === "RangeError" && /call stack|recursion/.test(m)) return "Funksjonen kallar seg sjølv om og om att utan å stoppe. Han treng eit vilkår som gjer at han sluttar.";
     return "Programmet krasja medan det køyrde. Les feilmeldinga og sjå på den raude linja.";
 }
 

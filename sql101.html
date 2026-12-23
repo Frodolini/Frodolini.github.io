@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ekte SQLite i nettlesaren: SELECT, WHERE, JOIN, GROUP BY, endre data – og vidare til Supabase.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>SQL 101</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -42,7 +43,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -70,11 +71,15 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } #leksjon .utdrag pre, #leksjon .pg pre { padding-top: 10px; } #leksjon table.juks td:first-child { white-space: normal; } #leksjon code, #leksjon table.juks td { overflow-wrap: anywhere; } }
+/* Editorfargar med god nok kontrast (temaet har nesten uleselege kommentarar og linjenummer) */
+.cm-s-material-darker span.cm-comment { color: #98a6ab; }
+.cm-s-material-darker .CodeMirror-linenumber { color: #8c979c; }
+.cm-s-material-darker span.cm-tag { color: #ff8a98; }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -206,13 +211,13 @@ table.juks.vid th { font-size: 13px; }
 /* ---------- SQL-editor og resultat ---------- */
 #sim { background: #1e1e1e; color: #ddd; }
 .vtittel { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #2b2b2b; border-bottom: 1px solid #111; font-size: 13.5px; }
-.vtittel .logo { background: #0f80cc; color: #fff; font-weight: bold; font-size: 11px; padding: 2px 4px; border-radius: 3px; font-family: var(--mono); }
+.vtittel .logo { background: #0b6cad; color: #fff; font-weight: bold; font-size: 11px; padding: 2px 4px; border-radius: 3px; font-family: var(--mono); }
 .vtittel .fnamn { font-family: var(--mono); color: #ddd; }
 .vtittel .info { margin-left: auto; font-size: 12.5px; color: #9a9a9a; }
 .tabellrad { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: #252525; align-items: center; font-size: 12.5px; color: #9a9a9a; border-bottom: 1px solid #111; }
 .tabellrad .brikke { background: #333; color: #eee; border: 1px solid #4a4a4a; border-radius: 12px; padding: 2px 10px; font: inherit; font-family: var(--mono); font-size: 12.5px; cursor: pointer; }
 .tabellrad .brikke:hover { background: #444; border-color: #777; }
-.tabellrad .brikke span { color: #9a9a9a; margin-left: 4px; }
+.tabellrad .brikke span { color: #b5b5b5; margin-left: 4px; }
 #editorboks { flex: 0 0 auto; height: 36%; min-height: 120px; overflow: hidden; }
 #editorboks .CodeMirror, #editorboks textarea { height: 100%; font-family: var(--mono); font-size: 14.5px; }
 #editorboks textarea { width: 100%; background: #212121; color: #eee; border: none; padding: 8px; resize: none; tab-size: 4; }
@@ -223,7 +228,7 @@ table.juks.vid th { font-size: 13px; }
 .verktoy button.koyr { background: var(--gron); border-color: var(--gron); color: #fff; font-weight: bold; }
 .verktoy button.koyr:hover { background: var(--gron-mork); }
 .verktoy button:disabled { opacity: .5; cursor: default; }
-.verktoy .snarveg { font-size: 12px; color: #8a8a8a; }
+.verktoy .snarveg { font-size: 12px; color: #a0a0a0; }
 .verktoy .hogreknappar { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
 #resultat { flex: 1 1 0; min-height: 140px; overflow: auto; background: #181818; border-top: 3px solid #111; padding: 8px 10px; font-size: 13.5px; }
 #resultat .blokk { margin-bottom: 14px; }
@@ -234,7 +239,7 @@ table.res th { background: #2b2b2b; color: #fff; text-align: left; font-weight: 
 table.res th, table.res td { border: 1px solid #3a3a3a; padding: 3px 8px; white-space: nowrap; }
 table.res tr:nth-child(even) td { background: #202020; }
 table.res td.tal { text-align: right; color: #b5cea8; }
-table.res td.null { color: #777; font-style: italic; }
+table.res td.null { color: #9a9a9a; font-style: italic; }
 #resultat .melding { margin: 4px 0; }
 #resultat .melding.ok { color: #8fd18f; }
 #resultat .melding.feil { color: #ff8a80; font-family: var(--mono); font-size: 13px; white-space: pre-wrap; word-break: break-word; }
@@ -456,6 +461,17 @@ function fasit(c, ...alt) {
         return c.resultat.some(r => (!krev || krev.test(r.sql)) && likResultat(r, f, orden));
     });
 }
+/* «Vis alle …»: godta òg at eleven berre viser nokre av kolonnane, så lenge radene er dei rette og minst éin av kolonnane i ident er med. */
+function fasitUtval(c, sql, ident, orden) {
+    let f; try { f = kjor(c.db, sql); } catch (e) { return false; }
+    const namn = f.columns.map(x => x.toLowerCase());
+    return c.resultat.some(r => {
+        const k = r.columns.map(x => namn.indexOf(x.toLowerCase()));
+        if (k.some(i => i < 0) || !k.some(i => ident.includes(namn[i]))) return false;
+        const del = { columns: r.columns, values: f.values.map(v => k.map(i => v[i])) };
+        return likResultat(r, del, orden ? k.map((_, i) => i) : null);
+    });
+}
 function tabellFinst(db, namn) { return tal(db, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND lower(name) = lower('${namn}')`) > 0; }
 
 const LEKSJONAR = [
@@ -482,7 +498,7 @@ ${ex(`SELECT fornamn, etternamn FROM elevar;`)}
     { id: "l1o2", tekst: "Vis berre <code>fornamn</code> og <code>klasse</code> for alle elevane.", hint: ["Skriv kolonnenamna med komma mellom, i staden for <code>*</code>.", "<code>SELECT fornamn, klasse FROM elevar;</code>"],
       sjekk: c => fasit(c, "SELECT fornamn, klasse FROM elevar") },
     { id: "l1o3", tekst: "Vis alt utstyret i labben. Kor mange rader får du?", hint: ["Tabellen heiter <code>utstyr</code>."],
-      sjekk: c => fasit(c, "SELECT * FROM utstyr") },
+      sjekk: c => fasitUtval(c, "SELECT * FROM utstyr", ["id", "namn", "serienummer"]) },
   ]},
 
 { id: "l2", tittel: "Filtrere med WHERE", laerer: "å hente berre dei radene du treng, med <code>WHERE</code>, samanlikningar og <code>AND</code>/<code>OR</code>.",
@@ -506,11 +522,11 @@ ${ex(`SELECT * FROM utstyr WHERE type IN ('PC', 'Kamera');`)}
 <div class="tips">💡 Tekst må skrivast nøyaktig slik han står i databasen. <code>'1ima'</code> er ikkje det same som <code>'1IMA'</code>, og <code>'Hog'</code> er ikkje det same som <code>'Høg'</code>.</div>`,
   oppgaver: [
     { id: "l2o1", tekst: "Vis alle elevane i klasse <code>2ITA</code>.", hint: ["Bruk <code>WHERE klasse = '2ITA'</code>.", "<code>SELECT * FROM elevar WHERE klasse = '2ITA';</code>"],
-      sjekk: c => fasit(c, "SELECT * FROM elevar WHERE klasse = '2ITA'") },
+      sjekk: c => fasitUtval(c, "SELECT * FROM elevar WHERE klasse = '2ITA'", ["id", "fornamn", "etternamn"]) },
     { id: "l2o2", tekst: "Vis alt utstyr som vart kjøpt inn <b>før</b> 2022 (kolonnen <code>innkjopt</code>).", hint: ["«Før 2022» betyr mindre enn <code>'2022-01-01'</code>.", "<code>SELECT * FROM utstyr WHERE innkjopt &lt; '2022-01-01';</code>"],
-      sjekk: c => fasit(c, "SELECT * FROM utstyr WHERE innkjopt < '2022-01-01'") },
+      sjekk: c => fasitUtval(c, "SELECT * FROM utstyr WHERE innkjopt < '2022-01-01'", ["id", "namn", "serienummer"]) },
     { id: "l2o3", tekst: "Vis sakene som har prioritet <code>Høg</code>, og som <b>ikkje</b> er lukka.", hint: ["Du treng to vilkår med <code>AND</code> mellom.", "Status skal vere ulik <code>'Lukka'</code>: <code>status &lt;&gt; 'Lukka'</code>.", "<code>SELECT * FROM saker WHERE prioritet = 'Høg' AND status &lt;&gt; 'Lukka';</code>"],
-      sjekk: c => fasit(c, "SELECT * FROM saker WHERE prioritet = 'Høg' AND status <> 'Lukka'") },
+      sjekk: c => fasitUtval(c, "SELECT * FROM saker WHERE prioritet = 'Høg' AND status <> 'Lukka'", ["id", "tittel"]) },
     { id: "l2o4", tekst: "Vis <code>fornamn</code>, <code>etternamn</code> og <code>klasse</code> for alle elevane i <code>1IMA</code> og <code>1IMB</code>.", hint: ["Ein elev går anten i 1IMA <b>eller</b> i 1IMB – bruk <code>OR</code> eller <code>IN</code>.", "<code>... WHERE klasse = '1IMA' OR klasse = '1IMB';</code>"],
       sjekk: c => fasit(c, "SELECT fornamn, etternamn, klasse FROM elevar WHERE klasse IN ('1IMA', '1IMB')", "SELECT * FROM elevar WHERE klasse IN ('1IMA', '1IMB')") },
   ]},
@@ -530,9 +546,9 @@ ${ex(`SELECT * FROM elevar WHERE fornamn LIKE 'S%';`)}
     { id: "l3o1", tekst: "Vis <code>fornamn</code> og <code>etternamn</code> til alle elevane, sortert alfabetisk på etternamn.", hint: ["Legg <code>ORDER BY etternamn</code> til slutt.", "<code>SELECT fornamn, etternamn FROM elevar ORDER BY etternamn;</code>"],
       sjekk: c => fasit(c, { sql: "SELECT fornamn, etternamn FROM elevar ORDER BY etternamn", orden: [1] }, { sql: "SELECT * FROM elevar ORDER BY etternamn", orden: [2] }) },
     { id: "l3o2", tekst: "Vis dei tre nyaste sakene (kolonnen <code>oppretta</code>).", hint: ["Nyaste først betyr synkande rekkjefølgje: <code>ORDER BY oppretta DESC</code>.", "Avgrens til tre rader med <code>LIMIT 3</code>."],
-      sjekk: c => fasit(c, { sql: "SELECT * FROM saker ORDER BY oppretta DESC LIMIT 3", orden: [6] }, { sql: "SELECT tittel, oppretta FROM saker ORDER BY oppretta DESC LIMIT 3", orden: [1] }) },
+      sjekk: c => fasitUtval(c, "SELECT * FROM saker ORDER BY oppretta DESC LIMIT 3", ["id", "tittel", "oppretta"], true) },
     { id: "l3o3", tekst: "Finn alle saker der tittelen inneheld ordet «passord».", hint: ["Bruk <code>LIKE</code> med <code>%</code> på begge sider av ordet.", "<code>SELECT * FROM saker WHERE tittel LIKE '%passord%';</code>"],
-      sjekk: c => fasit(c, "SELECT * FROM saker WHERE tittel LIKE '%passord%'", "SELECT tittel FROM saker WHERE tittel LIKE '%passord%'") },
+      sjekk: c => fasitUtval(c, "SELECT * FROM saker WHERE tittel LIKE '%passord%'", ["id", "tittel"]) },
   ]},
 
 { id: "l4", tittel: "Telje og gruppere", laerer: "å rekne ut med <code>COUNT</code>, <code>MIN</code>, <code>MAX</code> og <code>AVG</code>, og å gruppere med <code>GROUP BY</code> og <code>HAVING</code>.",
@@ -606,7 +622,7 @@ ${ex(`SELECT u.namn\nFROM utstyr u\nLEFT JOIN utlan l ON l.utstyr_id = u.id\nWHE
 <div class="tips">💡 <code>COALESCE(dato_inn, 'Ikkje levert')</code> viser ein eigen tekst i staden for NULL.</div>`,
   oppgaver: [
     { id: "l6o1", tekst: "Vis alle utlån der utstyret <b>ikkje</b> er levert tilbake enno.", hint: ["Det er <code>dato_inn</code> som er tom.", "<code>SELECT * FROM utlan WHERE dato_inn IS NULL;</code>"],
-      sjekk: c => fasit(c, "SELECT * FROM utlan WHERE dato_inn IS NULL") },
+      sjekk: c => fasitUtval(c, "SELECT * FROM utlan WHERE dato_inn IS NULL", ["id", "utstyr_id"]) },
     { id: "l6o2", tekst: "Vis <code>fornamn</code> og <code>etternamn</code> på elevane som manglar e-postadresse.", hint: ["Bruk <code>WHERE epost IS NULL</code> – ikkje <code>= NULL</code>."],
       sjekk: c => fasit(c, "SELECT fornamn, etternamn FROM elevar WHERE epost IS NULL") },
     { id: "l6o3", tekst: "Vis <code>fornamn</code> og <code>etternamn</code> på elevane som <b>aldri</b> har lånt noko utstyr.", hint: ["Start med <code>FROM elevar e LEFT JOIN utlan l ON l.elev_id = e.id</code>.", "Elevar utan utlån får NULL i alle utlånskolonnane: <code>WHERE l.id IS NULL</code>."],
@@ -628,9 +644,9 @@ ${ex(`DELETE FROM utlan WHERE id = 1;`)}
 <p>Databasen passar også på seg sjølv: Prøver du å slette ein elev som har utlån, eller å registrere eit utlån på ein elev som ikkje finst, får du feilen <code>FOREIGN KEY constraint failed</code>.</p>`,
   oppgaver: [
     { id: "l7o1", tekst: "Legg deg sjølv inn som ny elev i tabellen <code>elevar</code>.", hint: ["<code>INSERT INTO elevar (fornamn, etternamn, klasse) VALUES (...);</code>", "Tekstverdiane skal stå i enkle hermeteikn, i same rekkjefølgje som kolonnane: <code>VALUES ('Kari', 'Nordmann', '1IMA')</code>."],
-      sjekk: c => kjor(c.db, "SELECT fornamn || ' ' || etternamn FROM elevar").values.some(r => !START_ELEVAR.has(String(r[0]).trim())) },
+      sjekk: c => kjor(c.db, "SELECT fornamn || ' ' || etternamn FROM elevar WHERE id > 16").values.some(r => !START_ELEVAR.has(String(r[0]).trim())) },
     { id: "l7o2", tekst: "Sak nummer 4 (skrivaren på rom 214) er løyst. Set <code>status</code> til <code>'Lukka'</code> og <code>lukka</code> til dagens dato.", hint: ["Du kan endre fleire kolonnar i same <code>SET</code>, med komma mellom.", "Dagens dato får du med <code>date('now')</code>.", "<code>UPDATE saker SET status = 'Lukka', lukka = date('now') WHERE id = 4;</code>"],
-      sjekk: c => tal(c.db, "SELECT COUNT(*) FROM saker WHERE id = 4 AND status = 'Lukka' AND lukka IS NOT NULL") === 1 && tal(c.db, "SELECT COUNT(*) FROM saker WHERE status <> 'Lukka'") > 0 },
+      sjekk: c => tal(c.db, "SELECT COUNT(*) FROM saker WHERE id = 4 AND status = 'Lukka' AND abs(julianday(lukka) - julianday('now')) < 2") === 1 && tal(c.db, "SELECT COUNT(*) FROM saker WHERE status <> 'Lukka'") > 0 },
     { id: "l7o3", tekst: "Slett alt utstyr som har tilstanden <code>Kassert</code>.", hint: ["Sjekk først kva som blir sletta: <code>SELECT * FROM utstyr WHERE tilstand = 'Kassert';</code>", "Byt ut <code>SELECT *</code> med <code>DELETE</code>."],
       sjekk: c => tal(c.db, "SELECT COUNT(*) FROM utstyr WHERE tilstand = 'Kassert'") === 0 && tal(c.db, "SELECT COUNT(*) FROM utstyr") >= 10 },
   ]},
@@ -678,16 +694,23 @@ ${ex(`CREATE TABLE pameldingar (\n    id INTEGER PRIMARY KEY,\n    elev_id INTEG
 </table>
 <p>I Table Editor kan du også lage tabellar ved å klikke i staden for å skrive <code>CREATE TABLE</code>. I bakgrunnen blir det laga den same SQL-koden.</p>
 <h3>4. Tryggleik: Row Level Security</h3>
-<p>Supabase lagar automatisk eit <b>API</b> til databasen, slik at nettsider og appar kan hente data direkte. Difor er tryggleik viktig:</p>
+<p>Supabase har eit ferdig <b>API</b> (Data API) til databasen, slik at nettsider og appar kan hente data direkte. Difor er tryggleik viktig. Tilgangen har to lag:</p>
 <ul>
-<li>Slå på <b>Row Level Security (RLS)</b> på alle tabellar. Då er alt stengt til du lagar <b>reglar</b> (policies) for kven som får lese og skrive. Fila du lastar ned, slår på RLS for deg.</li>
+<li><b>GRANT</b> bestemmer om API-et får bruke tabellen i det heile. I nye prosjekt er nye tabellar stengde for API-et til du gir tilgang.</li>
+<li><b>Row Level Security (RLS)</b> bestemmer kva <i>rader</i> kvar brukar får sjå og endre. Slå det på for alle tabellar. Då er alt stengt til du lagar <b>reglar</b> (policies). Fila du lastar ned, slår på RLS for deg.</li>
 <li>Den <b>publiserbare nøkkelen</b> (publishable eller anon) kan stå i koden på ei nettside. Den <b>hemmelege nøkkelen</b> (secret eller service_role) går forbi alle reglane og skal <b>aldri</b> liggje i nettsidekode eller på GitHub.</li>
 </ul>
-${exPg(`-- PostgreSQL: Alle får lese utstyrslista, men ingen får endre ho via API-et\nCREATE POLICY "Alle kan lese utstyr"\nON utstyr FOR SELECT\nUSING (true);`)}
+${exPg(`-- PostgreSQL: Alle får lese utstyrslista, men ingen får endre ho via API-et\nGRANT SELECT ON utstyr TO anon, authenticated;\n\nCREATE POLICY "Alle kan lese utstyr"\nON utstyr FOR SELECT\nUSING (true);`)}
 <h3>5. Frå SQL til kode</h3>
 <p>I ei nettside eller ein app bruker du biblioteket <code>supabase-js</code>. Spørjinga i editoren til høgre blir skriven slik i JavaScript:</p>
 ${exPg(`const { data, error } = await supabase\n    .from('saker')\n    .select('tittel, status')\n    .eq('status', 'Open')\n    .order('oppretta', { ascending: false });`)}
-<p>Sidan RLS er slått på, får du ingen rader før du har laga ein policy som tillèt å lese <code>saker</code>. Det er ein typisk feil første gongen – og no veit du kvifor.</p>
+<p>Første gongen verkar det som regel ikkje, og no veit du kvifor: Manglar <code>GRANT</code>, får du feilen <code>permission denied for table saker</code>. Manglar ein policy, får du ei tom liste.</p>
+<h3>6. Aldri lim svar frå brukaren inn i SQL</h3>
+<p>Tenk deg ei nettside som set saman spørjinga <code>… WHERE fornamn = '</code> + det brukaren skriv + <code>'</code>. Skriv nokon <code>' OR '1'='1</code> i staden for eit namn, blir spørjinga slik. Prøv ho:</p>
+${ex(`SELECT * FROM elevar WHERE fornamn = '' OR '1'='1';`)}
+<p>Vilkåret er sant for alle radene, så alle elevane kjem ut. Det heiter <b>SQL-injeksjon</b>. Løysinga er <b>parameter</b>: Du set ein plasshaldar (<code>?</code>) i spørjinga og sender verdien for seg. Då blir verdien aldri lesen som SQL:</p>
+${exPg(`// FEIL: brukaren kan endre sjølve spørjinga\ndb.prepare("SELECT * FROM elevar WHERE fornamn = '" + namn + "'").all();\n\n// RETT: verdien blir send for seg\ndb.prepare("SELECT * FROM elevar WHERE fornamn = ?").all(namn);`)}
+<p>Biblioteket <code>supabase-js</code> brukar parameter for deg. Vil du prøve å hakke og fikse ei slik innlogging, gå til <a href="hakk-og-fiks.html">Hakk og fiks</a>.</p>
 <h3>Jukselapp</h3>
 <table class="juks">
 <tr><td>SELECT k1, k2 FROM t</td><td>hent kolonnar frå ein tabell</td></tr>
@@ -765,6 +788,7 @@ function oppdaterFramdrift() {
 
 function teiknListe() {
     const ol = document.getElementById("leksjonsliste");
+    const fokus = [...ol.children].indexOf(document.activeElement && document.activeElement.closest("li"));   // hald på tastaturfokus
     ol.innerHTML = "";
     LEKSJONAR.forEach((l, i) => {
         const st = leksjonStatus(l);
@@ -772,8 +796,11 @@ function teiknListe() {
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
         li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
-        li.querySelector("button").onclick = () => visLeksjon(i);
+        const b = li.querySelector("button");
+        b.onclick = () => visLeksjon(i);
+        if (i === aktivIndeks) b.setAttribute("aria-current", "true");
         ol.appendChild(li);
+        if (i === fokus) b.focus({ preventScroll: true });
     });
     oppdaterFramdrift();
 }
@@ -795,7 +822,7 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
-    el.querySelectorAll(".eksempel:not(.pg)").forEach(ex => {
+    el.querySelectorAll(".eksempel:not(.pg):not(.utdrag)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
         b.type = "button"; b.className = "prov"; b.textContent = "Prøv";
@@ -803,6 +830,7 @@ function visLeksjon(i, rull = true) {
         b.onclick = () => { if (typeof simLim === "function") simLim(pre.dataset.kode ?? pre.textContent); };
         ex.appendChild(b);
     });
+    el.querySelectorAll(".eksempel pre").forEach(p => { if (p.scrollWidth > p.clientWidth) p.tabIndex = 0; });   // kan rullast med piltastane
     const ul = el.querySelector(".oppgaver");
     if (ul) l.oppgaver.forEach(o => ul.appendChild(lagOppgaveEl(o)));
     el.querySelector(".forre").onclick = () => visLeksjon(i - 1);
@@ -855,15 +883,16 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(3200, 1500 + 400 * tekst.split(" ").length));   // tid nok til å lese
 }
 
 /* ================== OPPGÅVESJEKK ================== */
 /* Kall etter KVAR kommando/køyring. Sjekkar alle oppgåver i alle leksjonar. */
 function sjekkOppgaver(ctx) {
     const nye = [];
+    const urort = String(ctx.sql).trim() === String(STARTKODE[LEKSJONAR[aktivIndeks].id] || "").trim();   // urørt startkode skal ikkje løyse oppgåver i andre leksjonar
     for (const o of ALLE_OPPGAVER) {
-        if (loyste.has(o.id)) continue;
+        if (loyste.has(o.id) || (urort && o.leksjon !== LEKSJONAR[aktivIndeks])) continue;
         let ok = false;
         try { ok = !!o.sjekk(ctx); } catch (e) { ok = false; }
         if (ok) { loyste.add(o.id); nye.push(o); }
@@ -886,6 +915,8 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else if (window.matchMedia("(max-width: 900px)").matches) {   // på mobil ligg oppgåvene utanfor skjermen
+        toast(nye.length === 1 ? `✔ Bra! Oppgåve ${aktiv.oppgaver.findIndex(o => o.id === nye[0].id) + 1} er løyst.` : `✔ Bra! ${nye.length} oppgåver er løyste.`);
     }
     teiknFullfort();
     teiknListe();
@@ -912,7 +943,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -928,10 +959,16 @@ document.getElementById("bevisNamn").addEventListener("input", e => {
     teiknBevis();
 });
 document.getElementById("knappBevis").onclick = opneBevis;
-document.getElementById("bevisLukk").onclick = () => document.getElementById("bevisbakgrunn").classList.remove("vis");
-document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") e.target.classList.remove("vis"); });
+function lukkBevis() {
+    const b = document.getElementById("bevisbakgrunn");
+    if (!b.classList.contains("vis")) return;
+    b.classList.remove("vis");
+    document.getElementById("knappBevis").focus();
+}
+document.getElementById("bevisLukk").onclick = lukkBevis;
+document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") lukkBevis(); });
 document.getElementById("bevisSkriv").onclick = () => window.print();
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("bevisbakgrunn").classList.remove("vis"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lukkBevis(); });
 
 /* ================== START PÅ NYTT ================== */
 document.getElementById("knappNullstill").onclick = () => {
@@ -955,9 +992,11 @@ if (window.CodeMirror) {
         extraKeys: {
             "Ctrl-Enter": () => koyr(), "Cmd-Enter": () => koyr(), "Shift-Enter": () => koyr(),
             "Ctrl-Space": "autocomplete",
+            "Esc": c => c.getInputField().blur(),      // så ein kan gå vidare med Tab utan mus
             "Tab": c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    "),
         },
     });
+    cm.getInputField().setAttribute("aria-label", "SQL-kode. Trykk Esc for å gå ut av editoren.");
     cm.on("change", () => { fjernMerke(); planleggLagring(); });
 } else {
     kodefelt.addEventListener("input", planleggLagring);
@@ -982,10 +1021,12 @@ function simByttLeksjon(l) {
 }
 function simLim(t) {
     settKode(t.replace(/\s+$/, "") + "\n");
-    if (cm) { cm.focus(); cm.setCursor(cm.lineCount(), 0); } else kodefelt.focus();
     lagreKode();
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (cm) { cm.focus(); cm.setCursor(cm.lineCount(), 0); } else kodefelt.focus();
+    toast("Koden er limt inn i editoren. Trykk ▶ Køyr. (Ctrl+Z angrar)");
 }
-document.getElementById("knappTilbake").onclick = () => { settKode(STARTKODE[aktivKodeId]); lagreKode(); };
+document.getElementById("knappTilbake").onclick = () => { settKode(STARTKODE[aktivKodeId]); lagreKode(); toast("Startkoden for leksjonen er sett tilbake. (Ctrl+Z angrar)"); };
 knappKoyr.onclick = () => koyr();
 
 /* ================== SQLITE (sql.js) ================== */
@@ -1077,6 +1118,7 @@ function visStruktur(t) {
 
 /* ================== KØYR SQL ================== */
 const MAKS_RADER = 200;
+const MAKS_HENTA = 100000;     // stopp spørjingar som aldri tek slutt (t.d. ein JOIN utan ON over mange tabellar)
 function utanKommentarar(s) { return s.replace(/--[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, ""); }
 function forsteOrd(s) { const m = /^\s*([A-Za-zÆØÅæøå]+)/.exec(utanKommentarar(s)); return m ? m[1].toUpperCase() : ""; }
 function linjeAv(tekst, pos) { let n = 0; for (let i = 0; i < pos && i < tekst.length; i++) if (tekst.charCodeAt(i) === 10) n++; return n; }
@@ -1136,13 +1178,15 @@ function koyr() {
         try {
             const cols = stmt.getColumnNames();
             const rows = [];
-            while (stmt.step()) rows.push(stmt.get());
+            const t0 = performance.now(); let avbrote = false;
+            while (stmt.step()) { rows.push(stmt.get()); if (rows.length >= MAKS_HENTA || performance.now() - t0 > 5000) { avbrote = true; stmt.reset(); break; } }
             const tips = [];
             let html = `<div class="stmt">${visSql(s)}</div>`;
             if (cols.length) {
                 resultat.push({ columns: cols, values: rows, sql: s });
                 html += lagTabell(cols, rows);
                 html += `<div class="melding ${rows.length ? "ok" : "info"}">${rows.length} ${radord(rows.length)}${rows.length > MAKS_RADER ? ` (viser dei første ${MAKS_RADER})` : ""}</div>`;
+                if (avbrote) tips.push(`Spørjinga gav så mange rader at ho vart stoppa etter ${rows.length}. Har du gløymt <code>ON</code> i ein <code>JOIN</code>, eller skrive fleire tabellar med komma mellom?`);
                 if (!rows.length) tips.push(...tipsIngenTreff(s));
             } else {
                 const n = db.getRowsModified();
@@ -1202,6 +1246,10 @@ function tipsAlltid(s) {
     const s2 = skjema(), namn = new Set([...Object.keys(s2), ...Object.values(s2).flat()].map(x => String(x).toLowerCase()));
     const dq = [...r.matchAll(/"([^"]*)"/g)].map(m => m[1]).filter(x => !namn.has(x.toLowerCase()));
     if (dq.length && !/^\s*CREATE\b/i.test(r)) t.push(`Tekst skal stå i <b>enkle</b> hermeteikn: ${kd("'" + dq[0] + "'")}. Doble hermeteikn er for namn på tabellar og kolonnar. SQLite godtek det, men i PostgreSQL (Supabase) gir det feil.`);
+    const aar = /\b(innkjopt|dato_ut|dato_inn|lukka|oppretta)\s*(?:<=|>=|<>|!=|<|>|=)\s*'?((?:19|20)\d\d)'?(?![\d-])/i.exec(r);
+    if (aar) t.push(`Skriv heile datoen når du samanliknar: ${kd("'" + aar[2] + "-01-01'")}. Berre årstalet ${kd(aar[2])} blir lese som eit tal, og då blir svaret feil.`);
+    const dato = /^\s*(INSERT|UPDATE)\b/i.test(r) && /'(\d{1,2})\.(\d{1,2})\.(\d{4})'/.exec(r);
+    if (dato) t.push(`Datoar bør lagrast på forma <code>ÅÅÅÅ-MM-DD</code>, elles verkar ikkje sortering og samanlikning. Skriv ${kd("'" + dato[3] + "-" + dato[2].padStart(2, "0") + "-" + dato[1].padStart(2, "0") + "'")} i staden for ${kd(dato[0])}.`);
     const like = /\bLIKE\s+'([^'%_]*)'/i.exec(r);
     if (like) t.push(`${kd("LIKE '" + like[1] + "'")} utan <code>%</code> fungerer berre som <code>=</code>. Vil du søkje etter delar av teksten, skriv ${kd("'%" + like[1] + "%'")}.`);
     return t;
@@ -1369,7 +1417,8 @@ function lagPostgres() {
         if (identitet) ut.push(`select setval(pg_get_serial_sequence('${pgNamn(t)}', '${identitet}'), coalesce((select max(${pgNamn(identitet)}) from ${pgNamn(t)}), 0) + 1, false);`);
         ut.push(`alter table ${pgNamn(t)} enable row level security;`, ``);
     }
-    ut.push(`-- RLS er slått på: API-et viser ingen rader før du lagar ein policy, t.d.:`,
+    ut.push(`-- RLS er slått på, og nye tabellar er stengde for API-et. For å la alle lese utstyrslista via API-et, køyr:`,
+        `-- grant select on utstyr to anon, authenticated;`,
         `-- create policy "Alle kan lese utstyr" on utstyr for select using (true);`);
     return ut.join("\n") + "\n";
 }

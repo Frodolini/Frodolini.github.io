@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lag di eiga nettside med direktevising: taggar, lenker, bilete, farge, boksar og flexbox.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>HTML og CSS 101</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -44,7 +45,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -72,11 +73,15 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } #leksjon .utdrag pre { padding-top: 10px; } #leksjon table.juks td:first-child { white-space: normal; } #leksjon code, #leksjon table.juks td { overflow-wrap: anywhere; } }
+/* Editorfargar med god nok kontrast (temaet har nesten uleselege kommentarar og linjenummer) */
+.cm-s-material-darker span.cm-comment { color: #98a6ab; }
+.cm-s-material-darker .CodeMirror-linenumber { color: #8c979c; }
+.cm-s-material-darker span.cm-tag { color: #ff8a98; }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -200,7 +205,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 /* ---------- HTML/CSS-editor med direktevising ---------- */
 #sim { background: #1e1e1e; color: #ddd; }
 .vtittel { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #2b2b2b; border-bottom: 1px solid #111; font-size: 13.5px; }
-.vtittel .logo { background: #e44d26; color: #fff; font-weight: bold; font-size: 11px; padding: 2px 4px; border-radius: 3px; font-family: var(--mono); }
+.vtittel .logo { background: #c43f1b; color: #fff; font-weight: bold; font-size: 11px; padding: 2px 4px; border-radius: 3px; font-family: var(--mono); }
 .vtittel .logo.css { background: #264de4; }
 .vtittel .fnamn { font-family: var(--mono); color: #ddd; }
 .vtittel .info { margin-left: auto; font-size: 12.5px; color: #9a9a9a; }
@@ -315,7 +320,13 @@ function tekst(el) { return el ? el.textContent.trim() : ""; }
 function cssRein(c) { return String(c.css).replace(/\/\*[\s\S]*?\*\//g, ""); }
 function kroppEl(c) { return qa(c, "body *").filter(e => !/^(SCRIPT|STYLE|BR)$/.test(e.tagName)); }
 function harLink(c) { return qa(c, 'link[rel~="stylesheet" i]').some(l => /^(\.\/)?style\.css$/i.test((l.dataset.href || l.getAttribute("href") || "").trim())); }
-function stylaKlasse(c, k) { return new RegExp("\\." + k.replace(/[-]/g, "\\-") + "(?![\\w-])[^{}]*\\{").test(cssRein(c)); }
+/* Finst det ein gyldig CSS-regel (med minst éin eigenskap som verkar) der selektoren inneheld sel, t.d. «.viktig» eller «#kontakt»? */
+function harRegel(c, sel) {
+    const finn = reglar => [...reglar].some(r => (r.selectorText && r.style.length > 0 &&
+        new RegExp(sel.replace(/[^\wæøåÆØÅ]/g, "\\$&") + "(?![\\wæøåÆØÅ-])").test(r.selectorText)) || (r.cssRules && r.cssRules.length > 0 && finn(r.cssRules)));
+    return [...c.doc.styleSheets].some(s => { try { return finn(s.cssRules); } catch (e) { return false; } });
+}
+const DAARLEG_ALT = /^(bilete|bilde|bildet|biletet|foto|image|img|alt|alt-tekst|tekst)$|\.(jpe?g|png|gif|webp|svg)$/i;
 
 const OM_MEG = `    <h1>Om meg</h1>
     <p class="ingress">Eg heiter Kari og går på IM ved Stord vgs.</p>
@@ -375,20 +386,20 @@ ${ex(`<ol>\n    <li>Stå opp</li>\n    <li>Ete frukost</li>\n    <li>Gå på sku
 <p>Ei lenke er <code>&lt;a&gt;</code> (anchor). Attributtet <code>href</code> seier kvar lenka går:</p>
 ${ex(`<p>Skulen min: <a href="https://www.stord.vgs.no">Stord vgs</a></p>`)}
 <p>Med <code>target="_blank"</code> blir lenka opna i ei ny fane.</p>
-<p>Eit bilete er <code>&lt;img&gt;</code>. Han har ingen sluttagg. <code>src</code> er fila, og <code>alt</code> er ein tekst som blir lesen opp for blinde og vist om biletet ikkje lastar:</p>
+<p>Eit bilete er <code>&lt;img&gt;</code>. Denne taggen har ingen sluttagg. <code>src</code> er fila, og <code>alt</code> er ein tekst som blir lesen opp for blinde og vist om biletet ikkje lastar:</p>
 ${ex(`<img src="katt.jpg" alt="Ein grå katt som søv" width="250">`)}
 <div class="tips">💡 I simulatoren finst bileta <code>katt.jpg</code>, <code>fjord.jpg</code> og <code>logo.png</code>. På ei ekte nettside legg du biletfila i same mappe som HTML-fila.</div>`,
   oppgaver: [
     { id: "l3o1", tekst: "Lag ei lenke til ei nettside du likar (adressa skal starte med <code>https://</code>).", hint: ["<code>&lt;a href=\"https://www.nrk.no\"&gt;NRK&lt;/a&gt;</code>", "Teksten mellom taggane er det du klikkar på."],
-      sjekk: c => qa(c, "a[href]").some(a => /^https?:\/\/\S+\.\S+/i.test(a.getAttribute("href").trim()) && tekst(a)) },
-    { id: "l3o2", tekst: "Vis eit bilete med <code>&lt;img&gt;</code>. Biletet skal ha ein <code>alt</code>-tekst som fortel kva det viser.", hint: ["<code>&lt;img src=\"katt.jpg\" alt=\"Ein grå katt\"&gt;</code>", "Sjekk at filnamnet er skrive heilt rett, og at biletet faktisk syner."],
-      sjekk: c => qa(c, "img").some(i => (i.getAttribute("alt") || "").trim().length >= 3 && i.complete && i.naturalWidth > 0) },
+      sjekk: c => qa(c, "a[href]").some(a => /^https:\/\/\S+\.\S+/i.test(a.getAttribute("href").trim()) && tekst(a)) },
+    { id: "l3o2", tekst: "Vis eit bilete med <code>&lt;img&gt;</code>. Biletet skal ha ein <code>alt</code>-tekst som fortel kva det viser.", hint: ["<code>&lt;img src=\"katt.jpg\" alt=\"Ein grå katt\"&gt;</code>", "Sjekk at filnamnet er skrive heilt rett, og at biletet faktisk syner. Teksten «bilete» eller filnamnet er ikkje ein god <code>alt</code>-tekst: skriv kva ein ser."],
+      sjekk: c => qa(c, "img").some(i => (i.getAttribute("alt") || "").trim().length >= 3 && !DAARLEG_ALT.test(i.getAttribute("alt").trim()) && i.complete && i.naturalWidth > 0) },
     { id: "l3o3", tekst: "Få ei lenke til å opne i ei ny fane.", hint: ["Legg til attributtet <code>target=\"_blank\"</code> i <code>&lt;a&gt;</code>-taggen."],
       sjekk: c => qa(c, 'a[href][target="_blank" i]').some(a => tekst(a) || a.querySelector("img")) },
   ]},
 
 { id: "l4", tittel: "Tabellar", laerer: "å lage tabellar med <code>&lt;table&gt;</code>, <code>&lt;tr&gt;</code>, <code>&lt;th&gt;</code> og <code>&lt;td&gt;</code>.",
-  start: { html: dok("Timeplan", `    <h1>Timeplanen min</h1>\n    <table>\n        <tr>\n            <th>Dag</th>\n            <th>Fag</th>\n        </tr>\n        <tr>\n            <td>Måndag</td>\n            <td>Teknologiforståing</td>\n        </tr>\n    </table>`), css: `table, th, td {\n    border: 1px solid #999;\n    border-collapse: collapse;\n    padding: 6px;\n}\n` },
+  start: { html: dok("Timeplan", `    <h1>Timeplanen min</h1>\n    <table>\n        <tr>\n            <th>Dag</th>\n            <th>Fag</th>\n        </tr>\n        <tr>\n            <td>Måndag</td>\n            <td>Teknologiforståing</td>\n        </tr>\n    </table>`, true), css: `table, th, td {\n    border: 1px solid #999;\n    border-collapse: collapse;\n    padding: 6px;\n}\n` },
   html: `
 <p>Ein tabell er bygd av <b>rader</b>. <code>&lt;table&gt;</code> er heile tabellen, <code>&lt;tr&gt;</code> (table row) er éi rad, og <code>&lt;td&gt;</code> (table data) er éi rute. Overskriftsruter heiter <code>&lt;th&gt;</code>:</p>
 ${ex(`<table>\n    <tr>\n        <th>Dag</th>\n        <th>Fag</th>\n    </tr>\n    <tr>\n        <td>Måndag</td>\n        <td>Teknologiforståing</td>\n    </tr>\n    <tr>\n        <td>Tysdag</td>\n        <td>Driftsstøtte</td>\n    </tr>\n</table>`)}
@@ -402,7 +413,7 @@ ${ex(`<table>\n    <tr>\n        <th>Dag</th>\n        <th>Fag</th>\n    </tr>\n
   ]},
 
 { id: "l5", tittel: "Første CSS", laerer: "å kople CSS til HTML, og å endre farge, bakgrunn og skrifttype.",
-  start: { html: dok("Om meg", OM_MEG, true), css: `/* Stilane for nettsida mi */\nh1 {\n    color: darkgreen;\n}\n` },
+  start: { html: dok("Om meg", OM_MEG), css: `/* Stilane for nettsida mi */\nh1 {\n    color: darkgreen;\n}\n` },
   html: `
 <p>HTML seier <b>kva</b> som er på sida. <b>CSS</b> seier korleis det skal <b>sjå ut</b>: farge, storleik, skrift og plassering.</p>
 <p>CSS-en ligg i fila <code>style.css</code> (fana over editoren). HTML-fila må kople seg til ho med ei <code>&lt;link&gt;</code>-linje inne i <code>&lt;head&gt;</code>:</p>
@@ -410,9 +421,10 @@ ${ex(`<link rel="stylesheet" href="style.css">`)}
 <p>Ein CSS-regel har ein <b>selektor</b> (kva element) og <b>eigenskapar</b> med verdiar inne i krøllparentesar. Kvar linje sluttar med semikolon:</p>
 ${ex(`h1 {\n    color: darkgreen;\n    font-size: 40px;\n}\n\nbody {\n    background-color: #f0f7f0;\n    font-family: Arial, sans-serif;\n}`)}
 <p>Fargar kan vere namn (<code>red</code>, <code>navy</code>, <code>tomato</code>) eller kodar som <code>#2e7d32</code>. CSS brukar <b>amerikansk engelsk</b>: det heiter <code>color</code>, ikkje <code>colour</code>!</p>
+<p>I startkoden er CSS-en klar, men HTML-fila er ikkje kopla til han. Difor er overskrifta framleis svart. Det ordnar du i den første oppgåva.</p>
 <div class="tips">💡 Endrar du CSS og ingenting skjer? Sjekk at <code>&lt;link&gt;</code>-linja finst i HTML-fila, og at du ikkje manglar <code>;</code> eller <code>}</code>.</div>`,
   oppgaver: [
-    { id: "l5o1", tekst: "Sjekk at HTML-fila er kopla til <code>style.css</code> med <code>&lt;link&gt;</code>, og at overskrifta blir grøn.", hint: ["Startkoden har alt ei <code>&lt;link&gt;</code>-linje – har du sletta ho, legg ho inn att i <code>&lt;head&gt;</code>.", "<code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>"],
+    { id: "l5o1", tekst: "Kople HTML-fila til <code>style.css</code> med <code>&lt;link&gt;</code> i <code>&lt;head&gt;</code>, så overskrifta blir grøn.", hint: ["Skriv <code>&lt;link&gt;</code>-linja på ei eiga linje før <code>&lt;/head&gt;</code>, eller trykk «Prøv» på det første eksempelet.", "<code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>"],
       sjekk: c => harLink(c) && !!q(c, "h1") && st(c, q(c, "h1")).color !== "rgb(0, 0, 0)" },
     { id: "l5o2", tekst: "Gi heile sida ein bakgrunnsfarge med <code>background-color</code> på <code>body</code>.", hint: ["Lag ein ny regel: <code>body { background-color: lightyellow; }</code>"],
       sjekk: c => { const b = q(c, "body"); if (!b) return false; const bg = st(c, b).backgroundColor; return bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(255, 255, 255)"; } },
@@ -435,11 +447,11 @@ ${ex(`#kontakt {\n    background-color: gold;\n}`)}
 <div class="tips">💡 Klassenamn kan ikkje ha mellomrom. Bruk bindestrek: <code>class="stor-tekst"</code>. Ingen æ, ø eller å i namna, så slepp du trøbbel.</div>`,
   oppgaver: [
     { id: "l6o1", tekst: "Style klassen <code>viktig</code> i CSS-en, t.d. med raud farge.", hint: ["I <code>style.css</code>: <code>.viktig { color: crimson; }</code> – hugs punktumet."],
-      sjekk: c => qa(c, "[class]").some(e => [...e.classList].some(k => stylaKlasse(c, k)) && st(c, e).color !== st(c, q(c, "body")).color) },
+      sjekk: c => !!q(c, "body .viktig") && harRegel(c, ".viktig") },
     { id: "l6o2", tekst: "Gi eitt element ein <code>id</code> og style det med <code>#</code> i CSS-en.", hint: ["HTML: <code>&lt;h2 id=\"kontakt\"&gt;Kontakt&lt;/h2&gt;</code>", "CSS: <code>#kontakt { background-color: gold; }</code>"],
-      sjekk: c => qa(c, "[id]").some(e => e.id && new RegExp("#" + e.id.replace(/[-]/g, "\\-") + "(?![\\w-])[^{}]*\\{").test(cssRein(c))) },
+      sjekk: c => qa(c, "body [id]").some(e => e.id && harRegel(c, "#" + e.id)) },
     { id: "l6o3", tekst: "Gi same klasse til minst to ulike element, og style klassen.", hint: ["T.d. <code>class=\"boks\"</code> på to avsnitt – og <code>.boks { ... }</code> i CSS."],
-      sjekk: c => { const tal = {}; qa(c, "body [class]").forEach(e => e.classList.forEach(k => tal[k] = (tal[k] || 0) + 1)); return Object.keys(tal).some(k => tal[k] >= 2 && stylaKlasse(c, k)); } },
+      sjekk: c => { const tal = {}; qa(c, "body [class]").forEach(e => e.classList.forEach(k => tal[k] = (tal[k] || 0) + 1)); return Object.keys(tal).some(k => tal[k] >= 2 && harRegel(c, "." + k)); } },
   ]},
 
 { id: "l7", tittel: "Boksmodellen", laerer: "at alle element er boksar med <code>padding</code>, <code>border</code> og <code>margin</code>.",
@@ -455,7 +467,7 @@ ${ex(`.boks {\n    background-color: lightblue;\n    padding: 20px;\n    border:
     { id: "l7o1", tekst: "Gi boksen luft inni med <code>padding</code>.", hint: ["<code>padding: 20px;</code> inne i <code>.boks { }</code>"],
       sjekk: c => /padding[\w-]*\s*:/.test(cssRein(c)) && kroppEl(c).some(e => !/^(TD|TH|UL|OL)$/.test(e.tagName) && (parseFloat(st(c, e).paddingTop) > 0 || parseFloat(st(c, e).paddingLeft) > 0)) },
     { id: "l7o2", tekst: "Gi boksen ei kantlinje med <code>border</code>.", hint: ["<code>border: 3px solid navy;</code> – tjukkleik, stil og farge."],
-      sjekk: c => kroppEl(c).some(e => !/^(TABLE|TD|TH)$/.test(e.tagName) && st(c, e).borderTopStyle !== "none" && parseFloat(st(c, e).borderTopWidth) > 0) },
+      sjekk: c => /border(-(top|right|bottom|left|width|style))?\s*:/.test(cssRein(c)) && kroppEl(c).some(e => !/^(TABLE|TD|TH|HR|INPUT|BUTTON|TEXTAREA|SELECT|FIELDSET|IFRAME)$/.test(e.tagName) && st(c, e).borderTopStyle !== "none" && parseFloat(st(c, e).borderTopWidth) > 0) },
     { id: "l7o3", tekst: "Gjer hjørna runde med <code>border-radius</code>.", hint: ["<code>border-radius: 10px;</code>"],
       sjekk: c => kroppEl(c).some(e => parseFloat(st(c, e).borderTopLeftRadius) > 0) },
   ]},
@@ -469,6 +481,9 @@ ${ex(`.rad {\n    display: flex;\n    gap: 16px;\n}`)}
 <p><code>&lt;div&gt;</code> er ein «tom» boks utan eiga meining – berre ein behaldar du kan style. <code>gap</code> gir luft mellom boksane.</p>
 <p>Med <code>justify-content</code> fordeler du boksane bortover (<code>center</code>, <code>space-between</code>), og med <code>align-items: center</code> plasserer du dei midt på i høgda:</p>
 ${ex(`.rad {\n    display: flex;\n    gap: 16px;\n    justify-content: center;\n    align-items: center;\n}`)}
+<h3>Taggar med meining</h3>
+<p>Bruk <code>&lt;div&gt;</code> berre når ingen annan tagg passar. HTML har eigne taggar for delane av ei side: <code>&lt;header&gt;</code> (toppen), <code>&lt;nav&gt;</code> (menyen), <code>&lt;main&gt;</code> (hovudinnhaldet) og <code>&lt;footer&gt;</code> (botnen). Dei ser ut som ein <code>&lt;div&gt;</code>, men søkjemotorar og skjermlesarar forstår kva dei er. Det heiter <b>semantisk HTML</b>.</p>
+${ex(`<nav>\n    <a href="https://www.nrk.no">NRK</a>\n    <a href="https://www.yr.no">Yr</a>\n</nav>`)}
 <div class="tips">💡 Flexbox er det mest brukte verktøyet for layout i dag – menyar, kort, toppfelt og botnfelt blir ofte laga slik.</div>`,
   oppgaver: [
     { id: "l8o1", tekst: "Få korta til å liggje ved sida av kvarandre med <code>display: flex</code> på <code>.rad</code>.", hint: ["Lag regelen <code>.rad { display: flex; }</code> i <code>style.css</code>."],
@@ -487,7 +502,7 @@ ${ex(`.rad {\n    display: flex;\n    gap: 16px;\n    justify-content: center;\n
 <p>Installer <b>VS Code</b> (code.visualstudio.com). Lag ei mappe, t.d. <code>mi-nettside</code>, og opne ho i VS Code (File → Open Folder). Lag filene <code>index.html</code> og <code>style.css</code> – akkurat som fanene her. Bileta legg du i same mappe.</p>
 <h3>2. Sjå sida i nettlesaren</h3>
 <p>Dobbeltklikk på <code>index.html</code> i Utforskar, så opnar ho seg i nettlesaren. Lagre i VS Code og trykk <b>F5</b> i nettlesaren for å sjå endringane. Utvidinga <b>Live Server</b> i VS Code oppdaterer sida automatisk.</p>
-<p>Tips: skriv <code>!</code> og trykk Tab i ei tom HTML-fil i VS Code – då får du heile skjelettet gratis.</p>
+<p>Tips: skriv <code>!</code> og trykk Tab i ei tom HTML-fil i VS Code – då får du heile skjelettet gratis. Endre <code>lang="en"</code> til <code>lang="nn"</code> (eller <code>nb</code>). La linja med <code>name="viewport"</code> stå, for ho gjer at sida passar på mobil.</p>
 <h3>3. Inspiser andre nettsider</h3>
 <p>Trykk <b>F12</b> (eller høgreklikk → Inspiser) på kva nettside som helst. Der ser du HTML-en og CSS-en, og du kan endre dei for moro skuld (berre hos deg sjølv).</p>
 <h3>4. Publiser</h3>
@@ -503,6 +518,7 @@ ${ex(`.rad {\n    display: flex;\n    gap: 16px;\n    justify-content: center;\n
 <tr><td>&lt;img src="…" alt="…"&gt;</td><td>bilete</td></tr>
 <tr><td>&lt;table&gt; &lt;tr&gt; &lt;td&gt;</td><td>tabell, rad, rute</td></tr>
 <tr><td>&lt;div class="…"&gt;</td><td>boks du kan style</td></tr>
+<tr><td>&lt;header&gt; &lt;nav&gt; &lt;main&gt; &lt;footer&gt;</td><td>topp, meny, hovudinnhald, botn</td></tr>
 <tr><td>color / background-color</td><td>tekstfarge / bakgrunn</td></tr>
 <tr><td>font-family / font-size</td><td>skrifttype / storleik</td></tr>
 <tr><td>padding / border / margin</td><td>luft inni / kant / luft utanfor</td></tr>
@@ -572,6 +588,7 @@ function oppdaterFramdrift() {
 
 function teiknListe() {
     const ol = document.getElementById("leksjonsliste");
+    const fokus = [...ol.children].indexOf(document.activeElement && document.activeElement.closest("li"));   // hald på tastaturfokus
     ol.innerHTML = "";
     LEKSJONAR.forEach((l, i) => {
         const st = leksjonStatus(l);
@@ -579,8 +596,11 @@ function teiknListe() {
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
         li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
-        li.querySelector("button").onclick = () => visLeksjon(i);
+        const b = li.querySelector("button");
+        b.onclick = () => visLeksjon(i);
+        if (i === aktivIndeks) b.setAttribute("aria-current", "true");
         ol.appendChild(li);
+        if (i === fokus) b.focus({ preventScroll: true });
     });
     oppdaterFramdrift();
 }
@@ -602,14 +622,15 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
-    el.querySelectorAll(".eksempel").forEach(ex => {
+    el.querySelectorAll(".eksempel:not(.utdrag)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
         b.type = "button"; b.className = "prov"; b.textContent = "Prøv";
-        b.title = "Lim inn koden (du køyrer sjølv)";
+        b.title = "Lim inn koden i editoren";
         b.onclick = () => { if (typeof simLim === "function") simLim(pre.dataset.kode ?? pre.textContent); };
         ex.appendChild(b);
     });
+    el.querySelectorAll(".eksempel pre").forEach(p => { if (p.scrollWidth > p.clientWidth) p.tabIndex = 0; });   // kan rullast med piltastane
     const ul = el.querySelector(".oppgaver");
     if (ul) l.oppgaver.forEach(o => ul.appendChild(lagOppgaveEl(o)));
     el.querySelector(".forre").onclick = () => visLeksjon(i - 1);
@@ -662,15 +683,15 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(3200, 1500 + 400 * tekst.split(" ").length));   // tid nok til å lese
 }
 
 /* ================== OPPGÅVESJEKK ================== */
-/* Kall etter KVAR kommando/køyring. Sjekkar alle oppgåver i alle leksjonar. */
+/* Kall etter KVAR oppdatering. Sjekkar oppgåvene i den aktive leksjonen. */
 function sjekkOppgaver(ctx) {
     const nye = [];
     for (const o of ALLE_OPPGAVER) {
-        if (loyste.has(o.id)) continue;
+        if (loyste.has(o.id) || o.leksjon !== LEKSJONAR[aktivIndeks]) continue;   // startkoden i ein seinare leksjon skal ikkje løyse oppgåver i ein tidlegare
         let ok = false;
         try { ok = !!o.sjekk(ctx); } catch (e) { ok = false; }
         if (ok) { loyste.add(o.id); nye.push(o); }
@@ -693,6 +714,8 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else if (window.matchMedia("(max-width: 900px)").matches) {   // på mobil ligg oppgåvene utanfor skjermen
+        toast(nye.length === 1 ? `✔ Bra! Oppgåve ${aktiv.oppgaver.findIndex(o => o.id === nye[0].id) + 1} er løyst.` : `✔ Bra! ${nye.length} oppgåver er løyste.`);
     }
     teiknFullfort();
     teiknListe();
@@ -719,7 +742,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -735,10 +758,16 @@ document.getElementById("bevisNamn").addEventListener("input", e => {
     teiknBevis();
 });
 document.getElementById("knappBevis").onclick = opneBevis;
-document.getElementById("bevisLukk").onclick = () => document.getElementById("bevisbakgrunn").classList.remove("vis");
-document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") e.target.classList.remove("vis"); });
+function lukkBevis() {
+    const b = document.getElementById("bevisbakgrunn");
+    if (!b.classList.contains("vis")) return;
+    b.classList.remove("vis");
+    document.getElementById("knappBevis").focus();
+}
+document.getElementById("bevisLukk").onclick = lukkBevis;
+document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") lukkBevis(); });
 document.getElementById("bevisSkriv").onclick = () => window.print();
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("bevisbakgrunn").classList.remove("vis"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lukkBevis(); });
 
 /* ================== START PÅ NYTT ================== */
 document.getElementById("knappNullstill").onclick = () => {
@@ -771,8 +800,9 @@ if (window.CodeMirror) {
     cm = CodeMirror.fromTextArea(kodefelt, {
         theme: "material-darker", lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false, lineWrapping: true,
         matchBrackets: true, autoCloseBrackets: true, autoCloseTags: true,
-        extraKeys: { "Tab": c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ") },
+        extraKeys: { "Tab": c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    "), "Esc": c => c.getInputField().blur() },
     });
+    cm.getInputField().setAttribute("aria-label", "Kode. Trykk Esc for å gå ut av editoren.");
     cm.swapDoc(docs.html);
     cm.on("change", () => planlegg());
 } else {
@@ -780,8 +810,8 @@ if (window.CodeMirror) {
     kodefelt.addEventListener("keydown", e => { if (e.key === "Tab") { e.preventDefault(); kodefelt.setRangeText("    ", kodefelt.selectionStart, kodefelt.selectionEnd, "end"); tekstar[aktivFane] = kodefelt.value; planlegg(); } });
 }
 function hent(f) { return cm ? docs[f].getValue() : tekstar[f]; }
-function sett(f, t) {
-    if (cm) { docs[f].setValue(t); docs[f].clearHistory(); }
+function sett(f, t, behaldHistorikk) {
+    if (cm) { docs[f].setValue(t); if (!behaldHistorikk) docs[f].clearHistory(); }
     else { tekstar[f] = t; if (f === aktivFane) kodefelt.value = t; }
 }
 function byttFane(f) {
@@ -794,7 +824,11 @@ function byttFane(f) {
 document.getElementById("faneHtml").onclick = () => { byttFane("html"); if (cm) cm.focus(); };
 document.getElementById("faneCss").onclick = () => { byttFane("css"); if (cm) cm.focus(); };
 document.getElementById("knappTilbake").onclick = () => {
-    const s = STARTKODE[aktivKodeId]; sett("html", s.html); sett("css", s.css); oppdater();
+    const s = STARTKODE[aktivKodeId];
+    if (hent("html") !== s.html) sett("html", s.html, true);
+    if (hent("css") !== s.css) sett("css", s.css, true);
+    oppdater();
+    toast("Startkoden er sett tilbake. Ctrl+Z i kvar fil angrar.");
 };
 
 function planlegg() { clearTimeout(oppdTid); oppdTid = setTimeout(oppdater, 350); }
@@ -822,12 +856,13 @@ function simLim(t) {
             const inn = t.split("\n").map(l => "    " + l).join("\n") + "\n";
             h = m ? h.slice(0, m.index) + inn + h.slice(m.index) : h + "\n" + t + "\n";
         }
-        sett("html", h);
+        sett("html", h, true);
     } else {
         byttFane("css");
         const c = hent("css");
-        sett("css", c + (c && !c.endsWith("\n\n") ? (c.endsWith("\n") ? "\n" : "\n\n") : "") + t + "\n");
+        sett("css", c + (c && !c.endsWith("\n\n") ? (c.endsWith("\n") ? "\n" : "\n\n") : "") + t + "\n", true);
     }
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
     if (cm) { cm.focus(); cm.setCursor(cm.lineCount(), 0); }
     oppdater();
 }
@@ -868,6 +903,9 @@ const VOID = new Set("area base br col embed hr img input link meta source track
 const KJENDE = new Set(("html head body title meta link style script noscript base h1 h2 h3 h4 h5 h6 p br hr a img ul ol li dl dt dd table tr td th thead tbody tfoot caption colgroup col " +
     "div span strong em b i u s small mark section article header footer nav main aside figure figcaption blockquote q code pre kbd button input label form textarea select option " +
     "iframe video audio source picture sup sub abbr address time details summary canvas svg path circle rect line polygon text g").split(" "));
+/* Taggar som finst, men er utdaterte */
+const UTDATERT = { center: "<code>text-align: center</code>", font: "<code>color</code>, <code>font-family</code> og <code>font-size</code>", big: "<code>font-size</code>", marquee: "ein CSS-animasjon", strike: "<code>text-decoration: line-through</code>", tt: "<code>font-family: monospace</code>" };
+const erUkjendTagg = n => !KJENDE.has(n) && !n.includes("-") && document.createElement(n) instanceof HTMLUnknownElement;
 const MA_LUKKAST = new Set("h1 h2 h3 h4 h5 h6 a ul ol table div span strong em b i u title section article header footer nav main aside button figure blockquote code pre style".split(" "));
 const ORDBOK = { colour: "color", "background-colour": "background-color", "font-colour": "color", "font-color": "color", "text-color": "color", "text-colour": "color",
     "text-size": "font-size", "font": "font", "align": "text-align", "text-align-center": "text-align", "border-colour": "border-color", "bg-color": "background-color",
@@ -889,7 +927,8 @@ function lint(html, css, doc) {
     let m;
     while ((m = re.exec(blank))) {
         const slutt = m[1] === "/", namn = m[2].toLowerCase(), linje = linjeNr(blank, m.index);
-        if (!KJENDE.has(namn) && !namn.includes("-")) { t.push({ f: "html", l: linje, s: `Taggen ${kodeEsc("<" + m[2] + ">")} finst ikkje i HTML. Sjekk stavinga${namn === "bold" ? " – feit tekst er <code>&lt;strong&gt;</code>" : namn === "heading" || namn === "header1" ? " – overskrift er <code>&lt;h1&gt;</code>" : ""}.` }); continue; }
+        if (UTDATERT[namn] && !slutt) t.push({ f: "html", l: linje, s: `Taggen ${kodeEsc("<" + m[2] + ">")} er gammaldags og skal ikkje brukast lenger. Bruk CSS: ${UTDATERT[namn]}.` });
+        if (erUkjendTagg(namn) && !blank.slice(0, m.index).match(/<svg\b(?![\s\S]*<\/svg>)/i)) { t.push({ f: "html", l: linje, s: `Taggen ${kodeEsc("<" + m[2] + ">")} finst ikkje i HTML. Sjekk stavinga${namn === "bold" ? " – feit tekst er <code>&lt;strong&gt;</code>" : namn === "heading" || namn === "header1" ? " – overskrift er <code>&lt;h1&gt;</code>" : ""}.` }); continue; }
         if (VOID.has(namn)) {
             if (slutt) continue;
             if (namn === "img") {
@@ -929,9 +968,10 @@ function lint(html, css, doc) {
     if (doc) { doc.querySelectorAll("[class]").forEach(e => e.classList.forEach(k => klassar.add(k))); doc.querySelectorAll("[id]").forEach(e => idar.add(e.id)); }
     const blokk = /([^{}]*)\{([^{}]*)\}/g;
     while ((m = blokk.exec(c))) {
+        if (/@(font-face|page|property|keyframes)\b/i.test(m[1])) continue;
         const sel = m[1].trim(), selLinje = linjeNr(c, m.index + m[1].search(/\S|$/));
         for (const del of sel.split(",").map(s => s.trim())) {
-            if (/^[a-zA-Z][\w-]*$/.test(del) && !KJENDE.has(del.toLowerCase()) && del !== "html" && del !== "body") {
+            if (/^[a-zA-Z][\w-]*$/.test(del) && (erUkjendTagg(del.toLowerCase()) || (!doc || !doc.querySelector(del)) && (klassar.has(del) || idar.has(del)))) {
                 if (klassar.has(del)) t.push({ f: "css", l: selLinje, s: `${kodeEsc(del)} er ein klasse i HTML-en. I CSS må klassar ha punktum framfor: ${kodeEsc("." + del)}.` });
                 else if (idar.has(del)) t.push({ f: "css", l: selLinje, s: `${kodeEsc(del)} er ein id i HTML-en. I CSS må id ha <code>#</code> framfor: ${kodeEsc("#" + del)}.` });
                 else t.push({ f: "css", l: selLinje, s: `Selektoren ${kodeEsc(del)} passar ikkje til nokon tagg. Meinte du ein klasse (${kodeEsc("." + del)})?` });
@@ -950,7 +990,7 @@ function lint(html, css, doc) {
             if (!window.CSS || !CSS.supports) continue;
             if (!CSS.supports(prop, "inherit")) {
                 const forslag = ORDBOK[prop];
-                t.push({ f: "css", l: linje, s: `Eigenskapen ${kodeEsc(prop)} finst ikkje i CSS.` + (forslag ? ` Meinte du ${kodeEsc(forslag)}? CSS brukar amerikansk engelsk.` : " Sjekk stavinga.") });
+                t.push({ f: "css", l: linje, s: `Eigenskapen ${kodeEsc(prop)} finst ikkje i CSS.` + (forslag ? ` Meinte du ${kodeEsc(forslag)}?` + (/colour/.test(prop) ? " CSS brukar amerikansk engelsk." : "") : " Sjekk stavinga.") });
                 continue;
             }
             if (!val) { t.push({ f: "css", l: linje, s: `${kodeEsc(prop)} manglar verdi etter kolonet.` }); continue; }
@@ -965,7 +1005,8 @@ function lint(html, css, doc) {
             }
         }
     }
-    const rest = c.replace(/([^{}]*)\{([^{}]*)\}/g, x => x.replace(/[^\n]/g, " "));
+    let rest = c.replace(/@import[^;]*;?/gi, x => x.replace(/[^\n]/g, " "));
+    for (let i = 0; i < 3; i++) rest = rest.replace(/([^{}]*)\{([^{}]*)\}/g, x => x.replace(/[^\n]/g, " "));   // fleire rundar: @media har reglar inni
     const lause = rest.search(/[a-z-]+\s*:\s*[^;{}\s]/i);
     if (lause >= 0 && !opne.length) t.push({ f: "css", l: linjeNr(c, lause), s: "Denne linja står utanfor ein regel. Eigenskapar må stå inne i krøllparentesar: <code>p { color: red; }</code>." });
     return t;

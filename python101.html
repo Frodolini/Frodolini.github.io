@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ekte Python i nettlesaren: variablar, input, løkker, lister og funksjonar.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Python 101</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -42,7 +43,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -70,11 +71,15 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } #leksjon .utdrag pre { padding-top: 10px; } #leksjon table.juks td:first-child { white-space: normal; } #leksjon code, #leksjon table.juks td { overflow-wrap: anywhere; } }
+/* Editorfargar med god nok kontrast (temaet har nesten uleselege kommentarar og linjenummer) */
+.cm-s-material-darker span.cm-comment { color: #98a6ab; }
+.cm-s-material-darker .CodeMirror-linenumber { color: #8c979c; }
+.cm-s-material-darker span.cm-tag { color: #ff8a98; }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -200,7 +205,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .vtittel { display: flex; align-items: center; gap: 10px; background: #2d2d2d; color: #cfcfcf; font-size: 13px; padding: 7px 12px; border-bottom: 1px solid #151515; border-radius: 8px 8px 0 0; min-width: 0; }
 .vtittel .pylogo { width: 16px; height: 16px; flex: none; }
 .vtittel .fil { font-family: var(--mono); color: #eee; }
-.vtittel .ver { color: #8d8d8d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vtittel .ver { color: #a0a0a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pyStatus { margin-left: auto; font-size: 12.5px; color: #b0b0b0; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 #pyStatus::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f2c94c; flex: none; animation: puls 1.2s infinite; }
 #pyStatus.klar::before { background: #66bb6a; animation: none; }
@@ -216,7 +221,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .verktoy button.koyr:hover:not(:disabled) { background: #388e3c; }
 .verktoy button.stopp:not(:disabled) { background: #c62828; border-color: #8e0000; color: #fff; font-weight: 600; }
 .verktoy button.stopp:hover:not(:disabled) { background: #d32f2f; }
-.verktoy .tastatur { margin-left: auto; font-size: 12px; color: #8a8a8a; }
+.verktoy .tastatur { margin-left: auto; font-size: 12px; color: #a0a0a0; }
 .verktoy kbd { font-family: var(--mono); font-size: 11.5px; background: #333; border: 1px solid #4a4a4a; border-radius: 3px; padding: 0 4px; color: #ccc; }
 #editorramme { flex: 11 1 0; min-height: 130px; position: relative; background: #212121; }
 #editorramme .CodeMirror { position: absolute; inset: 0; height: auto; font-family: var(--mono); font-size: 14.5px; line-height: 1.5; }
@@ -228,12 +233,12 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 #konsoll { flex: 9 1 0; min-height: 110px; overflow-y: auto; background: #141414; color: #e3e3e3; font-family: var(--mono); font-size: 14px; line-height: 1.45; padding: 8px 12px 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 0 0 8px 8px; }
 #konsoll .err { color: #ff8a80; }
 #konsoll .inn { color: #a5d6a7; }
-#konsoll .info { color: #7f8c86; font-style: italic; font-family: var(--font); font-size: 12.5px; }
-#konsoll .tom { color: #6f7672; font-family: var(--font); font-size: 13.5px; }
+#konsoll .info { color: #97a39d; font-style: italic; font-family: var(--font); font-size: 12.5px; }
+#konsoll .tom { color: #97a39d; font-family: var(--font); font-size: 13.5px; }
 #konsoll .hjelp { display: block; }
 #konsoll .hjelp code { font-family: var(--mono); background: rgba(255,255,255,.08); padding: 0 4px; border-radius: 3px; color: #fff3c4; }
 #konsoll .innfelt { background: transparent; border: none; border-bottom: 1px dashed #4caf50; outline: none; color: #a5d6a7; font: inherit; padding: 0; margin: 0; width: 12ch; max-width: 100%; caret-color: #a5d6a7; vertical-align: baseline; }
-#konsoll .innfelt::placeholder { color: #5f6f66; font-style: italic; }
+#konsoll .innfelt::placeholder { color: #8fa096; font-style: italic; }
 @media (max-width: 900px) {
     #editorramme .CodeMirror, #editorramme textarea.reserve { font-size: 14px; }
     .verktoy .tastatur { display: none; }
@@ -618,7 +623,7 @@ function A(c) { return c.ast || TOM_AST; }
 function ok(c) { return !c.feil && !!c.ast; }
 function kall(c, namn) { return A(c).kall.filter(k => k === namn).length; }
 function node(c, type) { return A(c).noder[type] || 0; }
-function tala(c) { return (c.utdata.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); }
+function tala(c) { return (c.utdata.match(/(?<![\wæøå])-\d+(?:\.\d+)?|\d+(?:\.\d+)?/gi) || []).map(Number); }   // «1-2-3» er tre positive tal
 function talISvar(c, x, eps = 1e-6) { return tala(c).some(v => Math.abs(v - x) < eps); }
 function iKoden(c, x) { return A(c).tal.some(v => Math.abs(v - x) < 1e-9); }
 function linjer(c) { return c.utdata.split("\n").map(s => s.trim()).filter(Boolean); }
@@ -626,6 +631,13 @@ function delsekvens(c, seq) {               // seq må kome i rett rekkjefølgje
     let i = 0;
     for (const v of tala(c)) { if (v === seq[i]) i++; if (i === seq.length) return true; }
     return false;
+}
+/* Tala i seq kjem i rett rekkjefølgje. Er utskrifta berre tal, skal det ikkje vere eit tal for mykje i kvar ende (t.d. 0 eller 11). */
+function rekkjeOk(c, seq) {
+    if (!delsekvens(c, seq)) return false;
+    if (/[^\d\s,;-]/.test(c.utdata)) return true;
+    const t = tala(c), steg = seq[1] - seq[0], n = seq.length;
+    return t.some((_, i) => seq.every((v, k) => t[i + k] === v) && t[i - 1] !== seq[0] - steg && t[i + n] !== seq[n - 1] + steg);
 }
 function rekkje(a, b, steg = 1) { const ut = []; for (let x = a; steg > 0 ? x <= b : x >= b; x += steg) ut.push(x); return ut; }
 function talInput(c) { return c.input.map(s => s.trim()).filter(s => /^-?\d+(\.\d+)?$/.test(s)).map(Number); }
@@ -783,13 +795,17 @@ print("  > ^ <  ")`)}
       oppgaver: [
         { id: "l5o1", tekst: "Spør om alderen. Skriv ut <code>Du kan ta lappen</code> om alderen er 18 eller meir, og <code>Du må vente</code> elles. Bruk <code>if</code> og <code>else</code>.",
           hint: ["Gjer svaret om til tal med <code>int()</code>, og samanlikn med <code>&gt;= 18</code>.", "<code>alder = int(input(\"Alder: \"))</code><br><code>if alder &gt;= 18:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Du kan ta lappen\")</code><br><code>else:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Du må vente\")</code>"],
-          sjekk: c => ok(c) && node(c, "If") >= 1 && A(c).else && harCmp(c, ...STORLEIK) && kall(c, "input") >= 1 && (kall(c, "int") + kall(c, "float")) >= 1 && c.input.length >= 1 },
+          sjekk: c => ok(c) && node(c, "If") >= 1 && A(c).else && harCmp(c, ...STORLEIK) && kall(c, "input") >= 1 && (iKoden(c, 18) || iKoden(c, 17)) && talInput(c).length >= 1 && (() => {
+              const kan = linjer(c).some(l => /^du kan ta lappen/i.test(l)), vent = linjer(c).some(l => /^du må vente/i.test(l));
+              return talInput(c)[0] >= 18 ? kan && !vent : vent && !kan; })() },
         { id: "l5o2", tekst: "Lag ein passordsjekk: Spør etter passordet, og skriv ut <code>Velkomen inn!</code> om det er <code>hemmeleg</code>, elles <code>Feil passord</code>.",
           hint: ["Samanlikn teksten frå <code>input()</code> med <code>==</code> og passordet i hermeteikn.", "<code>passord = input(\"Passord: \")</code><br><code>if passord == \"hemmeleg\":</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Velkomen inn!\")</code><br><code>else:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Feil passord\")</code>"],
-          sjekk: c => ok(c) && node(c, "If") >= 1 && A(c).else && harCmp(c, "Eq", "NotEq") && A(c).strengar.length >= 1 && kall(c, "input") >= 1 && c.input.length >= 1 },
+          sjekk: c => ok(c) && node(c, "If") >= 1 && A(c).else && harCmp(c, "Eq", "NotEq") && kall(c, "input") >= 1 && c.input.length >= 1 && (() => {
+              const rett = A(c).strengar.includes(c.input[c.input.length - 1]), inn = /velkomen/i.test(c.utdata), feil = /feil/i.test(c.utdata);
+              return rett ? inn && !feil : feil && !inn; })() },
         { id: "l5o3", tekst: "Bruk <code>elif</code>: Spør etter ein temperatur (eller ein poengsum), og skriv ut minst tre ulike svar avhengig av talet.",
           hint: ["Du treng <code>if</code>, minst éin <code>elif</code> og gjerne <code>else</code>.", "Sjå på temperatur-eksempelet over, og lag din eigen versjon, t.d. med karakterar: over 90 poeng gir 6, over 75 gir 5 …"],
-          sjekk: c => ok(c) && A(c).elif && A(c).cmpops.length >= 2 && kall(c, "input") >= 1 },
+          sjekk: c => ok(c) && A(c).elif && A(c).cmpops.length + (A(c).else ? 1 : 0) >= 3 && kall(c, "input") >= 1 },
         { id: "l5o4", tekst: "Bruk <code>and</code> eller <code>or</code> i eit vilkår, t.d. for å sjekke om eit tal er mellom 1 og 10.",
           hint: ["<code>and</code> krev at begge vilkåra er sanne.", "<code>tal = int(input(\"Tal: \"))</code><br><code>if tal &gt;= 1 and tal &lt;= 10:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Mellom 1 og 10\")</code>"],
           sjekk: c => ok(c) && node(c, "If") >= 1 && (A(c).boolops.length >= 1 || A(c).kjede) },
@@ -806,16 +822,16 @@ print("  > ^ <  ")`)}
       oppgaver: [
         { id: "l6o1", tekst: "Bruk ei <code>while</code>-løkke til å skrive ut tala frå 1 til 10.",
           hint: ["Start med <code>n = 1</code>, og køyr løkka så lenge <code>n &lt;= 10</code>.", "<code>n = 1</code><br><code>while n &lt;= 10:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(n)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;n = n + 1</code>"],
-          sjekk: c => ok(c) && node(c, "While") >= 1 && delsekvens(c, rekkje(1, 10)) },
+          sjekk: c => ok(c) && node(c, "While") >= 1 && rekkjeOk(c, rekkje(1, 10)) },
         { id: "l6o2", tekst: "Lag ei evig løkke med <code>while True:</code>, køyr ho, og stopp ho med <b>■ Stopp</b>.",
           hint: ["Ei løkke med <code>while True:</code> og utan <code>break</code> stoppar aldri av seg sjølv.", "<code>while True:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Hjelp, eg går i ring!\")</code><br>Køyr, og trykk ■ Stopp."],
           sjekk: c => node(c, "While") >= 1 && c.feiltype === "KeyboardInterrupt" },
         { id: "l6o3", tekst: "Lag spelet «Gjett talet»: Datamaskinen trekkjer eit tilfeldig tal med <code>random.randint</code>. Brukaren gjettar heilt til svaret er rett, og får vite om gjettinga er <code>For høgt</code> eller <code>For lågt</code>.",
           hint: ["Bruk eksempelet over, men legg til <code>if gjett &gt; hemmeleg:</code> og <code>elif gjett &lt; hemmeleg:</code>.", "<code>if gjett == hemmeleg:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Rett!\")</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;break</code><br><code>elif gjett &gt; hemmeleg:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"For høgt\")</code><br><code>else:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"For lågt\")</code>"],
-          sjekk: c => ok(c) && (kall(c, "randint") + kall(c, "randrange")) >= 1 && node(c, "While") >= 1 && A(c).inputILokke && harCmp(c, ...STORLEIK) && c.input.length >= 1 },
+          sjekk: c => ok(c) && (kall(c, "randint") + kall(c, "randrange")) >= 1 && node(c, "While") >= 1 && A(c).inputILokke && harCmp(c, ...STORLEIK) && c.input.length >= 1 && A(c).strengar.some(s => /høg/i.test(s)) && A(c).strengar.some(s => /låg/i.test(s)) },
         { id: "l6o4", tekst: "Lag ei nedteljing frå 5 til 1 med ei løkke og <code>time.sleep(1)</code> mellom kvart tal, og skriv ut <code>Takeoff!</code> til slutt.",
           hint: ["Start med <code>n = 5</code>, og trekk frå 1 kvar runde: <code>n = n - 1</code>. Hugs <code>import time</code> øvst.", "<code>import time</code><br><code>n = 5</code><br><code>while n &gt; 0:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(n)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;time.sleep(1)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;n = n - 1</code><br><code>print(\"Takeoff!\")</code>"],
-          sjekk: c => ok(c) && (node(c, "While") + node(c, "For")) >= 1 && kall(c, "sleep") >= 1 && delsekvens(c, [5, 4, 3, 2, 1]) },
+          sjekk: c => ok(c) && (node(c, "While") + node(c, "For")) >= 1 && kall(c, "sleep") >= 1 && delsekvens(c, [5, 4, 3, 2, 1]) && /take\s*-?off/i.test(c.utdata) },
       ]},
 
     { id: "l7", tittel: "for-løkker og range", laerer: "å gjenta kode eit bestemt tal gonger med <code>for</code> og <code>range()</code>.",
@@ -831,10 +847,10 @@ print("  > ^ <  ")`)}
       oppgaver: [
         { id: "l7o1", tekst: "Skriv ut tala frå 1 til 10 med ei <code>for</code>-løkke og <code>range()</code>.",
           hint: ["<code>range(1, 11)</code> gir tala 1 til og med 10.", "<code>for i in range(1, 11):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(i)</code>"],
-          sjekk: c => ok(c) && A(c).forIter.includes("range") && delsekvens(c, rekkje(1, 10)) },
+          sjekk: c => ok(c) && A(c).forIter.includes("range") && rekkjeOk(c, rekkje(1, 10)) },
         { id: "l7o2", tekst: "Skriv ut 7-gongen: 7, 14, 21 … heilt til 70, med ei <code>for</code>-løkke.",
           hint: ["Gå gjennom tala 1 til 10, og gong kvart tal med 7. (Eller bruk steg: <code>range(7, 71, 7)</code>.)", "<code>for i in range(1, 11):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(i * 7)</code>"],
-          sjekk: c => ok(c) && node(c, "For") >= 1 && delsekvens(c, rekkje(7, 70, 7)) },
+          sjekk: c => ok(c) && node(c, "For") >= 1 && rekkjeOk(c, rekkje(7, 70, 7)) },
         { id: "l7o3", tekst: "Bruk ei løkke til å rekne ut summen av alle tala frå 1 til 100, og skriv ut svaret.",
           hint: ["Start med <code>totalt = 0</code>, og legg til kvart tal i løkka. Sjå eksempelet over.", "<code>totalt = 0</code><br><code>for tal in range(1, 101):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;totalt += tal</code><br><code>print(totalt)</code>"],
           sjekk: c => ok(c) && (node(c, "For") + node(c, "While")) >= 1 && talISvar(c, 5050) && !iKoden(c, 5050) },
@@ -866,9 +882,9 @@ print("  > ^ <  ")`)}
         { id: "l8o2", tekst: "Gå gjennom IP-lista med ei <code>for</code>-løkke, og skriv ut <code>Pingar 10.0.0.1 ...</code> for kvar adresse – éi linje per adresse.",
           hint: ["<code>for ip in ip_adresser:</code> gir deg éi adresse om gongen i variabelen <code>ip</code>.", "<code>for ip in ip_adresser:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(\"Pingar\", ip, \"...\")</code>"],
           sjekk: c => {
-              if (!ok(c) || !A(c).forIter.includes("namn")) return false;
-              const l = c.utdata.split("\n");
-              return ipLister(c).some(ips => ips.every(ip => l.some(x => x.includes(ip) && ips.filter(y => x.includes(y)).length === 1))); } },
+              if (!ok(c) || node(c, "For") < 1) return false;
+              const l = c.utdata.split("\n").map(x => x.match(/\d{1,3}(?:\.\d{1,3}){3}/g) || []);   // adressene på kvar linje
+              return ipLister(c).some(ips => ips.every(ip => l.some(m => m.length === 1 && m[0] === ip))); } },
         { id: "l8o3", tekst: "Legg til ei ny adresse med <code>append()</code>, og skriv ut kor mange adresser lista har med <code>len()</code>.",
           hint: ["<code>ip_adresser.append(\"192.168.1.1\")</code> legg til ei adresse.", "Etterpå: <code>print(\"Tal på adresser:\", len(ip_adresser))</code>"],
           sjekk: c => ok(c) && kall(c, "append") >= 1 && kall(c, "len") >= 1 && lister(c).some(l => l.length >= 1 && talISvar(c, l.length)) },
@@ -885,18 +901,18 @@ print("  > ^ <  ")`)}
         <p>Koden inni funksjonen blir ikkje køyrd før du <b>kallar</b> funksjonen – altså skriv namnet med parentes etter.</p>
         <p>Ein <b>parameter</b> er ein variabel som funksjonen får inn. Med <code>return</code> sender funksjonen eit svar tilbake til den som kalla han:</p>
         ${ex(`def dobbel(tal):\n    return tal * 2\n\nsvar = dobbel(21)\nprint(svar)`)}
-        <p>I IT reknar vi ofte at 1 KB (kilobyte) er 1024 byte. Ein funksjon kan rekne om for deg – så slepp du å hugse formelen.</p>
+        <p>I IT reknar vi ofte at 1 KB (kilobyte) er 1024 byte. (Heilt presist er 1024 byte 1 KiB, kibibyte, og 1 kB er 1000 byte.) Ein funksjon kan rekne om for deg – så slepp du å hugse formelen.</p>
         <div class="tips">Skilnaden på <code>print</code> og <code>return</code>: <code>print</code> viser noko på skjermen. <code>return</code> gir eit svar tilbake til programmet, som du kan lagre i ein variabel og bruke vidare.</div>`,
       oppgaver: [
         { id: "l9o1", tekst: "Lag ein funksjon <code>helse(namn)</code> som skriv ut <code>Hei, NAMN!</code>, og kall han minst to gonger med ulike namn.",
           hint: ["Parameteren står i parentesen i <code>def</code>-linja. Kall funksjonen med <code>helse(\"Kari\")</code>.", "<code>def helse(namn):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(f\"Hei, {namn}!\")</code><br><br><code>helse(\"Kari\")</code><br><code>helse(\"Ola\")</code>"],
-          sjekk: c => ok(c) && A(c).funksjonar.some(f => f.args >= 1 && kall(c, f.namn) >= 2) && linjer(c).length >= 2 },
+          sjekk: c => ok(c) && A(c).funksjonar.some(f => f.args >= 1 && (kall(c, f.namn) >= 2 || A(c).kallILokke.includes(f.namn))) && linjer(c).length >= 2 },
         { id: "l9o2", tekst: "Lag funksjonen <code>byte_til_kb(b)</code> som <b>returnerer</b> <code>b / 1024</code>. Skriv ut <code>byte_til_kb(2048)</code> – svaret skal bli <code>2.0</code>.",
           hint: ["Funksjonen skal bruke <code>return</code>, ikkje <code>print</code>. Utskrifta gjer du utanfor funksjonen.", "<code>def byte_til_kb(b):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;return b / 1024</code><br><br><code>print(byte_til_kb(2048))</code>"],
           sjekk: c => ok(c) && harOp(c, "Div") && A(c).funksjonar.some(f => f.retur && f.args >= 1 && kall(c, f.namn) >= 1) && talISvar(c, 2) },
         { id: "l9o3", tekst: "Lag funksjonen <code>sterkt_passord(passord)</code> som returnerer <code>True</code> om passordet er minst 8 teikn langt, og <code>False</code> elles. Test han med eitt kort og eitt langt passord.",
           hint: ["<code>len(passord)</code> gir kor mange teikn passordet har. Ei samanlikning som <code>len(passord) &gt;= 8</code> er alt <code>True</code> eller <code>False</code>.", "<code>def sterkt_passord(passord):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;return len(passord) &gt;= 8</code><br><br><code>print(sterkt_passord(\"abc\"))</code><br><code>print(sterkt_passord(\"Stord2026!\"))</code>"],
-          sjekk: c => ok(c) && kall(c, "len") >= 1 && harCmp(c, ...STORLEIK) && A(c).funksjonar.some(f => f.retur && f.args >= 1 && kall(c, f.namn) >= 2) && /True/.test(c.utdata) && /False/.test(c.utdata) },
+          sjekk: c => ok(c) && kall(c, "len") >= 1 && harCmp(c, ...STORLEIK) && (iKoden(c, 8) || iKoden(c, 7)) && A(c).funksjonar.some(f => f.retur && f.args >= 1 && (kall(c, f.namn) >= 2 || A(c).kallILokke.includes(f.namn))) && /True/.test(c.utdata) && /False/.test(c.utdata) },
       ]},
 
     { id: "l10", tittel: "Mini-prosjekt og vidare", laerer: "å setje saman alt du har lært i eit lite program, og korleis du held fram med ekte Python på skulemaskinen.",
@@ -908,7 +924,7 @@ print("  > ^ <  ")`)}
         <p>Bruk menyen som utgangspunkt for oppgåvene under. Planlegg gjerne med kommentarar først: Kva skal programmet spørje om? Kva skal skje etterpå?</p>
         <h3>Vidare til ekte Python</h3>
         <ul>
-          <li><b>Installer Python:</b> Gå til <b>python.org</b> → <i>Downloads</i>, eller opne <b>Microsoft Store</b> og søk etter «Python 3.14». Installerer du frå python.org, må du huke av for <i>Add python.exe to PATH</i>.</li>
+          <li><b>Installer Python (Windows):</b> Opne <b>Microsoft Store</b>, søk etter «Python Install Manager» og installer han. Du finn han også på <b>python.org</b> → <i>Downloads</i>. Første gongen du skriv <code>python</code> i terminalen, blir den nyaste Python-versjonen installert.</li>
           <li><b>Prøv Python i terminalen:</b> Trykk Windows-tasten, skriv <code>cmd</code> eller <code>PowerShell</code>, og skriv <code>python</code> (eller <code>py</code>). Då får du prompten <code>&gt;&gt;&gt;</code>, der du kan prøve kode linje for linje. Avslutt med <code>exit()</code>.</li>
           <li><b>Skriv program i VS Code:</b> Installer Visual Studio Code og utvidinga <i>Python</i> frå Microsoft. Lag ei fil som heiter <code>main.py</code>, og køyr ho med ▶-knappen øvst til høgre – eller skriv <code>python main.py</code> i terminalen.</li>
           <li><b>Ekstra pakkar:</b> Med <code>pip install</code> kan du installere tusenvis av pakkar, t.d. <code>pip install requests</code>.</li>
@@ -941,7 +957,7 @@ print("  > ^ <  ")`)}
         { id: "l10o1", tekst: "Lag ein kalkulator med meny: Brukaren vel rekneart (minst to, t.d. + og −), skriv inn to tal og får svaret. Programmet held fram til brukaren vel å avslutte med <code>break</code>. Rekn minst eitt stykke før du avsluttar.",
           hint: ["Start med menyprogrammet over. Under kvart val les du to tal med <code>float(input(...))</code> og skriv ut svaret.",
                  "<code>while True:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;val = input(\"Vel + eller - (q = avslutt): \")</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if val == \"q\":</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;break</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;a = float(input(\"Tal 1: \"))</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;b = float(input(\"Tal 2: \"))</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if val == \"+\":</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(a + b)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;elif val == \"-\":</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(a - b)</code>"],
-          sjekk: c => ok(c) && node(c, "While") >= 1 && node(c, "Break") >= 1 && A(c).elif && A(c).inputILokke &&
+          sjekk: c => ok(c) && node(c, "While") >= 1 && node(c, "Break") >= 1 && node(c, "If") >= 2 && A(c).inputILokke &&
               (kall(c, "int") + kall(c, "float")) >= 1 && new Set(A(c).binops.filter(o => ["Add", "Sub", "Mult", "Div"].includes(o))).size >= 2 && c.input.length >= 4 },
         { id: "l10o2", tekst: "Lag ei handleliste: Spør etter varer i ei løkke heilt til brukaren skriv <code>ferdig</code>. Legg kvar vare i ei liste med <code>append()</code>, og skriv ut heile lista med nummer til slutt (t.d. <code>1. mjølk</code>). Legg inn minst to varer.",
           hint: ["Start med ei tom liste: <code>varer = []</code>. Bruk <code>while True:</code> og <code>break</code> når svaret er <code>ferdig</code>.",
@@ -958,7 +974,8 @@ const LAERAR_HTML = `<ul>
     <li>Første gong sida blir opna, blir Python (ca. 13 MB) lasta ned frå cdn.jsdelivr.net. Etterpå ligg det i hurtigminnet til nettlesaren.</li>
     <li>Oppgåvene blir sjekka automatisk etter kvar køyring – både koden (t.d. at eleven faktisk brukar ei løkke eller ein funksjon) og det programmet skriv ut. Oppgåvene kan løysast i kva rekkjefølgje som helst.</li>
     <li>Framdrift og kode blir berre lagra i nettlesaren til eleven (localStorage). Byter eleven maskin eller nettlesar, er framdrifta borte. Bruk kursbeviset (skriv ut eller ta skjermbilete) som dokumentasjon.</li>
-    <li><code>input()</code> i konsollen og <b>■ Stopp</b> krev ein nyare versjon av Chrome eller Edge. I andre nettlesarar kjem <code>input()</code> som eit sprettoppvindauge, og program som går for lenge, blir stoppa etter 8 sekund.</li>
+    <li><code>input()</code> i konsollen og <b>■ Stopp</b> krev ein ny nettlesar: Chrome eller Edge 137, Firefox 153, Safari 27 (iPhone/iPad med iOS 27) eller nyare. I eldre nettlesarar kjem <code>input()</code> som eit sprettoppvindauge, og program som går for lenge, blir stoppa etter 8 sekund.</li>
+    <li>Eit einskilt, enormt reknestykke som <code>9**9**9</code> kan låse sida, for det kan ikkje ■ Stopp avbryte. Last då sida på nytt. Koden er lagra.</li>
     <li>Tips til timen: La elevane jobbe i par – éin skriv, den andre les oppgåva og hinta. Be dei lese 💡-forklaringa høgt når det kjem ei feilmelding, og gjette kva som skjer før dei køyrer.</li>
 </ul>`;
 
@@ -1016,6 +1033,7 @@ function oppdaterFramdrift() {
 
 function teiknListe() {
     const ol = document.getElementById("leksjonsliste");
+    const fokus = [...ol.children].indexOf(document.activeElement && document.activeElement.closest("li"));   // hald på tastaturfokus
     ol.innerHTML = "";
     LEKSJONAR.forEach((l, i) => {
         const st = leksjonStatus(l);
@@ -1023,8 +1041,11 @@ function teiknListe() {
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
         li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
-        li.querySelector("button").onclick = () => visLeksjon(i);
+        const b = li.querySelector("button");
+        b.onclick = () => visLeksjon(i);
+        if (i === aktivIndeks) b.setAttribute("aria-current", "true");
         ol.appendChild(li);
+        if (i === fokus) b.focus({ preventScroll: true });
     });
     oppdaterFramdrift();
 }
@@ -1046,7 +1067,7 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
-    el.querySelectorAll(".eksempel").forEach(ex => {
+    el.querySelectorAll(".eksempel:not(.utdrag)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
         b.type = "button"; b.className = "prov"; b.textContent = "Prøv";
@@ -1054,6 +1075,7 @@ function visLeksjon(i, rull = true) {
         b.onclick = () => { if (typeof simLim === "function") simLim(pre.dataset.kode ?? pre.textContent); };
         ex.appendChild(b);
     });
+    el.querySelectorAll(".eksempel pre").forEach(p => { if (p.scrollWidth > p.clientWidth) p.tabIndex = 0; });   // kan rullast med piltastane
     const ul = el.querySelector(".oppgaver");
     if (ul) l.oppgaver.forEach(o => ul.appendChild(lagOppgaveEl(o)));
     el.querySelector(".forre").onclick = () => visLeksjon(i - 1);
@@ -1106,15 +1128,16 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(3200, 1500 + 400 * tekst.split(" ").length));   // tid nok til å lese
 }
 
 /* ================== OPPGÅVESJEKK ================== */
 /* Kall etter KVAR kommando/køyring. Sjekkar alle oppgåver i alle leksjonar. */
 function sjekkOppgaver(ctx) {
     const nye = [];
+    const urort = String(ctx.kode).trim() === String(STARTKODE[LEKSJONAR[aktivIndeks].id] || "").trim();   // urørt startkode skal ikkje løyse oppgåver i andre leksjonar
     for (const o of ALLE_OPPGAVER) {
-        if (loyste.has(o.id)) continue;
+        if (loyste.has(o.id) || (urort && o.leksjon !== LEKSJONAR[aktivIndeks])) continue;
         let ok = false;
         try { ok = !!o.sjekk(ctx); } catch (e) { ok = false; }
         if (ok) { loyste.add(o.id); nye.push(o); }
@@ -1137,6 +1160,8 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else if (window.matchMedia("(max-width: 900px)").matches) {   // på mobil ligg oppgåvene utanfor skjermen
+        toast(nye.length === 1 ? `✔ Bra! Oppgåve ${aktiv.oppgaver.findIndex(o => o.id === nye[0].id) + 1} er løyst.` : `✔ Bra! ${nye.length} oppgåver er løyste.`);
     }
     teiknFullfort();
     teiknListe();
@@ -1163,7 +1188,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -1179,10 +1204,16 @@ document.getElementById("bevisNamn").addEventListener("input", e => {
     teiknBevis();
 });
 document.getElementById("knappBevis").onclick = opneBevis;
-document.getElementById("bevisLukk").onclick = () => document.getElementById("bevisbakgrunn").classList.remove("vis");
-document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") e.target.classList.remove("vis"); });
+function lukkBevis() {
+    const b = document.getElementById("bevisbakgrunn");
+    if (!b.classList.contains("vis")) return;
+    b.classList.remove("vis");
+    document.getElementById("knappBevis").focus();
+}
+document.getElementById("bevisLukk").onclick = lukkBevis;
+document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") lukkBevis(); });
 document.getElementById("bevisSkriv").onclick = () => window.print();
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("bevisbakgrunn").classList.remove("vis"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lukkBevis(); });
 
 /* ================== START PÅ NYTT ================== */
 document.getElementById("knappNullstill").onclick = () => {
@@ -1218,6 +1249,7 @@ function lagEditor() {
             extraKeys: {
                 "Tab": c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end"),
                 "Shift-Tab": c => c.indentSelection("subtract"),
+                "Esc": c => c.getInputField().blur(),      // så ein kan gå vidare med Tab utan mus
                 "Ctrl-Enter": () => koyr(), "Cmd-Enter": () => koyr(),
             },
         });
@@ -1234,6 +1266,7 @@ function lagEditor() {
             return CodeMirror.Pass;
         };
         cm.addKeyMap({ "'\"'": prefiksSitat('"'), "'\''": prefiksSitat("'") });
+        cm.getInputField().setAttribute("aria-label", "Python-kode. Trykk Esc for å gå ut av editoren.");
         let markert = [];
         return {
             hent: () => cm.getValue(),
@@ -1646,7 +1679,7 @@ async function startPython(paaNytt) {
         $("pyVersjon").textContent = "Python " + ver;
         pyKlar = true;
         setStatus(HAR_JSPI ? "Python er klar" : "Python er klar (avgrensa modus)", "klar");
-        if (!HAR_JSPI) infoLinje("Merk: Denne nettlesaren manglar JSPI. input() kjem som eit sprettoppvindauge, og ■ Stopp verkar ikkje (lange program blir stoppa etter 8 sekund). Bruk ein nyare Chrome eller Edge for full funksjon.");
+        if (!HAR_JSPI) infoLinje("Merk: Denne nettlesaren manglar JSPI. input() kjem som eit sprettoppvindauge, og ■ Stopp verkar ikkje (lange program blir stoppa etter 8 sekund). Oppdater nettlesaren for full funksjon.");
     } catch (e) {
         console.warn(e);
         setStatus("Fekk ikkje lasta Python", "feil");

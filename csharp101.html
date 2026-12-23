@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Første steg i C#: typar, Console, vilkår, løkker, tabellar og metodar.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>C# 101</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
@@ -43,7 +44,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -71,11 +72,15 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } #leksjon .utdrag pre { padding-top: 10px; } #leksjon table.juks td:first-child { white-space: normal; } #leksjon code, #leksjon table.juks td { overflow-wrap: anywhere; } }
+/* Editorfargar med god nok kontrast (temaet har nesten uleselege kommentarar og linjenummer) */
+.cm-s-material-darker span.cm-comment { color: #98a6ab; }
+.cm-s-material-darker .CodeMirror-linenumber { color: #8c979c; }
+.cm-s-material-darker span.cm-tag { color: #ff8a98; }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -201,7 +206,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .vtittel { display: flex; align-items: center; gap: 9px; background: #2d2d30; color: #cccccc; font-size: 13px; padding: 7px 12px; border-radius: 8px 8px 0 0; min-width: 0; }
 .vtittel .merke { background: #68217a; color: #fff; font-weight: 700; font-size: 11px; border-radius: 3px; padding: 1px 5px; letter-spacing: .02em; }
 .vtittel .fil { color: #fff; }
-.vtittel .proj { margin-left: auto; color: #9a9a9a; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vtittel .proj { margin-left: auto; color: #b0b0b0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .verktoy { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: #252526; padding: 7px 10px; border-bottom: 1px solid #333; }
 .verktoy button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 5px; border: 1px solid #3c3c3c; background: #333337; color: #e0e0e0; cursor: pointer; }
 .verktoy button:hover:not(:disabled) { background: #3e3e42; }
@@ -209,7 +214,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .verktoy button.koyr:hover:not(:disabled) { background: var(--gron-mork); }
 .verktoy button.stopp:not(:disabled) { background: #a1260d; border-color: #7a1c0a; color: #fff; }
 .verktoy button:disabled { opacity: .45; cursor: default; }
-.verktoy .snarveg { margin-left: auto; color: #8a8a8a; font-size: 12px; }
+.verktoy .snarveg { margin-left: auto; color: #a0a0a0; font-size: 12px; }
 #editorBoks { flex: 1 1 55%; min-height: 150px; position: relative; overflow: hidden; background: #212121; }
 #editorBoks .CodeMirror { height: 100%; font-family: var(--mono); font-size: 14.5px; line-height: 1.45; }
 #editorBoks .CodeMirror-gutters { border-right: 1px solid #2c2c2c; }
@@ -222,10 +227,10 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 #byggstatus.ok, #byggstatus.koyr { background: #007acc; }
 #byggstatus.ferdig { background: #2e7d32; }
 #byggstatus.feil { background: #c62828; }
-#byggstatus.input { background: #b26a00; }
+#byggstatus.input { background: #9a5b00; }
 #byggstatus.stoppa { background: #6d4c41; }
 .konsolltittel { background: #2d2d30; color: #bdbdbd; font-size: 12px; padding: 5px 12px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #111; }
-.konsolltittel .ikon { background: #0c0c0c; color: #cccccc; border: 1px solid #555; border-radius: 2px; font-family: var(--mono); font-size: 10px; padding: 0 3px; }
+.konsolltittel .ikon { background: #0c0c0c; color: #cccccc; border: 1px solid #555; border-radius: 2px; font-family: var(--mono); font-size: 11px; padding: 0 3px; }
 .konsolltittel #konsollNamn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #konsoll { flex: 1 1 45%; min-height: 120px; overflow-y: auto; background: #0c0c0c; color: #cccccc; font-family: var(--mono); font-size: 14px; padding: 8px 12px 12px; white-space: pre-wrap; word-break: break-word; border-radius: 0 0 8px 8px; line-height: 1.4; cursor: text; }
 #konsoll .ledetekst { color: #8a8a8a; }
@@ -238,7 +243,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 #konsoll .hjelp code { background: rgba(255, 255, 255, .1); padding: 0 4px; border-radius: 3px; font-family: var(--mono); font-size: 13px; color: #fff3c4; }
 #konsoll input.cs-inn { background: transparent; border: 0; border-bottom: 1px dashed #666; outline: 0; color: #ffffff; font: inherit; caret-color: #ffffff; width: 30ch; max-width: 100%; padding: 0; margin: 0; }
 #konsoll input.cs-inn:focus { border-bottom-color: #3b78ff; }
-#konsoll .tom-hint { color: #6f6f6f; }
+#konsoll .tom-hint { color: #9a9a9a; }
 @media (max-width: 900px) {
     #editorBoks { flex-basis: 50%; }
     #konsoll { flex-basis: 50%; }
@@ -268,7 +273,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
     <a class="tilbake" href="index.html">← Sandkassa</a>
     <div class="titlar">
         <h1>C# 101</h1>
-        <p class="under">Lær å programmere i C# – skriv, bygg og køyr ekte kode i nettlesaren</p>
+        <p class="under">Lær å programmere i C# – skriv og køyr C#-kode i ein simulator i nettlesaren</p>
     </div>
     <div class="hogre">
         <div class="framdrift" title="Løyste oppgåver">
@@ -286,7 +291,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
         <div id="leksjon"></div>
     </aside>
     <section id="sim" class="kort">
-        <div class="vtittel"><span class="merke">C#</span><span class="fil" id="filnamn">Program.cs</span><span class="proj">ConsoleApp · .NET 8</span></div>
+        <div class="vtittel"><span class="merke">C#</span><span class="fil" id="filnamn">Program.cs</span><span class="proj">ConsoleApp · simulator</span></div>
         <div class="verktoy" role="toolbar" aria-label="Verktøylinje for koden">
             <button type="button" class="koyr" id="knappKoyr" title="Bygg og køyr programmet (Ctrl+Enter)">▶ Køyr</button>
             <button type="button" class="stopp" id="knappStopp" disabled title="Stopp programmet som køyrer">■ Stopp</button>
@@ -507,10 +512,12 @@ function lex(src, diags, l0 = 1, c0 = 1) {
             let s = "";
             const at = x === "@"; if (at) adv();
             while (i < n && ID_DEL.test(ch())) s += adv();
+            if (!at && (s === "async" || s === "await")) feil("SIM0001", `'${s}' is not supported in this simulator.`, sl, sc);
             if (!at && NOKKELORD.has(s)) tok("kw", s, sl, sc); else tok("id", s, sl, sc);
             continue;
         }
         // operatorar
+        if (x === "." && ch(1) === ".") feil("SIM0001", "Ranges (..) are not supported in this simulator.", sl, sc);
         let fann = null;
         for (const o of OPERATORAR) if (src.startsWith(o, i)) { fann = o; break; }
         if (fann) { for (let k = 0; k < fann.length; k++) adv(); tok("op", fann, sl, sc); continue; }
@@ -768,6 +775,12 @@ function parse(toks, diags) {
             if (erOp("(")) { p++; const args = argListe(")"); e = { k: "kall", fn: e, args, l: e.l, c: e.c, pl: t.l, pc: t.c }; continue; }
             if (erOp("[")) {
                 p++;
+                if (erOp("^")) {      // tekst[^1]
+                    feil("SIM0001", "Index from end (^) is not supported in this simulator.", pos());
+                    while (!erOp("]") && !erOp(";") && cur().t !== "eof") p++;
+                    if (erOp("]")) p++;
+                    continue;
+                }
                 const idx = uttrykk();
                 if (erOp(",")) { feil("SIM0001", "Multidimensional arrays are not supported in this simulator.", pos()); while (erOp(",")) { p++; uttrykk(); } }
                 forvent("]");
@@ -1514,7 +1527,7 @@ function fmtDouble(x) {
     if (x === 0) return Object.is(x, -0) ? "-0" : "0";
     const neg = x < 0;
     const { siffer, e } = delOppExp(Math.abs(x).toExponential());
-    return (neg ? "-" : "") + fmtShortest(siffer, e, 15);
+    return (neg ? "-" : "") + fmtShortest(siffer, e, 17);     // .NET: 1E+17, men 10000000000000000
 }
 function fmtFloat(x) {
     if (Number.isNaN(x)) return "NaN";
@@ -1525,10 +1538,17 @@ function fmtFloat(x) {
     let t = null;
     for (let p = 1; p <= 9; p++) { const s = a.toExponential(p - 1); if (Math.fround(parseFloat(s)) === a) { t = s; break; } }
     const { siffer, e } = delOppExp(t || a.toExponential(8));
-    return (neg ? "-" : "") + fmtShortest(siffer, e, 7);
+    return (neg ? "-" : "") + fmtShortest(siffer, e, 9);
+}
+// som toExponential, men «midt imellom» blir runda til partal (som .NET)
+function tilEksp(a, p) {
+    const t = a.toExponential(p), [m, e] = a.toExponential(100).split("e");
+    const kutt = p ? m.slice(0, 2 + p) : m[0], hale = m.slice(p ? 2 + p : 2);
+    return /^50*$/.test(hale) && /[02468]$/.test(kutt) ? kutt + "e" + e : t;
 }
 function grupper(heil) { return heil.replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-// eksakt avrunding til d desimalar, halv vekk frå null. Returnerer streng utan forteikn + neg-flagg
+// eksakt avrunding til d desimalar. decimal: halv vekk frå null. double/float: halv til partal, som i .NET ((2.5).ToString("F0") er "2").
+// Returnerer streng utan forteikn + neg-flagg
 function tilFast(v, kind, d) {
     if (kind === "decimal") {
         const r = Dec.rund(v, d, "away");
@@ -1546,9 +1566,13 @@ function tilFast(v, kind, d) {
     const a = Math.abs(v);
     let s;
     if (a >= 1e21) { s = BigInt(a).toString(); if (d > 0) s += "." + "0".repeat(d); }
-    else s = a.toFixed(Math.min(d, 100));
+    else {
+        s = a.toFixed(Math.min(d, 100));
+        const heil = a.toFixed(100), p = heil.indexOf(".");      // alle desimalane; toFixed rundar «midt imellom» opp
+        if (d < 99 && /^50*$/.test(heil.slice(p + 1 + d))) { const ned = heil.slice(0, d ? p + 1 + d : p); if (/[02468]$/.test(ned)) s = ned; }
+    }
     if (d > 100) s += "0".repeat(d - 100);
-    return { neg: neg && /[1-9]/.test(s), s };
+    return { neg, s };                                            // .NET skriv òg «-0.00»
 }
 function talKind(type) { return type === "decimal" ? "decimal" : type === "long" ? "long" : (type === "double" ? "double" : type === "float" ? "float" : "int"); }
 function erHeiltalKind(k) { return k === "int" || k === "long"; }
@@ -1584,9 +1608,10 @@ function formaterTal(v, kind, fmt) {
             }
             case "P": {
                 const d = pr ?? 2;
-                let v100 = kind === "decimal" ? Dec.mul(v, Dec.fra(100)) : kind === "long" ? v * 100n : somDouble(v, kind) * 100;
-                const { neg, s } = tilFast(v100, kind === "decimal" ? "decimal" : kind === "long" ? "long" : "double", d);
-                let [i, f] = s.split(".");
+                // rund av med to ekstra desimalar og flytt kommaet to plassar (som .NET), så v * 100 ikkje gir avrundingsfeil
+                const { neg, s } = tilFast(v, kind, d + 2);
+                const [ih, fh] = s.split(".");
+                const i = (ih + fh.slice(0, 2)).replace(/^0+(?=\d)/, ""), f = fh.slice(2);
                 return (neg ? "-" : "") + grupper(i) + (f ? "." + f : "") + " %";
             }
             case "D": {
@@ -1606,7 +1631,7 @@ function formaterTal(v, kind, fmt) {
             case "E": {
                 const d = pr ?? 6;
                 const x = somDouble(v, kind);
-                let t = Math.abs(x).toExponential(d);
+                let t = tilEksp(Math.abs(x), Math.min(d, 99));
                 let [mm, ee] = t.split("e");
                 const en = parseInt(ee, 10);
                 return (x < 0 ? "-" : "") + mm + k + (en < 0 ? "-" : "+") + String(Math.abs(en)).padStart(3, "0");
@@ -1618,7 +1643,7 @@ function formaterTal(v, kind, fmt) {
                 }
                 const x = somDouble(v, kind);
                 if (x === 0) return "0";
-                const { siffer, e } = delOppExp(Math.abs(x).toExponential(pr - 1));
+                const { siffer, e } = delOppExp(tilEksp(Math.abs(x), Math.min(pr - 1, 99)));
                 return (x < 0 ? "-" : "") + fmtShortest(siffer, e, pr).replace(/E([+-])(\d)$/, "E$10$2");
             }
         }
@@ -1652,7 +1677,10 @@ function formaterEigen(v, kind, fmt) {
     let kk = kind;
     if (prosent) { vv = kind === "decimal" ? Dec.mul(v, Dec.fra(100)) : somDouble(v, kind) * 100; kk = kind === "decimal" ? "decimal" : "double"; }
     if (skalering) { vv = somDouble(vv, kk) / 1000 ** skalering; kk = "double"; }
+    // eigne format ("0.00"): .NET brukar 15 siffer og rundar halv vekk frå null
+    if ((kk === "double" || kk === "float") && Math.abs(vv) >= 1e-9 && Math.abs(vv) < 1e15) { vv = Dec.fraDouble(vv); kk = "decimal"; }
     let { neg, s } = tilFast(vv, kk, maksDes);
+    if (kk === "decimal" && erNeg) neg = true;
     let [i, d = ""] = s.split(".");
     while (d.length > minDes && d.endsWith("0")) d = d.slice(0, -1);
     i = i.replace(/^0+/, "");
@@ -1661,7 +1689,7 @@ function formaterEigen(v, kind, fmt) {
     let r = i + (d ? "." + d : "");
     if (r === "") r = minHeil ? "0" : "";
     if (brukNeg) neg = false;
-    return (neg && /[1-9]/.test(r) ? "-" : "") + pre + r + suf;
+    return (neg && (/[1-9]/.test(r) || kind === "double" || kind === "float") ? "-" : "") + pre + r + suf;
 }
 
 /* ---------- DateTime ---------- */
@@ -3221,12 +3249,12 @@ class Binder {
     }
 
     /* ===== vilkår (med definitiv tilordning når sant/usant) ===== */
-    bindVilkar(e) {
-        if (e.k === "paren") return this.bindVilkar(e.e);
+    bindVilkar(e, operand) {      // operand: står på ei side av && || !, og den operatoren melder typefeilen sjølv
+        if (e.k === "paren") return this.bindVilkar(e.e, operand);
         if (e.k === "bin" && (e.op === "&&" || e.op === "||")) {
-            const a = this.bindVilkar(e.a);
+            const a = this.bindVilkar(e.a, true);
             this.st = e.op === "&&" ? a.sant : a.usant;
-            const b = this.bindVilkar(e.b);
+            const b = this.bindVilkar(e.b, true);
             const ok = this.boolSjekk([a, b], e);
             const r = { c: `(${a.c} ${e.op} ${b.c})` };
             if (e.op === "&&") { r.sant = b.sant; r.usant = Tilstand.snitt(a.usant, b.usant); }
@@ -3236,12 +3264,12 @@ class Binder {
             return r;
         }
         if (e.k === "un" && e.op === "!") {
-            const a = this.bindVilkar(e.a);
+            const a = this.bindVilkar(e.a, true);
             if (a.t && a.t.k !== "bool" && a.t.k !== "feil") { this.feil("CS0023", `Operator '!' cannot be applied to operand of type '${tNavn(a.t)}'`, e); }
             return { c: `(!${a.c})`, sant: a.usant, usant: a.sant, konst: a.konst !== undefined ? !a.konst : undefined, t: T.bool };
         }
         const r = this.bindE(e, T.bool);
-        const c = this.konv(r, T.bool, e);
+        const c = operand && r.t.k !== "bool" ? r.c : this.konv(r, T.bool, e);
         const st = this.st;
         const res = { c, sant: st.klon(), usant: st.klon(), konst: r.t.k === "bool" ? r.konst : undefined, t: r.t };
         if (res.konst === true) res.usant = UNAAN.klon();
@@ -3355,6 +3383,11 @@ class Binder {
                 const t = this.type(e.ty);
                 const a = this.bindE(e.a);
                 if (!t || a.t.k === "feil") return this.feilR();
+                const grense = { byte: 255, short: 32767, char: 65535, int: 2147483647, long: 9223372036854775807 }[t.k];
+                if (grense && a.konst !== undefined && a.konst !== null && a.t.k !== t.k && erNum(a.t)) {   // konstantar blir sjekka når programmet blir bygd
+                    const x = Math.trunc(a.konst instanceof Dec ? a.konst.tilTal() : Number(a.konst)), ned = t.k === "byte" || t.k === "char" ? 0 : -grense - 1;
+                    if (x > grense || x < ned) { this.feil("CS0221", `Constant value '${a.konst}' cannot be converted to a '${tNavn(t)}' (use 'unchecked' syntax to override)`, e); return this.feilR(); }
+                }
                 const c = this.konv(a, t, e, true);
                 const r = { t, c };
                 if (a.konst !== undefined && erVerdiType(t) && eksplisitt(a.t, t)) { try { r.konst = new Function("R", "return " + c)(KONST_R); } catch (er) { } }
@@ -4190,6 +4223,9 @@ Object.assign(H, {
 
 /* ---------- 💡 hjelpetekstar (nynorsk) ---------- */
 const TYPE_FORSLAG = ["string", "int", "double", "bool", "char", "long", "decimal", "float", "var", "List", "Dictionary", "Random", "DateTime", "Console", "Math", "Convert"];
+// Finst i ekte .NET, men ikkje i simulatoren
+const IKKJE_MED = /^(File|Directory|Path|StreamReader|StreamWriter|Task|HttpClient|Environment|Stopwatch|Guid|Enumerable|Tuple|Stack|Queue|HashSet|StringBuilder|Regex|Process|Encoding|Timer|TimeOnly|DateOnly|CultureInfo|Func|Action|BigInteger|LinkedList|SortedList|SortedDictionary|IEnumerable|dynamic)$/;
+const ikkjeMed = n => `\`${n}\` finst i ekte C#, men er ikkje med i denne simulatoren. Prøv det i Visual Studio eller VS Code (sjå leksjon 10).`;
 function hjelpFor(d, kjelde) {
     const m = d.melding;
     const fang = (re) => { const x = re.exec(m); return x ? x.slice(1) : []; };
@@ -4211,6 +4247,7 @@ function hjelpFor(d, kjelde) {
         case "CS1035": return "Ein `/*`-kommentar er ikkje avslutta. Avslutt han med `*/`.";
         case "CS0103": {
             const [n] = fang(/name '(.+)' does/);
+            if (IKKJE_MED.test(n || "")) return ikkjeMed(n);
             let t = `Namnet \`${n}\` finst ikkje her. Vanlege årsaker: skrivefeil (C# skil mellom store og små bokstavar), variabelen er ikkje laga (deklarert) enno, eller han vart laga inne i ei anna blokk \`{ }\`.`;
             if (d.forslag) t += ` Meinte du \`${d.forslag}\`?`;
             else if (/^[A-ZÆØÅa-zæøå]+$/.test(n || "") && !/Console|Math/.test(n)) t += ` Skulle det vere tekst? Då må det stå i hermeteikn: \`"${n}"\`.`;
@@ -4220,6 +4257,7 @@ function hjelpFor(d, kjelde) {
             const [ty, n] = d.kode === "CS0117" ? fang(/'(.+)' does not contain a definition for '(.+)'$/) : fang(/'(.+?)' does not contain a definition for '(.+?)'/);
             let t = `\`${ty}\` har ikkje noko som heiter \`${n}\`. Sjekk stavinga – store og små bokstavar må vere heilt like.`;
             if (d.forslag) t += ` Meinte du \`${d.forslag}\`?`;
+            else t += " Er du sikker på at det er rett skrive? Då kan det vere noko simulatoren ikkje har med.";
             return t;
         }
         case "CS0029": {
@@ -4255,7 +4293,7 @@ function hjelpFor(d, kjelde) {
         case "CS1955": return "Dette er ein eigenskap, ikkje ein metode – fjern parentesane. Skriv t.d. `tekst.Length`, ikkje `tekst.Length()`.";
         case "CS0428": return "Du har gløymt parentesane når du kallar metoden. Skriv t.d. `Console.ReadLine()` med `()` til slutt.";
         case "CS0664": return "Desimaltal er `double` som standard. Skal det vere `float`, skriv `F` bak talet (`3.14F`). Skal det vere `decimal` (t.d. pengar), skriv `M` (`3.14M`).";
-        case "CS0031": return "Talet passar ikkje i typen. Ein `byte` kan berre vere frå 0 til 255.";
+        case "CS0221": case "CS0031": return "Talet passar ikkje i typen. Ein `byte` kan berre vere frå 0 til 255.";
         case "CS0030": return "Denne konverteringa går ikkje med ein cast. Tekst gjer du om til tal med `int.Parse(...)` eller `Convert.ToInt32(...)`.";
         case "CS0037": return "`null` (ingen verdi) kan ikkje lagrast i ein talvariabel. Bruk t.d. `0` i staden.";
         case "CS0815": case "CS0818": case "CS0820": case "CS0819": return "Med `var` finn C# typen ut frå startverdien. Derfor må variabelen få ein startverdi med ein tydeleg type, t.d. `var x = 5;`. Elles skriv typen sjølv (`int x;`).";
@@ -4268,8 +4306,8 @@ function hjelpFor(d, kjelde) {
         case "CS1501": { const [n] = fang(/method '(.+)' takes/); return `\`${n}\` tek ikkje så mange argument. Sjekk kor mange verdiar du sender inn mellom parentesane (skilde med komma).`; }
         case "CS7036": { const [p] = fang(/parameter '(.+)' of/); return `Metoden treng fleire argument – verdien for \`${p}\` manglar.`; }
         case "CS1503": { const [n, a, b] = fang(/Argument (\d+): cannot convert from '(.+)' to '(.+)'/); if (a === "string" && /int|double/.test(b)) return `Argument nr. ${n} er tekst, men metoden vil ha eit tal. Bruk \`int.Parse(...)\` først.`; return `Argument nr. ${n} har feil type: metoden venta \`${b}\`, men fekk \`${a}\`.`; }
-        case "CS0246": { const [n] = fang(/name '(.+)' could/); const f = naermaste(n, TYPE_FORSLAG); return `C# kjenner ikkje typen \`${n}\`. Sjekk stavinga: \`string\`, \`int\`, \`double\`, \`bool\`, \`char\` …` + (f ? ` Meinte du \`${f}\`?` : ""); }
-        case "CS0234": return "Det namnerommet finst ikkje. Sjekk `using`-linjene øvst i fila.";
+        case "CS0246": { const [n] = fang(/name '(.+)' could/); if (IKKJE_MED.test((n || "").replace(/<.*/, "").split(".").pop())) return ikkjeMed(n); const f = naermaste(n, TYPE_FORSLAG); return `C# kjenner ikkje typen \`${n}\`. Sjekk stavinga: \`string\`, \`int\`, \`double\`, \`bool\`, \`char\` …` + (f ? ` Meinte du \`${f}\`?` : ""); }
+        case "CS0234": { const [n] = fang(/name '(.+?)' does/); if (IKKJE_MED.test(n || "")) return ikkjeMed(n); } return "Det namnerommet finst ikkje. Sjekk `using`-linjene øvst i fila.";
         case "CS0305": return "`List` treng éin type i `< >`, t.d. `List<int>`. `Dictionary` treng to, t.d. `Dictionary<string, int>`.";
         case "CS1620": return "Her må du skrive `out` framfor argumentet, t.d. `int.TryParse(tekst, out int tal)`.";
         case "CS1615": return "Fjern `out` framfor dette argumentet.";
@@ -4366,7 +4404,9 @@ function kompiler(kjelde) {
     } catch (e) {
         return { feil: [{ kode: "SIM9999", melding: "Internal simulator error while parsing: " + e.message, l: 1, c: 1 }], intern: e };
     }
-    if (diags.length) return { feil: sorterDiag(diags), kjelde: src };
+    // Er noko ikkje støtta, vis berre det. Resten er som regel følgjefeil som ville forvirra.
+    const ikkjeStotta = diags.filter(d => d.kode === "SIM0001");
+    if (diags.length) return { feil: sorterDiag(ikkjeStotta.length ? ikkjeStotta : diags), kjelde: src };
     let js;
     try { js = new Binder(u, diags).bind(); }
     catch (e) { return { feil: [{ kode: "SIM9999", melding: "Internal simulator error: " + e.message, l: 1, c: 1 }], intern: e }; }
@@ -4528,6 +4568,16 @@ const TEL = (s, re) => (s.match(re) || []).length;
 const TALIUT = ctx => (ctx.utdata.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 const OPPG_MINNE = {};
 function harDelsekvens(liste, mal) { let j = 0; for (const x of liste) if (x === mal[j]) { j++; if (j === mal.length) return true; } return false; }
+/* Finst talet x i utskrifta, som eige tal (òg avrunda, t.d. 4.40)? */
+const HARTAL = (ctx, x) => (ctx.utdata.match(/(?<![\wæøå])-\d+(?:\.\d+)?|\d+(?:\.\d+)?/gi) || []).some(t => Math.abs(Number(t) - x) <= (t.includes(".") ? 0.5 * 10 ** -t.split(".")[1].length : 0) + 1e-9);
+/* Kjem tala i rett rekkjefølgje? Er utskrifta berre tal, skal det ikkje vere eit tal for mykje i kvar ende (t.d. 0 eller 11). */
+function REKKJE(ctx, seq) {
+    const t = (ctx.utdata.match(/\d+/g) || []).map(Number), steg = seq[1] - seq[0], n = seq.length;
+    if (!harDelsekvens(t, seq)) return false;
+    if (/[^\d\s,;-]/.test(ctx.utdata)) return true;
+    return t.some((_, i) => seq.every((v, k) => t[i + k] === v) && t[i - 1] !== seq[0] - steg && t[i + n] !== seq[n - 1] + steg);
+}
+const LINJE = (ctx, re) => LINJER(ctx).some(l => re.test(l.replace(/^.*[?:)]\s*/, "")) || re.test(l));   // svaret kan stå på same linje som spørsmålet
 const ERHEIL = s => /^\s*[+-]?\d+\s*$/.test(s);
 
 const LEKSJONAR = [
@@ -4567,7 +4617,7 @@ namespace MittProgram
           sjekk: ctx => OK(ctx) && /Console\s*\.\s*WriteLine/.test(KS(ctx)) && /hei,?\s*verda/i.test(ctx.utdata) },
         { id: "l1o2", tekst: `Skriv eit program som skriv namnet ditt på éi linje og klassen din (t.d. ${c`1IMA`}) på neste linje. Legg til ein kommentar med ${c`//`} som fortel kva programmet gjer.`,
           hint: [`Du treng to linjer med ${c`Console.WriteLine(...)`}.`, `Ein kommentar kan sjå slik ut: ${c`// Skriv namn og klasse`}`, `${c`// Skriv namn og klasse`}<br>${c`Console.WriteLine("Kari");`}<br>${c`Console.WriteLine("1IMA");`}`],
-          sjekk: ctx => OK(ctx) && TEL(KS(ctx), /Console\s*\.\s*WriteLine\s*\(/g) >= 2 && LINJER(ctx).length >= 2 && delKode(ctx.kode).komm.some(k => k.trim().length > 0) },
+          sjekk: ctx => OK(ctx) && TEL(KS(ctx), /Console\s*\.\s*WriteLine\s*\(/g) >= 2 && LINJER(ctx).length >= 2 && delKode(ctx.kode).komm.some(k => k.trim().length > 0 && k.trim() !== "Mitt første C#-program") },
         { id: "l1o3", tekst: `Bruk ${c`Console.Write`} og ${c`Console.WriteLine`} (to ulike kommandoar) slik at det står ${c`Stord vgs`} på éi linje.`,
           hint: [`${c`Console.Write`} hoppar ikkje til ny linje etterpå.`, `Hugs mellomrommet: ${c`Console.Write("Stord ");`}`, `${c`Console.Write("Stord ");`}<br>${c`Console.WriteLine("vgs");`}`],
           sjekk: ctx => OK(ctx) && /Console\s*\.\s*Write\s*\(/.test(KS(ctx)) && /Console\s*\.\s*WriteLine\s*\(/.test(KS(ctx)) && LINJER(ctx).some(l => /stord\s+vgs/i.test(l)) },
@@ -4577,9 +4627,8 @@ namespace MittProgram
       ]},
     /* ===================== 2 ===================== */
     { id: "l2", tittel: "Variablar og typar", laerer: `variablar, typane ${c`int`}, ${c`double`}, ${c`string`}, ${c`bool`} og ${c`char`}, rekning, heiltalsdivisjon og cast.`,
-      startkode: R_`int alder = 17;
-string namn = "Kari";
-Console.WriteLine(namn + " er " + alder + " år");
+      startkode: R_`string by = "Stord";
+Console.WriteLine("Eg bur på " + by);
 `,
       html: `
 <p>Ein <b>variabel</b> er som ein boks med namn som held på ein verdi. I C# må du seie kva <b>type</b> verdi boksen skal ha – og typen kan ikkje endrast seinare.</p>
@@ -4611,7 +4660,7 @@ Console.WriteLine(heile);   // 9`}
           sjekk: ctx => OK(ctx) && /\bint\s+alder\s*=/.test(KS(ctx)) && /Console\s*\.\s*Write(Line)?\s*\([^;]*\balder\b/.test(KS(ctx)) && /\d/.test(ctx.utdata) },
         { id: "l2o2", tekst: `Skriv ut både ${c`7 / 2`} og ${c`7.0 / 2`} og sjå skilnaden mellom heiltalsdivisjon og desimaldivisjon.`,
           hint: ["To linjer med <code>Console.WriteLine(...)</code>.", `${c`Console.WriteLine(7 / 2);`}<br>${c`Console.WriteLine(7.0 / 2);`}`],
-          sjekk: ctx => OK(ctx) && /\b7\s*\/\s*2\b/.test(KS(ctx)) && /\b7\.0\s*\/\s*2\b/.test(KS(ctx)) && LINJER(ctx).some(l => /(^|\D)3$/.test(l)) && /3\.5/.test(ctx.utdata) },
+          sjekk: ctx => OK(ctx) && /\b7\s*\/\s*2\b/.test(KS(ctx)) && /\b7\.0\s*\/\s*2\b|\b7\s*\/\s*2\.0\b/.test(KS(ctx)) && HARTAL(ctx, 3) && HARTAL(ctx, 3.5) },
         { id: "l2o3", tekst: `Rekn ut kor mange sekund det er i ei veke. Bruk variablar (t.d. ${c`sekundIMinutt`}, ${c`minuttITime`} …) og ${c`*`}, og skriv ut svaret.`,
           hint: ["Eit minutt har 60 sekund, ein time 60 minutt, eit døgn 24 timar og ei veke 7 døgn.", `${c`int sekund = 60 * 60 * 24 * 7;`} – men lag gjerne ein variabel for kvart tal.`],
           sjekk: ctx => OK(ctx) && ctx.utdata.includes("604800") && !/604800/.test(ctx.kode) && /\*/.test(KS(ctx)) && TEL(KS(ctx), /\b(int|long|var|double)\s+\w+\s*=/g) >= 2 },
@@ -4667,7 +4716,7 @@ else
     { id: "l4", tittel: "Strengar og interpolering", laerer: `å setje saman tekst, bruke ${c`$"..."`} med ${c`{ }`} og formatering som ${c`{pris:F2}`}, og vanlege strengmetodar.`,
       startkode: R_`string namn = "Ola";
 int alder = 17;
-Console.WriteLine($"{namn} er {alder} år.");
+Console.WriteLine(namn + " er " + alder + " år.");
 `,
       html: `
 <p>Ein tekst heiter ein <b>streng</b> (${c`string`}). Du kan setje saman strengar med ${c`+`}, men det blir fort rotete. Enklare er ein <b>interpolert streng</b>: set ${c`$`} framfor hermeteiknet og skriv variablane inne i ${c`{ }`}.</p>
@@ -4696,8 +4745,8 @@ Console.WriteLine($"{ord.ToUpper()} har {ord.Length} teikn.");
 Console.WriteLine($"Første bokstav: {ord[0]}");`}
 <div class="tips">💡 Ein streng blir aldri endra av metodane – dei lagar ein <i>ny</i> streng. Skriv ${c`ord = ord.ToUpper();`} om du vil ta vare på resultatet.</div>`,
       oppgaver: [
-        { id: "l4o1", tekst: `Bruk ein interpolert streng ${c`$"..."`} med minst to variablar inne i ${c`{ }`}.`,
-          hint: [`${c`Console.WriteLine($"{namn} er {alder} år.");`} – startkoden gjer dette.`],
+        { id: "l4o1", tekst: `Skriv om startkoden: bruk ein interpolert streng ${c`$"..."`} med minst to variablar inne i ${c`{ }`} i staden for ${c`+`}.`,
+          hint: [`Set ${c`$`} rett framfor det første hermeteiknet, og skriv variablane rett inn i teksten med ${c`{ }`} rundt.`, `${c`Console.WriteLine($"{namn} er {alder} år.");`}`],
           sjekk: ctx => OK(ctx) && /\$@?"[^"\n]*\{[^}"\n]+\}[^"\n]*\{[^}"\n]+\}/.test(KK(ctx)) && LINJER(ctx).length >= 1 },
         { id: "l4o2", tekst: `Lag ${c`double pris = 199.5;`} og skriv prisen med to desimalar ved hjelp av ${c`{pris:F2}`}, slik at det står ${c`199.50`}.`,
           hint: [`${c`Console.WriteLine($"Pris: {pris:F2} kr");`}`],
@@ -4767,7 +4816,9 @@ switch (svar)
       oppgaver: [
         { id: "l5o1", tekst: `Les inn alderen og skriv ${c`Du kan ta lappen`} om alderen er 18 eller meir, elles ${c`Du må vente`}. Bruk ${c`if`} og ${c`else`}.`,
           hint: ["Startkoden er nesten ferdig – køyr han og prøv med ulike aldrar.", `${c`if (alder >= 18) { ... } else { ... }`}`],
-          sjekk: ctx => OK(ctx) && /\bif\s*\(/.test(KS(ctx)) && /\belse\b/.test(KS(ctx)) && /ReadLine/.test(KS(ctx)) && ctx.input.length >= 1 && /lappen|vente/i.test(ctx.utdata) },
+          sjekk: ctx => OK(ctx) && /\bif\s*\(/.test(KS(ctx)) && /\belse\b/.test(KS(ctx)) && /ReadLine/.test(KS(ctx)) && /\b1[78]\b/.test(KS(ctx)) && ctx.input.some(ERHEIL) && (() => {
+              const kan = LINJE(ctx, /^du kan ta lappen/i), vent = LINJE(ctx, /^du må vente/i);
+              return parseInt(ctx.input.find(ERHEIL), 10) >= 18 ? kan && !vent : vent && !kan; })() },
         { id: "l5o2", tekst: `Lag ein passordsjekk: skriv ${c`Velkomen!`} om passordet er ${c`hemmeleg`}, elles ${c`Feil passord`}. Køyr programmet to gonger – éin gong med rett og éin gong med feil passord.`,
           hint: [`Samanlikn tekst med ${c`==`}: ${c`if (passord == "hemmeleg")`}`, `${c`string passord = Console.ReadLine();`}<br>${c`if (passord == "hemmeleg") Console.WriteLine("Velkomen!");`}<br>${c`else Console.WriteLine("Feil passord");`}`],
           sjekk: ctx => {
@@ -4778,15 +4829,19 @@ switch (svar)
           } },
         { id: "l5o3", tekst: `Bruk ${c`else if`}: les inn ein temperatur og skriv ${c`Kaldt`} (under 0), ${c`Greitt`} (0–20) eller ${c`Varmt`} (over 20).`,
           hint: [`${c`int temp = int.Parse(Console.ReadLine());`}`, `${c`if (temp < 0) ... else if (temp <= 20) ... else ...`}`],
-          sjekk: ctx => OK(ctx) && /else\s+if\s*\(/.test(KS(ctx)) && ctx.input.length >= 1 && /kaldt|greitt|varmt/i.test(ctx.utdata) },
+          sjekk: ctx => OK(ctx) && /else\s+if\s*\(/.test(KS(ctx)) && ctx.input.length >= 1 && (() => {
+              const t = Number(ctx.input[0]); if (Number.isNaN(t)) return false;
+              const ut = (ctx.utdata.match(/kaldt|greitt|varmt/gi) || []).map(s => s.toLowerCase());
+              return ut.length > 0 && ut[ut.length - 1] === (t < 0 ? "kaldt" : t <= 20 ? "greitt" : "varmt"); })() },
         { id: "l5o4", tekst: `Bruk ${c`switch`}: les inn eit tal frå 1 til 7 og skriv namnet på vekedagen (${c`1`} = måndag). Hugs ${c`break;`} og ${c`default:`}.`,
           hint: [`${c`int dag = int.Parse(Console.ReadLine());`}<br>${c`switch (dag) { case 1: Console.WriteLine("Måndag"); break; ... }`}`, `${c`default: Console.WriteLine("Ugyldig dag"); break;`}`],
-          sjekk: ctx => OK(ctx) && /\bswitch\s*\(/.test(KS(ctx)) && /\bcase\b/.test(KS(ctx)) && /\bdefault\b/.test(KS(ctx)) && /(mån|tys|ons|tors|fre|lau|sun)dag/i.test(ctx.utdata) },
+          sjekk: ctx => OK(ctx) && /\bswitch\s*\(/.test(KS(ctx)) && /\bcase\b/.test(KS(ctx)) && /\bdefault\b/.test(KS(ctx)) && /^[1-7]$/.test((ctx.input[0] || "").trim()) &&
+              [/m[åa]n?dag/i, /t[yi]r?sdag/i, /onsdag/i, /torsdag/i, /fredag/i, /laurdag|lørdag/i, /s[uø]ndag/i][Number(ctx.input[0]) - 1].test(ctx.utdata) },
       ]},
     /* ===================== 6 ===================== */
     { id: "l6", tittel: "while og do-while", laerer: `å gjenta kode med ${c`while`} og ${c`do-while`}, lage spelet «Gjett talet» med ${c`Random`}, og stoppe ei evig løkke.`,
       startkode: R_`int i = 1;
-while (i <= 10)
+while (i <= 5)
 {
     Console.WriteLine(i);
     i++;
@@ -4831,8 +4886,8 @@ while (true)
 }`}`,
       oppgaver: [
         { id: "l6o1", tekst: `Bruk ei ${c`while`}-løkke til å skrive tala frå 1 til 10.`,
-          hint: ["Startkoden gjer dette – køyr han.", `Hugs ${c`i++`} inne i løkka.`],
-          sjekk: ctx => OK(ctx) && /\bwhile\s*\(/.test(KS(ctx)) && harDelsekvens(TALIUT(ctx), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) },
+          hint: ["Startkoden stoppar på 5. Endre vilkåret.", `${c`while (i <= 10)`}. Hugs ${c`i++`} inne i løkka.`],
+          sjekk: ctx => OK(ctx) && /\bwhile\s*\(/.test(KS(ctx)) && REKKJE(ctx, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) },
         { id: "l6o2", tekst: `Lag spelet «Gjett talet»: trekk eit tal med ${c`Random`} (1–100), og la brukaren gjette til han treffer. Skriv ${c`For lågt!`}, ${c`For høgt!`} og ${c`Riktig!`}.`,
           hint: ["Trykk <b>Prøv</b> ved gjett-talet-eksempelet.", "Lur strategi: gjett 50 først, så midt i det som er att."],
           sjekk: ctx => OK(ctx) && /\bRandom\b/.test(KS(ctx)) && /\b(while|do)\b/.test(KS(ctx)) && ctx.input.length >= 2 && /riktig/i.test(ctx.utdata) },
@@ -4845,16 +4900,16 @@ while (true)
       ]},
     /* ===================== 7 ===================== */
     { id: "l7", tittel: "for, foreach og fargar", laerer: `å telje med ${c`for`}, gå gjennom tekst og samlingar med ${c`foreach`}, nøsta løkker og fargar i konsollen.`,
-      startkode: R_`for (int i = 1; i <= 10; i++)
+      startkode: R_`for (int i = 1; i <= 5; i++)
 {
-    Console.WriteLine($"{i} x 7 = {i * 7}");
+    Console.WriteLine($"{i} x 3 = {i * 3}");
 }
 `,
       html: `
 <p>${c`for`}-løkka samlar alt på éi linje: <b>start</b>, <b>vilkår</b> og <b>steg</b>. Ho er perfekt når du veit kor mange gonger noko skal skje.</p>
-${ex`for (int i = 1; i <= 10; i++)
+${ex`for (int i = 1; i <= 5; i++)
 {
-    Console.WriteLine($"{i} x 7 = {i * 7}");
+    Console.WriteLine($"{i} x 3 = {i * 3}");
 }`}
 <p>Du kan også telje nedover med ${c`i--`}, eller hoppe med ${c`i += 2`}. ${c`foreach`} går gjennom kvart element i ei samling – til dømes kvar bokstav i ein tekst:</p>
 ${ex`string namn = "Stord";
@@ -4881,11 +4936,11 @@ Console.ResetColor();
 Console.WriteLine("Vanleg farge");`}`,
       oppgaver: [
         { id: "l7o1", tekst: `Bruk ei ${c`for`}-løkke til å skrive 7-gongetabellen (7, 14, 21 … 70).`,
-          hint: ["Startkoden gjer dette – køyr han.", `${c`for (int i = 1; i <= 10; i++)`}`],
-          sjekk: ctx => OK(ctx) && /\bfor\s*\(/.test(KS(ctx)) && [7, 14, 21, 28, 35, 42, 49, 56, 63, 70].every(n => TALIUT(ctx).includes(n)) },
+          hint: ["Startkoden skriv dei fem første i 3-gongen. Kva må du endre?", `${c`for (int i = 1; i <= 10; i++)`} og ${c`{i * 7}`}`],
+          sjekk: ctx => OK(ctx) && /\bfor\s*\(/.test(KS(ctx)) && REKKJE(ctx, [7, 14, 21, 28, 35, 42, 49, 56, 63, 70]) },
         { id: "l7o2", tekst: `Bruk ${c`foreach`} til å skrive kvar bokstav i namnet ditt på ei eiga linje.`,
           hint: ["Trykk <b>Prøv</b> ved foreach-eksempelet og byt ut namnet.", `${c`foreach (char bokstav in namn) Console.WriteLine(bokstav);`}`],
-          sjekk: ctx => OK(ctx) && /\bforeach\s*\(/.test(KS(ctx)) && ctx.utdata.split("\n").filter(l => l.trim().length === 1).length >= 3 },
+          sjekk: ctx => OK(ctx) && /\bforeach\s*\(/.test(KS(ctx)) && ctx.utdata.split("\n").filter(l => l.trim().length === 1).length >= 2 },
         { id: "l7o3", tekst: `Skriv tekst i farge med ${c`Console.ForegroundColor = ConsoleColor.Green;`} (eller ein annan farge).`,
           hint: ["Trykk <b>Prøv</b> ved farge-eksempelet.", `Fargane heiter t.d. ${c`Red`}, ${c`Green`}, ${c`Blue`}, ${c`Yellow`}, ${c`Cyan`} og ${c`Magenta`}.`],
           sjekk: ctx => OK(ctx) && /ForegroundColor\s*=\s*ConsoleColor\s*\.\s*\w+/.test(KS(ctx)) && LINJER(ctx).length >= 1 },
@@ -4947,7 +5002,7 @@ foreach (string x in namn) Console.WriteLine(x);`}`,
       oppgaver: [
         { id: "l8o1", tekst: `Lag tabellen ${c`int[] karakterar = { 4, 5, 3, 6, 4 };`}. Rekn ut summen og snittet, og skriv begge ut (svaret skal bli 22 og 4.4).`,
           hint: ["Startkoden reknar ut summen. Legg til snittet.", `Pass på heiltalsdivisjon: ${c`(double)sum / karakterar.Length`}`],
-          sjekk: ctx => OK(ctx) && /\bint\s*\[\s*\]/.test(KS(ctx)) && /(^|\D)22(\D|$)/.test(ctx.utdata) && /4\.4(\D|$)/.test(ctx.utdata) },
+          sjekk: ctx => OK(ctx) && /\bint\s*\[\s*\]/.test(KS(ctx)) && HARTAL(ctx, 22) && HARTAL(ctx, 4.4) },
         { id: "l8o2", tekst: `Prøv å lese ${c`karakterar[5]`} (eit element som ikkje finst) og les unntaket ${c`IndexOutOfRangeException`}.`,
           hint: [`${c`Console.WriteLine(karakterar[5]);`} – det er meininga at programmet skal krasje.`],
           sjekk: ctx => ctx.feiltype === "unntak" && ctx.unntak === "IndexOutOfRangeException" },
@@ -5015,16 +5070,16 @@ ${ex`class Program
       oppgaver: [
         { id: "l9o1", tekst: `Lag metoden ${c`static void Helsing(string namn)`} som skriv ei helsing, og kall han minst to gonger med ulike namn.`,
           hint: ["Startkoden har metoden – legg til eitt kall til.", `${c`Helsing("Ola");`}`],
-          sjekk: ctx => { const k = KS(ctx); const m = /static\s+void\s+(\w+)\s*\(\s*string\s+\w+\s*\)/.exec(k); return !!m && OK(ctx) && TEL(k, new RegExp("\\b" + m[1] + "\\s*\\(", "g")) >= 3 && LINJER(ctx).length >= 2; } },
+          sjekk: ctx => { const k = KS(ctx); const m = /void\s+(\w+)\s*\(\s*string\s+[\wæøåÆØÅ]+\s*\)/.exec(k); const n = m ? TEL(k, new RegExp("\\b" + m[1] + "\\s*\\(", "g")) : 0; return !!m && OK(ctx) && (n >= 3 || n === 2 && /\b(for|foreach|while)\s*\(/.test(k)) && LINJER(ctx).length >= 2; } },
         { id: "l9o2", tekst: `Lag metoden ${c`static double TilKB(int bytes)`} som returnerer ${c`bytes / 1024.0`}. Skriv ut ${c`TilKB(5120)`} – svaret skal bli ${c`5`}.`,
           hint: ["Trykk <b>Prøv</b> ved TilKB-eksempelet.", `${c`return bytes / 1024.0;`}`],
-          sjekk: ctx => OK(ctx) && /static\s+double\s+TilKB\s*\(/.test(KS(ctx)) && /\breturn\b|=>/.test(KS(ctx)) && LINJER(ctx).some(l => /(^|\D)5$/.test(l)) },
+          sjekk: ctx => OK(ctx) && /static\s+double\s+TilKB\s*\(/.test(KS(ctx)) && /\breturn\b|=>/.test(KS(ctx)) && /\bTilKB\s*\(\s*5120\s*\)/.test(KS(ctx)) && HARTAL(ctx, 5) },
         { id: "l9o3", tekst: `Fjern ${c`return`}-linja i ${c`TilKB`} (eller gjer ho om til ein kommentar) og sjå feilen <b>CS0161</b>. Set ho inn att etterpå.`,
           hint: [`Set ${c`//`} framfor ${c`return`}-linja og køyr. Det er meininga at det skal bli feil.`],
           sjekk: ctx => (ctx.feilkodar || []).includes("CS0161") },
         { id: "l9o4", tekst: `Lag ${c`static bool ErSterkt(string passord)`} som returnerer ${c`true`} om passordet har minst 8 teikn og minst eitt siffer. Les inn eit passord og skriv svaret.`,
           hint: ["Trykk <b>Prøv</b> ved passord-eksempelet.", `${c`char.IsDigit(t)`} sjekkar om eit teikn er eit siffer.`],
-          sjekk: ctx => OK(ctx) && /static\s+bool\s+\w+\s*\(\s*string/.test(KS(ctx)) && /ReadLine/.test(KS(ctx)) && /\.Length\b/.test(KS(ctx)) && ctx.input.length >= 1 && /\b(True|False)\b/.test(ctx.utdata) },
+          sjekk: ctx => OK(ctx) && /static\s+bool\s+\w+\s*\(\s*string/.test(KS(ctx)) && /ReadLine/.test(KS(ctx)) && /\.Length\b/.test(KS(ctx)) && ctx.input.length >= 1 && ctx.utdata.includes(ctx.input[0].length >= 8 && /\d/.test(ctx.input[0]) ? "True" : "False") },
       ]},
     /* ===================== 10 ===================== */
     { id: "l10", tittel: "Mini-prosjekt og vidare", laerer: "å setje saman alt du har lært i små prosjekt, og korleis du held fram med ekte C# på din eigen PC.",
@@ -5052,11 +5107,11 @@ switch (op)
 <h3>Vidare til ekte C#</h3>
 <p>Simulatoren her kan berre ein del av C#. For å skrive større program treng du eit ekte utviklingsverktøy:</p>
 <ul>
-<li><b>Visual Studio Community</b> (gratis, Windows): vel «Console App» og .NET 8. Trykk den grøne ▶-knappen eller <b>F5</b> for å køyre.</li>
+<li><b>Visual Studio Community</b> (gratis, Windows): vel «Console App» og .NET 10 (versjonen med langtidsstøtte). Trykk den grøne ▶-knappen eller <b>F5</b> for å køyre.</li>
 <li><b>VS Code</b> + utvidinga <b>C# Dev Kit</b> (Windows, Mac og Linux) og .NET SDK frå dotnet.microsoft.com.</li>
 <li><b>Kommandolinja</b> (CMD eller PowerShell) med .NET SDK installert:</li>
 </ul>
-<div class="eksempel"><pre>dotnet new console -o MittProgram
+<div class="eksempel utdrag"><pre>dotnet new console -o MittProgram
 cd MittProgram
 dotnet run</pre></div>
 <p>Dette er annleis i ekte C#:</p>
@@ -5082,13 +5137,14 @@ dotnet run</pre></div>
 <tr><td>static int F(int x) { return x; }</td><td>metode</td></tr>
 </table>`,
       oppgaver: [
-        { id: "l10o1", tekst: `Kalkulator: les inn to tal og ein operator (${c`+`}, ${c`-`}, ${c`*`} eller ${c`/`}) og skriv svaret. Bruk ${c`switch`} (eller ${c`if`}) og ${c`double.Parse`}. Køyr han og rekn ut noko.`,
-          hint: [`Startkoden kan pluss. Legg til ein ${c`case`} for kvar av dei andre operatorane.`, `${c`case "*": Console.WriteLine($"Svar: {a * b}"); break;`}`, "Ekstra: skriv ei melding i staden for å dele når det andre talet er 0."],
+        { id: "l10o1", tekst: `Kalkulator: les inn to tal og ein operator (${c`+`}, ${c`-`}, ${c`*`} eller ${c`/`}) og skriv svaret. Programmet skal kunne alle fire. Bruk ${c`switch`} (eller ${c`if`}) og ${c`double.Parse`}. Køyr han og rekn ut noko.`,
+          hint: [`Startkoden kan berre pluss. Legg til ein ${c`case`} for kvar av dei tre andre operatorane.`, `${c`case "*": Console.WriteLine($"Svar: {a * b}"); break;`}`, "Ekstra: skriv ei melding i staden for å dele når det andre talet er 0."],
           sjekk: ctx => {
               if (!(OK(ctx) && /\b(switch|if)\b/.test(KS(ctx)) && /double\s*\.\s*(Try)?Parse|Convert\s*\.\s*ToDouble/.test(KS(ctx)) && ctx.input.length >= 3)) return false;
               const tal = ctx.input.filter(x => /^\s*-?\d+(\.\d+)?\s*$/.test(x)).map(Number);
               const op = (ctx.input.find(x => /^\s*[-+*/]\s*$/.test(x)) || "").trim();
               if (tal.length < 2 || !op) return false;
+              if (!["+", "-", "*", "/"].every(o => KK(ctx).includes(`"${o}"`) || KK(ctx).includes(`'${o}'`))) return false;   // alle fire må vere med i koden
               const [a, b] = tal;
               const r = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : b === 0 ? null : a / b;
               if (r === null) return true;
@@ -5096,14 +5152,14 @@ dotnet run</pre></div>
           } },
         { id: "l10o2", tekst: `Quiz: lag ein quiz med minst tre spørsmål. Tel poeng med ein variabel (${c`poeng++`}) og skriv til slutt ${c`Du fekk X av 3 poeng`}.`,
           hint: [`${c`int poeng = 0;`}`, `${c`Console.Write("Kva er hovudstaden i Noreg? ");`}<br>${c`if (Console.ReadLine() == "Oslo") poeng++;`}`, `Til slutt: ${c`Console.WriteLine($"Du fekk {poeng} av 3 poeng");`}`],
-          sjekk: ctx => OK(ctx) && ctx.input.length >= 3 && /poeng/i.test(ctx.utdata) && /(\+\+|\+=\s*1\b)/.test(KS(ctx)) && /ReadLine/.test(KS(ctx)) },
+          sjekk: ctx => OK(ctx) && ctx.input.length >= 3 && /poeng/i.test(ctx.utdata) && /\+\+|\+=\s*1\b|([\wæøåÆØÅ]+)\s*=\s*\1\s*\+\s*1\b/.test(KS(ctx)) && /ReadLine/.test(KS(ctx)) },
       ]},
 ];
 
 const LAERAR_HTML = `<ul>
-<li><b>Kva er simulert?</b> Sida har ein eigen C#-tolk skriven i JavaScript. Han kan eit nybegynnar-utval av C# 12 / .NET 8: toppnivå-program og klassisk ${c`Main`}, typane ${c`int long double float decimal bool char string var`}, tabellar, ${c`List<T>`}, enkel ${c`Dictionary`}, ${c`if/switch/while/do/for/foreach`}, statiske metodar, lokale funksjonar, rekursjon, ${c`try/catch`}, ${c`Console`}, ${c`Math`}, ${c`Convert`}, ${c`Random`}, ${c`DateTime`} og ${c`Thread.Sleep`}.</li>
+<li><b>Kva er simulert?</b> Sida har ein eigen C#-tolk skriven i JavaScript. Han kan eit nybegynnar-utval av C# og er testa mot ekte .NET 10 med fleire hundre små program: toppnivå-program og klassisk ${c`Main`}, typane ${c`int long double float decimal bool char string var`}, tabellar, ${c`List<T>`}, enkel ${c`Dictionary`}, ${c`if/switch/while/do/for/foreach`}, statiske metodar, lokale funksjonar, rekursjon, ${c`try/catch`}, ${c`Console`}, ${c`Math`}, ${c`Convert`}, ${c`Random`}, ${c`DateTime`} og ${c`Thread.Sleep`}.</li>
 <li>Koden blir bygd før han køyrer: feil blir vist i same format som ekte ${c`dotnet build`} (t.d. ${c`Program.cs(3,30): error CS1002: ; expected`}), og unntak som i ekte .NET – på engelsk, med ei forklaring på nynorsk (💡) under.</li>
-<li><b>Ikkje med:</b> eigne klassar med objekt, LINQ med lambda, filer, nettverk, ${c`async`} og åtvaringar (warnings). Tal blir skrivne med punktum (invariant kultur); ein norsk Windows-PC brukar komma.</li>
+<li><b>Ikkje med:</b> eigne klassar med objekt, <code>enum</code>, tuplar, <code>ref</code>, todimensjonale tabellar, LINQ med lambda, filer, nettverk, ${c`async`} og åtvaringar (warnings). Brukar eleven noko av dette, seier simulatoren tydeleg frå at det ikkje er støtta (kode SIM0001), i staden for å gjette. Tal blir skrivne med punktum (invariant kultur); ein norsk Windows-PC brukar komma.</li>
 <li>Framdrift og kode blir <b>berre lagra i nettlesaren</b> til eleven (localStorage) på denne maskinen. Kursbeviset kan skrivast ut eller lagrast som PDF.</li>
 <li>Oppgåvene blir sjekka automatisk etter kvar køyring, ut frå koden og utdata. Sjekken er raus – eleven kan løyse oppgåvene på fleire måtar og i kva rekkjefølgje som helst.</li>
 <li>Tips: La elevane lese feilmeldingar høgt – fil, (linje,kolonne), feilkode og tekst – før dei les 💡-hjelpa. «Prøv»-knappane limer inn eksempel utan å køyre dei.</li>
@@ -5164,6 +5220,7 @@ function oppdaterFramdrift() {
 
 function teiknListe() {
     const ol = document.getElementById("leksjonsliste");
+    const fokus = [...ol.children].indexOf(document.activeElement && document.activeElement.closest("li"));   // hald på tastaturfokus
     ol.innerHTML = "";
     LEKSJONAR.forEach((l, i) => {
         const st = leksjonStatus(l);
@@ -5171,8 +5228,11 @@ function teiknListe() {
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
         li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
-        li.querySelector("button").onclick = () => visLeksjon(i);
+        const b = li.querySelector("button");
+        b.onclick = () => visLeksjon(i);
+        if (i === aktivIndeks) b.setAttribute("aria-current", "true");
         ol.appendChild(li);
+        if (i === fokus) b.focus({ preventScroll: true });
     });
     oppdaterFramdrift();
 }
@@ -5194,7 +5254,7 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
-    el.querySelectorAll(".eksempel").forEach(ex => {
+    el.querySelectorAll(".eksempel:not(.utdrag)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
         b.type = "button"; b.className = "prov"; b.textContent = "Prøv";
@@ -5202,6 +5262,7 @@ function visLeksjon(i, rull = true) {
         b.onclick = () => { if (typeof simLim === "function") simLim(pre.dataset.kode ?? pre.textContent); };
         ex.appendChild(b);
     });
+    el.querySelectorAll(".eksempel pre").forEach(p => { if (p.scrollWidth > p.clientWidth) p.tabIndex = 0; });   // kan rullast med piltastane
     const ul = el.querySelector(".oppgaver");
     if (ul) l.oppgaver.forEach(o => ul.appendChild(lagOppgaveEl(o)));
     el.querySelector(".forre").onclick = () => visLeksjon(i - 1);
@@ -5254,15 +5315,16 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(3200, 1500 + 400 * tekst.split(" ").length));   // tid nok til å lese
 }
 
 /* ================== OPPGÅVESJEKK ================== */
 /* Kall etter KVAR kommando/køyring. Sjekkar alle oppgåver i alle leksjonar. */
 function sjekkOppgaver(ctx) {
     const nye = [];
+    const urort = String(ctx.kode).trim() === String(LEKSJONAR[aktivIndeks].startkode || "").trim();   // urørt startkode skal ikkje løyse oppgåver i andre leksjonar
     for (const o of ALLE_OPPGAVER) {
-        if (loyste.has(o.id)) continue;
+        if (loyste.has(o.id) || (urort && o.leksjon !== LEKSJONAR[aktivIndeks])) continue;
         let ok = false;
         try { ok = !!o.sjekk(ctx); } catch (e) { ok = false; }
         if (ok) { loyste.add(o.id); nye.push(o); }
@@ -5285,6 +5347,8 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else if (window.matchMedia("(max-width: 900px)").matches) {   // på mobil ligg oppgåvene utanfor skjermen
+        toast(nye.length === 1 ? `✔ Bra! Oppgåve ${aktiv.oppgaver.findIndex(o => o.id === nye[0].id) + 1} er løyst.` : `✔ Bra! ${nye.length} oppgåver er løyste.`);
     }
     teiknFullfort();
     teiknListe();
@@ -5311,7 +5375,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -5327,10 +5391,16 @@ document.getElementById("bevisNamn").addEventListener("input", e => {
     teiknBevis();
 });
 document.getElementById("knappBevis").onclick = opneBevis;
-document.getElementById("bevisLukk").onclick = () => document.getElementById("bevisbakgrunn").classList.remove("vis");
-document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") e.target.classList.remove("vis"); });
+function lukkBevis() {
+    const b = document.getElementById("bevisbakgrunn");
+    if (!b.classList.contains("vis")) return;
+    b.classList.remove("vis");
+    document.getElementById("knappBevis").focus();
+}
+document.getElementById("bevisLukk").onclick = lukkBevis;
+document.getElementById("bevisbakgrunn").addEventListener("click", e => { if (e.target.id === "bevisbakgrunn") lukkBevis(); });
 document.getElementById("bevisSkriv").onclick = () => window.print();
-document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("bevisbakgrunn").classList.remove("vis"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") lukkBevis(); });
 
 /* ================== START PÅ NYTT ================== */
 document.getElementById("knappNullstill").onclick = () => {
@@ -5364,8 +5434,10 @@ function lagEditor() {
             extraKeys: {
                 Tab: cm => { if (cm.somethingSelected()) cm.indentSelection("add"); else cm.replaceSelection("    ", "end"); },
                 "Shift-Tab": cm => cm.indentSelection("subtract"),
+                Esc: cm => cm.getInputField().blur(),      // så ein kan gå vidare med Tab utan mus
             },
         });
+        SIM.cm.getInputField().setAttribute("aria-label", "C#-kode. Trykk Esc for å gå ut av editoren.");
         SIM.cm.on("changes", () => { if (SIM.lastar) return; fjernMerke(); lagreKodeSnart(); });
     } else {
         SIM.ta = ta;
@@ -5608,6 +5680,8 @@ async function koyrProgram() {
     if (res.status === "ok") {
         skrivEl("info", `Programmet avslutta med kode ${res.kode || 0}.`);
         settStatus("ferdig", "✔ Bygg vellukka · Programmet er ferdig");
+        const komma = SIM.input.find(s => /^\s*-?\d+,\d+\s*$/.test(s));
+        if (komma && /\b(double|decimal|float)\b/.test(kode)) skrivHjelp(`Du skreiv \`${komma.trim()}\` med komma. Simulatoren brukar punktum som desimalteikn og les komma som tusenskilje, så talet vart feil. Skriv \`${komma.trim().replace(",", ".")}\`. (På ein PC med norske innstillingar er det omvendt.)`);
     } else if (res.status === "unntak") {
         const u = res.unntak;
         skrivEl("unntak", CsTolk.unntakTekst(u));
@@ -5644,6 +5718,7 @@ function stoppProgram() {
 function simLim(tekst) {
     settKode(tekst.replace(/\s+$/, "") + "\n", false);
     lagreKode();
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
     if (SIM.cm) SIM.cm.focus(); else SIM.ta.focus();
     toast("Koden er limt inn i editoren – trykk ▶ Køyr");
 }
