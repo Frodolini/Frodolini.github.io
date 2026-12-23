@@ -258,6 +258,7 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 3
                 <li><b>Berettiga interesse:</b> verksemda har ein god grunn som veg tyngre enn personvernet ditt.</li>
             </ul>
             <p>At opplysningane ligg ope på nettet, er <b>ikkje</b> ein lovleg grunn.</p>
+            <p><b>Kor gammal må du vere?</b> I Noreg kan du sjølv samtykke til at nettenester brukar opplysningane dine frå du er <b>13 år</b>. Er du yngre, må foreldra samtykke. Det er føreslått å heve grensa til 15 år, men det er ikkje vedteke (desember 2026). Aldersgrensa for sosiale medium er ei anna sak: Der la regjeringa i desember 2026 fram eit lovforslag om å vente til det året du fyller 16.</p>
         </details>
         <details><summary>Rettane dine</summary>
             <ul class="tett">
@@ -282,7 +283,7 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 3
         </details>
         <details><summary>Roller, avvik og bøter</summary>
             <p><b>Behandlingsansvarleg</b> er verksemda som bestemmer kva opplysningane skal brukast til. <b>Databehandlar</b> er ein som behandlar dei på oppdrag, til dømes eit skyfirma. Dei to må ha ein <b>databehandlaravtale</b>.</p>
-            <p>Lek opplysningar ut, skal verksemda normalt melde frå til Datatilsynet <b>innan 72 timar</b>. Er risikoen høg for dei det gjeld, skal dei òg få beskjed.</p>
+            <p>Lek opplysningar ut, skal verksemda normalt melde frå til Datatilsynet <b>innan 72 timar</b>. Er risikoen høg for dei det gjeld, skal dei òg få beskjed. EU drøftar å endre fristen til 96 timar, men førebels er det 72 som gjeld.</p>
             <p>Bøtene kan bli opp til <b>20 millionar euro eller 4 % av global årsomsetnad</b>.</p>
         </details>
     </section>
@@ -301,7 +302,7 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 3
     </section>
     <section class="card">
         <h2>Øv på avvik: 72-timarsregelen ved datalekkasje</h2>
-        <p>Kva skjer når personopplysningar kjem på avvegar? Vel ei hending og vurder om <b>Datatilsynet</b> må varslast innan 72 timar, og om <b>dei råka</b> må få beskjed – og sjå korleis brotet påverkar enkeltmenneske, verksemder og samfunn.</p>
+        <p>Kva skjer når personopplysningar kjem på avvegar? Vel ei hending og vurder om <b>Datatilsynet</b> må varslast innan 72 timar, og om <b>dei det gjeld</b> må få beskjed. Etterpå ser du korleis brotet påverkar enkeltmenneske, verksemder og samfunn.</p>
         <div class="seg" id="avvikVal"></div>
         <div class="formal" id="avvikSkildring"></div>
         <div id="avvikSporsmal"></div>
@@ -313,7 +314,7 @@ ul.tett { margin: 6px 0 4px; padding-left: 20px; } ul.tett li { margin-bottom: 3
     </section>
     <section class="card">
         <h2>2. Skriv fornamnet ditt</h2>
-        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" autocomplete="given-name">
+        <input type="text" id="namn" aria-label="Fornamnet ditt" maxlength="20" placeholder="Fornamn" autocomplete="given-name">
         <p class="small" style="margin-top:6px">Namnet kjem på knappen din. Det blir berre lagra i nettlesaren din.</p>
         <div class="row" style="margin-top:10px">
             <button class="btn primary" id="startknapp">Start testen</button>
@@ -729,7 +730,7 @@ const AVVIK = {
         namn: "2. E-post i Kopi (CC)",
         tekst: "Ein rådgjevar sender innkalling til tilrettelagd eksamen til 25 elevar og føresette i «Kopi» (CC) i staden for «Blindkopi» (BCC), slik at alle ser e-postadressene og namna til kvarandre.",
         dt: true, folk: true,
-        konsekvens: "<b>Enkeltmenneske:</b> Avslører kven som får særskild tilrettelegging/oppfølging. <b>Verksemd:</b> Brot på konfidensialitet – må vurderast og meldast til Datatilsynet innan 72 timar og til dei råka, samt innføre betre rutinar."
+        konsekvens: "<b>Enkeltmenneske:</b> Avslører kven som får særskild tilrettelegging/oppfølging. <b>Verksemd:</b> Må melde frå til Datatilsynet innan 72 timar og til dei det gjeld, og få betre rutinar for utsending. <b>Samfunn:</b> Folk kan vegre seg for å be om hjelp når dei ikkje stolar på at det blir halde fortruleg."
     },
     hash: {
         namn: "3. Lekka brukarliste (svak hash)",
@@ -738,10 +739,16 @@ const AVVIK = {
         konsekvens: "<b>Enkeltmenneske:</b> MD5 kan knekkjast på minutt; angriparar testar same passord på andre tenester (credential stuffing). <b>Verksemd:</b> Må varsle Datatilsynet innan 72 timar og be alle kundar byte passord straks. <b>Samfunn:</b> Auka svindel og kontoovertakingar."
     },
     brosjyre: {
-        namn: "4. Mista kryptert minnepenn / offentleg info",
-        tekst: "Ein lærar mister ein minnepenn med ein offentleg skulebrosjyre og ei BitLocker-kryptert mappe (utan passordet i nærleiken).",
+        namn: "4. Mista kryptert minnepinne",
+        tekst: "Ein lærar mister ein minnepinne med klasselister. Heile pinnen er kryptert med BitLocker, passordet er sterkt og ligg ikkje saman med pinnen, og skulen har ein kopi av listene.",
         dt: false, folk: false,
-        konsekvens: "<b>Ingen personopplysningar i fare:</b> Brosjyren er offentleg, og krypteringa vernar mappa. Verksemda loggar hendinga internt, men treng ikkje melde til Datatilsynet eller varsle elevar."
+        konsekvens: "<b>Låg risiko:</b> Den som finn pinnen, kan ikkje lese han, og ingen data er tapte. Skulen skal føre hendinga i avviksloggen sin, men treng ikkje melde til Datatilsynet eller varsle elevane."
+    },
+    losepenge: {
+        namn: "5. Løysepengevirus utan lekkasje",
+        tekst: "Løysepengevirus krypterer ein PC i ei lita bedrift. Der ligg namn og kontaktinfo til nokre titals tilsette og kundar. Loggane viser at ingenting er kopiert ut. Det finst ingen digital backup, men alt blir lagt inn på nytt frå papir på fem dagar.",
+        dt: true, folk: false,
+        konsekvens: "<b>Risiko, men ikkje høg risiko:</b> Opplysningane var utilgjengelege i fem dagar, og det er òg eit brot på personvernet. Difor skal det meldast til Datatilsynet. Ingenting er på avvegar og ingen særlege kategoriar er med, så dei det gjeld, treng normalt ikkje varslast. <b>Verksemd:</b> Må skaffe backup som ikkje står tilkopla."
     }
 };
 let valtAvvik = "pc", avvikSvar = { dt: null, folk: null };
@@ -755,8 +762,8 @@ function visAvvik() {
             <div>
                 <div class="small" style="font-weight:700;margin-bottom:4px;">1. Melde til Datatilsynet innan 72 t?</div>
                 <div class="row">
-                    <button type="button" class="btn ${avvikSvar.dt === true ? "primary" : ""}" data-q="dt" data-v="1">Ja, meld innan 72 t</button>
-                    <button type="button" class="btn ${avvikSvar.dt === false ? "primary" : ""}" data-q="dt" data-v="0">Nei, låg/inga risiko</button>
+                    <button type="button" class="btn ${avvikSvar.dt === true ? "primary" : ""}" data-q="dt" data-v="1">Ja, meld frå</button>
+                    <button type="button" class="btn ${avvikSvar.dt === false ? "primary" : ""}" data-q="dt" data-v="0">Nei, låg eller ingen risiko</button>
                 </div>
             </div>
             <div>

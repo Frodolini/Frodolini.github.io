@@ -116,7 +116,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
 summary{font-weight:700;cursor:pointer}
 details[open] summary{margin-bottom:10px}
-.caseduo{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.caseduo{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
 @media (max-width:680px){.caseduo{grid-template-columns:1fr}}
 .skisse{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
 .skisse rect{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
@@ -124,8 +124,8 @@ details[open] summary{margin-bottom:10px}
 .skisse .ramme{fill:none;stroke-dasharray:5 4}
 .skisse line{stroke:var(--muted);stroke-width:1.4}
 .skisse .wifi{stroke-dasharray:3 4}
-.skisse text{fill:var(--ink);font-size:11.5px;font-family:var(--body);text-anchor:middle}
-.skisse .liten{fill:var(--muted);font-size:10.5px}
+.skisse text{fill:var(--ink);font-size:13.5px;font-family:var(--body);text-anchor:middle}
+.skisse .liten{fill:var(--muted);font-size:13px}
 
 /* Hendingskortet */
 .piller{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
@@ -240,10 +240,10 @@ tr.tom td{color:var(--muted)}
   <h3>2026 i korte trekk</h3>
   <ul>
     <li>Cyberoperasjonar rammar breitt. Både små og store verksemder må vere førebudde. <span class="muted">(NSM)</span></li>
-    <li>Det er venta fleire russiske cyberoperasjonar og påverknadsoperasjonar, og Kina er den største etterretningstrusselen i cyberdomenet. <span class="muted">(PST)</span></li>
-    <li>Sårbart nettverksutstyr, som ruterar som ikkje er oppdaterte, er ein vanleg veg inn. <span class="muted">(PST)</span></li>
+    <li>Det er venta fleire russiske cyberoperasjonar og påverknadsoperasjonar, og den største etterretningstrusselen frå Kina er i cyberdomenet. <span class="muted">(PST)</span></li>
+    <li>Russland og Kina utnytta i 2025 sårbart nettverksutstyr, som ruterar, for å kome seg inn i norske nett. <span class="muted">(PST)</span></li>
     <li>Kunstig intelligens gjer angriparane meir effektive. <span class="muted">(PST)</span></li>
-    <li>Mange verksemder har store manglar i det førebyggjande arbeidet. Tilsette får tryggingsroller dei ikkje veit om eller ikkje har tid til. <span class="muted">(NSM)</span></li>
+    <li>Norske verksemder har store manglar i det førebyggjande arbeidet. Tilsette får ofte tryggingsroller dei ikkje veit om, eller ikkje har ressursar og kompetanse til å fylle. <span class="muted">(NSM)</span></li>
   </ul>
   <p class="muted">Punkta er henta frå rapportane for 2026. Sjekk alltid årets rapportar – lenkjene står nedst på sida.</p>
   <div class="boks">
@@ -382,7 +382,7 @@ tr.tom td{color:var(--muted)}
   <p id="sum" aria-live="polite"></p>
   <div id="mini"></div>
   <p class="forklar"><span><span class="chip">1</span> før tiltak</span><span><span class="chip ring">1</span> etter tiltak</span></p>
-  <div class="rull"><table>
+  <div class="rull" tabindex="0"><table>
     <thead><tr><th>Nr.</th><th>Uønskt hending</th><th title="Sannsyn">S</th><th title="Konsekvens">K</th><th>Risiko</th><th>Tiltak</th><th>Etter tiltak</th></tr></thead>
     <tbody id="rader"></tbody>
   </table></div>
@@ -525,7 +525,7 @@ const HENDINGAR = [
   aktor:"Kriminelle", kit:["Tilgjenge","Konfidensialitet"],
   forslag:{s:3,k:5,kvifor:"Løysepengevirus rammar små bedrifter jamleg, og her finst det ingen backup som overlever. Utan røntgenbilete stoppar klinikken, og pasientdata kan hamne på avvegar."},
   tiltak:[
-   {k:"3-2-1-backup", t:"Backup etter 3-2-1-regelen, med éin kopi utanfor huset og jamleg test av gjenoppretting", ds:0, dk:-2, v:"best", fb:"Best. Angrepet kan framleis skje, men no er det ein dårleg dag i staden for ei katastrofe. Konsekvensen går ned."},
+   {k:"3-2-1-backup", t:"3-2-1-backup med éin kopi utanfor huset, og test av gjenoppretting", ds:0, dk:-2, v:"best", fb:"Best. 3-2-1 betyr tre kopiar, på to typar lager, der éin ligg utanfor huset. Angrepet kan framleis skje, men no er det ein dårleg dag i staden for ei katastrofe. Konsekvensen går ned."},
    {k:"Antivirus", t:"Antivirus med sanntidsvern på alle maskiner, òg på serveren med backupen", ds:-1, dk:0, v:"litt", fb:"Hjelper litt. Antivirus stoppar kjend skadevare, men ikkje alt. Og backupen er like sårbar som før."},
    {k:"Betale løysepengar", t:"Setje av pengar i budsjettet til å betale løysepengar dersom det skjer", ds:0, dk:0, v:"ikkje", fb:"Ikkje eit tiltak. Klinikken har ingen garanti for å få data tilbake, pengane betaler for nye angrep, og pasientdata kan vere lekka likevel."}]},
  {id:"phish", tittel:"Passordet til e-posten på avvegar",
@@ -593,48 +593,48 @@ const DEMOKRATI_HENDINGAR = [
   forslag:{s:3,k:4,kvifor:"Ved val aukar interessa for å forstyrre fri nyheitsformidling og svekkje tilliten til demokratisk ordskifte."},
   tiltak:[
    {k:"CDN / DDoS-vern og statisk reserve", t:"Leggje nettsida bak CDN/DDoS-vern med ein cacha reserveversjon", ds:-1, dk:-2, v:"best", fb:"Best. Angrepet treffer kanten hos CDN-en i staden for den vesle redaksjonsserveren, og folk får lese debatten."},
-   {k:"Stengje kommentarfeltet", t:"Stengje kommentarfeltet på nettsida, så det blir mindre trafikk", ds:0, dk:0, v:"litt", fb:"Hjelper ikkje mot overbelastning av heile nettadressa."},
+   {k:"Stengje kommentarfeltet", t:"Stengje kommentarfeltet på nettsida, så det blir mindre trafikk", ds:0, dk:0, v:"litt", fb:"Hjelper knapt. Angrepet går mot heile nettadressa, ikkje berre kommentarfeltet, så risikoen er den same."},
    {k:"Skru av nettsida til etter valet", t:"Skru av nettavisa heile valhelga, så det ikkje er noko å angripe", ds:-1, dk:0, v:"ikkje", fb:"Då oppnår angriparen nøyaktig det han ville: stille i den offentlege debatten."}]},
  {id:"dem_kapra", tittel:"Kapra redaksjonskonto publiserer falsk nyheit",
   tekst:"Ein journalist bruker same passord på privatforum og i avis-CMS-et, utan MFA. Nokon loggar inn og legg ut ei falsk melding om at røystelokala er stengde.",
   aktor:"Statlege aktørar eller kriminelle", kit:["Integritet"],
   forslag:{s:4,k:5,kvifor:"Falsk informasjon i namnet til ei truverdig lokalavis skader både valdeltaking og tilliten til demokratiet."},
   tiltak:[
-   {k:"Phishing-sikker MFA + to-trinns godkjenning", t:"Passkeys for alle i redaksjonen, og ein annan redaktør godkjenner endringar", ds:-3, dk:0, v:"best", fb:"Best. Stole passord åleine slepp ikkje inn, og falske oppslag blir stoppa før publisering."},
-   {k:"Bytte passord kvar månad", t:"Pålegg om å byte til lange, unike passord kvar månad, utan MFA", ds:-1, dk:0, v:"litt", fb:"Hjelper lite dersom passordet blir fanga opp i phishing eller gjenbrukt."},
-   {k:"Setje «Ikkje del» på saka", t:"Leggje ut ein liten notis dagen etter om at saka var falsk", ds:0, dk:0, v:"ikkje", fb:"Skaden og rykta spreier seg raskt – førebygging må på plass før publisering."}]},
+   {k:"Phishing-sikker MFA + to-trinns godkjenning", t:"Passkeys for alle, og ein annan redaktør godkjenner saka", ds:-3, dk:0, v:"best", fb:"Best. Stole passord åleine slepp ikkje inn, og falske oppslag blir stoppa før publisering."},
+   {k:"Passordbyte kvar månad", t:"Pålegg om å byte til lange, unike passord kvar månad, utan MFA", ds:-1, dk:0, v:"litt", fb:"Hjelper litt mot gjenbruk av passord, men ikkje mot phishing. Hyppige byte fører òg ofte til svakare passord."},
+   {k:"Rettingsnotis dagen etter", t:"Leggje ut ein liten notis dagen etter om at saka var falsk", ds:0, dk:0, v:"ikkje", fb:"Hjelper ikkje mot risikoen. Ei falsk melding om stengde røystelokale har gjort skade lenge før dagen etter."}]},
  {id:"dem_varslar", tittel:"Anonym varslar blir avslørt gjennom lekkasje",
   tekst:"Tipsarar sender dokument om lokal korrupsjon til eit ukryptert kontaktskjema på e-post. Ein lekkasje i e-postsystemet avslører identiteten til varslaren.",
   aktor:"Innsidar eller kriminelle", kit:["Konfidensialitet"],
-  forslag:{s:2,k:5,kvifor:"Kjeldevern er ein grunnpilar i demokratiet. Blir varslarar avslørte, tør ingen varsle om kritikkverdige forhold i framtida."},
+  forslag:{s:2,k:5,kvifor:"Kjeldevern er ein grunnpilar i demokratiet. Blir varslarar avslørte, torer ingen å varsle om kritikkverdige forhold i framtida."},
   tiltak:[
    {k:"Kryptert varslingskanal utan metadata", t:"Ende-til-ende-kryptert tipskanal som ikkje loggar IP-adresser", ds:-1, dk:-2, v:"best", fb:"Best. Dataminimering og kryptering gjer at sjølv eit innbrot ikkje avslører kven som tipsa."},
-   {k:"Be tipsarar skrive «KONFIDENSIELT» i emnefeltet", t:"Be tipsarar skrive «KONFIDENSIELT» i emnefeltet i vanleg e-post", ds:0, dk:0, v:"ikkje", fb:"Vanleg e-post ligg i klartekst på fleire serverar og hindrar ikkje lekkasje."},
+   {k:"«KONFIDENSIELT» i emnefeltet", t:"Be tipsarar skrive «KONFIDENSIELT» i emnefeltet i vanleg e-post", ds:0, dk:0, v:"ikkje", fb:"Hjelper ikkje. Innhaldet er like lett å lese for den som kjem seg inn i e-postsystemet, og ordet i emnefeltet viser berre kvar ein skal leite."},
    {k:"Slette tipsa etter eitt år", t:"Slette alle tips-e-postane automatisk etter eitt år", ds:0, dk:-1, v:"litt", fb:"Hjelper litt for gamle saker, men ikkje mot pågåande innbrot."}]},
  {id:"dem_kommune", tittel:"Kommunal innbyggjarportal og høyringar går ned",
   tekst:"Løysepengevirus tek ned kommunen si innsyns- og høyringsløysing i to veker fordi ein gamal server ikkje var oppdatert.",
   aktor:"Kriminelle", kit:["Tilgjenge","Konfidensialitet"],
   forslag:{s:3,k:4,kvifor:"Innbyggjarane mister innsyn i kommunale vedtak og kan ikkje sende inn høyringssvar i demokratiske prosessar."},
   tiltak:[
-   {k:"Oppdatering + segmentering + fråkopla backup", t:"Fast oppdatering, segmentert nett og fråkopla backup", ds:-2, dk:-2, v:"best", fb:"Best. Tetter kjende hol og sikrar at kommunen kan gjenopprette tenestene raskt."},
-   {k:"Betale løysepengar", t:"Betale løysepengane med éin gong, så tenestene kjem raskt opp att", ds:0, dk:0, v:"ikkje", fb:"Finansierer kriminalitet og gjev ingen garanti for at dataa ikkje blir lekne."},
-   {k:"Ha ein papirpostkasse på rådhuset", t:"Setje opp ei fysisk postkasse utanfor rådhuset for skjema", ds:0, dk:-1, v:"litt", fb:"Ein nødløysing for enkelte, men gjev ikkje innsyn i saksdokument på nett."}]},
+   {k:"Oppdatering + segmentering + fråkopla backup", t:"Fast oppdatering, segmentert nett og fråkopla backup", ds:-2, dk:-2, v:"best", fb:"Best. Tettar kjende hol og sikrar at kommunen kan gjenopprette tenestene raskt."},
+   {k:"Betale løysepengar", t:"Betale løysepengane med éin gong, så tenestene kjem raskt opp att", ds:0, dk:0, v:"ikkje", fb:"Finansierer kriminalitet og gir ingen garanti. Data kan vere borte eller på avvegar likevel."},
+   {k:"Postkasse på rådhuset", t:"Setje opp ei fysisk postkasse utanfor rådhuset for skjema", ds:0, dk:-1, v:"litt", fb:"Ein nødløysing for enkelte, men gir ikkje innsyn i saksdokument på nett."}]},
  {id:"dem_phish", tittel:"Målretta phishing mot lokalpolitikarar og journalistar",
   tekst:"Framande aktørar sender falske kalenderinvitasjonar og påloggingslenkjer til folk som deltek i ein betent debatt om vindkraft.",
   aktor:"Statlege aktørar", kit:["Konfidensialitet","Integritet"],
   forslag:{s:3,k:4,kvifor:"Formålet er å skaffe seg innsyn i strategiar, kompromittere stemmer i debatten eller leggje ut falske utsegner."},
   tiltak:[
-   {k:"Fysiske sikkerheitsnøklar / passkeys + kurs", t:"Phishing-resistente passkeys (FIDO2) og trening i målretta phishing", ds:-2, dk:-1, v:"best", fb:"Best. Sjølv ein perfekt forfalska innloggingsside klarer ikkje lure FIDO2/passkeys."},
-   {k:"Berre skifte e-postleverandør", t:"Byte til ein større og meir kjend e-postleverandør, framleis utan MFA", ds:0, dk:0, v:"ikkje", fb:"Utan passkeys/MFA er brukaren like sårbar for falske innloggingssider."},
-   {k:"Spamfilter åleine", t:"Skru opp spamfilteret til strengaste nivå på alle kontoar", ds:-1, dk:0, v:"litt", fb:"Fangar opp masseutsendt phishing, men målretta (spear phishing) slepp ofte forbi."}]},
+   {k:"Fysiske sikkerheitsnøklar / passkeys + kurs", t:"Phishing-resistente passkeys (FIDO2) og trening i målretta phishing", ds:-2, dk:-1, v:"best", fb:"Best. Sjølv ein perfekt forfalska innloggingsside klarer ikkje å lure passkeys. Dei er knytte til den ekte nettadressa."},
+   {k:"Byte e-postleverandør", t:"Byte til ein større og meir kjend e-postleverandør, framleis utan MFA", ds:0, dk:0, v:"ikkje", fb:"Utan passkeys/MFA er brukaren like sårbar for falske innloggingssider."},
+   {k:"Strengare spamfilter", t:"Skru opp spamfilteret til strengaste nivå på alle kontoar", ds:-1, dk:0, v:"litt", fb:"Fangar opp masseutsendt phishing, men målretta phishing (spear phishing) slepp ofte forbi."}]},
  {id:"dem_cms", tittel:"Kommentarfeltet blir oversvømt av falske bot-kontoar",
   tekst:"Ein koordinert kampanje opprettar 500 falske brukarar på éin time for å skape inntrykk av at heile bygda støttar éi bestemt side før avrøystinga.",
   aktor:"Statlege aktørar eller hacktivistar", kit:["Integritet"],
   forslag:{s:4,k:3,kvifor:"Bot-støy forskyver kva folk trur er fleirtalsmeining og øydelegg tilliten til eit ope ordskifte."},
   tiltak:[
-   {k:"Rate-limiting, innlogging og moderering", t:"Krevje innlogging, avgrense kommentarar per minutt og varsle moderator", ds:-2, dk:-1, v:"best", fb:"Best. Stoppar automatiserte bot-bølgjer utan å stengje ekte innbyggjarar ute."},
-   {k:"Stengje avisa for alltid", t:"Leggje ned debattsidene for godt, så problemet forsvinn", ds:-1, dk:0, v:"ikkje", fb:"Kurerer sjukdomen med å ta livet av den opne samfunnsdebatten."},
-   {k:"Skru av varsel til redaktøren", t:"Ignorere kommentarane og la dei liggje til det roar seg", ds:0, dk:0, v:"ikkje", fb:"Løyser ingenting – falske kontoar får fritt spelerom."}]}
+   {k:"Rate-limiting, innlogging og moderering", t:"Krevje innlogging, setje tak per minutt og varsle moderator", ds:-2, dk:-1, v:"best", fb:"Best. Stoppar automatiserte bot-bølgjer utan å stengje ekte innbyggjarar ute."},
+   {k:"Leggje ned debattsidene", t:"Leggje ned debattsidene for godt, så problemet forsvinn", ds:-1, dk:0, v:"ikkje", fb:"Då er bot-kontoane borte, men den opne debatten òg. Det var han du skulle verne."},
+   {k:"Ignorere kommentarane", t:"Ignorere kommentarane og la dei liggje til det roar seg", ds:0, dk:0, v:"ikkje", fb:"Løyser ingenting – falske kontoar får fritt spelerom."}]}
 ];
 
 const LAGER = "roslabben-v1";
@@ -662,7 +662,7 @@ const TAN_BULLETS = [
   "Ingen har ansvar for IT. Dagleg leiar ringjer ein kjenning når noko ryk."
 ];
 const DEM_BULLETS = [
-  "Lokalavisa Fjordposten når 12 000 lesarar kvar dag og arrangerer valdebatt.",
+  "Lokalavisa Fjordposten har 12 000 lesarar kvar dag og arrangerer valdebatt.",
   "Nettavisa og kommentarfelta køyrer på ein liten VPS utan CDN eller DDoS-vern.",
   "Journalistane brukar vanleg passord utan MFA til publiseringssystemet (CMS).",
   "Tipsarar sender sensitive varsel via eit ukryptert kontaktskjema på nettsida.",
@@ -691,7 +691,8 @@ function plass(id){ return st.plass[id] || (st.plass[id] = {}); }
 function erPlassert(p){ return p && Number.isInteger(p.s) && Number.isInteger(p.k); }
 /* Plasseringa etter valt tiltak, eller null når ho er uendra eller ukjend. */
 function etter(h, p){
-  if (h.eigen || !erPlassert(p) || !Number.isInteger(p.t) || !h.tiltak[p.t]) return null;
+  if (h.eigen) return erPlassert(p) && Number.isInteger(p.s2) && Number.isInteger(p.k2) ? {s:p.s2, k:p.k2} : null;
+  if (!erPlassert(p) || !Number.isInteger(p.t) || !h.tiltak[p.t]) return null;
   const t = h.tiltak[p.t];
   return {s: Math.max(1, p.s + t.ds), k: Math.max(1, p.k + t.dk)};
 }
@@ -781,8 +782,12 @@ function drawLab(){
     $("tfb").textContent = "";
   } else if (h.eigen){
     $("steg2").textContent = "2. Skriv eit tiltak";
-    $("tiltak").innerHTML = '<label for="eigetiltak">Kva tiltak foreslår du?</label><input class="felt" id="eigetiltak" maxlength="120" autocomplete="off" value="' + esc(p.tt || "") + '">';
-    $("tfb").textContent = "";
+    $("tiltak").innerHTML = '<label for="eigetiltak">Kva tiltak foreslår du?</label><input class="felt" id="eigetiltak" maxlength="120" autocomplete="off" value="' + esc(p.tt || "") + '">' +
+      (ok ? '<div class="linje">' + [["s2", "Sannsyn etter tiltaket", SANNSYN], ["k2", "Konsekvens etter tiltaket", KONSEKVENS]].map(([f, namn, sk]) =>
+        '<div><label for="etter-' + f + '">' + namn + '</label><select class="felt" id="etter-' + f + '" data-f="' + f + '"><option value="">Vel 1–5</option>' +
+        [1, 2, 3, 4, 5].map(n => '<option value="' + n + '"' + (p[f] === n ? " selected" : "") + '>' + n + ' – ' + sk[n].n + '</option>').join("") + '</select></div>').join("") + '</div>' : "");
+    const e = etter(h, p);
+    $("tfb").innerHTML = !ok ? "Plasser hendinga i matrisa først. Då kan du òg vurdere risikoen etter tiltaket." : e ? "Etter tiltaket: " + risikolinje(e.s, e.k) : "Kor stor er risikoen når tiltaket er på plass? Det du sit att med, heiter restrisiko.";
   } else {
     $("steg2").textContent = "2. Vel eit tiltak";
     $("tiltak").innerHTML = '<div class="tiltak" role="group" aria-label="Vel tiltak">' + ordn(h).map(i => { const t = h.tiltak[i]; return '<button type="button" id="tiltak-' + i + '" data-t="' + i + '" class="' + t.v + '" aria-pressed="' + (p.t === i) + '"' + (ok ? "" : " disabled") + '>' + t.t + '</button>'; }).join("") + '</div>';
@@ -808,7 +813,7 @@ function drawAnalyse(){
     const e = etter(h, p), s2 = e ? e.s : p.s, k2 = e ? e.k : p.k;
     ettr[niva(s2 * k2)]++;
     const tiltak = h.eigen ? (p.tt ? esc(p.tt) : "–") : (Number.isInteger(p.t) ? h.tiltak[p.t].k : "–");
-    const rest = h.eigen ? "–" : (Number.isInteger(p.t) ? badge(s2, k2) : "–");
+    const rest = e ? badge(s2, k2) : "–";
     return '<tr><td class="tal">' + (i + 1) + '</td><td>' + esc(h.tittel) + '</td><td class="tal">' + p.s + '</td><td class="tal">' + p.k + '</td><td>' + badge(p.s, p.k) + '</td><td>' + tiltak + '</td><td>' + rest + '</td></tr>';
   }).join("");
   $("sum").innerHTML = n === 0 ? "Ingen hendingar er vurderte enno. Gå til ROS-labben og plasser den første."
@@ -845,6 +850,12 @@ $("tiltak").addEventListener("click", e => {
 $("tiltak").addEventListener("input", e => {
   if (e.target.id !== "eigetiltak") return;
   plass(hendingar()[st.aktiv].id).tt = e.target.value.trim(); drawAnalyse(); lagre();
+});
+$("tiltak").addEventListener("change", e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const p = plass(hendingar()[st.aktiv].id);
+  if (e.target.value) p[f] = +e.target.value; else delete p[f];
+  drawAlt(); $("etter-" + f).focus();
 });
 $("h-tags").addEventListener("click", e => {
   if (!e.target.closest("#fjern")) return;

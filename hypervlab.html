@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>Hyper-V-lab rekkjefølgjedrill</title>
+<title>Hyper-V-lab: rekkjefølgja</title>
+<meta name="description" content="Øv på rekkjefølgja når du set opp Hyper-V-laben: IP-plan, VM-ar, privat svitsj, fast IP, DNS, Active Directory og innmelding av klient.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -160,8 +161,9 @@ var $ = function(id){return document.getElementById(id);};
 var mode = "ov", done, errors, startT, tick, shown, masterOrder, finished;
 
 function nm(){
-  var n = $("navn").value.replace(/[^A-Za-zÆØÅæøå]/g,"");
-  return n || "Ola";
+  // Æ, ø og å skaper trøbbel i maskin- og domenenamn, så dei blir bytte ut.
+  var n = $("navn").value.replace(/æ/g,"ae").replace(/Æ/g,"Ae").replace(/ø/g,"o").replace(/Ø/g,"O").replace(/å/g,"a").replace(/Å/g,"A").replace(/[^A-Za-z]/g,"");
+  return n.slice(0,8) || "Ola";
 }
 function fmt(s){
   var n = nm();
@@ -211,7 +213,7 @@ function renderLog(){
 }
 function renderStatus(){
   var n = nm();
-  $("names").textContent = n+"Server1 · "+n+"Klient1 · "+n.toLowerCase()+"dom.internal";
+  $("names").textContent = n+"Server1 · "+n+"Klient1 · "+n.toLowerCase()+"dom.internal" + (/[æøå]/i.test($("navn").value) ? " (utan æ, ø og å, dei skaper trøbbel i maskin- og domenenamn)" : "");
   $("errs").textContent = errors+" feil";
   $("progtxt").textContent = finished ? "Alle "+STEPS.length+" steg" : "Steg "+(done.length+1)+" av "+STEPS.length;
   $("fill").style.width = (100*done.length/STEPS.length)+"%";
@@ -232,12 +234,12 @@ function choose(id, btn){
     done.push(id);
     renderLog();
     if(done.length===STEPS.length){ finish(); return; }
-    setFb("ok","Rett.", fmt(s.t)+" er gjort.");
+    setFb("ok","Rett.", "Gjort: "+fmt(s.t)+".");
     pickShown(); renderOpts(); renderStatus();
   } else {
     errors++;
     var miss = Object.keys(s.needs).filter(function(k){return done.indexOf(k)<0;})[0];
-    setFb("bad","Ikkje enno.", fmt(s.needs[miss])+" Gjer dette først: "+fmt(BYID[miss].t)+".");
+    setFb("bad","Ikkje enno.", fmt(s.needs[miss])+(ready(BYID[miss]) ? " Gjer dette først: " : " Det krev fleire steg. Eitt av dei er: ")+fmt(BYID[miss].t)+".");
     btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
     if(mode==="ov") btn.disabled=true;
     renderStatus();

@@ -21,8 +21,10 @@
     --ink: #16211a;
     --muted: #526158;
     --line: #d2dcd5;
-    --accent: #0078d4;
-    --accent-hover: #106ebe;
+    --accent: #0067b8;
+    --accent-hover: #005a9e;
+    --on-accent: #ffffff;
+    --on-bad: #ffffff;
     --accent-soft: #e6f2fc;
     --ok: #107c10;
     --ok-bg: #dff6dd;
@@ -48,6 +50,8 @@
         --line: #2e3b35;
         --accent: #4aa8ff;
         --accent-hover: #6cbaff;
+        --on-accent: #06223d;
+        --on-bad: #2b0609;
         --accent-soft: #132d45;
         --ok: #54d168;
         --ok-bg: #13351c;
@@ -70,6 +74,8 @@
     --line: #2e3b35;
     --accent: #4aa8ff;
     --accent-hover: #6cbaff;
+    --on-accent: #06223d;
+    --on-bad: #2b0609;
     --accent-soft: #132d45;
     --ok: #54d168;
     --ok-bg: #13351c;
@@ -96,6 +102,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 code, .mono { font-family: var(--mono); }
 p code, li code, td code {
+    overflow-wrap: anywhere;
     font-size: 0.88em;
     background: var(--code-bg);
     padding: 1px 6px;
@@ -143,7 +150,7 @@ header.topp {
 }
 .tilbake:hover, .topp-lenke:hover { background: var(--gron-mork); }
 .tema-knapp, .reset-knapp {
-    background: rgba(255,255,255,0.14);
+    background: transparent;
     color: #fff;
     border: 1px solid rgba(255,255,255,0.38);
     border-radius: 999px;
@@ -303,7 +310,6 @@ header.topp .under {
 .ms-grid span { width: 7px; height: 7px; display: block; border-radius: 1px; }
 .portal-tenant {
     font-size: 12.5px;
-    opacity: 0.92;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -411,15 +417,15 @@ header.topp .under {
 .btn-primary {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 .btn-danger {
     background: var(--bad);
     border-color: var(--bad);
-    color: #fff;
+    color: var(--on-bad);
 }
-.btn-danger:hover { opacity: 0.9; }
+.btn-danger:hover { background: var(--bad); filter: brightness(0.94); }
 .btn-warn {
     background: var(--warn-bg);
     border-color: color-mix(in srgb, var(--warn) 45%, transparent);
@@ -728,6 +734,27 @@ tr.clickable:hover td { background: var(--surface2); }
 }
 .toast.show { display: block; }
 .skjult { display: none !important; }
+/* Smal skjerm: oppgåvene står under portalen, utan eige rullefelt */
+.btn:disabled { opacity: .55; cursor: default; }
+.modal:focus { outline: 0; }
+.til-oppg { display: none; text-decoration: none; }
+.modus-status { flex-wrap: wrap; }
+.modus-status .btn, .progress-pill { white-space: nowrap; }
+@media (max-width: 1080px) {
+    .til-oppg { display: inline-flex; }
+    .mission-panel { position: static; max-height: none; scroll-margin-top: 70px; }
+}
+@media (max-width: 600px) {
+    .learn-card { padding: 16px; }
+    .learn-card table, .learn-card tbody, .learn-card tr, .learn-card td { display: block; }
+    .learn-card thead { display: none; }
+    .learn-card tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .learn-card tr:last-child { border-bottom: 0; }
+    .learn-card td { border: 0; padding: 2px 11px; }
+    .learn-card td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); }
+}
+@media (max-width: 780px) { .modusbar { position: static; } .mission-panel { scroll-margin-top: 8px; } }
+
 @media print {
     body { background: #fff !important; color: #111 !important; }
     header.topp, .modusbar, .wrap, .toast { display: none !important; }
@@ -771,6 +798,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 <span id="progressLabel">0 / 8 oppgåver løyst</span>
                 <div class="progress-bar-mini"><span id="progressFill"></span></div>
             </div>
+            <a class="btn btn-sm til-oppg" href="#missionPanel">Til oppgåvene ↓</a>
             <button type="button" class="btn btn-sm" id="btnToggleTasks">Skjul oppgåver</button>
             <button type="button" class="btn btn-sm btn-primary skjult" id="btnCertificate">Vis øvingsbevis</button>
         </div>
@@ -787,7 +815,7 @@ tr.clickable:hover td { background: var(--surface2); }
                         <span style="background:#f25022"></span><span style="background:#7fba00"></span>
                         <span style="background:#00a4ef"></span><span style="background:#ffb900"></span>
                     </div>
-                    <span>Microsoft Intune admin center <span style="opacity:.75;font-weight:400">(intune.microsoft.com – simulert)</span></span>
+                    <span>Microsoft Intune admin center <span style="font-weight:400">(intune.microsoft.com – simulert)</span></span>
                 </div>
                 <div class="portal-tenant">
                     <span>Tenant: <strong>FjordTech AS</strong> (fjordtech.onmicrosoft.com)</span>
@@ -823,11 +851,12 @@ tr.clickable:hover td { background: var(--surface2); }
     <div id="mode-learn" class="learn-wrap skjult">
         <div class="learn-card">
             <h2>Kva er Microsoft Intune?</h2>
-            <p><strong>Microsoft Intune</strong> er Microsoft si skybaserte plattform for å styre og sikre datamaskiner og mobilar i ei bedrift – utan at dei treng å vere kopla til eit lokalt skule- eller bedriftsnettverk med kabel eller VPN. Så lenge eininga har internett, hentar ho reglar, innstillingar og program frå Intune.</p>
+            <p><strong>Microsoft Intune</strong> er Microsoft si skybaserte plattform for å styre og sikre datamaskiner og mobilar i ei bedrift – utan at dei treng å vere kopla til eit lokalt bedriftsnettverk med kabel eller VPN. Så lenge eininga har internett, hentar ho reglar, innstillingar og program frå Intune.</p>
             <div class="callout">
                 <strong>MDM vs. MAM – kva er skilnaden?</strong><br>
                 • <strong>MDM (Mobile Device Management):</strong> Bedrifta styrer heile eininga (t.d. jobb-PC eller jobb-mobil). Du kan tvinge BitLocker, push-installere appar og fjernslette heile eininga (<em>Wipe</em>).<br>
-                • <strong>MAM (Mobile Application Management):</strong> Brukaren eig telefonen sjølv (<em>BYOD – Bring Your Own Device</em>). Bedrifta styrer berre bedriftsappane (Outlook, Teams) med krav om PIN og kopieringsvern, og kan fjerne berre bedriftsdata (<em>Retire</em>).
+                • <strong>MAM (Mobile Application Management):</strong> Brukaren eig telefonen sjølv (<em>BYOD – Bring Your Own Device</em>). Bedrifta styrer berre bedriftsappane (Outlook, Teams) med krav om PIN og kopieringsvern, og kan slette jobbdata inne i appane (<em>selektiv sletting</em>).<br>
+                Er den private telefonen likevel registrert i Intune, brukar du <em>Retire</em> når den tilsette sluttar.
             </div>
 
             <div class="pillar-grid">
@@ -841,11 +870,11 @@ tr.clickable:hover td { background: var(--surface2); }
                 </div>
                 <div class="pillar">
                     <h4>3. Samsvarspolicyar</h4>
-                    <p>Sjekkar om eininga er trygg (<em>Compliant</em>): Har ho BitLocker på? Brannmur aktiv? Oppdatert Windows? Saman med <em>Conditional Access</em> kan u-trygge einingar bli nekta tilgang til e-post.</p>
+                    <p>Sjekkar om eininga er trygg (<em>Compliant</em>): Er BitLocker på? Er brannmuren aktiv? Er Windows oppdatert? Saman med <em>Conditional Access</em> (tilgang på vilkår) kan utrygge einingar bli nekta tilgang til e-post.</p>
                 </div>
                 <div class="pillar">
                     <h4>4. Appar &amp; Fjernhandlingar</h4>
-                    <p>Rull ut appar automatisk (<em>Required</em>) eller legg dei i sjølvbeteninga <em>Company Portal</em> (<em>Available</em>). Hent BitLocker-nøkkel eller køyr <em>Retire / Wipe</em> ved krise.</p>
+                    <p>Rull ut appar automatisk (<em>Required</em>) eller legg dei i sjølvbeteninga <em>Company Portal</em> (<em>Available</em>). Hent BitLocker-nøkkel eller køyr <em>Retire / Wipe</em> når noko går gale.</p>
                 </div>
             </div>
         </div>
@@ -853,7 +882,7 @@ tr.clickable:hover td { background: var(--surface2); }
         <div class="learn-card">
             <h2>Retire vs. Wipe – den viktigaste regelen i brukarstøtte</h2>
             <p>Når ein tilsett sluttar eller mistar ei eining, må IT-drift handle raskt – men vel du feil knapp, kan du slette private bryllaupsbilete på telefonen til ein tilsett.</p>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0">
                 <table>
                     <thead>
                         <tr>
@@ -870,8 +899,18 @@ tr.clickable:hover td { background: var(--surface2); }
                         </tr>
                         <tr>
                             <td><strong>Wipe</strong></td>
-                            <td><strong>Fabrikknullstiller</strong> heile eininga og slettar alt innhald på disken tilbake til ny tilstand.</td>
-                            <td>Når ein <strong>bedriftseigd PC eller mobil</strong> er stolen eller mistenkt kompromittert.</td>
+                            <td><strong>Fabrikknullstiller</strong> heile eininga og slettar alt innhald, slik at ho er som ny.</td>
+                            <td>Når ein <strong>bedriftseigd PC eller mobil</strong> er stolen, eller når nokon kan ha fått kontroll over han.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fresh start</strong></td>
+                            <td>Installerer siste versjon av Windows på nytt og fjernar programma som PC-produsenten la inn. Du kan velje å behalde filene til brukaren.</td>
+                            <td>Når ein Windows-PC er full av program ingen treng, eller Windows er i ulage.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Autopilot Reset</strong></td>
+                            <td>Fjernar personlege filer, appar og innstillingar, men PC-en er framleis med i Entra ID og Intune.</td>
+                            <td>Når ein bedrifts-PC skal over til ein ny brukar.</td>
                         </tr>
                         <tr>
                             <td><strong>Sync</strong></td>
@@ -893,7 +932,24 @@ tr.clickable:hover td { background: var(--surface2); }
     <div id="mode-ref" class="learn-wrap skjult">
         <div class="learn-card">
             <h2>Hurtigreferanse for IT-lærlingar</h2>
-            <div class="table-wrap">
+            <h3 style="margin:0 0 8px;">Kvar finn du dette i den ekte portalen?</h3>
+            <div class="table-wrap" tabindex="0" style="margin-bottom:18px;">
+                <table>
+                    <thead>
+                        <tr><th>I simulatoren</th><th>I Intune admin center (engelsk meny)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Einingar</strong></td><td>Devices → All devices</td></tr>
+                        <tr><td><strong>Samsvarspolicyar</strong></td><td>Devices → Compliance</td></tr>
+                        <tr><td><strong>Konfigurasjonsprofilar</strong></td><td>Devices → Configuration</td></tr>
+                        <tr><td><strong>Appar</strong></td><td>Apps → All apps</td></tr>
+                        <tr><td><strong>Windows Autopilot</strong></td><td>Devices → Windows → Enrollment → Windows Autopilot → Devices</td></tr>
+                        <tr><td><strong>Grupper</strong></td><td>Groups</td></tr>
+                        <tr><td><strong>Revisjonslogg</strong></td><td>Tenant administration → Audit logs</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap" tabindex="0">
                 <table>
                     <thead>
                         <tr>
@@ -919,9 +975,9 @@ tr.clickable:hover td { background: var(--surface2); }
             </div>
             <h3 style="margin-top:18px;">Nyttige feilsøkingskommandoar på Windows-klient</h3>
             <ul>
-                <li><code>dsregcmd /status</code> – Sjekk om maskina er <em>AzureAdJoined</em> eller <em>EnterpriseJoined</em> og sjå MDM-URL.</li>
-                <li><code>Get-ScheduledTask | ? TaskName -like "*PushLaunch*"</code> – Sjå planlagd Intune-synkronisering i PowerShell.</li>
-                <li><code>Innstillinger → Kontoar → Få tilgang til arbeid eller skule → Info → Synkroniser</code> – Manuell Sync frå klienten.</li>
+                <li><code>dsregcmd /status</code> – Sjekk om maskina er med i Entra ID (<em>AzureAdJoined</em>) eller i eit lokalt domene (<em>DomainJoined</em>). <em>MdmUrl</em> viser om ho har ein MDM-tenar.</li>
+                <li><code>Get-ScheduledTask | ? TaskName -like "*PushLaunch*"</code> – Finn den planlagde Intune-synkroniseringa i PowerShell.</li>
+                <li><code>Settings → Accounts → Access work or school → Info → Sync</code> – Manuell Sync frå klienten.</li>
                 <li><code>C:\ProgramData\Microsoft\IntuneManagementExtension\Logs\</code> – Loggfiler for Win32-appar og PowerShell-skript frå Intune.</li>
             </ul>
         </div>
@@ -930,7 +986,7 @@ tr.clickable:hover td { background: var(--surface2); }
 
 <!-- MODAL FOR DETALJAR / OPPRETTING / STADFESTING -->
 <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal">
+    <div class="modal" tabindex="-1">
         <div class="modal-head">
             <h3 id="modalTitle">Detaljar</h3>
             <button type="button" class="btn btn-sm" id="modalClose">Lukk ✕</button>
@@ -975,7 +1031,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'PC-OKONOMI-02',
                     user: 'Ingrid Solberg',
                     upn: 'ingrid.solberg@fjordtech.no',
-                    os: 'Windows 11 23H2',
+                    os: 'Windows 11 25H2',
                     platform: 'Windows',
                     ownership: 'Bedrift',
                     compliant: true,
@@ -992,7 +1048,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'PC-SALG-04',
                     user: 'Marte Solheim',
                     upn: 'marte.solheim@fjordtech.no',
-                    os: 'Windows 11 23H2',
+                    os: 'Windows 11 25H2',
                     platform: 'Windows',
                     ownership: 'Bedrift',
                     compliant: false,
@@ -1009,7 +1065,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'PC-UTV-01',
                     user: 'Anders Lie',
                     upn: 'anders.lie@fjordtech.no',
-                    os: 'Windows 11 24H2',
+                    os: 'Windows 11 26H2',
                     platform: 'Windows',
                     ownership: 'Bedrift',
                     compliant: true,
@@ -1026,7 +1082,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'PC-UTV-02',
                     user: 'Sander Moe',
                     upn: 'sander.moe@fjordtech.no',
-                    os: 'Windows 11 24H2',
+                    os: 'Windows 11 26H2',
                     platform: 'Windows',
                     ownership: 'Bedrift',
                     compliant: true,
@@ -1043,7 +1099,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'PC-IT-01',
                     user: 'Frode Admin',
                     upn: 'frode.admin@fjordtech.no',
-                    os: 'Windows 11 24H2',
+                    os: 'Windows 11 26H2',
                     platform: 'Windows',
                     ownership: 'Bedrift',
                     compliant: true,
@@ -1060,7 +1116,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'PC-FELT-09',
                     user: 'Henrik Vik',
                     upn: 'henrik.vik@fjordtech.no',
-                    os: 'Windows 11 23H2',
+                    os: 'Windows 11 25H2',
                     platform: 'Windows',
                     ownership: 'Bedrift',
                     compliant: true,
@@ -1077,7 +1133,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'iPhone-Jonas-BYOD',
                     user: 'Jonas Bakke',
                     upn: 'jonas.bakke@fjordtech.no',
-                    os: 'iOS 18.1',
+                    os: 'iOS 26.2',
                     platform: 'iOS',
                     ownership: 'Personleg (BYOD)',
                     compliant: true,
@@ -1094,7 +1150,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'iPad-Kari-01',
                     user: 'Kari Haugen',
                     upn: 'kari.haugen@fjordtech.no',
-                    os: 'iPadOS 18.0',
+                    os: 'iPadOS 26.2',
                     platform: 'iOS',
                     ownership: 'Bedrift',
                     compliant: true,
@@ -1115,7 +1171,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     bitlocker: true,
                     firewall: true,
                     defender: true,
-                    minOs: '10.0.22621',
+                    minOs: '10.0.26200',
                     assignedGroups: ['Alle Windows-einingar'],
                     builtin: true
                 },
@@ -1126,7 +1182,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     bitlocker: true,
                     firewall: false,
                     defender: false,
-                    minOs: '17.0',
+                    minOs: '26.0',
                     assignedGroups: ['BYOD-mobilar'],
                     builtin: true
                 }
@@ -1181,7 +1237,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 },
                 {
                     id: 'app-7zip',
-                    name: '7-Zip 24.08',
+                    name: '7-Zip',
                     publisher: 'Igor Pavlov',
                     type: 'Win32-app',
                     assignments: {}
@@ -1237,7 +1293,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 {
                     name: 'Alle Windows-einingar',
                     type: 'Dynamisk einingsgruppe',
-                    rule: '(device.deviceOSType -eq "Windows")',
+                    rule: '(device.deviceOSType -eq "Windows") -and (device.deviceOwnership -eq "Company")',
                     description: 'Inneheld automatisk alle bedriftseigde Windows-PC-ar.'
                 },
                 {
@@ -1268,11 +1324,11 @@ tr.clickable:hover td { background: var(--surface2); }
                     name: 'BYOD-mobilar',
                     type: 'Tildelt gruppe',
                     rule: null,
-                    description: 'Private mobilar med bedrifts-e-post (MAM/BYOD).'
+                    description: 'Private mobilar med bedrifts-e-post (BYOD).'
                 }
             ],
             audit: [
-                { time: '07:45:12', actor: 'System', text: 'Samsvarssjekk: PC-SALG-04 flagga som Non-compliant (BitLocker manglar).' }
+                { time: '07:45:12', actor: 'System', text: 'Samsvarssjekk: PC-SALG-04 fekk status Non-compliant (BitLocker manglar).' }
             ],
             tasks: {
                 openId: 1,
@@ -1283,12 +1339,23 @@ tr.clickable:hover td { background: var(--surface2); }
         };
     }
 
+    /* Lagra framdrift frå ei eldre utgåve: hent nye versjonsnummer og tekstar, la alt eleven har gjort stå. */
+    function oppdaterFasteData(s) {
+        const fersk = createInitialState();
+        const felt = { devices: ['os'], apps: ['name'], compliancePolicies: ['minOs'], groups: ['rule', 'description'] };
+        Object.keys(felt).forEach(liste => (s[liste] || []).forEach(x => {
+            const ny = fersk[liste].find(y => (y.id || y.name) === (x.id || x.name));
+            if (ny) felt[liste].forEach(k => { x[k] = ny[k]; });
+        }));
+    }
+
     function loadState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return createInitialState();
             const parsed = JSON.parse(raw);
             if (!parsed || !Array.isArray(parsed.devices)) return createInitialState();
+            oppdaterFasteData(parsed);
             return parsed;
         } catch (e) {
             return createInitialState();
@@ -1357,8 +1424,8 @@ tr.clickable:hover td { background: var(--surface2); }
         {
             id: 1,
             title: '1. Hent BitLocker-gjenopprettingsnøkkel',
-            scenario: 'Ingrid Solberg ringjer brukarstøtte: «PC-en min (PC-OKONOMI-02) spør om ein 48-sifra BitLocker-nøkkel etter BIOS-oppdatering!»',
-            goal: 'Finn PC-OKONOMI-02 under Einingar og opne/stadfest BitLocker-gjenopprettingsnøkkelen.',
+            scenario: 'Ingrid Solberg ringjer brukarstøtte: «PC-en min (PC-OKONOMI-02) spør om ein BitLocker-nøkkel på 48 siffer etter ei BIOS-oppdatering!»',
+            goal: 'Finn PC-OKONOMI-02 under Einingar og vis BitLocker-gjenopprettingsnøkkelen.',
             hint: 'Gå til Einingar → klikk på PC-OKONOMI-02 → trykk «Vis BitLocker-gjenopprettingsnøkkel».',
             check: function () {
                 if (state.bitlockerViewed['dev-okonomi-02']) {
@@ -1369,20 +1436,20 @@ tr.clickable:hover td { background: var(--surface2); }
         },
         {
             id: 2,
-            title: '2. Rull ut BitLocker og få eining Compliant',
+            title: '2. Rull ut BitLocker og få PC-en Compliant',
             scenario: 'Marte Solheim si maskin (PC-SALG-04) står som Non-compliant fordi BitLocker ikkje er slått på.',
             goal: 'Tildel konfigurasjonsprofilen «BitLocker-kryptering (Silent)» til gruppa «Salg-avdeling» (eller «Alle Windows-einingar»), og køyr deretter Sync på PC-SALG-04.',
-            hint: '1) Gå til Konfigurasjonsprofilar → klikk «BitLocker-kryptering (Silent)» → huk av for Salg-avdeling og lagre. 2) Gå til Einingar → klikk PC-SALG-04 → trykk «Sync».',
+            hint: '1) Gå til Konfigurasjonsprofilar → klikk «BitLocker-kryptering (Silent)» → kryss av for Salg-avdeling og lagre. 2) Gå til Einingar → klikk PC-SALG-04 → trykk «Sync».',
             check: function () {
                 const dev = state.devices.find(d => d.id === 'dev-salg-04');
                 const hasProfile = deviceHasBitlockerProfile(dev);
                 const synced = !!state.syncedDevices['dev-salg-04'];
                 if (hasProfile && synced && dev.bitlocker && dev.compliant) {
-                    return { ok: true, msg: 'Heilt rett! Profilen er tildelt Salg-avdeling og PC-SALG-04 er synkronisert til Compliant.' };
+                    return { ok: true, msg: 'Heilt rett! PC-SALG-04 har fått BitLocker-profilen og er no Compliant.' };
                 }
                 const missing = [];
                 if (!hasProfile) missing.push('BitLocker-profilen er ikkje tildelt ei gruppe som dekker PC-SALG-04');
-                if (!synced || !dev.bitlocker) missing.push('PC-SALG-04 må køyrast Sync på etter tildeling');
+                if (!synced || !dev.bitlocker) missing.push('Sync må køyrast på PC-SALG-04 etter tildelinga');
                 return { ok: false, msg: 'Manglar: ' + missing.join(' + ') + '.' };
             }
         },
@@ -1404,8 +1471,8 @@ tr.clickable:hover td { background: var(--surface2); }
             id: 4,
             title: '4. Sjølvbetening i Company Portal (7-Zip)',
             scenario: 'IT-drift ønskjer at 7-Zip skal vere tilgjengeleg i Firmaportal (Company Portal) for frivillig installasjon, ikkje tvingast på alle.',
-            goal: 'Set «7-Zip 24.08» som Tilgjengeleg (Available) for gruppa «IT-drift».',
-            hint: 'Gå til Appar → klikk «7-Zip 24.08» → vel «Tilgjengeleg (Available)» på gruppa IT-drift → Lagre.',
+            goal: 'Set «7-Zip» som Tilgjengeleg (Available) for gruppa «IT-drift».',
+            hint: 'Gå til Appar → klikk «7-Zip» → vel «Tilgjengeleg (Available)» på gruppa IT-drift → Lagre.',
             check: function () {
                 const app = state.apps.find(a => a.id === 'app-7zip');
                 if (app && app.assignments['IT-drift'] === 'available') {
@@ -1423,10 +1490,10 @@ tr.clickable:hover td { background: var(--surface2); }
             check: function () {
                 const dev = state.devices.find(d => d.id === 'dev-iphone-jonas');
                 if (dev.status === 'Retired') {
-                    return { ok: true, msg: 'Bra jobba! Retire fjerna bedriftsdata og Outlook-konto, medan Jonas sine private bilete er trygge.' };
+                    return { ok: true, msg: 'Bra jobba! Retire fjerna bedriftsdata og jobbkontoen i Outlook. Dei private bileta til Jonas er trygge.' };
                 }
                 if (dev.status === 'Wiped') {
-                    return { ok: false, msg: 'Obs! Du valde Wipe på ein privat BYOD-mobil og sletta private data. Opne eininga og bruk «Angre Wipe», og vel Retire i staden!' };
+                    return { ok: false, msg: 'Obs! Du valde Wipe på ein privat BYOD-mobil og sletta private data. I røynda kan det ikkje angrast. Opne eininga, trykk «Angre» (finst berre i simulatoren) og vel Retire.' };
                 }
                 return { ok: false, msg: 'iPhone-Jonas-BYOD har framleis status Aktiv. Køyr Retire på eininga.' };
             }
@@ -1434,13 +1501,16 @@ tr.clickable:hover td { background: var(--surface2); }
         {
             id: 6,
             title: '6. Stolen bedrifts-PC (Full Wipe)',
-            scenario: 'Henrik Vik melder at bedrifts-PC-en hans (PC-FELT-09) vart stolen på toget. Her ligg det sensitive kundetilbod.',
+            scenario: 'Henrik Vik melder at bedrifts-PC-en hans (PC-FELT-09) vart stolen på toget. På PC-en ligg det sensitive kundetilbod.',
             goal: 'Køyr full fabrikknullstilling (Wipe) på bedriftseininga «PC-FELT-09».',
             hint: 'Gå til Einingar → klikk «PC-FELT-09» → vel «Wipe» og stadfest.',
             check: function () {
                 const dev = state.devices.find(d => d.id === 'dev-felt-09');
                 if (dev.status === 'Wiped') {
-                    return { ok: true, msg: 'Rett! PC-FELT-09 blir fabrikknullstilt så snart ho får internettkontakt.' };
+                    return { ok: true, msg: 'Rett! PC-FELT-09 blir fabrikknullstilt så snart han får internettkontakt. Fram til då er det BitLocker som vernar dataa.' };
+                }
+                if (dev.status === 'Retired') {
+                    return { ok: false, msg: 'Du valde Retire. Då blir ikkje PC-en nullstilt, og filer kan liggje att på disken. Opne PC-FELT-09, trykk «Angre» og vel Wipe.' };
                 }
                 return { ok: false, msg: 'PC-FELT-09 er ikkje sett til Wipe enno.' };
             }
@@ -1450,7 +1520,7 @@ tr.clickable:hover td { background: var(--surface2); }
             title: '7. Opprett ny samsvarspolicy for Windows 11',
             scenario: 'Du skal teste eit strengare sikkerheitskrav på Pilot-gruppa før det blir rulla ut til heile bedrifta.',
             goal: 'Opprett ein ny samsvarspolicy for Windows 11 som krev både Brannmur, Defender AV og BitLocker, og tildel han til «Pilot-gruppe».',
-            hint: 'Gå til Samsvarspolicyar → trykk «+ Opprett samsvarspolicy» → vel Windows 11, huk av alle tre krava og vel Pilot-gruppe.',
+            hint: 'Gå til Samsvarspolicyar → trykk «+ Opprett samsvarspolicy» → vel Windows 11, kryss av for alle tre krava og vel Pilot-gruppe.',
             check: function () {
                 const match = state.compliancePolicies.find(p =>
                     !p.builtin &&
@@ -1467,13 +1537,13 @@ tr.clickable:hover td { background: var(--surface2); }
         {
             id: 8,
             title: '8. Klargjer ny PC i Windows Autopilot',
-            scenario: 'Ein ny bærbar PC (serienummer FT-2026-8841) er komen frå leverandøren til den nytilsette Nora Lind.',
-            goal: 'Tildel deployment-profilen «Standard brukardriven» og knyt brukaren «nora.lind@fjordtech.no» til FT-2026-8841 i Windows Autopilot.',
+            scenario: 'Ein ny bærbar PC (serienummer FT-2026-8841) er bestilt til den nytilsette Nora Lind.',
+            goal: 'Tildel distribusjonsprofilen (deployment profile) «Standard brukardriven» og knyt brukaren «nora.lind@fjordtech.no» til FT-2026-8841 i Windows Autopilot.',
             hint: 'Gå til Windows Autopilot → klikk på FT-2026-8841 → vel profil «Standard brukardriven» og skriv inn nora.lind@fjordtech.no.',
             check: function () {
                 const ap = state.autopilot.find(a => a.serial === 'FT-2026-8841');
                 if (ap && ap.profile === 'Standard brukardriven' && ap.assignedUser.trim().toLowerCase() === 'nora.lind@fjordtech.no') {
-                    return { ok: true, msg: 'Kanon! Når Nora slår på PC-en heime, blir han automatisk sett opp for FjordTech AS.' };
+                    return { ok: true, msg: 'Kanon! Når Nora slår på PC-en heime og loggar inn med jobbkontoen, blir han sett opp for FjordTech AS av seg sjølv.' };
                 }
                 return { ok: false, msg: 'FT-2026-8841 manglar framleis profil «Standard brukardriven» og/eller brukar nora.lind@fjordtech.no.' };
             }
@@ -1507,10 +1577,12 @@ tr.clickable:hover td { background: var(--surface2); }
         const view = state.activeView;
 
         if (view === 'home') {
-            const total = state.devices.length;
+            const total = state.devices.filter(d => d.status === 'Aktiv').length;
             const compliant = state.devices.filter(d => d.compliant && d.status === 'Aktiv').length;
-            const nonCompliant = state.devices.filter(d => !d.compliant && d.status === 'Aktiv').length;
-            const apReady = state.autopilot.filter(a => a.profile === 'Ikkje tildelt').length;
+            const avvik = state.devices.filter(d => !d.compliant && d.status === 'Aktiv');
+            const nonCompliant = avvik.length;
+            const utanProfil = state.autopilot.filter(a => a.profile === 'Ikkje tildelt');
+            const apReady = utanProfil.length;
             const pct = total ? Math.round((compliant / total) * 100) : 0;
 
             main.innerHTML = `
@@ -1522,23 +1594,23 @@ tr.clickable:hover td { background: var(--surface2); }
                     <button type="button" class="btn btn-primary" data-goto="devices">Gå til Einingar →</button>
                 </div>
                 <div class="kpi-grid">
-                    <div class="kpi"><div class="label">Registrerte einingar</div><div class="val">${total}</div><div class="sub">Windows, iOS, iPadOS</div></div>
-                    <div class="kpi"><div class="label">Samsvarande (Compliant)</div><div class="val" style="color:var(--ok)">${compliant}</div><div class="sub">${pct} % av flåten</div></div>
+                    <div class="kpi"><div class="label">Aktive einingar</div><div class="val">${total}</div><div class="sub">Windows, iOS, iPadOS</div></div>
+                    <div class="kpi"><div class="label">Samsvarande (Compliant)</div><div class="val" style="color:var(--ok)">${compliant}</div><div class="sub">${pct} % av einingane</div></div>
                     <div class="kpi"><div class="label">Ikkje samsvarande</div><div class="val" style="color:${nonCompliant ? 'var(--bad)' : 'var(--ok)'}">${nonCompliant}</div><div class="sub">${nonCompliant ? 'Krev handling' : 'Alt i orden'}</div></div>
-                    <div class="kpi"><div class="label">Autopilot ufordelt</div><div class="val">${apReady}</div><div class="sub">Ventar på profil/brukar</div></div>
+                    <div class="kpi"><div class="label">Utan Autopilot-profil</div><div class="val">${apReady}</div><div class="sub">Nye PC-ar som ventar</div></div>
                 </div>
                 <div class="card">
                     <h3>Samsvarsstatus (Compliance)</h3>
                     <div style="height:12px;background:var(--surface3);border-radius:999px;overflow:hidden;margin:8px 0;">
                         <div style="height:100%;width:${pct}%;background:var(--ok);transition:width .3s;"></div>
                     </div>
-                    <p style="margin:0;color:var(--muted);font-size:13px;">${compliant} av ${total} einingar oppfyller alle samsvarskrav. ${nonCompliant ? 'Sjå varsel nedanfor for avvik.' : 'Ingen aktive samsvarsavvik!'}</p>
+                    <p style="margin:0;color:var(--muted);font-size:13px;">${compliant} av ${total} aktive einingar oppfyller alle samsvarskrav. ${nonCompliant ? 'Sjå varsel nedanfor for avvik.' : 'Ingen aktive samsvarsavvik!'}</p>
                 </div>
                 <div class="card">
                     <h3>Varsel og anbefalte handlingar</h3>
                     <ul style="margin:6px 0 0;padding-left:18px;">
-                        ${nonCompliant ? `<li><strong>PC-SALG-04</strong> er <em>Non-compliant</em> (BitLocker manglar). Sjekk <a href="#" data-goto="config">Konfigurasjonsprofilar</a> og køyr Sync.</li>` : ''}
-                        ${apReady ? `<li><strong>FT-2026-8841</strong> manglar Autopilot-profil. Opne <a href="#" data-goto="autopilot">Windows Autopilot</a> for å klargjere.</li>` : ''}
+                        ${nonCompliant ? `<li><strong>${avvik.map(d => esc(d.name)).join(', ')}</strong> er <em>Non-compliant</em>. Sjekk <a href="#" data-goto="config">Konfigurasjonsprofilar</a> og køyr Sync.</li>` : ''}
+                        ${apReady ? `<li><strong>${utanProfil.map(a => esc(a.serial)).join(', ')}</strong> manglar Autopilot-profil. Opne <a href="#" data-goto="autopilot">Windows Autopilot</a> for å klargjere.</li>` : ''}
                         <li>Siste hending: ${esc(state.audit[0] ? state.audit[0].text : 'Ingen hendingar')}</li>
                     </ul>
                 </div>
@@ -1574,7 +1646,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     </div>
                 </div>
                 <div class="toolbar">
-                    <input type="search" class="input" id="devSearch" placeholder="Søk på eining, brukar eller OS..." value="${esc(state.deviceSearch)}">
+                    <input type="search" class="input" id="devSearch" aria-label="Søk i einingar" placeholder="Søk på eining, brukar eller OS..." value="${esc(state.deviceSearch)}">
                     <select class="select" id="devFilter" aria-label="Filtrer einingar">
                         <option value="all" ${f === 'all' ? 'selected' : ''}>Alle einingar</option>
                         <option value="noncompliant" ${f === 'noncompliant' ? 'selected' : ''}>Ikkje samsvarande (Non-compliant)</option>
@@ -1582,7 +1654,7 @@ tr.clickable:hover td { background: var(--surface2); }
                         <option value="byod" ${f === 'byod' ? 'selected' : ''}>Berre personleg (BYOD)</option>
                     </select>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0">
                     <table>
                         <thead>
                             <tr>
@@ -1597,7 +1669,7 @@ tr.clickable:hover td { background: var(--surface2); }
                         </thead>
                         <tbody>
                             ${list.map(d => `
-                                <tr class="clickable" data-dev="${esc(d.id)}">
+                                <tr class="clickable" tabindex="0" data-dev="${esc(d.id)}">
                                     <td><strong>${esc(d.name)}</strong></td>
                                     <td>${esc(d.user)}<br><span style="font-size:12px;color:var(--muted)">${esc(d.upn)}</span></td>
                                     <td>${esc(d.os)}</td>
@@ -1633,27 +1705,28 @@ tr.clickable:hover td { background: var(--surface2); }
                 <div class="view-head">
                     <div>
                         <h2>Samsvarspolicyar (Compliance policies)</h2>
-                        <p class="view-sub">Reglar som avgjer om ei eining får status <em>Compliant</em>. Brukast saman med Conditional Access.</p>
+                        <p class="view-sub">Reglar som avgjer om ei eining får status <em>Compliant</em>. Blir brukt saman med Conditional Access (tilgang på vilkår).</p>
                     </div>
                     <button type="button" class="btn btn-primary" id="btnNewCompliance">+ Opprett samsvarspolicy</button>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0">
                     <table>
                         <thead>
                             <tr>
                                 <th>Policynamn</th>
                                 <th>Plattform</th>
                                 <th>Krav</th>
-                                <th>Tildelt grupper</th>
+                                <th>Tildelte grupper</th>
                                 <th>Handling</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${state.compliancePolicies.map(p => {
                                 const reqs = [];
-                                if (p.bitlocker) reqs.push('BitLocker');
-                                if (p.firewall) reqs.push('Brannmur');
-                                if (p.defender) reqs.push('Defender AV');
+                                const ios = p.platform.indexOf('iOS') === 0;
+                                if (p.bitlocker) reqs.push(ios ? 'Skjermlås (krypterer eininga)' : 'BitLocker');
+                                if (p.firewall && !ios) reqs.push('Brannmur');
+                                if (p.defender && !ios) reqs.push('Defender AV');
                                 if (p.minOs) reqs.push('Min OS ' + p.minOs);
                                 return `
                                     <tr>
@@ -1685,20 +1758,20 @@ tr.clickable:hover td { background: var(--surface2); }
                     </div>
                     <button type="button" class="btn btn-primary" id="btnNewConfig">+ Opprett profil</button>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0">
                     <table>
                         <thead>
                             <tr>
                                 <th>Profilnamn</th>
                                 <th>Plattform</th>
                                 <th>Skildring</th>
-                                <th>Tildelt grupper</th>
+                                <th>Tildelte grupper</th>
                                 <th>Handling</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${state.configProfiles.map(p => `
-                                <tr class="clickable" data-cfg="${esc(p.id)}">
+                                <tr class="clickable" tabindex="0" data-cfg="${esc(p.id)}">
                                     <td><strong>${esc(p.name)}</strong></td>
                                     <td>${esc(p.platform)}</td>
                                     <td style="max-width:290px">${esc(p.description)}</td>
@@ -1728,7 +1801,7 @@ tr.clickable:hover td { background: var(--surface2); }
                         <p class="view-sub">Vel kva appar som skal installerast automatisk (<em>Påkravd</em>) eller leggjast i Firmaportal (<em>Tilgjengeleg</em>).</p>
                     </div>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0">
                     <table>
                         <thead>
                             <tr>
@@ -1748,7 +1821,7 @@ tr.clickable:hover td { background: var(--surface2); }
                                     return `<span class="badge ${cls}">${esc(g)}: ${label}</span>`;
                                 }).join(' ');
                                 return `
-                                    <tr class="clickable" data-app="${esc(a.id)}">
+                                    <tr class="clickable" tabindex="0" data-app="${esc(a.id)}">
                                         <td><strong>${esc(a.name)}</strong></td>
                                         <td>${esc(a.publisher)}</td>
                                         <td>${esc(a.type)}</td>
@@ -1779,20 +1852,20 @@ tr.clickable:hover td { background: var(--surface2); }
                     </div>
                     <button type="button" class="btn" id="btnImportCsv">Importer maskinvare-hash (.csv)</button>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0">
                     <table>
                         <thead>
                             <tr>
                                 <th>Serienummer</th>
                                 <th>Modell</th>
-                                <th>Deployment-profil</th>
+                                <th>Distribusjonsprofil</th>
                                 <th>Tildelt brukar</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${state.autopilot.map(a => `
-                                <tr class="clickable" data-ap="${esc(a.id)}">
+                                <tr class="clickable" tabindex="0" data-ap="${esc(a.id)}">
                                     <td><strong class="mono">${esc(a.serial)}</strong></td>
                                     <td>${esc(a.manufacturer)} ${esc(a.model)}</td>
                                     <td><span class="badge ${a.profile === 'Ikkje tildelt' ? 'badge-warn' : 'badge-info'}">${esc(a.profile)}</span></td>
@@ -1832,10 +1905,10 @@ tr.clickable:hover td { background: var(--surface2); }
                 <div class="view-head">
                     <div>
                         <h2>Grupper (frå Entra ID)</h2>
-                        <p class="view-sub">Politikkar og appar i Intune blir alltid tildelte til grupper – ikkje enkelteinigar.</p>
+                        <p class="view-sub">Policyar og appar blir tildelte til grupper (eller til alle brukarar og einingar), ikkje til éi og éi eining.</p>
                     </div>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0">
                     <table>
                         <thead>
                             <tr>
@@ -1849,7 +1922,7 @@ tr.clickable:hover td { background: var(--surface2); }
                             ${state.groups.map(g => {
                                 const members = state.devices.filter(d => d.groups.includes(g.name));
                                 return `
-                                    <tr class="clickable" data-grp="${esc(g.name)}">
+                                    <tr class="clickable" tabindex="0" data-grp="${esc(g.name)}">
                                         <td><strong>${esc(g.name)}</strong></td>
                                         <td><span class="badge ${g.rule ? 'badge-info' : 'badge-muted'}">${esc(g.type)}</span></td>
                                         <td>${members.length} (${members.map(m => esc(m.name)).join(', ') || 'ingen'})</td>
@@ -1875,7 +1948,7 @@ tr.clickable:hover td { background: var(--surface2); }
                         <p class="view-sub">Sporbar logg over alle endringar utført i Intune-simulatoren.</p>
                     </div>
                 </div>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0">
                     <table>
                         <thead>
                             <tr><th>Tid</th><th>Aktør</th><th>Hending</th></tr>
@@ -1900,19 +1973,40 @@ tr.clickable:hover td { background: var(--surface2); }
     const modalTitle = document.getElementById('modalTitle');
     const modalBody = document.getElementById('modalBody');
     const modalFoot = document.getElementById('modalFoot');
+    const modalBoks = backdrop.querySelector('.modal');
+    const bakgrunn = document.querySelectorAll('header.topp, .modusbar, .wrap');
+    let modalRetur = null;
 
     function openModal(title, bodyHtml, footHtml) {
         modalTitle.textContent = title;
         modalBody.innerHTML = bodyHtml;
         modalFoot.innerHTML = footHtml || '<button type="button" class="btn" id="mDone">Lukk</button>';
+        if (!backdrop.classList.contains('open')) {
+            modalRetur = document.activeElement;
+            modalBoks.scrollTop = 0;
+        }
         backdrop.classList.add('open');
+        bakgrunn.forEach(el => { el.inert = true; });
+        modalBoks.focus({ preventScroll: true });
         const done = document.getElementById('mDone');
         if (done) done.addEventListener('click', closeModal);
     }
 
     function closeModal() {
         backdrop.classList.remove('open');
+        bakgrunn.forEach(el => { el.inert = false; });
+        if (modalRetur && modalRetur.isConnected) modalRetur.focus({ preventScroll: true });
+        modalRetur = null;
     }
+
+    /* Tastatur: Escape lukkar vindauget, Enter/mellomrom opnar rader og oppgåver. */
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) { closeModal(); return; }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.clickable, .task-top')) {
+            e.preventDefault();
+            e.target.click();
+        }
+    });
 
     document.getElementById('modalClose').addEventListener('click', closeModal);
     backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
@@ -1925,6 +2019,7 @@ tr.clickable:hover td { background: var(--surface2); }
         const reqApps = state.apps.filter(a => d.groups.some(g => a.assignments[g] === 'required'));
         const keyRevealed = !!state.bitlockerViewed[d.id];
         const isByod = d.ownership.indexOf('BYOD') >= 0;
+        const ute = d.status !== 'Aktiv';
 
         openModal(
             d.name + ' – Einingsdetaljar',
@@ -1943,9 +2038,9 @@ tr.clickable:hover td { background: var(--surface2); }
             <div class="card">
                 <h3>Tryggleik &amp; Samsvarsdetaljar</h3>
                 <ul style="margin:6px 0 0;padding-left:18px;">
-                    <li>Kryptering (BitLocker / FileVault / iOS): <strong>${d.bitlocker ? 'Aktiv ✓' : 'AV ✕ (årsak til Non-compliant!)'}</strong></li>
-                    <li>Brannmur: <strong>${d.firewall ? 'På ✓' : 'Av ✕'}</strong></li>
-                    <li>Microsoft Defender AV: <strong>${d.defender ? 'Aktiv ✓' : 'Av ✕'}</strong></li>
+                    <li>${d.platform === 'Windows' ? 'BitLocker-kryptering' : 'Kryptering (følgjer med skjermlåsen)'}: <strong>${d.bitlocker ? 'Aktiv ✓' : 'Av ✕ (årsaka til Non-compliant)'}</strong></li>
+                    ${d.platform === 'Windows' ? `<li>Brannmur: <strong>${d.firewall ? 'På ✓' : 'Av ✕'}</strong></li>
+                    <li>Microsoft Defender AV: <strong>${d.defender ? 'Aktiv ✓' : 'Av ✕'}</strong></li>` : ''}
                     <li>Grupper: ${d.groups.map(g => `<span class="badge badge-info">${esc(g)}</span>`).join(' ') || 'Ingen'}</li>
                     <li>Tildelte konfigurasjonsprofilar: ${appliedConfigs.map(c => esc(c.name)).join(', ') || 'Ingen'}</li>
                     <li>Påkravde appar: ${reqApps.map(a => esc(a.name)).join(', ') || 'Ingen'}</li>
@@ -1957,7 +2052,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 <h3>BitLocker-gjenopprettingsnøkkel</h3>
                 <div id="blBox">
                     ${keyRevealed
-                        ? `<p class="mono" style="font-size:15px;font-weight:700;background:var(--code-bg);padding:10px;border-radius:7px;margin:6px 0;">${esc(d.recoveryKey)}</p><span class="badge badge-ok">Nøkkel lest av og stadfesta</span>`
+                        ? `<p class="mono" style="font-size:15px;font-weight:700;background:var(--code-bg);padding:10px;border-radius:7px;margin:6px 0;">${esc(d.recoveryKey)}</p><span class="badge badge-ok">Nøkkelen er henta. Les han opp for brukaren.</span>`
                         : `<button type="button" class="btn btn-primary" id="btnRevealBL">Vis BitLocker-gjenopprettingsnøkkel</button>`}
                 </div>
             </div>` : ''}
@@ -1965,14 +2060,14 @@ tr.clickable:hover td { background: var(--surface2); }
             <div class="card">
                 <h3>Fjernhandlingar (Remote actions)</h3>
                 <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
-                    ${isByod ? 'Obs: Dette er ei <strong>personleg (BYOD)</strong> eining. Bruk <strong>Retire</strong> for å fjerne bedriftsdata utan å slette private filer.' : 'Dette er ei <strong>bedriftseigd</strong> eining.'}
+                    ${ute ? 'Eininga er ' + (d.status === 'Wiped' ? 'nullstilt (Wipe)' : 'teken ut av bruk (Retire)') + ' og tek ikkje imot fleire handlingar. I røynda kan det ikkje angrast.' : isByod ? 'Obs: Dette er ei <strong>personleg (BYOD)</strong> eining. Bruk <strong>Retire</strong> for å fjerne bedriftsdata utan å slette private filer.' : 'Dette er ei <strong>bedriftseigd</strong> eining.'}
                 </p>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" id="actSync">Sync (Synkroniser no)</button>
-                    <button type="button" class="btn" id="actRestart">Restart</button>
-                    <button type="button" class="btn btn-warn" id="actRetire">Retire (Fjern bedriftsdata)</button>
-                    <button type="button" class="btn btn-danger" id="actWipe">Wipe (Fabrikknullstill)</button>
-                    ${d.status === 'Wiped' || d.status === 'Retired' ? '<button type="button" class="btn" id="actUndoStatus">Angre / Gjenopprett eining</button>' : ''}
+                    <button type="button" class="btn btn-primary" id="actSync" ${ute ? 'disabled' : ''}>Sync (Synkroniser no)</button>
+                    <button type="button" class="btn" id="actRestart" ${ute ? 'disabled' : ''}>Restart</button>
+                    <button type="button" class="btn btn-warn" id="actRetire" ${ute ? 'disabled' : ''}>Retire (Fjern bedriftsdata)</button>
+                    <button type="button" class="btn btn-danger" id="actWipe" ${ute ? 'disabled' : ''}>Wipe (Fabrikknullstill)</button>
+                    ${ute ? '<button type="button" class="btn" id="actUndoStatus">Angre (berre i simulatoren)</button>' : ''}
                 </div>
                 <div id="wipeConfirmBox" style="margin-top:10px;"></div>
             </div>
@@ -2035,7 +2130,7 @@ tr.clickable:hover td { background: var(--surface2); }
             document.getElementById('wipeConfirmBox').innerHTML = `
                 <div class="callout warn" style="border-left-color:var(--bad);background:var(--bad-bg);">
                     <strong>ÅTVARING: Stadfest Wipe (Fabrikknullstilling) på ${esc(d.name)}?</strong><br>
-                    ${isByod ? '<strong>OBS! Dette er ein privat BYOD-mobil!</strong> Om du køyrer Wipe slettar du ALLE private bilete, meldingar og appar. Er du sikker på at du ikkje heller meinte <strong>Retire</strong>?' : 'Dette slettar all data på bedrifts-PC-en og nullstiller Windows til fabrikkinnstillingar.'}<br><br>
+                    ${isByod ? '<strong>OBS! Dette er ein privat mobil (BYOD)!</strong> Om du køyrer Wipe slettar du ALLE private bilete, meldingar og appar. Er du sikker på at du ikkje heller meinte <strong>Retire</strong>?' : 'Dette slettar alle data på eininga og set ho tilbake til fabrikkinnstillingane.'}<br><br>
                     <button type="button" class="btn btn-danger" id="confirmWipeYes">Ja, køyr full Wipe</button>
                 </div>
             `;
@@ -2152,9 +2247,9 @@ tr.clickable:hover td { background: var(--surface2); }
             <div class="field">
                 <label>Sikkerheitskrav (Compliance settings):</label>
                 <div class="check-list">
-                    <label class="check-item"><input type="checkbox" id="polBL" checked> Krev BitLocker / diskkryptering</label>
-                    <label class="check-item"><input type="checkbox" id="polFW" checked> Krev aktiv brannmur</label>
-                    <label class="check-item"><input type="checkbox" id="polDef" checked> Krev Microsoft Defender Antivirus</label>
+                    <label class="check-item"><input type="checkbox" id="polBL" checked> Krev BitLocker (på iOS: skjermlås)</label>
+                    <label class="check-item"><input type="checkbox" id="polFW" checked> Krev aktiv brannmur (berre Windows)</label>
+                    <label class="check-item"><input type="checkbox" id="polDef" checked> Krev Microsoft Defender Antivirus (berre Windows)</label>
                 </div>
             </div>
             <div class="field">
@@ -2176,7 +2271,7 @@ tr.clickable:hover td { background: var(--surface2); }
                 bitlocker: document.getElementById('polBL').checked,
                 firewall: document.getElementById('polFW').checked,
                 defender: document.getElementById('polDef').checked,
-                minOs: '10.0.22621',
+                minOs: document.getElementById('polPlat').value === 'Windows 11' ? '10.0.26200' : '26.0',
                 assignedGroups: [...document.querySelectorAll('.pol-grp:checked')].map(x => x.value),
                 builtin: false
             };
@@ -2225,7 +2320,7 @@ tr.clickable:hover td { background: var(--surface2); }
             app.name + ' – Tildelingar (Assignments)',
             `
             <p style="margin-top:0;color:var(--muted);">Vel korleis <strong>${esc(app.name)}</strong> skal distribuerast til kvar gruppe:</p>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0">
                 <table>
                     <thead><tr><th>Gruppe</th><th>Tildeling</th></tr></thead>
                     <tbody>
@@ -2273,7 +2368,7 @@ tr.clickable:hover td { background: var(--surface2); }
             `
             <p><strong>Maskinvare:</strong> ${esc(ap.manufacturer)} ${esc(ap.model)} (${esc(ap.groupTag)})</p>
             <div class="field">
-                <label for="apProfile">Deployment-profil</label>
+                <label for="apProfile">Distribusjonsprofil (deployment profile)</label>
                 <select id="apProfile" class="select" style="width:100%">
                     <option value="Ikkje tildelt" ${ap.profile === 'Ikkje tildelt' ? 'selected' : ''}>Ikkje tildelt</option>
                     <option value="Standard brukardriven" ${ap.profile === 'Standard brukardriven' ? 'selected' : ''}>Standard brukardriven</option>
@@ -2290,6 +2385,7 @@ tr.clickable:hover td { background: var(--surface2); }
                     <option value="anders.lie@fjordtech.no">
                 </datalist>
             </div>
+            <p style="font-size:12.5px;color:var(--muted);">Forenkla: I den ekte portalen tildeler du profilen til ei gruppe som PC-en er med i.</p>
             `,
             '<button type="button" class="btn" id="mDone">Avbryt</button><button type="button" class="btn btn-primary" id="saveAp">Lagre Autopilot-oppsett</button>'
         );
@@ -2358,7 +2454,7 @@ tr.clickable:hover td { background: var(--surface2); }
             const showHint = !!state.tasks.hints[t.id];
             return `
                 <div class="task-card ${solved ? 'done' : ''}">
-                    <div class="task-top" data-toggle-task="${t.id}">
+                    <div class="task-top" role="button" tabindex="0" aria-expanded="${open}" data-toggle-task="${t.id}">
                         <div class="task-title">${esc(t.title)}</div>
                         <span class="badge ${solved ? 'badge-ok' : 'badge-muted'}">${solved ? 'Løyst ✓' : 'Ikkje løyst'}</span>
                     </div>
@@ -2384,6 +2480,8 @@ tr.clickable:hover td { background: var(--surface2); }
                 state.tasks.openId = state.tasks.openId === id ? null : id;
                 saveState();
                 renderMissionList();
+                const topp = container.querySelector('[data-toggle-task="' + id + '"]');
+                if (topp) topp.focus({ preventScroll: true });
             });
         });
         container.querySelectorAll('[data-hint-task]').forEach(el => {
@@ -2429,7 +2527,7 @@ tr.clickable:hover td { background: var(--surface2); }
     });
 
     function lastNedBevisPng(tittel, undertittel, punkt, filPrefix, namn) {
-        const dato = new Date().toLocaleDateString('nn-NO');
+        const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
         const c = document.createElement('canvas');
         c.width = 1100; c.height = 740;
         const g = c.getContext('2d');
@@ -2471,7 +2569,7 @@ tr.clickable:hover td { background: var(--surface2); }
 
     document.getElementById('btnCertificate').addEventListener('click', () => {
         const lagraNamn = localStorage.getItem('kode101-namn') || '';
-        const dato = new Date().toLocaleDateString('nn-NO');
+        const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
         const punkt = [
             'Hente ut BitLocker-gjenopprettingsnøkkel for ei låst bedriftsmaskin',
             'Rulle ut BitLocker-profil til rett gruppe og synkronisere til Compliant',
@@ -2544,6 +2642,11 @@ tr.clickable:hover td { background: var(--surface2); }
 
     document.getElementById('btnStartFromLearn').addEventListener('click', () => switchMode('portal'));
 
+    document.querySelector('.til-oppg').addEventListener('click', () => {
+        switchMode('portal');
+        if (document.getElementById('missionPanel').classList.contains('skjult')) document.getElementById('btnToggleTasks').click();
+    });
+
     document.getElementById('btnToggleTasks').addEventListener('click', () => {
         const grid = document.getElementById('mode-portal');
         const panel = document.getElementById('missionPanel');
@@ -2554,17 +2657,27 @@ tr.clickable:hover td { background: var(--surface2); }
 
     document.getElementById('btnTema').addEventListener('click', () => {
         const root = document.documentElement;
-        const cur = root.getAttribute('data-theme');
+        const cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         const next = cur === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
     });
 
-    document.getElementById('btnReset').addEventListener('click', () => {
+    const btnReset = document.getElementById('btnReset');
+    let klarTilNull = false;
+    function avbrytNull() { klarTilNull = false; btnReset.textContent = 'Nullstill simulator'; }
+    btnReset.addEventListener('click', () => {
+        if (!klarTilNull) {
+            klarTilNull = true;
+            btnReset.textContent = 'Trykk ein gong til for å slette alt';
+            return;
+        }
+        avbrytNull();
         state = createInitialState();
         saveState();
         renderAll();
         showToast('Intune-simulatoren er nullstilt');
     });
+    btnReset.addEventListener('blur', avbrytNull);
 
     function renderAll() {
         renderCounts();
