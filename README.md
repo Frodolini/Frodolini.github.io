@@ -44,3 +44,7 @@ GitHub Pages i desse repoa blir viste under same domene:
 
 - `musikk/` – lyd og noter til *Fjordlys* (lenkja frå `index.html`)
 - `pod/` – lydfiler til `pod1.html` og `pod2.html`
+
+## Bruk
+
+Alt på sida kan brukast fritt, òg i eiga undervisning. Programbibliotek og innhald frå andre følgjer sine eigne vilkår.
