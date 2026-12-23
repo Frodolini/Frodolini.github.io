@@ -171,7 +171,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 <main>
 <nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="rot13.html" class="on">ROT</a><a href="hash.html">Hash</a><a href="symmetrisk.html">Symmetrisk</a><a href="asymmetrisk.html">Asymmetrisk</a><a href="krypteringsknappen.html">Knappen</a><a class="anna" href="passord.html">Innlogging og tillit →</a></span></nav>
 <h1>ROT-chiffer</h1>
-<p class="lead">Eit av dei eldste krypteringstriksa: flytt kvar bokstav eit fast tal plassar fram i alfabetet. Julius Cæsar brukte ROT3. ROT13 er eit spesialtilfelle du snart skal sjå kvifor.</p>
+<p class="lead">Eit av dei eldste krypteringstriksa: flytt kvar bokstav eit fast tal plassar fram i alfabetet. Julius Cæsar brukte ROT3. ROT13 er eit spesialtilfelle, og snart ser du kvifor.</p>
 
 <section class="card">
     <h2>1. Prøv sjølv</h2>
@@ -189,15 +189,15 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         <button class="btn" id="bytt">Bruk resultatet som ny tekst</button>
     </div>
 
-    <label>Resultat</label>
-    <div class="out big" id="ut"></div>
+    <label id="lab-ut">Resultat</label>
+    <div class="out big" id="ut" role="status" aria-labelledby="lab-ut"></div>
     <p class="small" style="margin-top:8px">Æ, Ø, Å, tal og andre teikn blir ikkje endra. Klassisk ROT arbeider berre med dei 26 bokstavane A–Z.</p>
 </section>
 
 <section class="card">
     <h2>2. Slik blir bokstavane flytta</h2>
     <p>Øvste rad er klarteksten, nedste rad er det bokstaven blir til. Bokstavar som finst i teksten din er utheva.</p>
-    <div class="alfa-wrap"><div class="alfa" id="alfa"></div></div>
+    <div class="alfa-wrap" tabindex="0" role="region" aria-label="Alfabetet før og etter flyttinga"><div class="alfa" id="alfa"></div></div>
     <p class="small" style="margin-top:8px">Legg merke til at alfabetet «går rundt»: etter Z kjem A igjen. Difor heiter det ROT, frå engelsk <i>rotate</i>.</p>
 </section>
 
@@ -221,7 +221,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         <table class="alle"><tbody id="alle"></tbody></table>
         <div class="note" style="margin-top:10px">
             <b>Dette heiter «brute force»</b>
-            Ein prøver rett og slett alle moglege nøklar. ROT har berre 25 nøklar, så ei datamaskin klarer det på under eitt millisekund. Den grøne lina er den som liknar mest på norsk, rekna ut frå kor ofte kvar bokstav vanlegvis blir brukt.
+            Ein prøver rett og slett alle moglege nøklar. ROT har berre 25 nøklar, så ei datamaskin klarer det på under eitt millisekund. Den grøne lina er den som liknar mest på norsk, rekna ut frå kor ofte kvar bokstav vanlegvis blir brukt. På korte tekstar kan ho gjette feil, så les alltid gjennom lista sjølv.
         </div>
     </div>
 </section>
@@ -271,12 +271,12 @@ function oppdater() {
     $("alfa").innerHTML = h;
 
     // ROT n to gonger
-    const ein = rot(inn, n), to = rot(ein, n);
+    const ein = rot(inn, n), to = rot(ein, n), heim = n === 13;
     $("dobbel").innerHTML =
         `<b>Original</b><span class="mono">${esc(inn)}</span>` +
         `<b>ROT${n} éin gong</b><span class="mono">${esc(ein)}</span>` +
         `<b>ROT${n} to gonger</b><span class="mono">${esc(to)}</span>` +
-        `<b></b><span class="msg ${to === inn ? "ok" : "bad"}">${to === inn
+        `<b></b><span class="msg ${heim ? "ok" : "bad"}">${heim
             ? "Tilbake til originalen!"
             : "Ikkje originalen. Det tilsvarar ROT" + ((2 * n) % 26) + "."}</span>`;
 }
@@ -289,14 +289,16 @@ function esc(s) {
 const FREK = { E:15.9,R:8.6,N:7.2,T:7.0,S:6.5,I:6.0,A:6.1,L:5.2,O:4.6,D:4.2,K:3.2,G:4.0,M:3.2,
     V:2.4,F:1.9,U:1.8,P:1.8,H:1.7,B:1.5,J:0.6,Y:0.7,C:0.1,W:0.1,Z:0,X:0,Q:0 };
 function poeng(t) {
+    // Sum av logaritmar: sjeldne bokstavar (Q, X, Z) trekkjer kraftig ned
     let s = 0;
-    for (const ch of t.toUpperCase()) if (FREK[ch] !== undefined) s += FREK[ch];
+    for (const ch of t.toUpperCase()) if (FREK[ch] !== undefined) s += Math.log(FREK[ch] + 0.05);
     return s;
 }
 
 $("knekk").onclick = () => {
     const t0 = performance.now();
     const tekst = $("hemmeleg").value;
+    if (!/[A-Za-z]/.test(tekst)) { $("knekktid").textContent = "Skriv eller lim inn ei melding først."; $("allewrap").style.display = "none"; return; }
     const rader = [];
     for (let n = 1; n <= 25; n++) {
         const forsok = rot(tekst, -n);

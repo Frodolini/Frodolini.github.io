@@ -173,7 +173,7 @@ ol.https li { margin-bottom: 6px; }
 <main>
 <nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="rot13.html">ROT</a><a href="hash.html">Hash</a><a href="symmetrisk.html">Symmetrisk</a><a href="asymmetrisk.html" class="on">Asymmetrisk</a><a href="krypteringsknappen.html">Knappen</a><a class="anna" href="passord.html">Innlogging og tillit →</a></span></nav>
 <h1>Asymmetrisk kryptering</h1>
-<p class="lead">To nøklar som høyrer saman: ein <b>offentleg</b> som alle kan få, og ein <b>privat</b> som berre eigaren har. Det som er låst med den eine, kan berre låsast opp med den andre.</p>
+<p class="lead">To nøklar som høyrer saman: ein <b>offentleg</b> som alle kan få, og ein <b>privat</b> som berre eigaren har. Alle kan låse ei melding med den offentlege, men berre den private kan låse ho opp.</p>
 
 <section class="card">
     <h2>Idéen: ei postkasse</h2>
@@ -196,10 +196,10 @@ ol.https li { margin-bottom: 6px; }
         <p><b>Steg 1:</b> Bob lagar eit nøkkelpar.</p>
         <button class="btn primary" id="lagBob">Lag nøkkelpar til Bob</button>
         <div class="nokkelpar" id="bobNokler" style="display:none; margin-top:10px">
-            <div class="nokkel off"><h4>Offentleg nøkkel (blir delt med alle)</h4><pre id="bobOff"></pre></div>
+            <div class="nokkel off"><h4>Offentleg nøkkel (blir delt med alle)</h4><pre id="bobOff" tabindex="0"></pre></div>
             <div class="nokkel priv"><h4>Privat nøkkel (berre Bob har denne)</h4>
                 <div class="skjult" id="bobPrivSkjult">Bob viser aldri denne til nokon. <button class="btn" id="visPriv" style="padding:2px 8px;font-size:13px">Vis likevel</button></div>
-                <pre id="bobPriv" style="display:none"></pre></div>
+                <pre id="bobPriv" tabindex="0" style="display:none"></pre></div>
         </div>
     </div>
 
@@ -209,7 +209,7 @@ ol.https li { margin-bottom: 6px; }
         <label for="mld">Melding (maks 190 byte)</label>
         <textarea id="mld" maxlength="190">Koden til serverrommet er 4711.</textarea>
         <div class="row" style="margin-top:8px"><button class="btn primary" id="krypter" disabled>Krypter med Bob sin offentlege nøkkel</button></div>
-        <div class="out scroll" id="ct" style="display:none"></div>
+        <div class="out scroll" id="ct" tabindex="0" role="region" aria-label="Chiffertekst" style="display:none"></div>
         <p class="small" id="aliceMerk" style="display:none; margin-top:6px">Kan Alice lese meldinga si att no? Nei! Ho har berre den offentlege nøkkelen, og han kan ikkje låse opp.</p>
     </div>
 
@@ -231,14 +231,15 @@ ol.https li { margin-bottom: 6px; }
 <section class="card">
     <h2>2. Digital signatur: motsett veg</h2>
     <p>Nøklane kan òg brukast andre vegen. Alice <b>signerer</b> med sin <b style="color:var(--bad)">private</b> nøkkel, og alle kan <b>kontrollere</b> signaturen med hennar <b style="color:var(--ok)">offentlege</b> nøkkel. Då veit Bob to ting: meldinga er frå Alice, og ingen har endra ho.</p>
+    <p>Signering er ikkje kryptering: ein signatur <b>gøymer ikkje</b> innhaldet, alle kan framleis lese meldinga. I praksis er det <a href="hash.html">hashen</a> av meldinga som blir signert.</p>
 
     <div class="person">
         <div class="who">Alice</div>
         <label for="smld">Melding</label>
         <textarea id="smld">Overfør 100 kr til Bob. Helsing Alice</textarea>
         <div class="row" style="margin-top:8px"><button class="btn primary" id="signer" disabled>Signer med Alice sin private nøkkel</button></div>
-        <label>Signatur</label>
-        <div class="out scroll" id="sig">Ingen signatur enno.</div>
+        <label id="lab-sig">Signatur</label>
+        <div class="out scroll" id="sig" tabindex="0" role="region" aria-labelledby="lab-sig">Ingen signatur enno.</div>
     </div>
 
     <div class="person bob">
@@ -275,8 +276,8 @@ ol.https li { margin-bottom: 6px; }
     <div class="rekning" style="margin-top:10px" id="talrekning"></div>
 
     <h3>Krypter eit ord, bokstav for bokstav</h3>
-    <input type="text" id="ord" value="Hei" maxlength="12">
-    <div style="overflow-x:auto; margin-top:8px"><table class="rsa-tab" id="ordtab"></table></div>
+    <input type="text" id="ord" value="Hei" maxlength="12" aria-label="Ord som skal krypterast">
+    <div style="overflow-x:auto; margin-top:8px" tabindex="0" role="region" aria-label="Utrekning for kvar bokstav"><table class="rsa-tab" id="ordtab"></table></div>
     <p class="small" style="margin-top:6px">Kvar bokstav blir gjort om til eit tal (teiknkoden), kryptert, og dekryptert att. Ekte RSA krypterer aldri bokstav for bokstav, for då blir same bokstav alltid til same tal, akkurat som i ROT.</p>
 
     <details><summary>Utfordring: kan du finne p og q når n = 3233?</summary>
@@ -288,7 +289,7 @@ ol.https li { margin-bottom: 6px; }
     <p>Asymmetrisk kryptering er trygg, men tusenvis av gonger tregare enn symmetrisk. Difor kombinerer ein dei:</p>
     <ol class="https">
         <li>Nettlesaren får nettstaden sitt <b>sertifikat</b> med den offentlege nøkkelen, signert av ein tiltrudd utferdar.</li>
-        <li>Nettlesaren og tenaren blir einige om ein <b>felles hemmeleg nøkkel</b> ved hjelp av asymmetrisk kryptografi.</li>
+        <li>Nettlesaren og tenaren blir einige om ein <b>felles hemmeleg nøkkel</b> ved hjelp av asymmetrisk kryptografi (<a href="diffie-hellman.html">Diffie-Hellman</a>).</li>
         <li>Resten av samtalen blir kryptert <b>symmetrisk</b> med AES, fordi det er raskt.</li>
     </ol>
     <p style="margin-top:10px">Same prinsipp finn du i SSH (når du loggar inn på ein server med nøkkel, til dømes <code>id_ed25519</code> og <code>id_ed25519.pub</code>), VPN og Wi-Fi med WPA3.</p>
@@ -301,9 +302,11 @@ ol.https li { margin-bottom: 6px; }
     <details><summary>Kva skjer om Eve stel den private nøkkelen til Bob?</summary>
         <p>Då kan ho lese alt som blir sendt til Bob, og ho kan signere meldingar som om ho var Bob. Nøkkelen må då trekkjast tilbake og bytast ut.</p></details>
     <details><summary>Korleis veit Alice at den offentlege nøkkelen verkeleg er Bob sin?</summary>
-        <p>Det er ikkje sjølvsagt! Eve kunne gitt Alice sin eigen nøkkel og late som ho var Bob. Difor finst sertifikat: ein tiltrudd tredjepart signerer at «denne nøkkelen høyrer til Bob». Det er hengelåsen i adressefeltet til nettlesaren.</p></details>
+        <p>Det er ikkje sjølvsagt! Eve kunne gitt Alice sin eigen nøkkel og late som ho var Bob. Difor finst sertifikat: ein tiltrudd tredjepart signerer at «denne nøkkelen høyrer til Bob». Nettlesaren kontrollerer eit slikt <a href="sertifikat.html">sertifikat</a> kvar gong du opnar ei HTTPS-side.</p></details>
     <details><summary>Kvifor kan ein ikkje kryptere ein heil film med RSA?</summary>
         <p>RSA kan berre kryptere små datamengder om gongen (her maks 190 byte) og er svært tregt. Ein krypterer heller ein tilfeldig AES-nøkkel med RSA, og filmen med AES.</p></details>
+    <details><summary>Kan kvantedatamaskiner knekke RSA?</summary>
+        <p>Ikkje dei som finst i dag, men ei stor nok kvantedatamaskin kan finne p og q raskt. Difor er bransjen i gang med å byte til nye, kvantesikre algoritmar (som ML-KEM). AES-256 og SHA-256 er langt mindre utsette.</p></details>
 </section>
 
 <footer>Frode · IM-Stord · All utrekning skjer i nettlesaren din. Ingenting du skriv blir sendt nokon stad.</footer>
@@ -349,7 +352,7 @@ $("visPriv").onclick = () => { $("bobPriv").style.display = "block"; $("bobPrivS
 
 $("krypter").onclick = async () => {
     const data = enc.encode($("mld").value);
-    if (data.length > 190) { $("ct").style.display = "block"; $("ct").textContent = `Meldinga er ${data.length} byte. RSA-2048 klarer maks 190 byte.`; return; }
+    if (data.length > 190) { $("ct").style.display = "block"; $("ct").textContent = `Meldinga er ${data.length} byte (æ, ø og å tel to). RSA-2048 klarer maks 190 byte her.`; chiffer = null; $("aliceMerk").style.display = "none"; $("dekBob").disabled = $("dekEve").disabled = true; $("resBob").style.display = $("resEve").style.display = "none"; return; }
     chiffer = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, bob.publicKey, data);
     $("ct").style.display = "block";
     $("ct").textContent = tilB64(chiffer);
@@ -434,10 +437,12 @@ function oppdaterToy() {
     $("toyOff").textContent = `(e, n) = (${e}, ${n})`;
     $("toyPriv").textContent = `(d, n) = (${d}, ${n})`;
     $("m").max = n - 1;
+    if (p === q) { $("toyOff").textContent = $("toyPriv").textContent = "–"; $("talrekning").innerHTML = $("ordtab").innerHTML = ""; return; }
     oppdaterTal(); oppdaterOrd();
 }
 function oppdaterTal() {
-    const { n, e, d } = toy;
+    const { p, q, n, e, d } = toy;
+    if (p === q) return;
     let m = Math.floor(+$("m").value);
     if (!(m >= 0 && m < n)) { $("talrekning").innerHTML = `<b></b><span class="msg bad">m må vere mellom 0 og ${n - 1}.</span>`; return; }
     const c = modpow(m, e, n), m2 = modpow(c, d, n);
@@ -446,7 +451,8 @@ function oppdaterTal() {
          <b>Dekrypter: m = c<sup>d</sup> mod n</b><span class="mono">${c}<sup>${d}</sup> mod ${n} = <span class="tal">${m2}</span></span>`;
 }
 function oppdaterOrd() {
-    const { n, e, d } = toy;
+    const { p, q, n, e, d } = toy;
+    if (p === q) return;
     const teikn = [...$("ord").value];
     if (!teikn.length) { $("ordtab").innerHTML = ""; return; }
     const rad = (lab, f) => `<tr><th>${lab}</th>${teikn.map(f).join("")}</tr>`;

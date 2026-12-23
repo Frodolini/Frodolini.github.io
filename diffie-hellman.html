@@ -182,10 +182,10 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 
 <section class="card">
     <h2>1. Med fargar</h2>
-    <p>Å blande fargar er lett. Å skilje ein blanding tilbake til fargane han kom frå, er vanskeleg. Det er heile trikset.</p>
+    <p>Å blande fargar er lett. Å skilje ei blanding tilbake til fargane ho kom frå, er vanskeleg. Det er heile trikset.</p>
     <div class="grid2">
-        <div><label>Den hemmelege fargen til Alice</label><div class="palett" id="palA"></div></div>
-        <div><label>Den hemmelege fargen til Bob</label><div class="palett" id="palB"></div></div>
+        <div><label id="lab-pa">Den hemmelege fargen til Alice</label><div class="palett" id="palA" role="group" aria-labelledby="lab-pa"></div></div>
+        <div><label id="lab-pb">Den hemmelege fargen til Bob</label><div class="palett" id="palB" role="group" aria-labelledby="lab-pb"></div></div>
     </div>
     <div class="dh" id="hovud">
         <div class="kol"><h3>Alice</h3></div>
@@ -205,8 +205,8 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
             <span class="mono">Primtal p = 23<br>Grunntal g = 5</span></div>
     </div>
     <div class="smaa" style="margin-top:10px">
-        <div><label for="a">Alice sitt hemmelege tal a</label><input type="number" id="a" min="2" max="21" value="6"></div>
-        <div><label for="b">Bob sitt hemmelege tal b</label><input type="number" id="b" min="2" max="21" value="15"></div>
+        <div><label for="a">Alice sitt hemmelege tal a (2–21)</label><input type="number" id="a" min="2" max="21" value="6"></div>
+        <div><label for="b">Bob sitt hemmelege tal b (2–21)</label><input type="number" id="b" min="2" max="21" value="15"></div>
     </div>
     <div class="rekn" style="margin-top:12px">
         <div><h3>Alice</h3><div class="mono" id="r-alice"></div></div>
@@ -217,14 +217,14 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     <div class="row" style="margin-top:12px">
         <button class="btn danger" id="eveprov">Eve prøver alle moglege a</button>
     </div>
-    <div class="evetab" id="evetab" style="display:none"></div>
+    <div class="evetab" id="evetab" tabindex="0" role="region" aria-label="Forsøka til Eve" style="display:none"></div>
     <div class="msg" id="evemsg" style="display:none"></div>
     <p style="margin-top:10px">Med p = 23 finn Eve svaret på augneblinken. I ekte HTTPS er p eit tal med over 600 siffer, eller ein brukar elliptiske kurver (X25519). Då finst det ingen kjend måte å finne a på innan rimeleg tid.</p>
 </section>
 
 <section class="card">
     <h2>3. Svakheita: mannen i midten</h2>
-    <p>Diffie-Hellman seier ingenting om <i>kven</i> du snakkar med. Eve kan setje seg i midten, gjere éin utveksling med Alice og ein annan med Bob, og vidaresende alt. Både Alice og Bob trur dei snakkar trygt med kvarandre.</p>
+    <p>Diffie-Hellman seier ingenting om <i>kven</i> du snakkar med. Eve kan setje seg i midten, gjere éi utveksling med Alice og ei anna med Bob, og sende alt vidare. Både Alice og Bob trur dei snakkar trygt med kvarandre.</p>
     <div class="flow">
         <div class="box">Alice</div><div class="arr">⇄</div>
         <div class="box key" style="border-color:var(--bad)">Eve (nøkkel 1 og nøkkel 2)</div><div class="arr">⇄</div>
@@ -236,7 +236,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 <section class="card">
     <h2>Kvar blir det brukt?</h2>
     <ul style="margin:0; padding-left:20px">
-        <li><b>HTTPS (TLS 1.3):</b> kvar tilkopling startar med ein Diffie-Hellman-utveksling (ECDHE).</li>
+        <li><b>HTTPS (TLS 1.3):</b> kvar tilkopling startar med ei Diffie-Hellman-utveksling (ECDHE).</li>
         <li><b>SSH</b> når du koplar til ein server eller ein Cisco-switch.</li>
         <li><b>VPN</b> som WireGuard og IPsec.</li>
         <li><b>Wi-Fi med WPA3</b> brukar ein variant (SAE), slik at sjølv eit kjent Wi-Fi-passord ikkje gir tilgang til andre sin trafikk.</li>
@@ -253,6 +253,8 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         <p>Med RSA-kryptering lagar éin part nøkkelen og krypterer han til den andre. Med Diffie-Hellman bidreg begge, og nøkkelen blir aldri sendt i det heile.</p></details>
     <details><summary>Kvifor lagar ein nye hemmelege tal for kvar tilkopling?</summary>
         <p>Då kan ikkje nokon som stel nøklane til nettstaden seinare dekryptere gammal trafikk dei har teke opp. Det heiter «forward secrecy».</p></details>
+    <details><summary>Kva med kvantedatamaskiner?</summary>
+        <p>Ei stor nok kvantedatamaskin vil kunne knekke Diffie-Hellman. Nokon kan ta opp trafikk no og knekke han seinare. Difor kombinerer nyare nettlesarar X25519 med ein kvantesikker algoritme (ML-KEM) når nettstaden støttar det.</p></details>
     <details><summary>Kvifor er det heilt nødvendig med sertifikat i tillegg?</summary>
         <p>For å stoppe mannen i midten. Diffie-Hellman gir ein hemmeleg nøkkel, men berre sertifikatet fortel deg kven du deler han med.</p></details>
 </section>
@@ -266,17 +268,17 @@ const $ = id => document.getElementById(id);
 /* ----- Fargar: blanda som pigment (vekta geometrisk snitt), så gult + blått blir grønt ----- */
 const OFFENTLEG = [0.98, 0.86, 0.18];
 const FARGAR = {
-    raud: [0.86, 0.12, 0.12], blaa: [0.10, 0.30, 0.90], lilla: [0.55, 0.20, 0.75],
+    raud: [0.86, 0.12, 0.12], blå: [0.10, 0.30, 0.90], lilla: [0.55, 0.20, 0.75],
     grøn: [0.15, 0.65, 0.25], rosa: [0.95, 0.45, 0.70], turkis: [0.10, 0.70, 0.75], brun: [0.55, 0.30, 0.12],
 };
 const bland = (...par) => [0, 1, 2].map(k => Math.exp(par.reduce((s, [f, w]) => s + w * Math.log(Math.max(f[k], 0.04)), 0)));
 const css = f => `rgb(${f.map(x => Math.round(Math.min(1, x) * 255)).join(",")})`;
-let A = "raud", B = "blaa";
+let A = "raud", B = "blå";
 
 function palett(id, val, sett) {
     $(id).innerHTML = Object.entries(FARGAR).map(([n, f]) =>
-        `<button style="background:${css(f)}" class="${n === val ? "on" : ""}" data-f="${n}" aria-label="${n}"></button>`).join("");
-    $(id).onclick = e => { const b = e.target.closest("button"); if (b) { sett(b.dataset.f); teikn(); } };
+        `<button style="background:${css(f)}" class="${n === val ? "on" : ""}" data-f="${n}" aria-label="${n}" aria-pressed="${n === val}"></button>`).join("");
+    $(id).onclick = e => { const b = e.target.closest("button"); if (b) { sett(b.dataset.f); teikn(); $(id).querySelector(".on").focus({ preventScroll: true }); } };
 }
 const flekk = (f, tekst) => `<div><div class="flekk${f ? "" : " tom"}" style="${f ? "background:" + css(f) : ""}"></div><div class="cel">${tekst || ""}</div></div>`;
 const tom = () => "<div></div>";
@@ -313,6 +315,7 @@ function rekn() {
     $("evetab").style.display = "none"; $("evemsg").style.display = "none";
 }
 $("a").oninput = $("b").oninput = rekn;
+$("a").onblur = $("b").onblur = e => { e.target.value = Math.min(21, Math.max(2, Math.floor(+e.target.value || 2))); };
 $("eveprov").onclick = () => {
     const { Av } = pub;
     const linjer = [];

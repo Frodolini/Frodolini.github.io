@@ -193,14 +193,14 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 <section class="card">
     <h2>1. Kople kodeappen din til denne sida</h2>
     <div class="qr-wrap">
-        <div class="qr" id="qr"></div>
+        <div class="qr" id="qr" role="img" aria-label="QR-kode med den delte hemmelegheita"></div>
         <div class="qr-info">
             <ol style="margin:0; padding-left:20px">
                 <li>Opne kodeappen på mobilen.</li>
                 <li>Vel «Legg til konto» og «Anna konto» eller «Skann QR-kode».</li>
                 <li>Skann koden. Kontoen heiter <b>Stord vgs demo</b>.</li>
             </ol>
-            <label>Den delte hemmelegheita (står òg i QR-koden)</label>
+            <p style="font-weight:600; margin:10px 0 4px; font-size:15px">Den delte hemmelegheita (står òg i QR-koden)</p>
             <div class="hemmeleg" id="hemmeleg"></div>
             <div class="row" style="margin-top:8px">
                 <button class="btn" id="ny">Lag ny hemmelegheit</button>
@@ -208,14 +208,14 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
             <p class="small" style="margin-top:6px">Lagar du ny, må du skanne på nytt. Du kan slette demokontoen i appen når du er ferdig.</p>
         </div>
     </div>
-    <div class="note"><b>Det skjer berre éin gong</b>QR-koden inneheld ein tilfeldig hemmeleg nøkkel. No har både sida og mobilen same nøkkel. Etter dette snakkar dei aldri saman igjen.</div>
+    <div class="note"><b>Det skjer berre éin gong</b>QR-koden inneheld ein tilfeldig hemmeleg nøkkel. No har både sida og mobilen same nøkkel. Etter dette treng dei aldri snakke saman for å lage kodar.</div>
 </section>
 
 <section class="card">
     <h2>2. Samanlikn kodane</h2>
     <div class="koden">
         <div class="kode" id="kode">------</div>
-        <svg class="ring" viewBox="0 0 64 64"><circle class="bak" cx="32" cy="32" r="26"/><circle class="fram" id="ring" cx="32" cy="32" r="26" stroke-dasharray="163.4" stroke-dashoffset="0"/><text x="32" y="38" text-anchor="middle" id="sek">30</text></svg>
+        <svg class="ring" viewBox="0 0 64 64" role="img" aria-label="Sekund att før koden byter"><circle class="bak" cx="32" cy="32" r="26"/><circle class="fram" id="ring" cx="32" cy="32" r="26" stroke-dasharray="163.4" stroke-dashoffset="0"/><text x="32" y="38" text-anchor="middle" id="sek">30</text></svg>
     </div>
     <p class="naboar" id="naboar"></p>
     <p>Viser appen same kode? Både mobilen og sida reknar ut koden kvar for seg, frå <b>same hemmelegheit</b> og <b>same klokkeslett</b>.</p>
@@ -242,7 +242,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         <label for="inn">Skriv inn koden frå mobilen</label>
         <input type="text" id="inn" class="kode-inn" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
         <div class="row" style="margin-top:8px"><button class="btn primary" id="logginn">Logg inn</button></div>
-        <div class="msg" id="loggmsg" style="display:none"></div>
+        <div class="msg" id="loggmsg" role="status" style="display:none"></div>
     </div>
 </section>
 
@@ -250,7 +250,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     <h2>5. Svakheiter</h2>
     <ul style="margin:0; padding-left:20px">
         <li><b>Phishing:</b> ei falsk innloggingsside kan be om både passord og kode, og bruke dei på den ekte sida med ein gong. Koden varer i 30 sekund, og det er nok. <a href="passkeys.html">Passkeys</a> løyser dette.</li>
-        <li><b>SMS-kodar</b> er svakare enn kodeapp. Ein svindlar kan lure mobiloperatøren til å flytte nummeret ditt til sitt SIM-kort.</li>
+        <li><b>SMS-kodar</b> er svakare enn kodeapp. Ein svindlar kan lure mobiloperatøren til å flytte nummeret ditt til sitt SIM-kort (SIM-swap). SMS er likevel mykje betre enn berre passord.</li>
         <li><b>Mista mobil:</b> ta vare på reservekodane du får når du slår på tofaktor.</li>
     </ul>
     <p style="margin-top:10px">Tofaktor stoppar likevel nesten alle automatiske angrep med stolne passord. Det er det viktigaste enkelttiltaket for ein vanleg brukar.</p>
@@ -264,6 +264,8 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         <p>Koden er knytt til eitt tidsteg på 30 sekund. I morgon er T eit anna tal, og koden blir ein heilt annan.</p></details>
     <details><summary>Kva må angriparen ha for å lage dine kodar sjølv?</summary>
         <p>Den hemmelege nøkkelen. Difor skal du aldri dele QR-koden eller ta skjermbilete av han.</p></details>
+    <details><summary>TOTP brukar SHA-1. Er ikkje SHA-1 knekt?</summary>
+        <p>Det som er knekt, er at ein kan lage to filer med <a href="hash.html">same SHA-1-hash</a> (ein kollisjon). Her blir SHA-1 brukt i HMAC saman med ein hemmeleg nøkkel, og då hjelper ikkje kollisjonar angriparen. TOTP er difor framleis trygt.</p></details>
     <details><summary>Kva står TOTP for?</summary>
         <p>Time-based One-Time Password: eit eingongspassord basert på tid.</p></details>
 </section>
@@ -331,13 +333,13 @@ async function tikk() {
     $("sek").textContent = att;
     $("ring").style.strokeDashoffset = (163.4 * (1 - att / 30)).toFixed(1);
     $("s-unix").textContent = Math.floor(sek) + " sekund sidan 1.1.1970";
+    $("s-t").textContent = `${Math.floor(sek)} ÷ 30, runda ned = ${T}`;
     if (T === sistT) return;
     sistT = T;
     const [no, forr, neste] = await Promise.all([totp(T), totp(T - 1), totp(T + 1)]);
     $("kode").textContent = no.kode.slice(0, 3) + " " + no.kode.slice(3);
     $("naboar").textContent = `Førre kode: ${forr.kode} · Neste kode: ${neste.kode}`;
-    $("s-t").textContent = `${Math.floor(sek)} ÷ 30 = ${T}`;
-    const hx = hexb(no.h);
+        const hx = hexb(no.h);
     $("s-hmac").innerHTML = hx.map((b, i) =>
         i === 19 ? `<span class="off">${b}</span>` : (i >= no.off && i < no.off + 4) ? `<span class="val">${b}</span>` : b).join(" ");
     $("s-plukk").textContent = `Siste teikn er ${hx[19][1]} = ${no.off}, så byte ${no.off}–${no.off + 3}: ${hx.slice(no.off, no.off + 4).join(" ")}`;

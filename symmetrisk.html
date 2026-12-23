@@ -128,6 +128,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; margin: 10px 0;
 }
 .note b:first-child { display: block; margin-bottom: 2px; }
+.note .small, .box.key .small { color: var(--text); }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -193,8 +194,8 @@ ul.bruk li { margin-bottom: 3px; }
         <button class="btn" id="send" disabled>Send til Bob ↓</button>
     </div>
     <div id="krypteringsresultat" style="display:none">
-        <label>Chiffertekst (det som blir sendt over nettet)</label>
-        <div class="delar" id="delar"></div>
+        <label id="lab-ct">Chiffertekst (det som blir sendt over nettet)</label>
+        <div class="delar" id="delar" role="group" aria-labelledby="lab-ct"></div>
         <div class="forklar">
             <span class="s">Salt (16 byte)</span>
             <span class="iv">IV, tilfeldig startverdi (12 byte)</span>
@@ -215,19 +216,19 @@ ul.bruk li { margin-bottom: 3px; }
         <button class="btn primary" id="dekrypter">Dekrypter</button>
         <button class="btn danger" id="tukle">Eve endrar eitt teikn</button>
     </div>
-    <div class="msg" id="resB" style="display:none"></div>
+    <div class="msg" id="resB" role="status" style="display:none"></div>
     <p class="small" style="margin-top:8px">Prøv å endre eitt teikn i passordet til Bob, eller la Eve tukle med meldinga undervegs.</p>
 </section>
 
 <section class="card">
     <h2>3. Kva skjer bak kulissane?</h2>
     <ol>
-        <li><b>Frå passord til nøkkel.</b> AES treng ein nøkkel på nøyaktig 256 bit. Passordet blir saman med eit tilfeldig <span style="color:var(--c1);font-weight:700">salt</span> køyrt gjennom ein hashfunksjon 100&nbsp;000 gonger (PBKDF2). Det gjer at gjetting av passord tek lang tid.</li>
+        <li><b>Frå passord til nøkkel.</b> AES treng ein nøkkel på nøyaktig 256 bit. Passordet blir saman med eit tilfeldig <span style="color:var(--c1);font-weight:700">salt</span> køyrt gjennom ein hashfunksjon 600&nbsp;000 gonger (PBKDF2, talet OWASP tilrår). Det gjer at gjetting av passord tek lang tid.</li>
         <li><b>Tilfeldig startverdi.</b> Ein ny <span style="color:var(--c2);font-weight:700">IV</span> blir laga for kvar melding. Difor blir same melding med same passord til ulik chiffertekst kvar gong.</li>
-        <li><b>Kryptering.</b> AES-256-GCM krypterer meldinga og legg til ein kontrollsum. Endrar nokon eitt einaste bit undervegs, oppdagar Bob det.</li>
+        <li><b>Kryptering.</b> AES-256-GCM krypterer meldinga og legg til ein kontrollsum som berre kan lagast med nøkkelen. Endrar nokon ein einaste bit undervegs, oppdagar Bob det.</li>
     </ol>
-    <label>Nøkkelen som vart laga frå passordet (256 bit)</label>
-    <div class="out" id="nokkel">Krypter ei melding først.</div>
+    <label id="lab-nk">Nøkkelen som vart laga frå passordet (256 bit)</label>
+    <div class="out" id="nokkel" role="group" aria-labelledby="lab-nk">Krypter ei melding først.</div>
     <p class="small" style="margin-top:6px">Denne nøkkelen blir aldri sendt. Bob reknar ut nøyaktig same nøkkel sjølv frå passordet og saltet.</p>
 </section>
 
@@ -237,7 +238,7 @@ ul.bruk li { margin-bottom: 3px; }
         <li><b>Wi-Fi:</b> WPA2 og WPA3 krypterer trafikken med AES.</li>
         <li><b>BitLocker</b> på Windows krypterer heile disken med AES.</li>
         <li><b>HTTPS og VPN:</b> sjølve dataoverføringa blir kryptert symmetrisk.</li>
-        <li><b>Zip-filer og passordlagrarar</b> med passord.</li>
+        <li><b>Zip-filer med passord</b> og passordhandsamarar.</li>
     </ul>
     <p style="margin-top:10px">Symmetrisk kryptering er brukt overalt fordi ho er <b>svært rask</b>. Moderne prosessorar har eigne instruksjonar for AES.</p>
 </section>
@@ -245,7 +246,7 @@ ul.bruk li { margin-bottom: 3px; }
 <section class="card">
     <h2>Det store problemet: korleis deler ein nøkkelen?</h2>
     <p>Alice og Bob må ha same passord. Men korleis skal Alice gi det til Bob over internett utan at Eve lyttar? Sender ho passordet ukryptert, kan Eve lese alt. Og ho kan ikkje kryptere det, for Bob har ikkje nøkkelen enno.</p>
-    <div class="note"><b>Løysinga</b>Asymmetrisk kryptering med to ulike nøklar. Gå vidare til <a href="asymmetrisk.html">asymmetrisk kryptering</a>.</div>
+    <div class="note"><b>Løysinga</b>Asymmetrisk kryptering med to ulike nøklar. Gå vidare til <a href="asymmetrisk.html">asymmetrisk kryptering</a>. Vil du sjå korleis to kan lage ein felles nøkkel medan nokon lyttar, sjå <a href="diffie-hellman.html">Diffie-Hellman</a>.</div>
 </section>
 
 <section class="card">
@@ -268,10 +269,11 @@ const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")
 const tilB64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
 const fraB64 = s => Uint8Array.from(atob(s.trim()), c => c.charCodeAt(0));
 
+const RUNDAR = 600000;   // OWASP Password Storage Cheat Sheet, PBKDF2-HMAC-SHA256
 async function lagNokkel(passord, salt) {
     const grunn = await crypto.subtle.importKey("raw", enc.encode(passord), "PBKDF2", false, ["deriveKey"]);
     return crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        { name: "PBKDF2", salt, iterations: RUNDAR, hash: "SHA-256" },
         grunn, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
 }
 
@@ -308,6 +310,8 @@ $("send").onclick = () => {
 $("dekrypter").onclick = async () => {
     const r = $("resB");
     r.style.display = "block";
+    if (!$("ctB").value.trim()) { r.className = "msg bad"; r.textContent = "Bob har ikkje fått noka melding enno. Krypter ei melding over og trykk «Send til Bob»."; return; }
+    r.className = "msg info"; r.textContent = "Dekrypterer …";
     try {
         const [s, iv, ct] = $("ctB").value.trim().split(".").map(fraB64);
         if (!ct || s.length !== 16 || iv.length !== 12) throw new Error("feil format");

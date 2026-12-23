@@ -128,6 +128,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
     background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; margin: 10px 0;
 }
 .note b:first-child { display: block; margin-bottom: 2px; }
+.note .small, .box.key .small { color: var(--text); }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -157,7 +158,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .nettlesar .linje .url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nettlesar .linje.feil .url { color: var(--bad); text-decoration: line-through; }
 .nettlesar .innhald { padding: 18px; }
-.nettlesar .innhald.feil { background: #c62828; color: #fff; }
+.nettlesar .innhald.feil { background: #b71c1c; color: #fff; }
 .nettlesar .innhald.feil h3 { color: #fff; margin: 0 0 8px; font-size: 20px; }
 .nettlesar .innhald.feil code { background: rgba(0,0,0,.25); padding: 2px 6px; border-radius: 4px; }
 .nettlesar .innhald.ok h3 { margin: 0 0 6px; }
@@ -185,7 +186,7 @@ ol.tls { margin: 0; padding-left: 22px; } ol.tls li { margin-bottom: 6px; }
 <main>
 <nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="passord.html">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html">Passkeys</a><a href="tpm.html">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html" class="on">Sertifikat</a><a href="innloggingsknappen.html">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
 <h1>Sertifikat og HTTPS</h1>
-<p class="lead">Hengelåsen i adressefeltet betyr at nettlesaren har kontrollert eit sertifikat: eit digitalt ID-kort som bind ei nettadresse til ein offentleg nøkkel. Men kven har skrive ut ID-kortet, og kvifor skal vi stole på det?</p>
+<p class="lead">Når du opnar ei HTTPS-side, kontrollerer nettlesaren eit sertifikat: eit digitalt ID-kort som bind ei nettadresse til ein offentleg nøkkel. Men kven har skrive ut ID-kortet, og kvifor skal vi stole på det?</p>
 
 <section class="card">
     <h2>Tillitskjeda</h2>
@@ -217,7 +218,7 @@ ol.tls { margin: 0; padding-left: 22px; } ol.tls li { margin-bottom: 6px; }
 
     <div class="nettlesar">
         <div class="linje" id="linje"><span class="ikon" id="ikon">🔒</span><span class="url" id="url"></span></div>
-        <div class="innhald" id="innhald"></div>
+        <div class="innhald" id="innhald" role="status"></div>
     </div>
 
     <h3>Det nettlesaren sjekkar</h3>
@@ -229,27 +230,27 @@ ol.tls { margin: 0; padding-left: 22px; } ol.tls li { margin-bottom: 6px; }
 
 <section class="card">
     <h2>Hengelås betyr ikkje «trygg side»</h2>
-    <p>Vel phishing-sida over utan å krysse av noko. Eve har eit heilt gyldig sertifikat for <code>skulen-login.no</code>, fordi ho eig det domenet. Hengelåsen viser berre at tilkoplinga er kryptert og at du snakkar med eigaren av <i>adressa</i>. Han seier ingenting om eigaren er ærleg.</p>
+    <p>Vel phishing-sida over utan å krysse av noko. Eve har eit heilt gyldig sertifikat for <code>skulen-login.no</code>, fordi ho eig det domenet. Hengelåsen viser berre at tilkoplinga er kryptert og at du snakkar med eigaren av <i>adressa</i>. Han seier ingenting om eigaren er ærleg. Difor har Chrome bytt ut hengelåsen med eit nøytralt innstillingsikon.</p>
     <div class="note"><b>Les adressa</b>Det er adressa, ikkje hengelåsen eller logoen, som fortel deg kvar du er. Eller bruk <a href="passkeys.html">passkeys</a>, som sjekkar adressa for deg.</div>
 </section>
 
 <section class="card">
     <h2>Alt saman: slik startar ei HTTPS-tilkopling</h2>
     <ol class="tls">
-        <li><b>Hei:</b> nettlesaren seier kva for krypteringsmetodar han kan.</li>
-        <li><b>Sertifikat:</b> nettstaden sender sertifikatkjeda si.</li>
-        <li><b>Kontroll:</b> nettlesaren sjekkar domene, dato og signaturar heilt opp til ei rot han stolar på (det du såg over).</li>
-        <li><b>Nøkkelutveksling:</b> dei gjer ei <a href="diffie-hellman.html">Diffie-Hellman</a>-utveksling. Nettstaden <a href="asymmetrisk.html">signerer</a> sin del med den private nøkkelen som høyrer til sertifikatet, så Eve ikkje kan stå i midten.</li>
+        <li><b>Hei:</b> nettlesaren seier kva for krypteringsmetodar han kan, og sender sin del av ei <a href="diffie-hellman.html">Diffie-Hellman</a>-utveksling.</li>
+        <li><b>Nøkkelutveksling:</b> nettstaden svarer med sin del. No har begge same hemmelege nøkkel, men nettlesaren veit enno ikkje <i>kven</i> han deler han med.</li>
+        <li><b>Sertifikat:</b> nettstaden sender sertifikatkjeda si og <a href="asymmetrisk.html">signerer</a> utvekslinga med den private nøkkelen som høyrer til sertifikatet. Då kan ikkje Eve stå i midten.</li>
+        <li><b>Kontroll:</b> nettlesaren sjekkar domene, dato og signaturar heilt opp til ei rot han stoler på (det du såg over).</li>
         <li><b>Kryptert samtale:</b> resten går med <a href="symmetrisk.html">AES</a> og den felles nøkkelen.</li>
     </ol>
-    <p style="margin-top:10px">Alt dette skjer på nokre millisekund, kvar gong du opnar ei side.</p>
+    <p style="margin-top:10px">Slik er rekkjefølgja i TLS 1.3, som dei fleste nettstader brukar i dag. Alt skjer på brøkdelen av eit sekund.</p>
 </section>
 
 <section class="card">
     <h2>Praktisk</h2>
     <ul style="margin:0; padding-left:20px">
-        <li><b>Sjå sertifikatet:</b> klikk på ikonet til venstre for adressa, deretter «Tilkoplinga er sikker» og «Sertifikatet er gyldig».</li>
-        <li><b>Let's Encrypt</b> gir gratis sertifikat som blir fornya automatisk. Bransjen kortar ned levetida til sertifikat steg for steg, ned til 47 dagar innan 2029. Difor må fornying vere automatisk.</li>
+        <li><b>Sjå sertifikatet:</b> klikk på ikonet til venstre for adressa, og leit deg fram til «sikker tilkopling» og «sertifikat». Ordlyden er litt ulik i Chrome, Edge og Firefox.</li>
+        <li><b>Let's Encrypt</b> gir gratis sertifikat som blir fornya automatisk. Den lengste lovlege levetida for eit sertifikat blir korta ned steg for steg: 200 dagar frå mars 2026, 100 dagar frå mars 2027 og 47 dagar frå mars 2029. Let's Encrypt går frå 90 til 64 dagar i februar 2027. Difor må fornying vere automatisk.</li>
         <li><b>Nettverksutstyr</b> som switchar, ruterar og UniFi-kontrollarar brukar ofte sjølvsignerte sertifikat. Difor får du åtvaring når du konfigurerer dei. Det er vanleg på lokalt utstyr, men aldri greitt på ein nettbank.</li>
         <li><b>Rotlageret i Windows:</b> køyr <code>certlm.msc</code> for maskina eller <code>certmgr.msc</code> for brukaren.</li>
         <li><b>Eigen CA:</b> skular og bedrifter brukar ofte Active Directory Certificate Services (AD CS) til interne sertifikat, og legg rota si ut på alle PC-ane med gruppepolicy.</li>
@@ -313,6 +314,8 @@ async function oppsett() {
         skuleSjolv: await lagSert({ ...skuleFelt, utferdar: "skulen.no" }, skule.privateKey),
         eve: await lagSert({ emne: "skulen-login.no", utferdar: "Tillit TLS CA 1", domene: ["skulen-login.no"], gyldigFra: no - 2 * dag, gyldigTil: no + 88 * dag, nokkel: k.eve }, mellom.privateKey),
         eveSjolv: await lagSert({ emne: "skulen-login.no", utferdar: "skulen-login.no", domene: ["skulen-login.no"], gyldigFra: no - 2 * dag, gyldigTil: no + 88 * dag, nokkel: k.eve }, eve.privateKey),
+        skuleSjolvUtgatt: await lagSert({ ...skuleFelt, utferdar: "skulen.no", gyldigFra: no - 120 * dag, gyldigTil: no - 3 * dag }, skule.privateKey),
+        eveSjolvUtgatt: await lagSert({ emne: "skulen-login.no", utferdar: "skulen-login.no", domene: ["skulen-login.no"], gyldigFra: no - 120 * dag, gyldigTil: no - 3 * dag, nokkel: k.eve }, eve.privateKey),
         eveUtgatt: await lagSert({ emne: "skulen-login.no", utferdar: "Tillit TLS CA 1", domene: ["skulen-login.no"], gyldigFra: no - 120 * dag, gyldigTil: no - 3 * dag, nokkel: k.eve }, mellom.privateKey),
     };
 }
@@ -325,8 +328,8 @@ async function oppdater() {
 
     // Kva sertifikat sender serveren?
     let nett;
-    if (phish && !feildomene) nett = sjolv ? S.eveSjolv : utgatt ? S.eveUtgatt : S.eve;
-    else nett = sjolv ? S.skuleSjolv : utgatt ? S.skuleUtgatt : S.skule;
+    if (phish && !feildomene) nett = sjolv ? (utgatt ? S.eveSjolvUtgatt : S.eveSjolv) : utgatt ? S.eveUtgatt : S.eve;
+    else nett = sjolv ? (utgatt ? S.skuleSjolvUtgatt : S.skuleSjolv) : utgatt ? S.skuleUtgatt : S.skule;
     nett = { ...nett };
     const tukla = tukle && !(phish && !feildomene);
     if (tukla) nett.nokkel = S.k.eve;
@@ -385,7 +388,15 @@ async function oppdater() {
     $("kjede").innerHTML = deler.join("");
 }
 
-["adr", "utgatt", "sjolv", "rot", "tukle", "feildomene"].forEach(id => $(id).onchange = oppdater);
+["adr", "utgatt", "sjolv", "rot", "tukle", "feildomene"].forEach(id => $(id).onchange = e => {
+    // Hald adressa og avkryssingane i samsvar, så kvart val faktisk får verknad
+    const paaPhish = () => $("adr").value === "skulen-login.no";
+    if (id === "feildomene" && e.target.checked) $("adr").value = "skulen-login.no";
+    if (id === "tukle" && e.target.checked && paaPhish() && !$("feildomene").checked) $("adr").value = "skulen.no";
+    if ((id === "adr" || id === "feildomene") && !paaPhish()) $("feildomene").checked = false;
+    if ((id === "adr" || id === "feildomene") && paaPhish() && !$("feildomene").checked) $("tukle").checked = false;
+    oppdater();
+});
 oppsett().then(oppdater);
 </script>
 </body>

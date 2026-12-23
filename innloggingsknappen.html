@@ -158,6 +158,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .nivaa svg { width: 110px; height: 110px; display: block; margin: 0 auto 6px; }
 .nivaa b { display: block; font-size: 17px; }
 .nivaa .small { display: block; }
+.nivaa button.on .small { color: var(--text); }
 .nivaa .tatt { color: var(--ok); font-weight: 700; font-size: 13px; }
 .framdrift { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
 .framdrift i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
@@ -197,20 +198,20 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     </section>
     <section class="card">
         <h2>2. Skriv fornamnet ditt</h2>
-        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" autocomplete="given-name">
+        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" aria-label="Fornamnet ditt" autocomplete="given-name">
         <p class="small" style="margin-top:6px">Namnet kjem på knappen din.</p>
         <div class="row" style="margin-top:10px">
             <button class="btn primary" id="startknapp">Start testen</button>
-            <span class="small" id="startmsg"></span>
+            <span class="small" id="startmsg" role="status"></span>
         </div>
     </section>
     <section class="card">
         <h2>Reglar</h2>
         <ul style="margin:0; padding-left:20px">
             <li>12 spørsmål, to frå kvar side: <a href="passord.html">Passord</a>, <a href="totp.html">Tofaktor</a>, <a href="passkeys.html">Passkeys</a>, <a href="tpm.html">TPM</a>, <a href="diffie-hellman.html">Diffie-Hellman</a> og <a href="sertifikat.html">Sertifikat</a>.</li>
-            <li>Du må ha minst 11 rette (90 %) for å få knappen.</li>
+            <li>Du må ha minst 11 rette (over 90 %) for å få knappen.</li>
             <li>Du ser ikkje om svaret er rett før du har levert. Du kan gå tilbake og endre svar.</li>
-            <li>Prøver du på nytt, får du nye spørsmål.</li>
+            <li>Prøver du på nytt, blir det trekt eit nytt utval av spørsmål.</li>
         </ul>
     </section>
     <section class="card" id="mineKort" style="display:none">
@@ -273,8 +274,8 @@ bronse: {
     passord: [
         ["Kva gjer ein angripar oftast for å knekke mange passord?", "Stel databasen med passordhashar og gjettar på si eiga maskin", ["Prøver passord på innloggingssida til det lukkast", "Ringjer brukarane og lurer dei til å seie passordet", "Les passorda rett frå databasen, der dei står i klartekst"], "I ein stolen database finst inga sperre, og eit grafikkort kan gjette milliardar av gonger i sekundet."],
         ["Kva gjer eit passord sterkast?", "At det er langt", ["At det har eitt spesialteikn", "At det har stor forbokstav", "At det sluttar på eit årstal"], "Kvar ekstra teikn gangar talet på kombinasjonar. Lengd slår kompleksitet."],
-        ["Kva er ei passordfrase?", "Fleire tilfeldige ord sette saman", ["Eit passord med berre tal", "Ei kjend setning frå ein song", "Eit passord som blir bytt kvar dag"], "Fire–fem tilfeldige ord er lange, lette å hugse og vanskelege å knekke."],
-        ["Kvifor bør du ha ulikt passord på kvar teneste?", "Lek eitt, prøver angriparar det same passordet andre stader", ["Då er det lettare å hugse kva passord som høyrer til kvar", "Det er eit krav i personvernlova for alle nettenester", "Passord går ut på dato, og då slepp du å byte alle samtidig"], "Det heiter credential stuffing: lekne passord blir prøvde automatisk på mange tenester."],
+        ["Kva er ei passordfrase?", "Fleire tilfeldige ord sette saman", ["Eit passord med berre tal", "Ei kjend setning frå ein song", "Eit passord som blir bytt kvar dag"], "Fem eller fleire tilfeldige ord blir langt, lett å hugse og vanskeleg å knekke."],
+        ["Kvifor bør du ha ulikt passord på kvar teneste?", "Lek det eine, prøver angriparar det på andre stader", ["Då er det lettare å hugse kva passord som høyrer til kvar", "Det er eit krav i personvernlova for alle nettenester", "Passord går ut på dato, og då slepp du å byte alle samtidig"], "Det heiter credential stuffing: lekne passord blir prøvde automatisk på mange tenester."],
     ],
     totp: [
         ["Kva er dei tre typane faktorar?", "Noko du veit, noko du har og noko du er", ["Passord, PIN og tryggleiksspørsmål", "Brukarnamn, passord og e-post", "Mobil, PC og nettbrett du har logga inn på før"], "Tofaktor betyr to ulike typar, til dømes passord (veit) og mobil (har)."],
@@ -284,7 +285,7 @@ bronse: {
     ],
     passkey: [
         ["Kva er ein passkey?", "Eit nøkkelpar som erstattar passordet", ["Eit svært langt passord som nettlesaren hugsar", "Ein fysisk nøkkel til datarommet", "Ein eingongskode som kjem på SMS kvar gong"], "Eininga di lagar eit offentleg og privat nøkkelpar for kvar nettstad."],
-        ["Kva får nettstaden lagra når du lagar ein passkey?", "Den offentlege nøkkelen", ["Den private nøkkelen", "Fingeravtrykket ditt", "Passordet ditt, som ein hash"], "Den private nøkkelen forlèt aldri eininga di."],
+        ["Kva får nettstaden lagra når du lagar ein passkey?", "Den offentlege nøkkelen", ["Den private nøkkelen", "Fingeravtrykket ditt", "Passordet ditt, som ein hash"], "Den private nøkkelen blir aldri send til nettstaden."],
         ["Kva skjer med fingeravtrykket når du loggar inn med passkey?", "Det blir kontrollert berre på eininga di", ["Det blir sendt til nettstaden", "Det blir lagra kryptert i skya til Apple eller Google", "Det blir hasha og sendt til nettstaden"], "Fingeravtrykket låser berre opp den private nøkkelen lokalt."],
         ["Kvar kan passkeys lagrast?", "På mobilen, PC-en eller ein tryggleiksnøkkel", ["Berre hos nettstaden, saman med brukarnamnet", "I ei kryptert fil som du sjølv tek vare på", "I nettlesarhistorikken, saman med informasjonskapslane"], "Til dømes iCloud-nøkkelringen, Google Passordhandsamar, Windows Hello eller ein YubiKey."],
     ],
@@ -295,7 +296,7 @@ bronse: {
         ["Kva gjeld for ein privat nøkkel som ligg i TPM?", "Han kan brukast, men ikkje kopierast ut", ["Han kan kopierast til ein minnepinne", "Han blir sendt til Microsoft", "Han blir sletta ved kvar omstart"], "Som eit kassaskap med eigen vakt: du kan be om å bruke nøkkelen, men aldri få han ut."],
     ],
     dh: [
-        ["Kva problem løyser Diffie-Hellman?", "Å bli einige om ein hemmeleg nøkkel over eit ope nett", ["Å lagre passord trygt i ein database på tenaren", "Å komprimere data så dei går raskare over nettet", "Å finne store primtal som ingen andre kjenner"], "To partar kan lage ein felles hemmelegheit sjølv om nokon lyttar."],
+        ["Kva problem løyser Diffie-Hellman?", "Å bli einige om ein hemmeleg nøkkel over eit ope nett", ["Å lagre passord trygt i ein database på tenaren", "Å komprimere data så dei går raskare over nettet", "Å finne store primtal som ingen andre kjenner"], "To partar kan lage ei felles hemmelegheit sjølv om nokon lyttar."],
         ["Blir den felles hemmelege nøkkelen sendt over nettet?", "Nei, begge reknar han ut sjølv", ["Ja, men han er kryptert med AES", "Ja, men berre ein liten bit om gongen", "Berre første gongen dei koplar til"], "Berre dei offentlege «blandingane» blir sende."],
         ["I fargedømet: kva er det Eve ikkje har?", "Dei hemmelege fargane", ["Den offentlege fargen", "Blandingane som vart sende", "Nokon av fargane"], "Eve ser den offentlege fargen og begge blandingane, men ikkje dei hemmelege fargane."],
         ["Kvar blir Diffie-Hellman brukt?", "I HTTPS", ["I MD5", "I ROT13", "I BitLocker"], "Kvar HTTPS-tilkopling startar med ei Diffie-Hellman-utveksling."],
@@ -324,18 +325,18 @@ solv: {
     ],
     passkey: [
         ["Kvifor kan ikkje ei phishing-side lure til seg ein passkey?", "Eininga har berre passkey for den ekte adressa", ["Passkeyen er for lang til at nokon kan skrive han av", "Phishing-sider får ikkje lov å bruke HTTPS", "Fingeravtrykket avslører at sida er falsk"], "Det er nettlesaren som sjekkar adressa, og han blir ikkje lurt av ein logo."],
-        ["Kva skjer om databasen til nettstaden blir stolen?", "Han får berre offentlege nøklar som ikkje kan logge inn", ["Angriparen kan logge inn som alle brukarane med ein gong", "Angriparen får fingeravtrykka til alle brukarane", "Angriparen kan knekke passkeyane med ein vanleg PC"], "Det finst ingen passord å knekke, og offentlege nøklar kan ikkje signere."],
+        ["Kva skjer om databasen til nettstaden blir stolen?", "Tjuven får berre offentlege nøklar som ikkje kan logge inn", ["Angriparen kan logge inn som alle brukarane med ein gong", "Angriparen får fingeravtrykka til alle brukarane", "Angriparen kan knekke passkeyane med ein vanleg PC"], "Det finst ingen passord å knekke, og offentlege nøklar kan ikkje signere."],
         ["Kvifor kan ikkje Eve sende ein gammal signatur på nytt?", "Kvar innlogging har ei ny tilfeldig utfordring", ["Signaturen går ut på dato etter 30 sekund", "Nettstaden lagrar og blokkerer alle gamle signaturar", "Signaturen er kryptert med AES, så Eve kan ikkje lese han"], "Ein gammal signatur passar berre til ei gammal utfordring."],
-        ["Kva skjer med den private nøkkelen når du loggar inn?", "Han signerer, men forlèt aldri eininga di", ["Han blir sendt kryptert til nettstaden", "Han blir hasha og sendt saman med brukarnamnet", "Han blir sletta og laga på nytt etter innlogginga"], "Berre signaturen blir sendt."],
+        ["Kva skjer med den private nøkkelen når du loggar inn?", "Han signerer på eininga og blir ikkje send ut", ["Han blir sendt kryptert til nettstaden", "Han blir hasha og sendt saman med brukarnamnet", "Han blir sletta og laga på nytt etter innlogginga"], "Berre signaturen blir sendt."],
     ],
     tpm: [
         ["Kva betyr det at BitLocker-nøkkelen er «forsegla» i TPM?", "TPM gir han berre ut når målinga av oppstarten stemmer", ["Nøkkelen er skriven fast i oppstartssektoren på disken", "Nøkkelen er kryptert med Windows-passordet til brukaren", "Nøkkelen ligg berre i Microsoft-kontoen, ikkje på PC-en"], "Endrar oppstarten seg, nektar TPM å gi ut nøkkelen."],
-        ["Ein elev får BitLocker-gjenopprettingsskjerm rett etter ei BIOS-oppdatering. Kvifor?", "Ny fastvare gav ei ny måling i TPM", ["BIOS-oppdateringa skada disken", "BitLocker-passordet har gått ut på dato", "Oppdateringa sletta nøkkelen frå Windows"], "Ny fastvare gir ny hash, og då stemmer ikkje målinga lenger."],
+        ["Ein elev får BitLocker-gjenopprettingsskjerm rett etter ei BIOS-oppdatering. Kvifor?", "Ny fastvare gav ei ny måling i TPM", ["BIOS-oppdateringa skada disken", "BitLocker-passordet har gått ut på dato", "Oppdateringa sletta nøkkelen frå Windows"], "Ny fastvare kan gi ny hash, og då stemmer ikkje målinga lenger. Set BitLocker på pause før slike oppdateringar."],
         ["Kvifor kan ikkje ein tjuv lese disken ved å flytte han til ein annan PC?", "Nøkkelen ligg i TPM-brikka i den opphavlege PC-en", ["Disken blir sletta automatisk i ein ny PC", "Den andre PC-en har ikkje BitLocker installert", "BitLocker krev internett for å låse opp disken"], "Den nye PC-en har ei anna brikke som aldri har sett nøkkelen."],
         ["Kvifor er ein kort Windows Hello-PIN tryggare enn eit langt passord?", "PIN-en verkar berre saman med TPM-brikka i den PC-en", ["PIN-en blir sendt kryptert til Microsoft ved innlogging", "PIN-en blir bytt automatisk kvar dag av Windows", "PIN-en er lagra i skya og ikkje på sjølve maskina"], "Ein som får vite PIN-en din, kan ikkje bruke han frå ein annan PC."],
     ],
     dh: [
-        ["Kva er svakheita med Diffie-Hellman åleine?", "Det fortel ikkje kven du snakkar med", ["Det er for treigt til vanleg nettrafikk", "Nøkkelen blir sendt i klartekst over nettet", "Det krev at begge har eit felles passord frå før"], "Eve kan gjere éi utveksling med kvar side og sitje i midten."],
+        ["Kva er svakheita med Diffie-Hellman åleine?", "Det fortel ikkje kven du snakkar med", ["Det er for tregt til vanleg nettrafikk", "Nøkkelen blir sendt i klartekst over nettet", "Det krev at begge har eit felles passord frå før"], "Eve kan gjere éi utveksling med kvar side og sitje i midten."],
         ["Kva rekneoperasjonar brukar Diffie-Hellman med tal?", "Potens og modulo", ["Pluss og minus", "Berre gonging og deling", "Logaritmar og røter"], "Det er lett å rekne gᵃ mod p, men svært vanskeleg å finne a att."],
         ["Kva blir den felles hemmelegheita brukt til?", "Som nøkkel til symmetrisk kryptering (AES)", ["Som passord når du loggar inn på nettstaden", "Som sertifikatet til nettstaden", "Som hash for å sjekke at meldinga er heil"], "Dermed er nøkkeldelingsproblemet frå symmetrisk kryptering løyst."],
         ["Kvifor klarte Eve å finne a når p = 23?", "Det er så få tal at ho kan prøve alle", ["Alice sende a i klartekst ved ein feil", "g var for stort til å halde hemmeleg i lengda", "Eve hadde sertifikatet til Alice"], "Ekte p har over 600 siffer, og då nyttar ikkje brute force."],
@@ -345,7 +346,7 @@ solv: {
         ["Eve har fått eit gyldig sertifikat for skulen-login.no. Kva viser nettlesaren?", "Ein vanleg hengelås", ["Ei raud åtvaring", "Ei feilmelding om domenet", "Ei melding om at sida er falsk"], "Eve eig domenet, så sertifikatet er gyldig. Les adressa!"],
         ["Kvifor får du ofte åtvaring når du konfigurerer ein switch eller UniFi-kontrollar i nettlesaren?", "Utstyret brukar eit sjølvsignert sertifikat", ["Utstyret har ikkje fått oppdatert fastvare", "Utstyret manglar ei offentleg IP-adresse", "Nettlesaren støttar ikkje eldre TLS"], "Ingen kjend CA har gått god for sertifikatet."],
         ["Kva betyr feilkoden NET::ERR_CERT_DATE_INVALID?", "Sertifikatet har gått ut, eller klokka på PC-en er feil", ["Domenet i adressa passar ikkje med sertifikatet", "Signaturen frå sertifikatutferdaren er ugyldig", "Rot-CA-en finst ikkje i rotlageret til PC-en"], "Sjekk klokka på PC-en først. Det er ein vanleg feil i brukarstøtte."],
-        ["Kva skjer om Eve endrar domenet i eit ekte sertifikat?", "Signaturen passar ikkje lenger", ["Ingen merkar det", "Sertifikatet blir gyldig for begge domena", "Nettlesaren oppdaterer det automatisk"], "Eve har ikkje den private nøkkelen til CA-en og kan ikkje signere på nytt."],
+        ["Kva skjer om Eve endrar domenet i eit ekte sertifikat?", "Signaturen passar ikkje lenger", ["Ingen merkar det", "Sertifikatet blir gyldig for begge domena", "Nettlesaren hentar automatisk eit nytt"], "Eve har ikkje den private nøkkelen til CA-en og kan ikkje signere på nytt."],
     ],
 },
 gull: {
@@ -353,7 +354,7 @@ gull: {
         ["Eit passord har 8 teikn og berre små bokstavar a–z. Kor mange kombinasjonar finst?", "26⁸", ["8²⁶", "26 × 8", "8⁸"], "26 val for kvar av dei 8 plassane: 26 × 26 × … = 26⁸, om lag 209 milliardar."],
         ["Kva skjer når du legg til eitt teikn i eit passord med berre små bokstavar?", "Talet på kombinasjonar blir gonga med 26", ["Det kjem berre 26 nye kombinasjonar", "Talet på kombinasjonar blir dobla", "Ingenting, lengda betyr lite"], "Difor veks tida for brute force så raskt med lengda."],
         ["Ein angripar klarer 100 milliardar forsøk i sekundet. Kor lang tid tek det å prøve alle 4-sifra PIN-kodar?", "Mindre enn eitt millisekund", ["Om lag eitt sekund", "Om lag ein time og eit kvarter", "Om lag eit døgn"], "10 000 kodar ÷ 100 milliardar i sekundet er 0,0000001 sekund."],
-        ["Ein nettstad byter frå SHA-256 til bcrypt for passorda. Kva skjer med brute force mot ein stolen database?", "Det går mykje treigare", ["Det går raskare", "Det blir umogleg å logge inn", "Ingen skilnad"], "Bcrypt er laga for å vere treg, slik at kvar gjetting kostar mykje."],
+        ["Ein nettstad byter frå SHA-256 til bcrypt for passorda. Kva skjer med brute force mot ein stolen database?", "Det går mykje tregare", ["Det går raskare", "Det blir umogleg å logge inn", "Ingen skilnad"], "Bcrypt er laga for å vere treg, slik at kvar gjetting kostar mykje."],
     ],
     totp: [
         ["Kva brukar TOTP til å kombinere hemmelegheita og tidsteget?", "HMAC (vanlegvis med SHA-1)", ["AES med 128-bit nøkkel", "RSA med 2048-bit nøkkel", "Base64-koding av tida"], "HMAC er ein hash av nøkkel og melding saman."],
@@ -451,7 +452,7 @@ function visStart() {
         try { const lagra = localStorage.getItem("kode101-namn") || ""; if (lagra) $("namn").value = lagra; } catch (_) {}
     }
     const mine = hentMine();
-    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
+    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}" aria-pressed="${k === valtNivaa}">
         ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
         ${mine[k] ? `<span class="tatt">✓ Teken ${esc(mine[k].dato)}</span>` : ""}</button>`).join("");
     const har = Object.keys(NIVA).filter(k => mine[k]);
@@ -462,6 +463,7 @@ function visStart() {
 $("nivaval").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     valtNivaa = b.dataset.n; visStart();
+    $("nivaval").querySelector(".on").focus({ preventScroll: true });
 };
 
 /* ---------- Quiz ---------- */
@@ -493,7 +495,7 @@ function visSpm() {
     $("nr").textContent = `Spørsmål ${idx + 1} av ${spm.length} · ${NIVA[valtNivaa].namn}`;
     $("tema").textContent = SIDER[s.side].namn;
     $("spm").textContent = s.q;
-    $("alt").innerHTML = s.alt.map((a, i) => `<button data-i="${i}" class="${svar[idx] === i ? "valt" : ""}">${esc(a)}</button>`).join("");
+    $("alt").innerHTML = s.alt.map((a, i) => `<button data-i="${i}" class="${svar[idx] === i ? "valt" : ""}" aria-pressed="${svar[idx] === i}">${esc(a)}</button>`).join("");
     $("forrige").disabled = idx === 0;
     $("neste").textContent = idx === spm.length - 1 ? "Lever" : "Neste →";
     $("neste").disabled = svar[idx] === null;
@@ -501,6 +503,7 @@ function visSpm() {
 $("alt").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     svar[idx] = +b.dataset.i; visSpm();
+    $("alt").querySelector(".valt").focus({ preventScroll: true });
 };
 $("forrige").onclick = () => { if (idx > 0) { idx--; visSpm(); } };
 $("neste").onclick = () => {
@@ -528,7 +531,7 @@ function visResultat() {
         knappar += `<button class="btn primary" id="lastned">Last ned knappen</button>`;
         if (nesteNivaa) knappar += `<button class="btn" id="neste-nivaa">Prøv ${NIVA[nesteNivaa].namn.toLowerCase()}</button>`;
     } else {
-        $("resTekst").innerHTML = `Du treng ${KRAV} rette for å få knappen. Les gjennom det du svara feil på, og prøv igjen. Du får nye spørsmål.`;
+        $("resTekst").innerHTML = `Du treng ${KRAV} rette for å få knappen. Les gjennom det du svara feil på, og prøv igjen. Du får eit nytt utval av spørsmål.`;
         $("stor").innerHTML = "";
         knappar += `<button class="btn primary" id="igjen">Prøv igjen</button>`;
     }

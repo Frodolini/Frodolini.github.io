@@ -158,6 +158,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .nivaa svg { width: 110px; height: 110px; display: block; margin: 0 auto 6px; }
 .nivaa b { display: block; font-size: 17px; }
 .nivaa .small { display: block; }
+.nivaa button.on .small { color: var(--text); }
 .nivaa .tatt { color: var(--ok); font-weight: 700; font-size: 13px; }
 .framdrift { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
 .framdrift i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
@@ -197,20 +198,20 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     </section>
     <section class="card">
         <h2>2. Skriv fornamnet ditt</h2>
-        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" autocomplete="given-name">
+        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" aria-label="Fornamnet ditt" autocomplete="given-name">
         <p class="small" style="margin-top:6px">Namnet kjem på knappen din.</p>
         <div class="row" style="margin-top:10px">
             <button class="btn primary" id="startknapp">Start testen</button>
-            <span class="small" id="startmsg"></span>
+            <span class="small" id="startmsg" role="status"></span>
         </div>
     </section>
     <section class="card">
         <h2>Reglar</h2>
         <ul style="margin:0; padding-left:20px">
             <li>12 spørsmål, tre frå kvar side: <a href="rot13.html">ROT</a>, <a href="hash.html">Hash</a>, <a href="symmetrisk.html">Symmetrisk</a> og <a href="asymmetrisk.html">Asymmetrisk</a>.</li>
-            <li>Du må ha minst 11 rette (90 %) for å få knappen.</li>
+            <li>Du må ha minst 11 rette (over 90 %) for å få knappen.</li>
             <li>Du ser ikkje om svaret er rett før du har levert. Du kan gå tilbake og endre svar.</li>
-            <li>Prøver du på nytt, får du nye spørsmål.</li>
+            <li>Prøver du på nytt, blir det trekt eit nytt utval av spørsmål.</li>
         </ul>
     </section>
     <section class="card" id="mineKort" style="display:none">
@@ -294,7 +295,7 @@ bronse: {
         ["Alice vil sende ei hemmeleg melding til Bob. Kva nøkkel krypterer ho med?", "Bob sin offentlege nøkkel", ["Bob sin private nøkkel", "Alice sin private nøkkel", "Alice sin offentlege nøkkel"], "Alice låser med Bob sin offentlege nøkkel, og berre Bob sin private kan låse opp."],
         ["Kven kan få den offentlege nøkkelen?", "Alle", ["Berre eigaren", "Berre den som skal motta meldinga", "Ingen"], "Den offentlege nøkkelen kan delast fritt med heile verda."],
         ["Kva er eit kjent døme på asymmetrisk kryptering?", "RSA", ["AES", "MD5", "ROT13"], "RSA er den mest kjende asymmetriske algoritmen."],
-        ["Kva for bilete passar best på asymmetrisk kryptering?", "Ei postkasse: alle kan putte inn, berre eigaren kan opne", ["Ei kiste der alle som skal lese, har same nøkkel", "Ei open dør som alle kan gå gjennom når dei vil", "Ein kodelås der alle i klassen kjenner koden"], "Den offentlege nøkkelen er innkastet, den private nøkkelen opnar postkassa."],
+        ["Kva for bilete passar best på asymmetrisk kryptering?", "Ei postkasse: alle kan putte inn, berre eigaren kan opne", ["Ei kiste der alle som skal lese, har same nøkkel", "Ei open dør som alle kan gå gjennom når dei vil", "Ein kodelås der alle i klassen kjenner koden"], "Den offentlege nøkkelen er sprekka i postkassa, den private nøkkelen opnar ho."],
     ],
 },
 solv: {
@@ -304,20 +305,20 @@ solv: {
         ["Ei melding er kryptert med ROT3. Kva dekrypterer ho?", "ROT23, altså 3 plassar tilbake", ["ROT3 éin gong til, frå starten", "ROT13, som alltid går begge vegar", "ROT6, altså dobbel forskyving"], "3 + 23 = 26, ein heil runde rundt alfabetet."],
         ["Kvifor er ROT så lett å knekke?", "Det finst berre 25 nøklar å prøve", ["Passordet er for kort til å vere trygt", "Det vart laga for over 2000 år sidan", "Det byggjer på hashing"], "Med så få nøklar kan ei datamaskin prøve alle på under eitt millisekund."],
         ["Kva kallar ein det å prøve alle moglege nøklar?", "Brute force", ["Phishing", "Salting", "Hashing"], "Brute force betyr «rå kraft»: prøv alt til noko passar."],
-        ["I ROT blir same bokstav alltid til same bokstav. Kvifor er det ein svakheit?", "Mønster i språket blir synlege, t.d. at E er vanleg", ["Teksten blir mykje lengre enn originalen", "Det blir umogleg å dekryptere meldinga att", "Alle bokstavane i teksten blir til den same bokstaven"], "Frekvensanalyse: den vanlegaste bokstaven i chifferteksten er truleg E."],
+        ["I ROT blir same bokstav alltid til same bokstav. Kvifor er det ei svakheit?", "Mønster i språket blir synlege, t.d. at E er vanleg", ["Teksten blir mykje lengre enn originalen", "Det blir umogleg å dekryptere meldinga att", "Alle bokstavane i teksten blir til den same bokstaven"], "Frekvensanalyse: den vanlegaste bokstaven i chifferteksten er truleg E."],
     ],
     hash: [
         ["«Stord vgs» og «Stord Vgs» blir hasha med SHA-256. Kva skjer?", "Om lag halvparten av bitane i hashane er ulike", ["Hashane er nesten like, berre slutten er ulik", "Hashane er heilt like, store bokstavar tel ikkje", "Berre eitt teikn i hashen er ulikt"], "Ei lita endring i inndata gir ein heilt ny hash."],
         ["Kva heiter det at ei lita endring gir ein heilt ny hash?", "Skredeffekten", ["Kollisjonen", "Saltinga", "Brute force"], "Endringa sprer seg som eit snøskred gjennom heile utrekninga."],
         ["Kvifor lagrar nettstader hashen av passordet i staden for sjølve passordet?", "Om databasen lekk, ser ikkje angriparen passorda", ["Hashen tek mykje mindre plass i databasen", "Det gjer innlogginga raskare for brukarane", "Hashen kan gjerast om til passordet ved behov"], "Ved innlogging blir det du skriv hasha og samanlikna med den lagra hashen."],
         ["Kva er føremålet med salt?", "At like passord gir ulike hashar", ["At hashen blir kortare", "At passordet kan dekrypterast att", "At innlogginga går raskare"], "Kvar brukar får sitt eige tilfeldige salt, så Kari og Ola får ulik hash sjølv med same passord."],
-        ["Kva er ein kollisjon?", "To ulike inndata gir same hash", ["Same inndata gir ulik hash kvar gong", "Hashen blir lengre enn inndataa", "To filer har same filnamn"], "Kollisjonar skal vere praktisk umoglege å finne. For MD5 er dei lette å lage."],
+        ["Kva er ein kollisjon?", "To ulike inndata gir same hash", ["Same inndata gir ulik hash kvar gong", "Hashen blir lengre enn inndataen", "To filer har same filnamn"], "Kollisjonar skal vere praktisk umoglege å finne. For MD5 er dei lette å lage."],
         ["Du lastar ned ein ISO-fil, og SHA-256-hashen er ulik den på nettstaden. Kva betyr det?", "Fila er endra eller øydelagd", ["Fila er kryptert under nedlastinga", "Nettlesaren reknar hashen ulikt", "Alt er i orden, hashar varierer litt"], "Same fil gir alltid same hash. Ulik hash betyr ulik fil."],
     ],
     sym: [
         ["Alice krypterer same melding med same passord to gonger. Kvifor blir chifferteksten ulik?", "Salt og IV er tilfeldige kvar gong", ["Det er ein feil i programmet", "AES endrar passordet kvar gong", "Klokkeslettet er med i meldinga"], "Tilfeldig salt og IV gjer at Eve ikkje kan sjå at same melding er sendt to gonger."],
         ["Eve endrar eitt teikn i chifferteksten. Kva skjer når Bob dekrypterer med AES-GCM?", "Bob får feilmelding fordi kontrollen ikkje stemmer", ["Bob får meldinga, men med éin feil bokstav", "Bob får ei heilt anna melding som Eve har valt", "Ingen merkar noko, AES rettar opp feilen"], "GCM legg til ein kontrollsum som avslører alle endringar."],
-        ["Kvifor blir passordet køyrt gjennom PBKDF2 100 000 gonger?", "For at det skal ta lang tid å gjette passord", ["For å gjere den krypterte meldinga kortare", "For å kryptere meldinga 100 000 gonger", "For å lage ein ny IV for kvar melding"], "Kvar gjetting kostar 100 000 utrekningar. Det gjer brute force mykje tregare."],
+        ["Kvifor blir passordet køyrt gjennom PBKDF2 600 000 gonger?", "For at det skal ta lang tid å gjette passord", ["For å gjere den krypterte meldinga kortare", "For å kryptere meldinga 600 000 gonger", "For å lage ein ny IV for kvar melding"], "Kvar gjetting kostar 600 000 utrekningar. Det gjer brute force mykje tregare."],
         ["Kva er det svakaste leddet når AES blir brukt med passord?", "Passordet", ["AES-algoritmen", "IV-en", "Saltet"], "AES blir ikkje knekt, men eit dårleg passord kan gjettast."],
         ["Kvifor brukar ein symmetrisk kryptering til store datamengder?", "Ho er svært rask", ["Ho treng ingen nøkkel", "Ho er einvegs", "Ho brukar offentlege nøklar"], "AES er rask, og moderne prosessorar har eigne instruksjonar for AES."],
         ["Blir AES-nøkkelen sendt saman med chifferteksten?", "Nei, Bob reknar han ut frå passord og salt", ["Ja, han er gøymd inne i IV-en til meldinga", "Ja, han er gøymd inne i saltet", "Ja, kryptert med RSA heilt sist i meldinga"], "Nøkkelen blir aldri sendt. Berre salt, IV og chiffertekst går over nettet."],
@@ -426,7 +427,7 @@ function visStart() {
         try { const lagra = localStorage.getItem("kode101-namn") || ""; if (lagra) $("namn").value = lagra; } catch (_) {}
     }
     const mine = hentMine();
-    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
+    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}" aria-pressed="${k === valtNivaa}">
         ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
         ${mine[k] ? `<span class="tatt">✓ Teken ${esc(mine[k].dato)}</span>` : ""}</button>`).join("");
     const har = Object.keys(NIVA).filter(k => mine[k]);
@@ -437,6 +438,7 @@ function visStart() {
 $("nivaval").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     valtNivaa = b.dataset.n; visStart();
+    $("nivaval").querySelector(".on").focus({ preventScroll: true });
 };
 
 /* ---------- Quiz ---------- */
@@ -468,7 +470,7 @@ function visSpm() {
     $("nr").textContent = `Spørsmål ${idx + 1} av ${spm.length} · ${NIVA[valtNivaa].namn}`;
     $("tema").textContent = SIDER[s.side].namn;
     $("spm").textContent = s.q;
-    $("alt").innerHTML = s.alt.map((a, i) => `<button data-i="${i}" class="${svar[idx] === i ? "valt" : ""}">${esc(a)}</button>`).join("");
+    $("alt").innerHTML = s.alt.map((a, i) => `<button data-i="${i}" class="${svar[idx] === i ? "valt" : ""}" aria-pressed="${svar[idx] === i}">${esc(a)}</button>`).join("");
     $("forrige").disabled = idx === 0;
     $("neste").textContent = idx === spm.length - 1 ? "Lever" : "Neste →";
     $("neste").disabled = svar[idx] === null;
@@ -476,6 +478,7 @@ function visSpm() {
 $("alt").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     svar[idx] = +b.dataset.i; visSpm();
+    $("alt").querySelector(".valt").focus({ preventScroll: true });
 };
 $("forrige").onclick = () => { if (idx > 0) { idx--; visSpm(); } };
 $("neste").onclick = () => {
@@ -503,7 +506,7 @@ function visResultat() {
         knappar += `<button class="btn primary" id="lastned">Last ned knappen</button>`;
         if (nesteNivaa) knappar += `<button class="btn" id="neste-nivaa">Prøv ${NIVA[nesteNivaa].namn.toLowerCase()}</button>`;
     } else {
-        $("resTekst").innerHTML = `Du treng ${KRAV} rette for å få knappen. Les gjennom det du svara feil på, og prøv igjen. Du får nye spørsmål.`;
+        $("resTekst").innerHTML = `Du treng ${KRAV} rette for å få knappen. Les gjennom det du svara feil på, og prøv igjen. Du får eit nytt utval av spørsmål.`;
         $("stor").innerHTML = "";
         knappar += `<button class="btn primary" id="igjen">Prøv igjen</button>`;
     }

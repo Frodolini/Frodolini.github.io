@@ -172,18 +172,19 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .velkomen b { font-size: 22px; display: block; }
 .kontoboks { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 14px; }
 .kontoboks .mono { font-size: 14px; word-break: break-all; }
-pre.kmd { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; overflow-x: auto; margin: 6px 0 10px; }
+pre.kmd { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 14px; overflow-x: auto; white-space: pre-wrap; margin: 6px 0 10px; }
 </style>
 </head>
 <body>
 <main>
 <nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="passord.html">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html">Passkeys</a><a href="tpm.html" class="on">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html">Sertifikat</a><a href="innloggingsknappen.html">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
 <h1>TPM-brikka</h1>
-<p class="lead">TPM (Trusted Platform Module) er ein liten tryggleiksbrikke i PC-en. Ho lagar og gøymer nøklar, og ho passar på at ingen har tukla med oppstarten før ho låser opp disken. Windows 11 krev TPM 2.0.</p>
+<p class="lead">TPM (Trusted Platform Module) er ei lita tryggleiksbrikke i PC-en. Ho lagar og gøymer nøklar, og ho passar på at ingen har tukla med oppstarten før ho låser opp disken. Windows 11 krev TPM 2.0.</p>
 
 <section class="card">
     <h2>Eit kassaskap med eigen vakt</h2>
-    <p>Tenk på TPM som eit kassaskap der vakta aldri gir frå seg innhaldet. Du kan be vakta <i>bruke</i> ein nøkkel, til dømes signere noko eller låse opp disken, men nøkkelen sjølv kjem aldri ut av skapet. Sjølv om PC-en får virus, kan ikkje viruset kopiere nøklane.</p>
+    <p>Tenk på TPM som eit kassaskap der vakta aldri gir frå seg innhaldet. Du kan be vakta <i>bruke</i> ein nøkkel, til dømes signere ei innlogging, men nøkkelen sjølv kjem aldri ut av skapet. Sjølv om PC-en får virus, kan ikkje viruset kopiere dei private nøklane.</p>
+    <p>BitLocker er eit litt anna tilfelle: der gir vakta frå seg nøkkelen til disken, men <b>berre når oppstarten er godkjend</b>. Det kan du prøve under.</p>
     <div class="oppgaver">
         <div><b>Gøymer nøklar</b>Private nøklar blir laga inne i brikka og kan ikkje hentast ut.</div>
         <div><b>Måler oppstarten</b>Kvart steg i oppstarten blir hasha og registrert før det får køyre.</div>
@@ -197,7 +198,8 @@ pre.kmd { background: var(--panel2); border: 1px solid var(--border); border-rad
     <h2>Målt oppstart og BitLocker</h2>
     <p>Når PC-en startar, blir kvart ledd <a href="hash.html">hasha</a> og «lagt til» i eit register i TPM-brikka (eit PCR). Det nye registeret blir rekna ut slik:</p>
     <p class="mono" style="text-align:center">PCR<sub>ny</sub> = SHA-256( PCR<sub>gamal</sub> + hash av leddet )</p>
-    <p>Registeret kan berre leggjast til, aldri setjast tilbake. Til slutt står det eit fingeravtrykk av heile oppstarten. BitLocker-nøkkelen er <b>forsegla</b> til denne verdien: TPM gir han berre ut om fingeravtrykket er nøyaktig likt.</p>
+    <p class="small" style="text-align:center">Plussteiknet betyr «sett etter kvarandre», ikkje addisjon.</p>
+    <p>Ein kan berre leggje til i registeret, aldri setje det tilbake før neste omstart. Til slutt står det eit fingeravtrykk av heile oppstarten. BitLocker-nøkkelen er <b>forsegla</b> til denne verdien: TPM gir han berre ut om fingeravtrykket er nøyaktig likt.</p>
 
     <h3>Endre oppsettet og start PC-en</h3>
     <div class="oppsett">
@@ -220,7 +222,7 @@ pre.kmd { background: var(--panel2); border: 1px solid var(--border); border-rad
         <b>PCR no</b><span class="pcr" id="pcrNo"></span>
         <b>Forsegla til</b><span class="pcr" id="pcrForv"></span>
     </div>
-    <div id="utfall"></div>
+    <div id="utfall" role="status"></div>
     <div class="kontoboks">
         <b>Kari si Microsoft-konto</b> (aka.ms/myrecoverykey)<br>
         Gjenopprettingsnøkkel for disken: <span class="mono" id="gjenNokkel"></span>
@@ -231,18 +233,19 @@ pre.kmd { background: var(--panel2); border: 1px solid var(--border); border-rad
     <h2>Kvifor dukkar BitLocker-skjermen opp?</h2>
     <p>Dette er ei av dei vanlegaste sakene i brukarstøtte. Prøv dei same tilfella i simuleringa over:</p>
     <ul style="margin:0; padding-left:20px">
-        <li><b>BIOS-oppdatering:</b> ny fastvare gir ny hash. Den ekte løysinga er å setje BitLocker på pause før oppdateringa, slik at nøkkelen blir forsegla på nytt etterpå.</li>
+        <li><b>BIOS-oppdatering:</b> ny fastvare kan gi ny måling. Løysinga er å setje BitLocker på pause før oppdateringa, slik at nøkkelen blir forsegla på nytt etterpå.</li>
         <li><b>Endra BIOS-innstillingar</b> som Secure Boot.</li>
         <li><b>Hovudkortet er bytt</b>, og med det TPM-brikka.</li>
         <li><b>Nokon har tukla med oppstarten.</b> Då er det nettopp dette som skal skje.</li>
     </ul>
-    <p style="margin-top:10px">Gjenopprettingsnøkkelen er 48 siffer. For private PC-ar ligg han som regel i Microsoft-kontoen (aka.ms/myrecoverykey). På skule- og jobb-PC-ar ligg han i Entra ID, Intune eller Active Directory, der IT-avdelinga kan finne han.</p>
+    <p style="margin-top:10px">Gjenopprettingsnøkkelen er 48 siffer. For private PC-ar ligg han som regel i Microsoft-kontoen (aka.ms/myrecoverykey). På skule- og jobb-PC-ar ligg han i Entra ID, Intune eller Active Directory, der IT-avdelinga kan finne han. Mange nye PC-ar med Windows 11 slår på kryptering automatisk når du loggar inn med ein Microsoft-konto. Finn difor nøkkelen <b>før</b> du treng han.</p>
+    <div class="note"><b>Simuleringa er forenkla</b>Ein ekte TPM har 24 PCR-register for ulike delar av oppstarten. Er Secure Boot på, bind BitLocker seg til vanleg til Secure Boot-målinga (PCR 7), og då går mange BIOS-oppdateringar bra utan pause. Elles blir sjølve fastvara målt (PCR 0), og då må du setje BitLocker på pause først. Køyr <code>manage-bde -protectors -get C:</code> og sjå etter PCR-lista for å finne ut kva som gjeld for din PC.</div>
 </section>
 
 <section class="card">
     <h2>Kva anna brukar Windows TPM til?</h2>
     <ul style="margin:0; padding-left:20px">
-        <li><b>Windows Hello-PIN:</b> PIN-koden låser opp ein nøkkel i TPM-brikka på akkurat denne PC-en. Ein som får vite PIN-en din, kan ikkje bruke han frå ein annan PC. Difor er ein kort Hello-PIN tryggare enn eit langt passord.</li>
+        <li><b>Windows Hello-PIN:</b> PIN-koden låser opp ein nøkkel i TPM-brikka på akkurat denne PC-en. Ein som får vite PIN-en din, kan ikkje bruke han frå ein annan PC. Difor er ein kort Hello-PIN tryggare mot phishing og lekkasjar enn eit langt passord.</li>
         <li><b><a href="passkeys.html">Passkeys</a></b> på Windows blir verna av TPM.</li>
         <li><b>Attestering:</b> PC-en kan bevise overfor til dømes Intune at han starta på ein trygg måte.</li>
         <li><b>Sertifikat og VPN:</b> private nøklar til <a href="sertifikat.html">sertifikat</a> kan lagrast i brikka.</li>
@@ -252,13 +255,13 @@ pre.kmd { background: var(--panel2); border: 1px solid var(--border); border-rad
 <section class="card">
     <h2>Praktisk: sjekk TPM og BitLocker</h2>
     <p>Opne TPM-administrasjon:</p>
-    <pre class="kmd">tpm.msc</pre>
+    <pre class="kmd" tabindex="0">tpm.msc</pre>
     <p>I PowerShell som administrator:</p>
-    <pre class="kmd">Get-Tpm
+    <pre class="kmd" tabindex="0">Get-Tpm
 manage-bde -status
 manage-bde -protectors -get C:
 Suspend-BitLocker -MountPoint "C:" -RebootCount 1</pre>
-    <p class="small">Den siste set BitLocker på pause fram til neste omstart, til dømes før ei BIOS-oppdatering.</p>
+    <p class="small">Den siste set BitLocker på pause, til dømes før ei BIOS-oppdatering. Vernet slår seg på att av seg sjølv etter éin omstart. <code>manage-bde -off</code> er noko heilt anna: det dekrypterer heile disken.</p>
 </section>
 
 <section class="card">
@@ -309,6 +312,11 @@ $("gjenNokkel").textContent = gjen;
 
 let forsegla = null, forseglaLedd = null;
 async function forsegl() {
+    if ($("o-pc").value === "annan") {
+        $("utfall").innerHTML = `<div class="msg bad">Det går ikkje. Den nye PC-en har ikkje nøkkelen til disken, så han har ingenting å forsegle.</div>`;
+        $("kjede").innerHTML = ""; $("pcrboks").style.display = "none";
+        return;
+    }
     const s = await mal(ledd());
     forsegla = s[s.length - 1].pcr;
     forseglaLedd = s.map(x => x.verdi);
@@ -341,13 +349,16 @@ $("start").onclick = async () => {
     } else {
         const kvifor = annanPC
             ? "Disken sit i ein annan PC. Den nye TPM-brikka har aldri sett nøkkelen."
-            : "Målinga stemmer ikkje med det nøkkelen er forsegla til, så TPM nektar å gi han ut.";
+            : "Målinga stemmer ikkje med det nøkkelen er forsegla til, så TPM nektar å gi han ut." +
+                ($("o-bl").value === "Bootkit" ? ($("o-sb").value.endsWith("på")
+                    ? " Med Secure Boot på ville den usignerte bootkiten normalt blitt stoppa alt før han fekk køyre. Målinga er eit ekstra vern."
+                    : " Ikkje skriv inn gjenopprettingsnøkkelen her: PC-en er tukla med, og må reinsast først.") : "");
         $("utfall").innerHTML = `<div class="msg bad" style="margin-top:12px">${kvifor}</div>
         <div class="windows">
             <h3>BitLocker-gjenoppretting</h3>
             <p>Skriv inn gjenopprettingsnøkkelen for denne stasjonen.</p>
             <p class="small" style="color:#dbe8ff">Du finn han på aka.ms/myrecoverykey. Nøkkel-ID: ${forsegla.slice(0, 8).toUpperCase()}</p>
-            <input type="text" id="gjenInn" placeholder="000000-000000-000000-000000-000000-000000-000000-000000">
+            <input type="text" id="gjenInn" aria-label="Gjenopprettingsnøkkel, 48 siffer" autocomplete="off" placeholder="000000-000000-000000-000000-000000-000000-000000-000000">
             <div class="row" style="margin-top:8px"><button class="btn" id="gjenOk">Hald fram</button></div>
             <p id="gjenMsg" style="margin-top:8px; display:none"></p>
         </div>`;
@@ -355,7 +366,7 @@ $("start").onclick = async () => {
             const v = $("gjenInn").value.replace(/\D/g, ""), fasit = gjen.replace(/\D/g, "");
             const m = $("gjenMsg"); m.style.display = "block";
             m.textContent = v === fasit
-                ? "✓ Rett gjenopprettingsnøkkel. Disken er låst opp. " + (annanPC ? "(Ein tjuv har ikkje denne nøkkelen.)" : "Neste gong bør BitLocker forseglast på nytt.")
+                ? "✓ Rett gjenopprettingsnøkkel. Disken er låst opp. " + (annanPC ? "(Ein tjuv har ikkje denne nøkkelen.)" : "Trykk «Forsegl på nytt med dette oppsettet» øvst, så slepp du denne skjermen neste gong.")
                 : "✗ Feil nøkkel. Sjekk «Kari si Microsoft-konto» under.";
         };
     }

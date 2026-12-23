@@ -100,7 +100,7 @@ input[type=text] {
     padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer;
 }
 .btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 600; }
 .btn:disabled { opacity: .5; cursor: default; }
 details { background: var(--panel2); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
 details summary { cursor: pointer; font-weight: 600; }
@@ -118,6 +118,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .nivaa svg { width: 110px; height: 110px; display: block; margin: 0 auto 6px; }
 .nivaa b { display: block; font-size: 17px; }
 .nivaa .small { display: block; }
+.nivaa button.on .small { color: var(--text); }
 .nivaa .tatt { color: var(--ok); font-weight: 700; font-size: 13px; }
 .mine { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .mine svg { width: 90px; height: 90px; }
@@ -142,7 +143,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .epost-emne { font-size: 19px; font-weight: 700; padding: 12px 14px 4px; }
 .epost-hovud { padding: 2px 14px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
 .avsendar { display: block; padding: 6px 8px; border-radius: 8px; border: 2px solid transparent; }
-.avsendar .avatar { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--c1); color: #fff; align-items: center; justify-content: center; font-weight: 700; margin-right: 8px; vertical-align: middle; }
+.avsendar .avatar { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: #2563eb; color: #fff; align-items: center; justify-content: center; font-weight: 700; margin-right: 8px; vertical-align: middle; }
 .avsendar .namn { font-weight: 700; color: var(--text); }
 .avsendar .adr { color: var(--muted); }
 .avsendar .vis-meir { background: none; border: 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: 0 4px; text-decoration: underline; }
@@ -154,7 +155,9 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .epost-kropp p { margin: 0 0 10px; }
 .krav { display: block; background: var(--panel2); border-radius: 8px; padding: 10px 12px; margin: 10px 0; border: 2px solid transparent; }
 .lenke { color: var(--c1); text-decoration: underline; cursor: pointer; }
-.knapp-lenke { display: inline-block; background: var(--c1); color: #fff !important; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; margin: 4px 0; cursor: pointer; border: 2px solid transparent; }
+.lenke, .knapp-lenke { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.veit { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; font-size: 15px; }
+.knapp-lenke { display: inline-block; background: #2563eb; color: #fff !important; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; margin: 4px 0; cursor: pointer; border: 2px solid transparent; }
 .vedlegg-liste { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 12px; border-top: 1px solid var(--border); }
 .vedlegg {
     display: inline-flex; align-items: center; gap: 6px; font-size: 14px;
@@ -176,6 +179,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .peikbar { cursor: pointer; }
 .peik-hover { outline: 2px dashed var(--accent); outline-offset: 1px; border-radius: 6px; }
 .valt-funn { outline: 3px solid var(--accent) !important; outline-offset: 1px; border-radius: 6px; }
+.rett-funn { outline: 3px dashed var(--ok) !important; outline-offset: 1px; border-radius: 6px; }
 
 /* ---------- Mobilskjerm for SMS ---------- */
 .telefon {
@@ -190,7 +194,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .telefon .sms-kropp { padding: 12px 12px 18px; min-height: 120px; }
 .telefon .bobla { background: #fff; border-radius: 16px; padding: 9px 12px; font-size: 14px; max-width: 85%; box-shadow: 0 1px 2px rgba(0,0,0,.12); margin-bottom: 8px; }
 .telefon .bobla .lenke { color: #0a58ca; }
-.telefon .tid { text-align: center; font-size: 11px; color: #5b6577; margin: 2px 0 8px; }
+.telefon .tid { text-align: center; font-size: 12px; color: #5b6577; margin: 2px 0 8px; }
 
 /* verdikt-knappar */
 .dom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
@@ -247,23 +251,25 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     </section>
     <section class="card">
         <h2>2. Skriv fornamnet ditt</h2>
-        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" autocomplete="given-name">
+        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" aria-label="Fornamnet ditt" autocomplete="given-name">
         <p class="small" style="margin-top:6px">Namnet kjem på knappen din.</p>
         <div class="row" style="margin-top:10px">
             <button class="btn primary" id="startknapp">Start</button>
-            <span class="small" id="startmsg"></span>
+            <span class="small" id="startmsg" role="status"></span>
         </div>
     </section>
     <section class="card">
         <h2>Slik gjer du</h2>
         <ol style="margin:0; padding-left:20px">
-            <li>Du får 10 meldingar, tilfeldig valde. Om lag halvparten er <b>ekte</b> – «alt er phishing» løner seg ikkje.</li>
-            <li>Les meldinga nøye. <b>Hald musepeikaren over ei lenke</b> (eller hald fingeren på henne på mobil) for å sjå kvar ho eigentleg går. Trykk på «detaljar» for å sjå heile avsendaradressa og Svar-til.</li>
+            <li>Du er elev på <b>Nordhaug vgs</b>, ein oppdikta skule. Ekte e-post frå skulen kjem frå adresser som sluttar på <b>nordhaug.vgs.no</b>, og IT held til på rom 118.</li>
+            <li>Du får 10 meldingar, tilfeldig valde. Om lag halvparten er <b>ekte</b>, så det løner seg ikkje å svare phishing på alt. Står det «Det du veit» over meldinga, er det situasjonen du er i.</li>
+            <li>Les meldinga nøye. <b>Hald musepeikaren over ei lenke</b> (eller trykk på henne på mobil) for å sjå kvar ho eigentleg går. Trykk på «detaljar» for å sjå heile avsendaradressa og Svar-til.</li>
             <li>Vel <b>Ekte</b> eller <b>Phishing</b>.</li>
             <li>Så må du <b>peike på teiknet</b>: klikk på det som avslører meldinga (avsendar, lenke, vedlegg, QR-kode, kravet i teksten eller det tekniske hovudet). Er meldinga ekte, vel du «Ingen faresignal her».</li>
-            <li>Rett svar tel <b>berre</b> om du òg peikar på rett stad. Peikar du på eit «teikn» i ei ekte melding, tel caset som feil.</li>
-            <li>Du må klare <b>8 av 10</b> for å ta knappen. Prøver du på nytt, får du nye meldingar.</li>
+            <li>Rett svar tel <b>berre</b> om du òg peikar på rett stad. Har meldinga fleire tydelege teikn, held det å peike på eitt av dei. Peikar du på eit «teikn» i ei ekte melding, tel det som feil.</li>
+            <li>Du må klare <b>8 av 10</b> for å ta knappen. Prøver du på nytt, blir det trekt eit nytt utval.</li>
         </ol>
+        <p class="small" style="margin-top:10px">Lenkene verkar ikkje. Ikkje skriv inn dei falske adressene i nettlesaren heller: vi veit ikkje kven som eig dei.</p>
     </section>
     <section class="card" id="mineKort" style="display:none">
         <h2>Knappane dine</h2>
@@ -273,8 +279,8 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     <details>
         <summary>For læraren</summary>
         <p>Øvinga trenar elevane i å kjenne att phishing utan å stole på skrivefeil. Dei ekte meldingane er med vilje skumle (passord-tilbakestilling, ny innlogging, faktura, hastevarsel frå IT), og phishing-meldingane har feilfritt språk. Poenget er at eleven må <b>peike på det tekniske teiknet</b> – domene, underdomene, lenketekst mot adresse, Svar-til, vedlegg, QR-kode, krav i teksten eller SPF/DKIM/DMARC – ikkje gjette.</p>
-        <p>Tre nivå: <b>bronse</b> (tydelege teikn, berre e-post), <b>sølv</b> (subtile domene, lenker som må sjekkast, SMS, ekte meldingar som ser skumle ut) og <b>gull</b> (e-posthovud med SPF/DKIM/DMARC og Return-Path, direktørsvindel, kapra kollega, QR og MFA-trøyttleik). Kvart nivå har minst 15 case, og testen trekkjer 10 tilfeldig.</p>
-        <p>Alt skjer <b>lokalt i nettlesaren</b>. Ingen lenker fungerer – eit klikk gir berre ei forklaring – og ingenting blir sendt eller samla inn. Resultat og oppnådde knappar ligg i <code>localStorage</code> under prefikset <code>phishingknappen-</code>, berre på denne maskina. Alle avsendarar og firma er oppdikta eller tydeleg merkte som øving, og ingen ekte logoar er brukte.</p>
+        <p>Tre nivå: <b>bronse</b> (tydelege teikn, berre e-post), <b>sølv</b> (subtile domene, lenker som må sjekkast, SMS, ekte meldingar som ser skumle ut) og <b>gull</b> (e-posthovud med SPF/DKIM/DMARC og Return-Path, direktørsvindel, kapra kollega, QR og MFA-trøyttleik). Kvart nivå har minst 15 meldingar, og testen trekkjer 10 tilfeldig.</p>
+        <p>Alt skjer <b>lokalt i nettlesaren</b>. Ingen lenker fungerer, eit klikk viser berre adressa lenka går til, og ingenting blir sendt eller samla inn. Resultat og oppnådde knappar ligg i <code>localStorage</code> under prefikset <code>phishingknappen-</code>, berre på denne maskina. Alle meldingane er laga for øvinga og merkte «øving». Nokre brukar namnet på kjende verksemder (Microsoft, Posten, Vipps, Altinn, DNB, Skatteetaten) fordi det er slik ekte svindel ser ut. Verksemdene har ikkje noko med øvinga å gjere, og ingen logoar er brukte.</p>
     </details>
 </section>
 
@@ -296,7 +302,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     </section>
 </section>
 
-<footer>Frode · IM-Stord · Øving. Alle avsendarar er oppdikta. Alt skjer i nettlesaren din – ingenting blir sendt.</footer>
+<footer>Frode · IM-Stord · Øving. Alle meldingane er laga til øvinga. Alt skjer i nettlesaren din, ingenting blir sendt.</footer>
 </main>
 
 <div id="urlbar"><span class="ikon">🔗</span> <span id="urltekst"></span></div>
@@ -313,6 +319,8 @@ const K_LAGER = "phishingknappen-";   // prefiks i localStorage
   Kvart case:
   { kanal: 'epost' | 'sms',
     fasit: 'phishing' | 'ekte',
+    veit?: situasjonen eleven er i (vist over meldinga),
+    ogsaa?: [ andre funn som òg er gode nok teikn ],
     rettFunn: 'avsendar' | 'replyto' | 'lenke0'.. | 'vedlegg0'.. | 'qr' | 'krav' | 'hovud' | 'ingen',
     teikn: kort namn på teiknet,
     forklaring: kva var teiknet,
@@ -332,7 +340,7 @@ const K_LAGER = "phishingknappen-";   // prefiks i localStorage
 
 const POOL = {
 bronse: [
-  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Falsk avsendaradresse (0 for o)',
+  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Falsk avsendaradresse (0 for o)', ogsaa:['lenke0'],
     fraNamn:'Microsoft 365', fraAdr:'tryggleik@micros0ft-support.com', til:'deg@nordhaug.vgs.no',
     emne:'Uvanleg innlogging oppdaga', dato:'03.11.2026',
     blokker:['Vi oppdaga ei innlogging frå ei ny eining. Var det ikkje deg, bør du stadfeste kontoen din no.','{{L0}}'],
@@ -341,14 +349,16 @@ bronse: [
     raad:'Ikkje klikk. Logg inn ved å skrive adressa sjølv, og meld meldinga som phishing.' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Tilbakestilling du sjølv bad om',
-    fraNamn:'Feide', fraAdr:'ingen-svar@feide.no', til:'deg@nordhaug.vgs.no',
+    veit:'Du trykte nettopp på «Gløymt passord» på innloggingssida til skulen.',
+    fraNamn:'Nordhaug vgs', fraAdr:'ingen-svar@nordhaug.vgs.no', til:'deg@nordhaug.vgs.no',
     emne:'Tilbakestilling av passord', dato:'03.11.2026',
-    blokker:['Du har bedt om å tilbakestille passordet ditt hos Feide. Vel eit nytt passord innan 30 minutt. Var det ikkje deg som bad om dette, kan du sjå bort frå meldinga.','{{L0}}'],
-    lenker:[{tekst:'Vel nytt passord', knapp:true, real:'https://innlogging.feide.no/passord'}],
-    forklaring:'Dette ser skummelt ut, men du bad sjølv om å byte passord, avsendaren er feide.no og lenka går til innlogging.feide.no. Alt stemmer.',
+    blokker:['Du har bedt om å tilbakestille passordet til skulekontoen din. Vel eit nytt passord innan 30 minutt. Var det ikkje deg som bad om dette, kan du sjå bort frå meldinga.','{{L0}}'],
+    lenker:[{tekst:'Vel nytt passord', knapp:true, real:'https://passord.nordhaug.vgs.no/nytt'}],
+    forklaring:'Dette ser skummelt ut, men du bad sjølv om å byte passord, avsendaren er nordhaug.vgs.no og lenka går til passord.nordhaug.vgs.no. Det er eit underdomene av skulen sitt eige domene. Alt stemmer.',
     raad:'Dette er trygt når du nettopp bad om det. Hadde du ikkje bedt om det, skulle du late lenka vere og meldt frå.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Lenka går til feil domene',
+  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Lenka går til feil domene', ogsaa:['avsendar'],
+    veit:'Du ventar ein pakke.',
     fraNamn:'Posten', fraAdr:'sporing@posten-levering.info', til:'deg@nordhaug.vgs.no',
     emne:'Pakken din ventar på deg', dato:'02.11.2026',
     blokker:['Pakken din ligg klar, men vi fekk ikkje levert. Følg sendinga og vel leveringsstad.','{{L0}}'],
@@ -363,7 +373,7 @@ bronse: [
     forklaring:'Avsendaren er den interne IT-adressa (nordhaug.vgs.no), det er ingen lenke, ingen vedlegg og ingen hast eller krav. Berre ei roleg melding.',
     raad:'Ingenting å gjere. Kjenner du deg usikker, kan du alltids spørje IT på rom 118.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'vedlegg0', teikn:'HTML-vedlegg',
+  { kanal:'epost', fasit:'phishing', rettFunn:'vedlegg0', teikn:'HTML-vedlegg', ogsaa:['avsendar'],
     fraNamn:'Rekneskap', fraAdr:'faktura@regnskap-portalen.com', til:'deg@nordhaug.vgs.no',
     emne:'Faktura 20264417 – opne vedlegget', dato:'01.11.2026',
     blokker:['God dag. Vedlagt finn du fakturaen. Opne fila for å sjå detaljane og betale.'],
@@ -371,14 +381,16 @@ bronse: [
     forklaring:'Vedlegget er ei .html-fil. Ein ekte faktura er vanlegvis PDF. Ei HTML-fil opnar ei falsk innloggingsside rett i nettlesaren din.',
     raad:'Ikkje opne vedlegget. Slett meldinga, og ventar du ein faktura, sjekk på den offisielle sida til firmaet.' },
 
-  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Faktura du venta frå strøymetenesta',
+  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Kvittering du venta frå strøymetenesta',
+    veit:'Du har abonnement hos Strøymly. Nettsida deira er stroymly.no.',
     fraNamn:'Strøymly', fraAdr:'faktura@stroymly.no', til:'deg@nordhaug.vgs.no',
     emne:'Kvittering for abonnementet ditt – 129 kr', dato:'01.11.2026',
-    blokker:['Takk! Vi har trekt 129 kr for Strøymly Standard denne månaden. Du kan sjå kvitteringa og endre abonnementet inne på kontoen din når du loggar inn sjølv.'],
-    forklaring:'Fakturaen handlar om pengar, men avsendaren stemmer (stroymly.no), og meldinga ber deg ikkje klikke på noko eller hasta. Du har eit abonnement du venta kvittering for.',
-    raad:'Dette er greitt. Vil du sjå kvitteringa, logg inn på tenesta sjølv i staden for å klikke i e-posten.' },
+    blokker:['Takk! Vi har trekt 129 kr for Strøymly Standard denne månaden. Du kan sjå kvitteringa og endre abonnementet på kontoen din.','{{L0}}'],
+    lenker:[{tekst:'Sjå kvitteringa', knapp:true, real:'https://stroymly.no/konto/kvittering'}],
+    forklaring:'Kvitteringa handlar om pengar og har ei lenke, men både avsendaren og lenka går til stroymly.no, som er rett domene. Ingenting hastar, og du har eit abonnement du venta kvittering for. Ei lenke er altså ikkje farleg i seg sjølv, det er domenet som avgjer.',
+    raad:'Dette er greitt. Er du i tvil, er det alltid trygt å opne tenesta sjølv i staden for å bruke lenka.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Rett visingsnamn, feil adresse',
+  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Rett visingsnamn, feil adresse', ogsaa:['lenke0'],
     fraNamn:'Vipps', fraAdr:'vipps@betaling-stadfest.com', til:'deg@nordhaug.vgs.no',
     emne:'Du har ei venteutbetaling på 750 kr', dato:'02.11.2026',
     blokker:['Hei! Ei utbetaling på 750 kr ventar på deg. Logg inn for å ta imot beløpet før det går ut.','{{L0}}'],
@@ -386,7 +398,7 @@ bronse: [
     forklaring:'Visingsnamnet er «Vipps», men adressa er «vipps@betaling-stadfest.com». Namnet kan vere kva som helst – det er adressa som tel, og ho er ikkje eit vipps-domene.',
     raad:'Ikkje klikk. Opne Vipps-appen sjølv for å sjå om du verkeleg har pengar til gode.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Lenketekst stemmer ikkje med adressa',
+  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Lenketekst stemmer ikkje med adressa', ogsaa:['avsendar'],
     fraNamn:'Altinn', fraAdr:'noreply@altinn-melding.com', til:'deg@nordhaug.vgs.no',
     emne:'Nytt brev i Altinn', dato:'31.10.2026',
     blokker:['Du har fått eit nytt brev frå det offentlege. Logg inn for å lese det:','{{L0}}'],
@@ -401,7 +413,7 @@ bronse: [
     forklaring:'Varselet er skummelt, men avsendaren er eit ekte Microsoft-domene (accountprotection.microsoft.com), og meldinga ber deg ikkje klikke – ho seier at du sjølv kan gå til kontoen din.',
     raad:'Kjende du att innlogginga, er alt greitt. Elles går du til account.microsoft.com sjølv og byter passord.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Ekstra bokstavar i domenet',
+  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Ekstra bokstavar i domenet', ogsaa:['lenke0','krav'],
     fraNamn:'Skatteetaten', fraAdr:'refusjon@skatteetaten-no.com', til:'deg@nordhaug.vgs.no',
     emne:'Du har 2 480 kr til gode', dato:'30.10.2026',
     blokker:['Etter ny utrekning har du 2 480 kr til gode. Oppgi kontonummeret ditt for å få pengane utbetalte.','{{L0}}'],
@@ -409,7 +421,8 @@ bronse: [
     forklaring:'Rett domene er skatteetaten.no. Her står det «skatteetaten-no.com» – med bindestrek og .com. Det er eit domene nokon andre har kjøpt.',
     raad:'Ikkje klikk. Skatteetaten ber deg aldri oppgi kontonummer slik. Sjekk på skatteetaten.no.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'vedlegg0', teikn:'ZIP-vedlegg frå ukjend',
+  { kanal:'epost', fasit:'phishing', rettFunn:'vedlegg0', teikn:'ZIP-vedlegg frå ukjend', ogsaa:['avsendar'],
+    veit:'Du har ekstrajobb på skulen.',
     fraNamn:'HR-avdelinga', fraAdr:'hr@dokument-deling.net', til:'deg@nordhaug.vgs.no',
     emne:'Oppdatert personalhandbok', dato:'29.10.2026',
     blokker:['Vedlagt ligg den nye personalhandboka. Pakk ut og opne dokumentet.'],
@@ -418,6 +431,7 @@ bronse: [
     raad:'Ikkje pakk ut. Slett meldinga og spør HR på kjend måte om dei verkeleg har sendt noko.' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Straumfaktura frå rett leverandør',
+    veit:'Familien din er kunde hos Fjordstraum. Nettsida deira er fjordstraum.no.',
     fraNamn:'Fjordstraum', fraAdr:'faktura@fjordstraum.no', til:'deg@nordhaug.vgs.no',
     emne:'Straumfaktura for oktober', dato:'01.11.2026',
     blokker:['Hei! Fakturaen for oktober er klar: 842 kr, forfall 20.11. Du finn heile fakturaen ved å logge inn på Mi side når det passar deg. Hugs at vi aldri ber om passordet ditt i e-post.'],
@@ -431,14 +445,16 @@ bronse: [
     forklaring:'Det hastar, men avsendaren er den interne IT-adressa, det er ingen lenke eller vedlegg, og dei ber deg berre lagre arbeidet – ikkje logge inn eller «stadfeste» noko.',
     raad:'Følg rådet og lagre arbeidet. Treng du å sjekke, ring IT på det kjende nummeret.' },
 
-  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Varsel om ny innlogging frå Feide',
-    fraNamn:'Feide', fraAdr:'ingen-svar@feide.no', til:'deg@nordhaug.vgs.no',
-    emne:'Ny innlogging med Feide-kontoen din', dato:'02.11.2026',
-    blokker:['Det var ei ny innlogging med Feide-kontoen din på ei ny eining. Kjende du att dette, treng du ikkje gjere noko. Elles tek du kontakt med skulen din.'],
-    forklaring:'Avsendaren er feide.no, meldinga har inga lenke og ber deg ikkje gjere noko anna enn å ta kontakt med skulen om du er i tvil. Slike varsel er ekte og nyttige.',
+  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Varsel om ny innlogging frå skulen',
+    veit:'Du logga nettopp inn på skulekontoen på ein ny mobil.',
+    fraNamn:'Nordhaug vgs', fraAdr:'ingen-svar@nordhaug.vgs.no', til:'deg@nordhaug.vgs.no',
+    emne:'Ny innlogging med skulekontoen din', dato:'02.11.2026',
+    blokker:['Det var ei innlogging med skulekontoen din på ei ny eining. Kjenner du att dette, treng du ikkje gjere noko. Elles tek du kontakt med IT på rom 118.'],
+    forklaring:'Avsendaren er skulen sitt eige domene, meldinga har inga lenke, og ho passar med noko du nettopp gjorde. Slike varsel er nyttige: får du eit du ikkje kjenner att, har nokon andre passordet ditt.',
     raad:'Var det deg, er alt greitt. Elles kontaktar du skulen for å byte passord.' },
 
   { kanal:'epost', fasit:'phishing', rettFunn:'vedlegg0', teikn:'Dobbel filending',
+    veit:'Du har ansvar for elevbedrifta, og de har lyst ut ei stilling.',
     fraNamn:'Søkjar', fraAdr:'jobb@karriere-portal.net', til:'deg@nordhaug.vgs.no',
     emne:'CV til stillinga', dato:'28.10.2026',
     blokker:['Hei, her er CV-en min til den utlyste stillinga. Ser fram til svar!'],
@@ -448,15 +464,16 @@ bronse: [
 ],
 
 solv: [
-  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Underdomene-triks',
+  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Underdomene-triks', ogsaa:['avsendar'],
     fraNamn:'Microsoft 365', fraAdr:'noreply@varsel-ms.com', til:'deg@nordhaug.vgs.no',
     emne:'Kontoen din må stadfestast', dato:'03.11.2026',
     blokker:['For å behalde tilgangen må du stadfeste kontoen din i dag.','{{L0}}'],
     lenker:[{tekst:'Logg inn på Microsoft 365', knapp:true, real:'https://login.microsoft.com.sikker-verifisering.net/auth'}],
     forklaring:'Lenka ser ut til å starte med login.microsoft.com, men les heilt til slutt: det verkelege domenet er «sikker-verifisering.net». Alt framføre er berre underdomene dei har laga.',
-    raad:'Les domenet frå høgre: det siste ordet før første «/» er den eigentlege staden. Ikkje klikk – gå til portal.office.com sjølv.' },
+    raad:'Finn den første «/» etter https://, og les bakover derifrå. Dei to siste delane (namn og .no/.com/.net) er det eigentlege domenet. Ikkje klikk, men opne Microsoft 365 sjølv slik du plar.' },
 
   { kanal:'sms', fasit:'phishing', rettFunn:'lenke0', teikn:'Toll-svindel med falsk lenke',
+    veit:'Du har bestilt noko frå ein nettbutikk i utlandet.',
     avs:'Bring', dato:'03.11.2026',
     sms:['Pakken din er stoppa i tollen. Betal 29 kr toll for levering: {{L0}}'],
     lenker:[{tekst:'bring-toll.info/betal', real:'https://bring-toll.info/betal'}],
@@ -464,12 +481,13 @@ solv: [
     raad:'Ikkje trykk. Ventar du pakke, sjekk sporinga i den offisielle appen. Slett meldinga.' },
 
   { kanal:'sms', fasit:'ekte', rettFunn:'ingen', teikn:'Eingongskode frå banken',
-    avs:'Sparebank 1', dato:'03.11.2026',
+    veit:'Du loggar inn i nettbanken din, Fjordbanken, akkurat no.',
+    avs:'Fjordbanken', dato:'03.11.2026',
     sms:['Eingongskoden din er 418203. Vi spør aldri om koden. Del han aldri med nokon.'],
-    forklaring:'Dette er berre ein kode, utan lenke og utan at du blir bedd om å gjere noko. Banken minner deg til og med om aldri å dele koden. Slike kodar er ekte.',
-    raad:'Skriv koden berre inn i banken sin eigen app eller side – som du opna sjølv. Ring nokon deg koden? Då er nokon i gang med å lure deg – ikkje gi han frå deg.' },
+    forklaring:'Du er i gang med å logge inn, og koden kom som venta. Meldinga har inga lenke, og banken minner deg på at du aldri skal dele koden. Kjem det ein slik kode utan at du loggar inn, har nokon andre passordet ditt.',
+    raad:'Skriv koden berre inn på banken si eiga side eller i appen, som du opna sjølv. Ringjer nokon og spør etter koden, er det svindel. Ikkje gi han frå deg.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'rn ser ut som m',
+  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'rn ser ut som m', ogsaa:['lenke0'],
     fraNamn:'Microsoft Billing', fraAdr:'faktura@rnicrosoft-billing.com', til:'deg@nordhaug.vgs.no',
     emne:'Betalinga di gjekk ikkje gjennom', dato:'02.11.2026',
     blokker:['Vi fekk ikkje trekt abonnementet ditt. Oppdater betalingskortet for å unngå at tenesta blir stengd.','{{L0}}'],
@@ -478,33 +496,39 @@ solv: [
     raad:'Ikkje klikk. Sjekk abonnementet ved å logge inn på Microsoft-kontoen din sjølv.' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Ekte kvittering frå Microsoft',
+    veit:'De har Microsoft 365 Family heime.',
     fraNamn:'Microsoft', fraAdr:'microsoft-noreply@microsoft.com', til:'deg@nordhaug.vgs.no',
     emne:'Kvittering: Microsoft 365 Family', dato:'01.11.2026',
     blokker:['Takk for kjøpet. Vi har fornya Microsoft 365 Family for eitt år. Du kan sjå ordren og skru av automatisk fornying ved å logge inn på kontoen din.'],
     forklaring:'Det handlar om pengar, men avsendaren er det ekte microsoft.com-domenet, og du blir ikkje bedd om å klikke på noko – du kan sjølv logge inn for å sjå ordren.',
     raad:'Greitt. Vil du sjekke, gå til account.microsoft.com sjølv.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'replyto', teikn:'Svar-til ein annan stad',
+  { kanal:'epost', fasit:'phishing', rettFunn:'replyto', teikn:'Svar-til ein annan stad', ogsaa:['krav'],
+    veit:'Du har ekstrajobb på skulen og får løn derifrå.',
     fraNamn:'Rekneskap Nordhaug vgs', fraAdr:'rekneskap@nordhaug.vgs.no', replyTo:'nordhaug.rekneskap@gmail.com', til:'deg@nordhaug.vgs.no',
     emne:'Hastar: endra kontonummer for utbetaling', dato:'03.11.2026',
     blokker:['Hei. Lønsutbetalinga di vart stoppa. Send meg det nye kontonummeret ditt så ordnar eg det i dag.'],
     forklaring:'Avsendaradressa ser rett ut, men trykk på «detaljar»: Svar-til går til ein gmail-adresse. Svarar du, hamnar svaret hos svindlaren, ikkje hos skulen.',
     raad:'Ikkje svar. Ring rekneskap på det kjende nummeret og sjekk. Endring av kontonummer skal aldri skje berre over e-post.' },
 
-  { kanal:'sms', fasit:'phishing', rettFunn:'lenke0', teikn:'Falskt banknettstad',
+  { kanal:'sms', fasit:'phishing', rettFunn:'lenke0', teikn:'Falsk banknettstad',
+    veit:'Du er kunde i DNB.',
     avs:'DNB', dato:'02.11.2026',
     sms:['Vi har oppdaga mistenkeleg aktivitet. Kontoen din er mellombels sperra. Logg inn for å opne han att: {{L0}}'],
     lenker:[{tekst:'dnb-sikker.me/login', real:'https://dnb-sikker.me/login'}],
-    forklaring:'Banken sitt domene er dnb.no. Her går lenka til «dnb-sikker.me» – eit heilt anna domene. Bankar sender aldri innloggingslenker på SMS.',
+    forklaring:'Banken sitt domene er dnb.no. Her går lenka til «dnb-sikker.me» – eit heilt anna domene. Ein bank ber deg aldri logge inn via ei lenke i ein SMS.',
     raad:'Ikkje trykk. Opne bankappen sjølv eller ring banken på nummeret bak på kortet.' },
 
   { kanal:'sms', fasit:'ekte', rettFunn:'ingen', teikn:'Hentekode frå Posten',
+    veit:'Du ventar ein pakke.',
     avs:'Posten', dato:'02.11.2026',
-    sms:['Pakken din er klar til henting på Nærbutikken Nordhaug. Hentekode: 7731. Frist: 09.11.'],
-    forklaring:'Meldinga har ingen lenke, ber deg ikkje logge inn og ber deg ikkje betale noko. Ein hentekode med ein stad og ein frist er heilt vanleg og ekte.',
-    raad:'Ingenting å passe seg for. Berre hent pakken med koden.' },
+    sms:['Pakken din er klar til henting på Nærbutikken Nordhaug. Hentekode: 7731. Frist: 09.11. Sjå sendinga: {{L0}}'],
+    lenker:[{tekst:'sporing.posten.no/sporing/1234', real:'https://sporing.posten.no/sporing/1234'}],
+    forklaring:'Du ventar ein pakke, og lenka går til sporing.posten.no, som er eit underdomene av posten.no. Meldinga ber deg ikkje logge inn eller betale noko. Samanlikn med falske variantar som «posten-levering.info».',
+    raad:'Hent pakken med koden. Er du i tvil om ei slik lenke, opnar du Posten-appen sjølv.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Bindestrek-domene liknar banken',
+  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Bindestrek-domene liknar banken', ogsaa:['avsendar'],
+    veit:'Du er kunde i DNB.',
     fraNamn:'DNB Nettbank', fraAdr:'kundeservice@dnb-varsel.com', til:'deg@nordhaug.vgs.no',
     emne:'Ny innlogging – stadfest at det var deg', dato:'02.11.2026',
     blokker:['Vi registrerte ei innlogging i nettbanken frå ei ny eining. Var det ikkje deg, stadfest med ein gong:','{{L0}}'],
@@ -519,20 +543,21 @@ solv: [
     forklaring:'Avsendaren er altinn.no, og meldinga ber deg logge inn på altinn.no sjølv i staden for å klikke på ei lenke. Det er nettopp slik ekte Altinn-varsel ser ut.',
     raad:'Greitt. Logg inn på altinn.no med ID-porten for å lese brevet.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'l bytt med i i domenet',
+  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'«l» bytt med «i» i domenet', ogsaa:['lenke0'],
+    veit:'Du har abonnement hos Strøymly. Nettsida deira er stroymly.no.',
     fraNamn:'Kundeservice Strøymly', fraAdr:'support@stroymiy.no', til:'deg@nordhaug.vgs.no',
     emne:'Abonnementet ditt er sett på pause', dato:'01.11.2026',
     blokker:['Betalinga vart avvist, og abonnementet ditt er sett på pause. Oppdater kortet for å halde fram med å sjå.','{{L0}}'],
     lenker:[{tekst:'Oppdater betaling', knapp:true, real:'https://stroymiy.no/konto'}],
-    forklaring:'Firmaet heiter Strøymly (stroymly.no). Her står det «stroymiy.no» – ein i i staden for l. Lett å oversjå, men det er eit anna domene.',
+    forklaring:'Firmaet heiter Strøymly (stroymly.no). Her står det «stroymiy.no», med «i» i staden for «l». Lett å oversjå, men det er eit anna domene.',
     raad:'Ikkje klikk. Logg inn på tenesta sjølv for å sjå om abonnementet verkeleg er på pause.' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Intern melding om passordbyte',
     fraNamn:'IT-tenesta Nordhaug vgs', fraAdr:'it@nordhaug.vgs.no', til:'deg@nordhaug.vgs.no',
     emne:'Passordet ditt går ut om 7 dagar', dato:'03.11.2026',
-    blokker:['Hei! Passordet ditt går ut om 7 dagar. Byt det når du vil frå ein skule-PC via Start → Ctrl+Alt+Del → Endre passord, eller stikk innom oss på rom 118. Vi sender aldri lenker for passordbyte i e-post.'],
+    blokker:['Hei! Passordet ditt går ut om 7 dagar. Byt det når du vil frå ein skule-PC: trykk Ctrl+Alt+Del og vel «Endre passord», eller stikk innom oss på rom 118. Vi sender aldri lenker for passordbyte i e-post.'],
     forklaring:'Avsendaren er intern IT, det er ingen lenke, og dei forklarer at du byter passord på vanleg måte på PC-en. Dei understrekar at dei aldri sender passordlenker.',
-    raad:'Byt passord på vanleg måte på ein skule-PC. Ingen grunn til uro.' },
+    raad:'Byt passord på vanleg måte på ein skule-PC. (Nyare råd er å sleppe faste passordbyte, men mange stader har det enno.)' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Oppgåve frå læraren',
     fraNamn:'Kari Nordbø', fraAdr:'kari.nordbo@nordhaug.vgs.no', til:'2itk@nordhaug.vgs.no',
@@ -541,13 +566,15 @@ solv: [
     forklaring:'Avsendaren er ein lærar på skulen sitt eige domene, meldinga går til klassa, og det er ingen lenker eller krav – berre ei vanleg beskjed.',
     raad:'Heilt vanleg. Lever som avtalt i Teams.' },
 
-  { kanal:'sms', fasit:'phishing', rettFunn:'krav', teikn:'MFA-trøyttleik',
+  { kanal:'sms', fasit:'phishing', rettFunn:'krav', teikn:'Ber deg godkjenne ei innlogging du ikkje starta',
+    veit:'Du har ikkje prøvd å logge inn nokon stad.',
     avs:'Microsoft', dato:'03.11.2026',
     sms:['Nokon prøver å logge inn på kontoen din. Svar JA på denne meldinga for å godkjenne innlogginga.'],
-    forklaring:'Du prøvde ikkje å logge inn sjølv. Svindlaren har passordet ditt og håpar du godkjenner for å få ro. Ekte godkjenning skjer i appen – ikkje ved å svare JA på ein SMS.',
+    forklaring:'Du prøvde ikkje å logge inn sjølv. Svindlaren har truleg passordet ditt og manglar berre godkjenninga. Ekte godkjenning skjer i appen – ikkje ved å svare JA på ein SMS.',
     raad:'Svar aldri JA. Godkjenner du ikkje, kjem ingen inn. Byt passord og meld frå til IT.' },
 
   { kanal:'sms', fasit:'ekte', rettFunn:'ingen', teikn:'Varsel om fornying',
+    veit:'Du har abonnement hos Strøymly.',
     avs:'Strøymly', dato:'02.11.2026',
     sms:['Abonnementet ditt blir fornya 15.11 for 129 kr. Du kan endre eller seie opp inne på kontoen din.'],
     forklaring:'Meldinga har ingen lenke og ber deg ikkje gjere noko akkurat no. Du blir berre minna på ei fornying du har sagt ja til. Det er heilt vanleg.',
@@ -555,81 +582,88 @@ solv: [
 ],
 
 gull: [
-  { kanal:'epost', fasit:'phishing', rettFunn:'hovud', teikn:'SPF, DKIM og DMARC feilar',
+  { kanal:'epost', fasit:'phishing', rettFunn:'hovud', teikn:'SPF, DKIM og DMARC feilar', ogsaa:['lenke0'],
     fraNamn:'Microsoft 365', fraAdr:'security@microsoft.com', til:'deg@nordhaug.vgs.no',
-    emne:'Handling kravd: stadfest kontoen', dato:'03.11.2026',
+    emne:'Du må stadfeste kontoen din', dato:'03.11.2026',
     blokker:['Kontoen din blir deaktivert i dag om du ikkje stadfestar han.','{{L0}}'],
     lenker:[{tekst:'Stadfest no', knapp:true, real:'https://account-verify-ms.com/login'}],
-    hovud:{ spf:'fail', dkim:'none', dmarc:'fail', retpath:'bounce@mailer-bulk-77.ru' },
-    forklaring:'Avsendaren utgir seg for microsoft.com, men opne det tekniske hovudet: SPF=fail, DKIM=none og DMARC=fail. Det tyder at tenaren ikkje har lov til å sende på vegner av microsoft.com. Return-Path peikar dessutan til eit russisk bulk-domene.',
+    hovud:{ spf:'fail', dkim:'none', dmarc:'fail', retpath:'security@microsoft.com' },
+    forklaring:'Avsendaren utgir seg for microsoft.com, men opne det tekniske hovudet: SPF=fail, DKIM=none og DMARC=fail. SPF=fail tyder at tenaren som sende e-posten, ikkje står på lista over tenarar som får sende for microsoft.com. Lenka går heller ikkje til Microsoft.',
     raad:'Ikkje klikk. Når SPF/DKIM/DMARC feilar på ei «offisiell» melding, er ho forfalska. Meld som phishing.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'replyto', teikn:'Direktørsvindel',
+  { kanal:'epost', fasit:'phishing', rettFunn:'replyto', teikn:'Direktørsvindel', ogsaa:['krav'],
+    veit:'Per Sund er rektor på skulen din.',
     fraNamn:'Rektor Per Sund', fraAdr:'per.sund@nordhaug.vgs.no', replyTo:'rektor.sund.priv@gmail.com', til:'deg@nordhaug.vgs.no',
     emne:'Diskré oppdrag – kan du hjelpe raskt?', dato:'03.11.2026',
     blokker:['Hei, eg sit i eit møte og kan ikkje ringe. Eg treng at du kjøper 4 gåvekort (Steam) à 1000 kr til ein premie. Skrap fram kodane og send meg bilde. Eg refunderer i ettermiddag. Dette hastar litt.'],
     forklaring:'Visingsnamnet er rektor, men Svar-til (sjå detaljar) går til ein gmail-adresse. Kombinert med hast, løyndom og kjøp av gåvekort er dette klassisk direktørsvindel.',
     raad:'Ingen ekte sjef ber deg kjøpe gåvekort i løynd over e-post. Ring rektor på det kjende nummeret og sjekk. Ikkje svar på meldinga.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'krav', teikn:'Kapra ekte kollega',
+  { kanal:'epost', fasit:'phishing', rettFunn:'krav', teikn:'Kapra ekte konto',
+    veit:'Du er økonomiansvarleg i elevbedrifta. Ola Vik er læraren som følgjer dykk opp.',
     fraNamn:'Ola Vik', fraAdr:'ola.vik@nordhaug.vgs.no', til:'deg@nordhaug.vgs.no',
     emne:'SV: budsjett', dato:'03.11.2026',
     hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'ola.vik@nordhaug.vgs.no' },
-    blokker:['Hei! Kan du betale denne leverandørfakturaen på 38 400 kr i dag? Nytt kontonummer: 1503 22 55871. Hastar, eg er på reise. Takk!'],
+    blokker:['Hei! Kan du betale denne leverandørfakturaen på 3 840 kr i dag? Nytt kontonummer: 1503 22 55871. Hastar, eg er på reise. Takk!'],
     forklaring:'Alt det tekniske stemmer – SPF/DKIM/DMARC passerer, for e-posten kjem verkeleg frå Ola si kapra konto. Teiknet er sjølve kravet: ei hasteutbetaling til eit nytt kontonummer. Innhaldet, ikkje adressa, er det rare.',
-    raad:'Når ein ekte konto ber om pengar eller nytt kontonummer, stadfest alltid på ein annan kanal – ring Ola. Ikkje betal på e-post åleine.' },
+    raad:'Ber ein kjend person om pengar til eit nytt kontonummer, må du alltid sjekke på ein annan kanal. Ring Ola. Ikkje betal på e-post åleine.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'qr', teikn:'QR-kode-phishing (quishing)',
+  { kanal:'epost', fasit:'phishing', rettFunn:'qr', teikn:'QR-kode-phishing (quishing)', ogsaa:['avsendar','krav'],
     fraNamn:'IT-drift', fraAdr:'it-drift@ms-sikkerheit.net', til:'deg@nordhaug.vgs.no',
     emne:'Tofaktor må stadfestast på nytt', dato:'03.11.2026',
-    hovud:{ spf:'fail', dkim:'none', dmarc:'fail', retpath:'noreply@ms-sikkerheit.net' },
+    hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'noreply@ms-sikkerheit.net' },
     blokker:['Tofaktoren din må stadfestast innan 24 timar. Skann QR-koden under med mobilen for å halde tilgangen.'],
     qr:true,
-    forklaring:'QR-koden fører mobilen til ei falsk innloggingsside, utanfor det PC-en din kan filtrere. Avsendaren er ikkje microsoft, og hovudet feilar. QR i e-post som ber deg «stadfeste MFA» er eit typisk triks.',
+    forklaring:'QR-koden fører mobilen til ei falsk innloggingsside, utanfor det PC-en din kan filtrere. Legg merke til at hovudet seier pass. Det viser berre at e-posten verkeleg kjem frå ms-sikkerheit.net, og det domenet eig svindlaren. Pass betyr «rett avsendar», ikkje «ærleg avsendar».',
     raad:'Ikkje skann. Stadfesting av tofaktor skjer inne i den ekte tenesta – aldri via ein QR-kode i e-post. Meld frå til IT.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'krav', teikn:'MFA-trøyttleik',
+  { kanal:'epost', fasit:'phishing', rettFunn:'krav', teikn:'Ber deg godkjenne ei innlogging du ikkje starta', ogsaa:['avsendar','lenke0'],
+    veit:'Du har ikkje prøvd å logge inn nokon stad.',
     fraNamn:'Microsoft Authenticator', fraAdr:'noreply@ms-auth-varsel.com', til:'deg@nordhaug.vgs.no',
     emne:'Godkjenn innloggingsforespurnaden din', dato:'03.11.2026',
     blokker:['Det ligg ein innloggingsforespurnad og ventar på kontoen din. Trykk «Godkjenn» for å halde fram.','{{L0}}'],
     lenker:[{tekst:'Godkjenn', knapp:true, real:'https://ms-auth-varsel.com/approve'}],
-    forklaring:'Du prøvde ikkje å logge inn. Nokon med passordet ditt sender godkjenningsvarsel om og om att i håp om at du trykkjer «Godkjenn». Ekte godkjenning startar alltid med at du sjølv loggar inn.',
+    forklaring:'Du prøvde ikkje å logge inn, og ekte godkjenning skjer i appen, ikkje via ei lenke i e-post. Domenet ms-auth-varsel.com er heller ikkje Microsoft. Når angriparen har passordet, kan han òg sende ekte varsel til appen om og om att til du gir opp og trykkjer «Godkjenn». Det heiter MFA-trøyttleik (MFA = fleirfaktor-innlogging).',
     raad:'Aldri godkjenn ei innlogging du ikkje sjølv starta. Byt passord og meld frå til IT.' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Ekte Microsoft-varsel, hovudet passerer',
     fraNamn:'Microsoft-konto', fraAdr:'account-security-noreply@accountprotection.microsoft.com', til:'deg@nordhaug.vgs.no',
     emne:'Uvanleg innlogging', dato:'03.11.2026',
     hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'account-security-noreply@accountprotection.microsoft.com' },
-    blokker:['Vi stoppa ein innloggingsforsøk frå ein ny stad. Var det deg, kan du trygt sjå bort frå meldinga. Var det ikkje deg, gå sjølv til kontoen din og byt passord.'],
+    blokker:['Vi stoppa eit innloggingsforsøk frå ein ny stad. Var det deg, kan du trygt sjå bort frå meldinga. Var det ikkje deg, gå sjølv til kontoen din og byt passord.'],
     forklaring:'Varselet er skummelt, men hovudet er reint (SPF/DKIM/DMARC=pass), avsendaren er eit ekte Microsoft-domene, og meldinga ber deg gå til kontoen din sjølv – ikkje klikke på ei lenke.',
     raad:'Var det deg, gjer ingenting. Elles går du til account.microsoft.com sjølv.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Punycode / homoglyf',
-    fraNamn:'Microsoft', fraAdr:'noreply@xn--mirosoft-fcc.com', til:'deg@nordhaug.vgs.no',
+  { kanal:'epost', fasit:'phishing', rettFunn:'avsendar', teikn:'Punycode / homoglyf', ogsaa:['lenke0'],
+    fraNamn:'Microsoft', fraAdr:'noreply@xn--mirosoft-gch.com', til:'deg@nordhaug.vgs.no',
     emne:'Lagringsplassen din er full', dato:'02.11.2026',
     blokker:['Postkassa di er full. Oppgrader lagringa for å halde fram med å ta imot e-post.','{{L0}}'],
-    lenker:[{tekst:'Oppgrader lagring', knapp:true, real:'https://xn--mirosoft-fcc.com/storage'}],
-    forklaring:'Domenet startar med «xn--». Det er punycode – måten nettlesaren skriv internasjonaliserte teikn på. Her gøymer det eit domene med eit teikn som ser ut som ein vanleg bokstav, men ikkje er microsoft.com.',
-    raad:'Ser du «xn--» i eit domene som utgir seg for å vere eit kjent merke, er det nesten alltid svindel. Ikkje klikk.' },
+    lenker:[{tekst:'Oppgrader lagring', knapp:true, real:'https://xn--mirosoft-gch.com/storage'}],
+    forklaring:'Domenet startar med «xn--». Det er punycode, måten domene med andre teikn enn a–z blir skrivne på. Dette blir til «miсrosoft.com», der c-en er ein kyrillisk bokstav som ser heilt lik ut. Det er eit anna domene enn microsoft.com.',
+    raad:'Ser du «xn--» i eit domene som utgir seg for å vere eit kjent merke, er det nesten alltid svindel. Ikkje klikk. (Norske domene med æ, ø og å brukar òg xn--, og dei er heilt lovlege.)' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Venta faktura, hovudet passerer',
+    veit:'Familien din er kunde hos Fjordstraum. Nettsida deira er fjordstraum.no.',
     fraNamn:'Fjordstraum', fraAdr:'faktura@fjordstraum.no', til:'deg@nordhaug.vgs.no',
     emne:'Straumfaktura for oktober', dato:'01.11.2026',
     hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'faktura@fjordstraum.no' },
-    blokker:['Fakturaen for oktober er klar: 842 kr, forfall 20.11. Logg inn på Mi side for å sjå heile fakturaen. Vi ber aldri om passord på e-post.'],
-    forklaring:'Du ventar denne fakturaen, hovudet passerer heilt (SPF/DKIM/DMARC=pass, Return-Path = fjordstraum.no), og det er inga lenke som pressar deg. Alt stemmer.',
-    raad:'Trygt. Logg inn på Mi side sjølv for å sjå fakturaen.' },
+    blokker:['Fakturaen for oktober er klar: 842 kr, forfall 20.11. Heile fakturaen ligg på Mi side. Vi ber aldri om passord på e-post.','{{L0}}'],
+    lenker:[{tekst:'Gå til Mi side', knapp:true, real:'https://minside.fjordstraum.no/faktura'}],
+    forklaring:'Du ventar denne fakturaen, hovudet passerer heilt (SPF/DKIM/DMARC=pass, Return-Path = fjordstraum.no), og lenka går til minside.fjordstraum.no, eit underdomene av rett domene. Alt stemmer.',
+    raad:'Trygt. Er du i tvil, opnar du fjordstraum.no sjølv og loggar inn derifrå.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'hovud', teikn:'Return-Path og SPF avslører forfalsking',
+  { kanal:'epost', fasit:'phishing', rettFunn:'hovud', teikn:'Return-Path og DMARC avslører forfalsking', ogsaa:['lenke0'],
+    veit:'Du har ekstrajobb på skulen og får løn derifrå.',
     fraNamn:'Nordhaug vgs', fraAdr:'post@nordhaug.vgs.no', til:'deg@nordhaug.vgs.no',
     emne:'Ny lønsslipp tilgjengeleg', dato:'02.11.2026',
     blokker:['Den nye lønsslippen din ligg klar. Logg inn for å laste han ned.','{{L0}}'],
     lenker:[{tekst:'Opne lønsslipp', knapp:true, real:'https://lonsslipp-portal.net/login'}],
-    hovud:{ spf:'softfail', dkim:'none', dmarc:'fail', retpath:'send@mkt-relay-204.net' },
-    forklaring:'Avsendaren ser ut som skulen (post@nordhaug.vgs.no), men Return-Path går til «mkt-relay-204.net», SPF er softfail og DMARC feilar. Avsendaradressa er forfalska – svaret og den tekniske stien peikar ein heilt annan stad.',
-    raad:'Ikkje klikk. Når Return-Path ikkje matchar avsendaren og DMARC feilar, er From-feltet dikta opp. Meld som phishing.' },
+    hovud:{ spf:'pass', dkim:'none', dmarc:'fail', retpath:'send@mkt-relay-204.net' },
+    forklaring:'Avsendaren ser ut som skulen (post@nordhaug.vgs.no), men Return-Path er «mkt-relay-204.net». SPF sjekkar Return-Path, ikkje Frå-adressa, og difor står det pass. DMARC krev at dei to høyrer saman, og feilar. Avsendaradressa er forfalska, og lenka går heller ikkje til skulen.',
+    raad:'Ikkje klikk. Når DMARC feilar og Return-Path er eit heilt anna domene, er Frå-feltet dikta opp. Meld som phishing.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Falskt delingsvarsel',
+  { kanal:'epost', fasit:'phishing', rettFunn:'lenke0', teikn:'Falskt delingsvarsel', ogsaa:['avsendar'],
+    veit:'Ola Vik er lærar på skulen din.',
     fraNamn:'OneDrive', fraAdr:'no-reply@sharepoint-fildeling.net', til:'deg@nordhaug.vgs.no',
     emne:'Ola Vik har delt «Løn_2026.xlsx» med deg', dato:'02.11.2026',
     blokker:['Ola Vik har delt eit dokument med deg i OneDrive.','{{L0}}'],
@@ -637,48 +671,50 @@ gull: [
     forklaring:'Ekte OneDrive-deling kjem frå microsoft/sharepoint-domene og lenka går til ...sharepoint.com. Her er avsendaren «sharepoint-fildeling.net» og lenka til same falske domenet. Eit lokkande filnamn som «Løn_2026» skal få deg til å klikke raskt.',
     raad:'Ikkje klikk. Spør Ola på ein annan kanal om han verkeleg delte noko, eller opne OneDrive sjølv og sjå.' },
 
-  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Ekte OneDrive-deling frå kollega',
+  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Ekte OneDrive-deling frå læraren',
+    veit:'Elevrådet hadde møte med læraren Kari i går, og ho skulle dele ein plan med dykk i OneDrive.',
     fraNamn:'Kari Nordbø', fraAdr:'kari.nordbo@nordhaug.vgs.no', til:'deg@nordhaug.vgs.no',
-    emne:'Kari delte «Fagfornying – plan.docx»', dato:'03.11.2026',
+    emne:'Kari delte «Open dag – plan.docx»', dato:'03.11.2026',
     hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'kari.nordbo@nordhaug.vgs.no' },
     blokker:['Hei! Eg har delt planen vår i OneDrive slik vi avtalte på møtet. Sei frå om du ikkje får tilgang. Mvh Kari','{{L0}}'],
     lenker:[{tekst:'Opne i OneDrive', knapp:true, real:'https://nordhaugvgs-my.sharepoint.com/personal/kari_nordbo/plan.docx'}],
-    forklaring:'Avsendaren er ein kollega på skulens domene, hovudet passerer, lenka går til det ekte ...sharepoint.com, og det stemmer med noko de avtalte. Dette er ei vanleg, trygg deling.',
+    forklaring:'Avsendaren er ein lærar på skulen sitt domene, hovudet passerer, lenka går til det ekte ...sharepoint.com, og det stemmer med noko de avtalte. Dette er ei vanleg, trygg deling.',
     raad:'Greitt å opne. Er du i tvil, held du over lenka og ser at ho går til sharepoint.com.' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Ekte kalenderinvitasjon',
-    fraNamn:'Kari Nordbø', fraAdr:'kari.nordbo@nordhaug.vgs.no', til:'faglag@nordhaug.vgs.no',
-    emne:'Invitasjon: Fagmøte tysdag kl. 14', dato:'03.11.2026',
+    fraNamn:'Kari Nordbø', fraAdr:'kari.nordbo@nordhaug.vgs.no', til:'elevrad@nordhaug.vgs.no',
+    emne:'Invitasjon: Elevrådsmøte tysdag kl. 14', dato:'30.10.2026',
     hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'kari.nordbo@nordhaug.vgs.no' },
-    blokker:['Du er invitert til Fagmøte tysdag kl. 14–15 på rom 204. Svar gjerne ja/nei i kalenderen.'],
+    blokker:['Du er invitert til elevrådsmøte tysdag kl. 14–15 på rom 204. Svar gjerne ja/nei i kalenderen.'],
     vedlegg:['moete.ics'],
-    forklaring:'Invitasjonen kjem frå ein kollega på skulens domene, hovudet passerer, og .ics er det vanlege formatet for kalenderinvitasjonar. Det er ingen lenke du må klikke og ingen hast. Dette er ekte.',
-    raad:'Svar i kalenderen som normalt. .ics frå ein kjend kollega er trygt.' },
+    forklaring:'Invitasjonen kjem frå ein lærar på skulen sitt domene, hovudet passerer, og .ics er det vanlege formatet for kalenderinvitasjonar. Det er ingen lenke du må klikke og ingen hast. Dette er ekte.',
+    raad:'Svar i kalenderen som normalt. Kjem ein invitasjon frå ein ukjend, lèt du vere å trykkje på lenker i han.' },
 
-  { kanal:'epost', fasit:'phishing', rettFunn:'vedlegg0', teikn:'Makro-dokument (.docm)',
+  { kanal:'epost', fasit:'phishing', rettFunn:'vedlegg0', teikn:'Makro-dokument (.docm)', ogsaa:['hovud','krav'],
     fraNamn:'Faktura', fraAdr:'billing@invoice-cloud-77.com', til:'deg@nordhaug.vgs.no',
     emne:'Purring – ubetalt faktura', dato:'01.11.2026',
     hovud:{ spf:'fail', dkim:'none', dmarc:'fail', retpath:'bounce@invoice-cloud-77.com' },
     blokker:['Fakturaen din er forfalla. Opne vedlegget og aktiver innhald for å sjå detaljane.'],
     vedlegg:['Purring.docm'],
-    forklaring:'Vedlegget er ein .docm – eit Word-dokument med makroar. «Aktiver innhald» køyrer makroen, som kan installere skadevare. Hovudet feilar òg. Ekte fakturaer treng ikkje makroar.',
+    forklaring:'Vedlegget er ei .docm-fil – eit Word-dokument med makroar. «Aktiver innhald» køyrer makroen, som kan installere skadevare. Hovudet feilar òg. Ekte fakturaer treng ikkje makroar.',
     raad:'Ikkje opne, og aldri trykk «Aktiver innhald». Slett meldinga og sjekk hos firmaet om du ventar ein faktura.' },
 
   { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Ekte førespurnad frå leiinga',
     fraNamn:'Rektor Per Sund', fraAdr:'per.sund@nordhaug.vgs.no', til:'alle@nordhaug.vgs.no',
-    emne:'Takk for innsatsen denne veka', dato:'03.11.2026',
+    emne:'Takk for innsatsen denne veka', dato:'30.10.2026',
     hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'per.sund@nordhaug.vgs.no' },
-    blokker:['Hei alle! Tusen takk for ein god veke og fin stå-på-vilje under opne dagar. Hugs fellesmøtet måndag kl. 8.15 på personalrommet. God helg! Per'],
-    forklaring:'Avsendaren er rektor på skulens domene, hovudet passerer, og det er ingen lenker, vedlegg, hast eller krav om pengar. Berre ei vanleg, roleg beskjed.',
+    blokker:['Hei alle! Tusen takk for ein god veke og fin stå-på-vilje under opne dagar. Hugs fellesmøtet måndag kl. 8.15 i aulaen. God helg! Per'],
+    forklaring:'Avsendaren er rektor på skulen sitt domene, hovudet passerer, og det er ingen lenker, vedlegg, hast eller krav om pengar. Berre ei vanleg, roleg beskjed.',
     raad:'Ingenting å gjere. Ei heilt vanleg melding frå leiinga.' },
 
-  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Godkjenning du sjølv starta',
-    fraNamn:'Microsoft Authenticator', fraAdr:'account-security-noreply@accountprotection.microsoft.com', til:'deg@nordhaug.vgs.no',
+  { kanal:'epost', fasit:'ekte', rettFunn:'ingen', teikn:'Stadfesting på noko du sjølv gjorde',
+    veit:'Du logga inn på skulekontoen kl. 08.42 og godkjende i kodeappen.',
+    fraNamn:'Nordhaug vgs', fraAdr:'ingen-svar@nordhaug.vgs.no', til:'deg@nordhaug.vgs.no',
     emne:'Innlogginga vart godkjend', dato:'03.11.2026',
-    hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'account-security-noreply@accountprotection.microsoft.com' },
-    blokker:['Du godkjende nettopp ei innlogging frå Chrome på Windows kl. 08.42. Var det ikkje deg, gå til kontoen din og byt passord.'],
-    forklaring:'Dette er ei stadfesting som kjem rett etter at du sjølv logga inn og trykte «Godkjenn» i appen. Avsendaren er eit ekte Microsoft-domene og hovudet passerer. Det er ikkje eit krav om å godkjenne noko nytt.',
-    raad:'Var det deg som logga inn, er alt i orden. Elles byter du passord sjølv på account.microsoft.com.' },
+    hovud:{ spf:'pass', dkim:'pass', dmarc:'pass', retpath:'ingen-svar@nordhaug.vgs.no' },
+    blokker:['Du godkjende ei innlogging frå Chrome på Windows kl. 08.42. Var det ikkje deg, ta kontakt med IT på rom 118 med ein gong.'],
+    forklaring:'Dette er ei stadfesting som kjem rett etter at du sjølv logga inn og trykte «Godkjenn» i appen. Avsendaren er skulen sitt eige domene, og hovudet passerer. Du blir ikkje beden om å godkjenne noko nytt.',
+    raad:'Var det deg som logga inn, er alt i orden. Elles går du til IT med ein gong.' },
 ],
 };
 
@@ -758,10 +794,13 @@ function lagreMin(nivaa, namn, dato) {
 /* ---------- URL-linje (hald over lenke) ---------- */
 function visUrl(u) { $("urltekst").textContent = u; $("urlbar").classList.add("vis"); }
 function skjulUrl() { $("urlbar").classList.remove("vis"); }
-document.addEventListener("mouseover", e => { const a = e.target.closest(".lenke, .knapp-lenke"); if (a && a.dataset.real) visUrl(a.dataset.real); });
-document.addEventListener("mouseout", e => { const a = e.target.closest(".lenke, .knapp-lenke"); if (a) skjulUrl(); });
+document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const a = e.target.closest(".lenke, .knapp-lenke"); if (a && a.dataset.real) visUrl(a.dataset.real); });
+document.addEventListener("pointerout", e => { if (e.pointerType !== "mouse") return; const a = e.target.closest(".lenke, .knapp-lenke"); if (a) skjulUrl(); });
 document.addEventListener("touchstart", e => { const a = e.target.closest(".lenke, .knapp-lenke"); if (a && a.dataset.real) { visUrl(a.dataset.real); } }, { passive: true });
-document.addEventListener("touchend", e => { const a = e.target.closest(".lenke, .knapp-lenke"); if (a) setTimeout(skjulUrl, 1400); }, { passive: true });
+// Trykk eller tastatur: vis adressa til eleven trykkjer ein annan stad
+document.addEventListener("click", e => { const a = e.target.closest(".lenke, .knapp-lenke"); if (a && a.dataset.real) { if (steg !== "peik") visUrl(a.dataset.real); } else skjulUrl(); });
+document.addEventListener("focusin", e => { if (e.target.dataset && e.target.dataset.real) visUrl(e.target.dataset.real); });
+document.addEventListener("focusout", e => { if (e.target.dataset && e.target.dataset.real) skjulUrl(); });
 
 /* ---------- Startskjerm ---------- */
 let valtNivaa = "bronse";
@@ -770,7 +809,7 @@ function visStart() {
         try { const lagra = localStorage.getItem("kode101-namn") || ""; if (lagra) $("namn").value = lagra; } catch (_) {}
     }
     const mine = hentMine();
-    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
+    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}" aria-pressed="${k === valtNivaa}">
         ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
         ${mine[k] ? `<span class="tatt">✓ Teken ${esc(mine[k].dato)}</span>` : ""}</button>`).join("");
     const har = Object.keys(NIVA).filter(k => mine[k]);
@@ -779,7 +818,7 @@ function visStart() {
     $("start").style.display = "block"; $("spel").style.display = "none"; $("resultat").style.display = "none";
     skjulUrl();
 }
-$("nivaval").onclick = e => { const b = e.target.closest("button"); if (!b) return; valtNivaa = b.dataset.n; visStart(); };
+$("nivaval").onclick = e => { const b = e.target.closest("button"); if (!b) return; valtNivaa = b.dataset.n; visStart(); $("nivaval").querySelector(".on").focus({ preventScroll: true }); };
 
 /* ---------- Spel ---------- */
 function stokk(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -838,7 +877,7 @@ function renderEpost(s) {
         </div></details>` : "";
 
     return `<div class="klient">
-        <div class="klient-topp"><span class="pil">✉️</span> Innboks</div>
+        <div class="klient-topp"><span class="pil">✉️</span> Innboks · øving</div>
         <div class="epost-emne">${esc(s.emne)}</div>
         <div class="epost-hovud">
             <span class="avsendar" data-funn="avsendar">
@@ -874,7 +913,7 @@ function renderSms(s) {
             <span class="avs" data-funn="avsendar">${esc(s.avs)}</span>
         </div>
         <div class="sms-kropp" data-funn="krav">
-            <div class="tid">SMS · ${esc(s.dato)}</div>
+            <div class="tid">SMS · ${esc(s.dato)} · øving</div>
             ${boblar}
         </div>
     </div></div>`;
@@ -886,12 +925,12 @@ function visSak() {
     $("bar").style.width = (idx / saker.length * 100) + "%";
     $("nr").textContent = `Melding ${idx + 1} av ${saker.length} · ${NIVA[valtNivaa].namn}`;
     $("score").textContent = `Rette: ${rette}`;
-    $("melding").innerHTML = s.kanal === "sms" ? renderSms(s) : renderEpost(s);
+    $("melding").innerHTML = (s.veit ? `<p class="veit"><b>Det du veit:</b> ${esc(s.veit)}</p>` : "") + (s.kanal === "sms" ? renderSms(s) : renderEpost(s));
     $("handling").innerHTML = `<div class="dom">
         <button class="ekte" data-d="ekte">✔ Ekte</button>
         <button class="phish" data-d="phishing">⚠ Phishing</button>
     </div>
-    <p class="small center" style="margin-top:8px">Les meldinga nøye. Hald over lenker for å sjå kvar dei går, og trykk «detaljar» for heile avsendaradressa.</p>`;
+    <p class="small center" style="margin-top:8px">Les meldinga nøye. Hald over (eller trykk på) lenker for å sjå kvar dei går, og trykk «detaljar» for heile avsendaradressa.</p>`;
     koplaVisMeir();
     window.scrollTo(0, 0);
 }
@@ -911,6 +950,7 @@ function koplaVisMeir() {
 $("handling").onclick = e => {
     const d = e.target.closest(".dom button");
     if (d && steg === "dom") { domVal = d.dataset.d; startPeik(); return; }
+    if (e.target.closest("#angreKnapp") && steg === "peik") { visSak(); return; }
     const ingen = e.target.closest("#ingenKnapp");
     if (ingen && steg === "peik") { valtFunn = "ingen"; visFasit(); return; }
 };
@@ -918,15 +958,16 @@ $("handling").onclick = e => {
 function startPeik() {
     steg = "peik";
     // gjer alle funn-element peikbare
-    document.querySelectorAll("#melding [data-funn]").forEach(el => el.classList.add("peikbar"));
+    document.querySelectorAll("#melding [data-funn]").forEach(el => { el.classList.add("peikbar"); el.tabIndex = 0; });
     // opne detaljar så Svar-til er synleg
     document.querySelectorAll(".detaljar").forEach(d => d.classList.add("open"));
+    document.querySelectorAll(".vis-meir").forEach(b => b.textContent = "detaljar ▴");
     // opne teknisk hovud så felta er synlege
     document.querySelectorAll(".hovud").forEach(h => h.open = true);
     $("handling").innerHTML = `<div class="peik-boks">
         <b>${domVal === "phishing" ? "Du svara: Phishing." : "Du svara: Ekte."}</b>
         Peik på det som avgjer: klikk på avsendaren, ei lenke, eit vedlegg, QR-koden, kravet i teksten eller det tekniske hovudet. Er meldinga trygg, vel du knappen under.
-        <div class="center ingen-knapp"><button class="btn" id="ingenKnapp">Ingen faresignal her</button></div>
+        <div class="center ingen-knapp"><button class="btn" id="ingenKnapp">Ingen faresignal her</button> <button class="btn" id="angreKnapp">← Endre svaret</button></div>
     </div>`;
     window.scrollTo(0, 0);
 }
@@ -947,36 +988,49 @@ document.addEventListener("click", e => {
     const el = e.target.closest("#melding [data-funn]");
     if (!el) return;
     e.preventDefault();
+    vel(el);
+});
+document.addEventListener("keydown", e => {
+    if (steg !== "peik" || (e.key !== "Enter" && e.key !== " ") || !e.target.matches("#melding [data-funn]")) return;
+    e.preventDefault();
+    vel(e.target);
+});
+function vel(el) {
     reinHover();
     valtFunn = el.dataset.funn;
     document.querySelectorAll("#melding .valt-funn").forEach(x => x.classList.remove("valt-funn"));
     el.classList.add("valt-funn");
     visFasit();
-});
+}
 
 function visFasit() {
     const s = saker[idx];
     steg = "fasit";
-    document.querySelectorAll("#melding [data-funn]").forEach(el => el.classList.remove("peikbar"));
+    document.querySelectorAll("#melding [data-funn]").forEach(el => { el.classList.remove("peikbar"); if (!el.dataset.real) el.removeAttribute("tabindex"); });
     const domRett = domVal === s.fasit;
-    const funnRett = valtFunn === s.rettFunn;
+    const funnRett = valtFunn === s.rettFunn || (s.ogsaa || []).includes(valtFunn);
+    if (s.fasit === "phishing") {
+        const maal = document.querySelector(`#melding [data-funn="${s.rettFunn}"]`);
+        if (maal && valtFunn !== s.rettFunn) maal.classList.add("rett-funn");
+    }
     const bestatt = domRett && funnRett;
     if (bestatt) rette++;
 
     let tittel, kropp = "";
     if (bestatt) {
         tittel = "✔ Rett!";
+        if (valtFunn !== s.rettFunn) kropp += `<p>Det du peika på, er eit godt teikn. Det tydelegaste er merkt med stipla grøn ramme.</p>`;
     } else if (domRett && !funnRett) {
         tittel = "✘ Rett dom, men feil teikn";
         if (s.fasit === "ekte")
             kropp += `<p>Du peika på eit «teikn» i ei <b>ekte</b> melding. Her var det ingen faresignal – då skal du velje «Ingen faresignal her». Feil funn i ekte meldingar trekkjer.</p>`;
         else
-            kropp += `<p>Du såg at det var phishing, men peika på feil stad. Det tel som feil – du må peike på det eigentlege teiknet.</p>`;
+            kropp += `<p>Du såg at det var phishing, men ${valtFunn === "ingen" ? "valde «Ingen faresignal her»" : "peika på feil stad"}. Rett teikn er merkt med stipla grøn ramme.</p>`;
     } else {
         tittel = "✘ Feil";
     }
 
-    kropp += `<p><span class="merkelapp">Fasit:</span> ${s.fasit === "phishing" ? "⚠ Phishing" : "✔ Ekte"}. Teiknet: <b>${esc(s.teikn)}</b>.</p>`;
+    kropp += `<p><span class="merkelapp">Fasit:</span> ${s.fasit === "phishing" ? "⚠ Phishing" : "✔ Ekte"}. ${s.fasit === "phishing" ? "Teiknet" : "Kva det var"}: <b>${esc(s.teikn)}</b>.</p>`;
     kropp += `<p>${esc(s.forklaring)}</p>`;
     kropp += `<p class="raad"><b>Kva skulle du gjort:</b> ${esc(s.raad)}</p>`;
 
@@ -1013,7 +1067,7 @@ function visResultat() {
         knappar += `<button class="btn primary" id="lastned">Last ned knappen</button>`;
         if (nesteNivaa) knappar += `<button class="btn" id="neste-nivaa">Prøv ${NIVA[nesteNivaa].namn.toLowerCase()}</button>`;
     } else {
-        $("resTekst").innerHTML = `Du treng ${KRAV} rette for å få knappen. Les forklaringane og prøv igjen – du får nye meldingar.`;
+        $("resTekst").innerHTML = `Du treng ${KRAV} rette for å få knappen. Tenk gjennom forklaringane du fekk, og prøv igjen. Då får du eit nytt utval av meldingar.`;
         $("stor").innerHTML = "";
         knappar += `<button class="btn primary" id="igjen">Prøv igjen</button>`;
     }

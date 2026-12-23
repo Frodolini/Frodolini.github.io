@@ -191,7 +191,7 @@ ol.eig li { margin-bottom: 4px; }
         <li><b>Fast lengd:</b> SHA-256 gir alltid 256 bit (64 heksadesimale teikn).</li>
         <li><b>Einvegs:</b> du kan ikkje rekne deg tilbake frå hashen til teksten.</li>
         <li><b>Skredeffekt:</b> ei lita endring gir ein heilt ny hash (sjå under).</li>
-        <li><b>Kollisjonsfri:</b> det skal vere praktisk umogleg å finne to ulike inndata med same hash. Det er her MD5 og SHA-1 har svikta.</li>
+        <li><b>Kollisjonssikker:</b> det skal vere praktisk umogleg å finne to ulike inndata med same hash (ein <i>kollisjon</i>). Det er her MD5 og SHA-1 har svikta.</li>
     </ol>
 </section>
 
@@ -202,8 +202,8 @@ ol.eig li { margin-bottom: 4px; }
         <div><label for="a">Tekst A</label><input type="text" id="a" value="Stord vgs"></div>
         <div><label for="b">Tekst B</label><input type="text" id="b" value="Stord Vgs"></div>
     </div>
-    <label>SHA-256 av A</label><div class="diff" id="ha"></div>
-    <label>SHA-256 av B (ulike teikn er utheva)</label><div class="diff" id="hb"></div>
+    <label id="lab-ha">SHA-256 av A</label><div class="diff" id="ha" role="group" aria-labelledby="lab-ha"></div>
+    <label id="lab-hb">SHA-256 av B (ulike teikn er utheva)</label><div class="diff" id="hb" role="group" aria-labelledby="lab-hb"></div>
     <p style="margin-top:10px"><span class="big-num" id="bitdiff"></span> <span id="bittekst"></span></p>
     <div class="bar"><i id="bitbar"></i></div>
     <p class="small" style="margin-top:6px">Ein god hashfunksjon endrar om lag halvparten av bitane, sjølv om inndataen berre er litt ulik. Då er det umogleg å sjå at to tekstar liknar på kvarandre.</p>
@@ -226,27 +226,28 @@ ol.eig li { margin-bottom: 4px; }
     <div class="note">
         <b>Kvifor salt?</b>
         Utan salt kan ein angripar som stel databasen sjå kven som har same passord, og slå opp vanlege passord i ferdige tabellar med millionar av hashar. Med salt må kvart passord knekkast for seg.
-        I verkelegheita brukar ein i tillegg <i>langsame</i> hashfunksjonar laga for passord, som bcrypt eller Argon2, slik at kvar gjetting tek lang tid.
+        I verkelegheita brukar ein i tillegg <i>langsame</i> hashfunksjonar laga for passord, som Argon2 eller bcrypt, slik at kvar gjetting tek lang tid. SHA-256 er trygg til å kontrollere filer, men for rask til å lagre passord med. Sjå kor fort det går på sida om <a href="passord.html">passordknekking</a>.
     </div>
 </section>
 
 <section class="card">
     <h2>5. Sjekk at ei fil ikkje er endra</h2>
-    <p>Når du lastar ned til dømes ein ISO-fil med Windows Server eller Linux, oppgjev nettstaden ofte ein SHA-256-hash. Er hashen av fila di lik, er fila heil og ikkje tukla med.</p>
+    <p>Når du lastar ned til dømes ei ISO-fil med Windows Server eller Linux, oppgir nettstaden ofte ein SHA-256-hash. Er hashen av fila di lik, har du fått nøyaktig den fila nettstaden meinte.</p>
     <label for="fil">Vel ei fil (ho blir ikkje lasta opp nokon stad)</label>
     <input type="file" id="fil">
     <div class="out" id="filhash">Inga fil vald enno.</div>
     <label for="forventa">Lim inn hashen frå nettstaden for å samanlikne</label>
     <input type="text" id="forventa" placeholder="t.d. 3f2a…">
     <div class="msg" id="filmsg" style="display:none"></div>
+    <p class="small" style="margin-top:10px">Same sjekk i PowerShell: <code>Get-FileHash .\fil.iso</code>. I Linux: <code>sha256sum fil.iso</code>. Hugs at ein angripar som har teke over sjølve nettstaden, kan byte ut både fila og hashen. Då trengst ein <a href="asymmetrisk.html">digital signatur</a>.</p>
 </section>
 
 <section class="card">
     <h2>Til ettertanke</h2>
     <details><summary>Er hashing det same som kryptering?</summary>
-        <p>Nei. Kryptering kan reverserast med rett nøkkel. Hashing er einvegs og har ingen nøkkel. Ein hash er eit fingeravtrykk, ikkje ei låst melding.</p></details>
+        <p>Nei. Kryptering kan reverserast med rett nøkkel. Hashing er einvegs og har ingen nøkkel. Ein hash er eit fingeravtrykk, ikkje ei låst melding. Hugseregel: <b>kryptering</b> gøymer innhaldet, <b>hashing</b> viser om noko er endra, og ein <b><a href="asymmetrisk.html">digital signatur</a></b> viser i tillegg kven det kjem frå.</p></details>
     <details><summary>Kvifor er MD5 og SHA-1 «knekte»?</summary>
-        <p>Forskarar har klart å lage to ulike filer med same hash (ein kollisjon). For MD5 går det på sekund på ei vanleg datamaskin. Då kan ein angripar byte ut ei fil utan at hashen avslører det.</p></details>
+        <p>Forskarar har klart å lage to ulike filer med same hash (ein kollisjon). For MD5 går det på sekund på ei vanleg datamaskin. Då kan ein angripar lage ei snill og ei skadeleg fil med same hash, få den snille godkjend og byte dei ut etterpå.</p></details>
     <details><summary>Korleis kan ein «knekke» ein passordhash når han er einvegs?</summary>
         <p>Ved å gjette: hash millionar av vanlege passord og sjå om nokon gir same hash. Difor er lange passord, salt og langsame hashfunksjonar så viktige.</p></details>
     <details><summary>Kvar møter du hashar i IT-faget?</summary>
@@ -363,19 +364,20 @@ $("fil").onchange = async () => {
     const f = $("fil").files[0];
     if (!f) return;
     $("filhash").textContent = "Reknar ut …";
-    const buf = await f.arrayBuffer();
-    filHash = await sha("SHA-256", buf);
+    filHash = ""; samanlikn();
+    try { filHash = await sha("SHA-256", await f.arrayBuffer()); }
+    catch { $("filhash").textContent = "Fila er for stor for nettlesaren. Bruk Get-FileHash i PowerShell i staden (sjå under)."; return; }
     $("filhash").textContent = `${f.name} (${(f.size / 1024).toFixed(1)} kB)\nSHA-256: ${filHash}`;
     samanlikn();
 };
 function samanlikn() {
-    const v = $("forventa").value.trim().toLowerCase();
+    const v = $("forventa").value.toLowerCase().replace(/^\s*sha-?256\s*[:=]?/, "").replace(/\s/g, "");
     const m = $("filmsg");
     if (!filHash || !v) { m.style.display = "none"; return; }
     m.style.display = "block";
     const ok = v === filHash;
     m.className = "msg " + (ok ? "ok" : "bad");
-    m.textContent = ok ? "Hashane er like. Fila er heil og uendra." : "Hashane er ulike! Fila er endra, øydelagd, eller du har feil hash.";
+    m.textContent = ok ? "Hashane er like. Fila er nøyaktig den nettstaden oppgav." : "Hashane er ulike! Fila er endra, øydelagd, eller du har feil hash.";
 }
 $("forventa").oninput = samanlikn;
 

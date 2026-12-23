@@ -19,7 +19,7 @@
     --okbg: #dcfce7;
     --bad: #b91c1c;
     --badbg: #fee2e2;
-    --warn: #a16207;
+    --warn: #8a5200;
     --warnbg: #fef3c7;
     --c1: #2563eb;
     --c2: #c2410c;
@@ -173,7 +173,7 @@ ul.rad { margin: 0; padding-left: 20px; } ul.rad li { margin-bottom: 4px; }
 <main>
 <nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="passord.html" class="on">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html">Passkeys</a><a href="tpm.html">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html">Sertifikat</a><a href="innloggingsknappen.html">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
 <h1>Passord og passordknekking</h1>
-<p class="lead">Ein angripar gjettar ikkje passordet ditt på innloggingssida. Han stel heile databasen med <a href="hash.html">passordhashar</a> og lèt eit grafikkort gjette milliardar av gonger i sekundet. Kor lenge held passordet ditt?</p>
+<p class="lead">Ein angripar gjettar sjeldan passordet ditt på innloggingssida. Han stel heller heile databasen med <a href="hash.html">passordhashar</a> og lèt eit grafikkort gjette milliardar av gonger i sekundet. Kor lenge held passordet ditt?</p>
 
 <section class="card">
     <h2>1. Test eit passord</h2>
@@ -190,9 +190,11 @@ ul.rad { margin: 0; padding-left: 20px; } ul.rad li { margin-bottom: 4px; }
     </div>
     <p class="small" id="f-typar" style="margin-top:6px"></p>
     <div class="msg" id="ordbok" style="display:none"></div>
-    <h3>Tid for å prøve alle kombinasjonar (brute force)</h3>
+    <h3 id="tid-tittel">Tid for å finne passordet (brute force)</h3>
     <table class="tid"><tbody id="tider"></tbody></table>
     <p class="small" style="margin-top:6px">Tidene er gjennomsnitt: i snitt finn angriparen passordet når halvparten er prøvd.</p>
+    <details><summary>Kvar kjem farten frå?</summary>
+        <p>Vi reknar med <b>eitt</b> kraftig grafikkort. Testar av RTX 5090 med programmet Hashcat viser om lag 210 milliardar MD5-hashar, 330 milliardar NTLM-hashar, 28 milliardar SHA-256-hashar og 9 000 bcrypt-hashar (kostnad 10) i sekundet. Vi har runda av til 100 milliardar for rask hash og 10 000 for langsam. Med ti kort går det ti gonger så fort.</p></details>
 </section>
 
 <section class="card">
@@ -218,7 +220,7 @@ ul.rad { margin: 0; padding-left: 20px; } ul.rad li { margin-bottom: 4px; }
     <div id="bf-res" style="display:none; margin-top:10px">
         <div class="teljar" id="bf-forsok">0</div>
         <div class="prog"><i id="bf-bar"></i></div>
-        <div class="msg" id="bf-msg" style="display:none"></div>
+        <div class="msg" id="bf-msg" role="status" style="display:none"></div>
         <p class="small" id="bf-meir" style="margin-top:6px"></p>
     </div>
 </section>
@@ -226,10 +228,14 @@ ul.rad { margin: 0; padding-left: 20px; } ul.rad li { margin-bottom: 4px; }
 <section class="card">
     <h2>3. Lengd slår kompleksitet</h2>
     <p>Tid for å knekke eit tilfeldig passord frå ein stolen database med rask hash, med eitt kraftig grafikkort (om lag 100 milliardar forsøk i sekundet):</p>
-    <div class="matrise"><table id="matrise"></table></div>
+    <div class="matrise" tabindex="0" role="region" aria-label="Tid for å knekke tilfeldige passord"><table id="matrise"></table></div>
     <p style="margin-top:10px">Kvar ekstra bokstav gangar tida med talet på teikn ein kan velje mellom. Difor er eit langt passord med berre små bokstavar ofte sterkare enn eit kort med alle slags teikn.</p>
     <div class="note"><b>Men: menneske vel ikkje tilfeldig</b>
-        Tabellen gjeld berre tilfeldige passord. «Sommar2026!» ser ut til å ha 11 teikn med store, små, tal og spesialteikn, men det følgjer eit mønster (ord + årstal + utropsteikn) som angriparar prøver aller først.</div>
+        Tabellen gjeld berre tilfeldige passord. «Sommar2026!» har 11 teikn med store, små, tal og spesialteikn, men det følgjer eit mønster (ord + årstal + utropsteikn) som angriparar prøver aller først.</div>
+    <h3>Kva med tilfeldige ord?</h3>
+    <p>Angriparen kan setje saman heile ord i staden for bokstavar. Talet på ord avgjer då kor sterk passordfrasa er. Trekkjer du orda tilfeldig frå ei liste på 7 776 ord, blir tida med same grafikkort:</p>
+    <table class="tid"><tbody id="ordtid"></tbody></table>
+    <p class="small" style="margin-top:6px">Orda må vere tilfeldige. Ei kjend setning eller ei songlinje står på lista til angriparen.</p>
 </section>
 
 <section class="card">
@@ -245,12 +251,14 @@ ul.rad { margin: 0; padding-left: 20px; } ul.rad li { margin-bottom: 4px; }
 <section class="card">
     <h2>5. Gode råd</h2>
     <ul class="rad">
-        <li><b>Langt framfor komplisert:</b> ei passordfrase med fire–fem tilfeldige ord er lett å hugse og vanskeleg å knekke.</li>
-        <li><b>Eitt passord per teneste:</b> lek eitt, prøver angriparen det same passordet overalt.</li>
+        <li><b>Langt framfor komplisert:</b> minst 15 teikn. Ei passordfrase med fem eller fleire tilfeldige ord er lett å hugse og vanskeleg å knekke.</li>
+        <li><b>Eitt passord per teneste:</b> lek det eine, prøver angriparen det same passordet overalt.</li>
         <li><b>Bruk ein passordhandsamar</b> som lagar og hugsar lange, tilfeldige passord for deg.</li>
         <li><b>Slå på tofaktor</b> eller bruk <a href="passkeys.html">passkeys</a> der det går. Då hjelper ikkje eit stole passord åleine.</li>
+        <li><b>Byt når det er grunn til det,</b> til dømes etter ein lekkasje, ikkje etter kalenderen. Tvungne byte fører til «Sommar2026!», «Haust2026!» og så vidare.</li>
         <li>Sjekk om e-postadressa di er med i kjende lekkasjar på <a href="https://haveibeenpwned.com">haveibeenpwned.com</a>.</li>
     </ul>
+    <div class="note"><b>For deg som skal setje opp passordreglar</b>Den amerikanske standarden NIST SP 800-63B (revisjon 4, 2025) krev minst 15 teikn når passordet er einaste faktor, og minst 8 når det blir brukt saman med tofaktor. Han forbyr krav om «stor bokstav, tal og spesialteikn» og faste passordbyte, men krev at nye passord blir sjekka mot ei liste over kjende og lekne passord.</div>
 </section>
 
 <section class="card">
@@ -258,7 +266,7 @@ ul.rad { margin: 0; padding-left: 20px; } ul.rad li { margin-bottom: 4px; }
     <details><summary>Kvifor er 4 siffer nok for PIN-koden på bankkortet?</summary>
         <p>Fordi kortet blir sperra etter tre feil forsøk. Ingen får prøve 10 000 gonger. Utan sperre, som i ein stolen database, ville PIN-koden blitt knekt på augneblinken.</p></details>
     <details><summary>Kva er dårlegast: «P@ssw0rd» eller «gulbilkaffikanel»?</summary>
-        <p>«P@ssw0rd». Det er eit kjent ord med vanlege bytte (a→@, o→0) som står på alle lister. Fire tilfeldige ord er mykje lengre og ikkje på lista.</p></details>
+        <p>«P@ssw0rd». Det er eit kjent ord med vanlege bytte (a→@, o→0) som står på alle lister. Fire tilfeldige ord er mykje lengre og ikkje på lista. Fem eller seks ord er endå betre, sjå del 3.</p></details>
     <details><summary>Kvifor hjelper bcrypt mot brute force?</summary>
         <p>Bcrypt er laga for å vere treg. Når kvar gjetting tek tusenvis av gonger lenger tid enn med MD5, tek heile angrepet tusenvis av gonger lenger tid.</p></details>
     <details><summary>Kvifor skal ein ikkje bruke same passord fleire stader?</summary>
@@ -281,22 +289,23 @@ const VANLEGE = new Set(("123456 123456789 12345678 1234567 12345 1234 123456789
     .split(" "));
 
 const FART = [
-    { namn: "Gjetting rett på innloggingssida", fart: 10 },
-    { namn: "Stolen database, langsam hash (bcrypt)", fart: 1e4 },
+    { namn: "Gjetting rett på innloggingssida (utan sperre)", fart: 10 },
+    { namn: "Stolen database, langsam hash (bcrypt) med grafikkort", fart: 1e4 },
     { namn: "Stolen database, rask hash (MD5/NTLM) med grafikkort", fart: 1e11 },
 ];
 
 function tidTekst(sek) {
-    if (sek < 1) return "med ein gong";
+    if (sek < 1) return "under eitt sekund";
     const ar = sek / 31557600;
-    if (sek < 60) return Math.round(sek) + " sekund";
-    if (sek < 3600) return Math.round(sek / 60) + " minutt";
-    if (sek < 86400) return Math.round(sek / 3600) + " timar";
-    if (ar < 1) return Math.round(sek / 86400) + " dagar";
-    if (ar < 1000) return Math.round(ar) + " år";
-    if (ar < 1e6) return Math.round(ar / 1000) + " tusen år";
-    if (ar < 1e9) return Math.round(ar / 1e6) + " millionar år";
-    if (ar < 1.4e10) return Math.round(ar / 1e9) + " milliardar år";
+    const n = (x, ein, fleire) => { const r = Math.round(x); return r === 1 ? ein : r + " " + fleire; };
+    if (sek < 59.5) return n(sek, "1 sekund", "sekund");
+    if (sek < 3570) return n(sek / 60, "1 minutt", "minutt");
+    if (sek < 84600) return n(sek / 3600, "1 time", "timar");
+    if (ar < 1) return n(sek / 86400, "1 dag", "dagar");
+    if (ar < 999.5) return n(ar, "1 år", "år");
+    if (ar < 999500) return n(ar / 1000, "1 tusen år", "tusen år");
+    if (ar < 9.995e8) return n(ar / 1e6, "1 million år", "millionar år");
+    if (ar < 1.4e10) return n(ar / 1e9, "1 milliard år", "milliardar år");
     return "lenger enn universet har eksistert";
 }
 function fargeFor(sek) { return sek < 86400 ? "raud" : sek < 3155760000 ? "gul" : "gron"; }
@@ -320,13 +329,13 @@ function analyser(pw) {
 
 function ordbokSjekk(pw) {
     const l = pw.toLowerCase();
-    if (VANLEGE.has(l)) return "Dette passordet står på lista over dei vanlegaste passorda. Tidene under gjeld for ei ordliste, ikkje for alle kombinasjonar.";
+    if (VANLEGE.has(l)) return { tal: 1e4, tekst: "Dette passordet står på lista over dei vanlegaste passorda. Tidene under reknar med at angriparen prøver ei liste på 10 000 passord." };
     const kjerne = l.replace(/^[^a-zæøå]+/, "").replace(/[^a-zæøå]+$/, "")
         .replace(/@/g, "a").replace(/0/g, "o").replace(/3/g, "e").replace(/1/g, "i").replace(/\$/g, "s");
     if (kjerne && VANLEGE.has(kjerne) && kjerne !== l)
-        return `Passordet er eit vanleg ord («${kjerne}») med litt pynt rundt. Slike mønster prøver angriparar først, så tidene under gjeld for ei ordliste, ikkje for alle kombinasjonar.`;
-    if (/^(.)\1+$/.test(pw)) return "Same teikn gjentatt. Slike passord står på alle ordlister.";
-    return "";
+        return { tal: 1e7, tekst: `Passordet er eit vanleg ord («${kjerne}») med litt pynt rundt. Slike mønster prøver angriparar først. Tidene under reknar med 10 millionar variantar av vanlege ord, ikkje alle kombinasjonar.` };
+    if (/^(.)\1+$/.test(pw)) return { tal: 1e4, tekst: "Same teikn om att og om att. Slike passord står på alle ordlister." };
+    return null;
 }
 
 function oppdater() {
@@ -339,11 +348,11 @@ function oppdater() {
     const ob = ordbokSjekk(pw);
     $("ordbok").style.display = ob ? "block" : "none";
     $("ordbok").className = "msg bad";
-    $("ordbok").textContent = ob;
+    $("ordbok").textContent = ob ? ob.tekst : "";
     $("tider").innerHTML = FART.map(f => {
-        // Ved ordbok-treff: rekn som om passordet er blant dei 10 000 første gjettingane
-        const sek = (ob ? 1e4 : a.komb) / 2 / f.fart;
-        return `<tr><td>${f.namn}<br><span class="small">${storTal(f.fart)} forsøk i sekundet</span></td>
+        // Ved ordbok-treff: rekn med storleiken på lista i staden for alle kombinasjonar
+        const sek = Math.min(ob ? ob.tal : Infinity, a.komb) / 2 / f.fart;
+        return `<tr><td>${f.namn}<br><span class="small">${f.fart === 1e11 ? "100 milliardar" : storTal(f.fart)} forsøk i sekundet</span></td>
             <td class="${fargeFor(sek)}">${pw ? tidTekst(sek) : "–"}</td></tr>`;
     }).join("");
 }
@@ -352,6 +361,12 @@ $("vis").onclick = () => {
     const p = $("pw"); p.type = p.type === "password" ? "text" : "password";
     $("vis").textContent = p.type === "password" ? "Vis" : "Skjul";
 };
+
+/* Passordfraser: tilfeldige ord frå ei liste på 7776 ord (Diceware) */
+$("ordtid").innerHTML = [3, 4, 5, 6].map(n => {
+    const sek = Math.pow(7776, n) / 2 / 1e11;
+    return `<tr><td>${n} tilfeldige ord<br><span class="small">${storTal(Math.pow(7776, n))} kombinasjonar</span></td><td class="${fargeFor(sek)}">${tidTekst(sek)}</td></tr>`;
+}).join("");
 
 /* Lengd mot kompleksitet */
 (function lagMatrise() {
@@ -407,7 +422,7 @@ $("bf-start").onclick = async () => {
     $("bf-msg").className = "msg bad";
     $("bf-msg").textContent = `Knekt! Passordet er «${funne}». Det tok ${sek.toFixed(2).replace(".", ",")} sekund og ${i.toLocaleString("nb-NO")} forsøk.`;
     $("bf-meir").textContent = `Nettlesaren din klarte om lag ${Math.round(fart).toLocaleString("nb-NO")} forsøk i sekundet. ` +
-        `Eit grafikkort laga for passordknekking klarer meir enn ein million gonger så mange.`;
+        `Eit RTX 5090-grafikkort klarer om lag 28 milliardar SHA-256 i sekundet, altså rundt ${storTal(Number((28e9 / fart).toPrecision(2)))} gonger så mange.`;
     pagar = false; $("bf-start").disabled = false;
 };
 

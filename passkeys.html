@@ -178,7 +178,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 <main>
 <nav class="top"><a href="index.html">← Sandkassa</a><span class="serie"><a href="passord.html">Passord</a><a href="totp.html">Tofaktor</a><a href="passkeys.html" class="on">Passkeys</a><a href="tpm.html">TPM</a><a href="diffie-hellman.html">Diffie-Hellman</a><a href="sertifikat.html">Sertifikat</a><a href="innloggingsknappen.html">Knappen</a><a class="anna" href="rot13.html">Kryptografi →</a></span></nav>
 <h1>Passkeys</h1>
-<p class="lead">Innlogging utan passord. Mobilen eller PC-en lagar eit <a href="asymmetrisk.html">nøkkelpar</a> for kvar nettstad. Nettstaden får berre den offentlege nøkkelen. Den private forlèt aldri eininga di.</p>
+<p class="lead">Innlogging utan passord. Mobilen eller PC-en lagar eit <a href="asymmetrisk.html">nøkkelpar</a> for kvar nettstad. Nettstaden får berre den offentlege nøkkelen. Den private blir aldri send til nettstaden.</p>
 
 <section class="card">
     <h2>Idéen</h2>
@@ -228,7 +228,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         <button class="btn danger" id="lekk" disabled>Eve stel databasen til skulen.no</button>
         <button class="btn danger" id="replay" disabled>Eve sender ein gammal signatur på nytt</button>
     </div>
-    <div class="logg" id="logglist"></div>
+    <div class="logg" id="logglist" role="status"></div>
 </section>
 
 <section class="card">
@@ -240,7 +240,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         <tr><td>Må hugsast</td><td class="ja">Ja</td><td class="ja">Ja</td><td class="nei">Nei</td></tr>
         <tr><td>Kan gjenbrukast på andre tenester</td><td class="ja">Ja</td><td class="ja">Ja</td><td class="nei">Nei</td></tr>
     </table>
-    <div class="note"><b>Kvifor hjelper ikkje phishing?</b>Mobilen lagrar kvar passkey saman med adressa til nettstaden. På skulen-login.no finst det ingen passkey å bruke, sjølv om sida ser lik ut. Det er nettlesaren, ikkje mennesket, som sjekkar adressa, og nettlesaren blir ikkje lurt av ein logo.</div>
+    <div class="note"><b>Kvifor verkar ikkje phishing her?</b>Mobilen lagrar kvar passkey saman med adressa til nettstaden. På skulen-login.no finst det ingen passkey å bruke, sjølv om sida ser lik ut. Det er nettlesaren, ikkje mennesket, som sjekkar adressa, og nettlesaren blir ikkje lurt av ein logo.</div>
 </section>
 
 <section class="card">
@@ -248,11 +248,12 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     <ul style="margin:0; padding-left:20px">
         <li><b>iPhone og Mac:</b> iCloud-nøkkelringen, synkronisert mellom einingane dine.</li>
         <li><b>Android og Chrome:</b> Google Passordhandsamar.</li>
-        <li><b>Windows:</b> Windows Hello, verna av <a href="tpm.html">TPM-brikka</a>.</li>
+        <li><b>Windows:</b> Windows Hello, verna av <a href="tpm.html">TPM-brikka</a>. Desse ligg berre på den eine PC-en.</li>
         <li><b>Passordhandsamarar</b> som 1Password og Bitwarden.</li>
         <li><b>Tryggleiksnøklar</b> som YubiKey, der nøkkelen aldri kan kopierast ut av brikka.</li>
     </ul>
-    <p style="margin-top:10px">Google, Microsoft, Apple, GitHub og mange andre støttar passkeys alt. Leit etter «Passkeys» eller «Tilgangsnøklar» i kontoinnstillingane.</p>
+    <p style="margin-top:10px">Google, Microsoft, Apple, GitHub og mange andre støttar passkeys alt. Leit etter «Passkey», «Tilgangsnøkkel» eller «Passnøkkel» i kontoinnstillingane.</p>
+    <div class="note"><b>Synkronisert eller låst til éi eining?</b>Ein synkronisert passkey blir kopiert kryptert mellom dine eigne einingar. Det er praktisk om du mistar mobilen, men då må kontoen hos Apple eller Google vere godt sikra. Ein passkey i ein tryggleiksnøkkel eller i TPM-brikka kan ikkje kopierast.</div>
 </section>
 
 <section class="card">
@@ -264,7 +265,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     <details><summary>Kvifor kan ikkje Eve bruke ein signatur ho har snappa opp?</summary>
         <p>Kvar innlogging har ei ny, tilfeldig utfordring. Ein gammal signatur passar berre til ei gammal utfordring.</p></details>
     <details><summary>Kva skjer om eg mistar mobilen?</summary>
-        <p>Er passkeyen synkronisert (iCloud, Google), finst han på dei andre einingane dine. Ein tryggleiksnøkkel bør ein ha to av, og elles treng ein ein annan måte å logge inn på for å lage ny passkey.</p></details>
+        <p>Er passkeyen synkronisert (iCloud, Google), finst han på dei andre einingane dine. Ein tryggleiksnøkkel bør ein ha to av, og elles treng du ein annan måte å logge inn på for å lage ein ny passkey.</p></details>
 </section>
 
 <footer>Frode · IM-Stord · All utrekning skjer i nettlesaren din. Ingenting du skriv blir sendt nokon stad.</footer>
@@ -295,8 +296,10 @@ function fingeravtrykk(tekst) {
     $("fingerTekst").textContent = tekst;
     $("finger").style.display = "block";
     $("finger").scrollIntoView({ behavior: "smooth", block: "center" });
+    $("fingerOk").focus({ preventScroll: true });
     return new Promise(r => { $("fingerOk").onclick = () => { $("finger").style.display = "none"; r(); }; });
 }
+const visLogg = () => $("logglist").scrollIntoView({ behavior: "smooth", block: "nearest" });
 const knappar = on => ["reg", "logg", "phish", "lekk", "replay"].forEach(id => $(id).disabled = !on);
 
 function visLager() {
@@ -337,7 +340,7 @@ $("reg").onclick = async () => {
         tilB64(await crypto.subtle.exportKey("spki", par.publicKey)));
     logg("Ingen passord vart laga, og ingenting hemmeleg vart sendt.", "ok");
     visLager(); await visDatabase();
-    knappar(true);
+    knappar(true); visLogg();
 };
 
 $("logg").onclick = async () => {
@@ -351,7 +354,7 @@ $("logg").onclick = async () => {
     logg("Signatur:", "", tilB64(svar.sig));
     const feil = await skulenKontrollerer(svar, sistUtfordring);
     logg(feil ? "skulen.no avviser: " + feil : "skulen.no kontrollerer signaturen med den offentlege nøkkelen. Kari er logga inn!", feil ? "bad" : "ok");
-    knappar(true);
+    knappar(true); visLogg();
 };
 
 $("phish").onclick = async () => {
