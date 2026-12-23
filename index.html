@@ -74,7 +74,7 @@
             letter-spacing: -.025em;
             margin: 0;
         }
-        .ingress { margin: 14px 0 22px; max-width: 34em; font-size: 18px; color: #e6f3e6; }
+        .ingress { margin: 14px 0 22px; max-width: 34em; font-size: 18px; color: #f2faf2; }
         .sokefelt { position: relative; max-width: 620px; }
         #sok {
             width: 100%;
@@ -95,7 +95,7 @@
             pointer-events: none;
         }
         @media (hover: none) { .sokefelt kbd { display: none; } #sok { padding-right: 18px; } }
-        #status { min-height: 1.45em; margin: 14px 0 0; font-size: 14px; color: #e6f3e6; }
+        #status { min-height: 1.45em; margin: 14px 0 0; font-size: 14px; color: #f2faf2; }
 
         /* Fagfilter-knappar */
         .fagfilter {
@@ -174,16 +174,16 @@
         .arkivlenker { display: block; color: var(--dempa); font-size: 14.5px; margin-top: 4px; line-height: 2; }
         .arkivlenker .utgaver { margin-left: 4px; margin-right: 2px; }
         .forklaring { display: block; color: var(--dempa); font-size: 14.5px; margin-top: 2px; }
+        .larar-liste p { margin: 0 0 10px; max-width: 46em; line-height: 1.55; font-size: 15.5px; }
         .fagmerking {
             display: block;
             font-size: 12px;
             font-weight: 600;
-            color: var(--gron);
-            opacity: .85;
+            color: #256629;
             margin-top: 4px;
         }
         @media (prefers-color-scheme: dark) {
-            .fagmerking { color: var(--lenke); opacity: .78; }
+            .fagmerking { color: #85c98b; }
         }
         body.filtrert-fag .fagmerking { display: none; }
         .utgaver { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; vertical-align: 2px; position: relative; z-index: 1; }
@@ -394,69 +394,86 @@
         </div>
     </details>
 
+    <details class="framdrift" id="larar">
+        <summary>
+            <span class="fp-tittel">Ny her, eller lærar?</span>
+            <span class="fp-hint">Slik er sida bygd opp ▾</span>
+        </summary>
+        <div class="fp-kropp">
+            <div class="larar-liste">
+                <p><strong>Ingen innlogging og ingenting å installere.</strong> Nesten alt verkar rett i nettlesaren, òg på mobil. Framdrifta til eleven blir lagra på eiga maskin og kan flyttast med «Min framdrift».</p>
+                <p><strong>Vel fag øvst.</strong> Du kan òg lenkje rett til eit fag:
+                    <a href="?fag=drift">Driftsstøtte</a>, <a href="?fag=brukarstotte">Brukarstøtte</a>, <a href="?fag=utvikling">Utvikling</a> og <a href="?fag=tek">Teknologiforståing</a>.</p>
+                <p><strong>Tre slags sider:</strong> <em>101-kursa</em> lærer bort eit verktøy frå botnen, <em>labbane og simulatorane</em> gir realistiske saker, og <em>knappane</em> er testar i bronse, sølv og gull.</p>
+                <p><strong>Øvingsbevis</strong> kan skrivast ut og leverast. Dei viser at eleven har øvd, men er ikkje sikra mot juks.</p>
+                <p>Kva sida lagrar, og kva KI-sidene sender vidare, står under <a href="personvern.html">Personvern</a>.</p>
+            </div>
+        </div>
+    </details>
+
     <section id="laering">
         <h2>Læring</h2>
         <h3>IT-fag: drift, brukarstøtte og utvikling</h3>
         <ul>
-            <li data-fag="drift brukarstotte tek"><a href="oppstart.html">Oppstart på skulenettet</a>
-                <span class="forklaring">Kva skjer når ei BYOD-maskin med Windows blir slått på – med animasjon</span></li>
-            <li data-fag="drift brukarstotte tek"><a href="ping.html">Ping til verda</a>
+            <li data-fag="drift brukarstotte tek" data-sok="DHCP, DNS, ARP, NAT, VLAN, UDP, ipconfig, gateway, RADIUS, 802.1X, Wi-Fi, brannmur, HTTPS, TLS, UEFI, Secure Boot, Windows Hello, sertifikat"><a href="oppstart.html">Oppstart på skulenettet</a>
+                <span class="forklaring">Frå av-knappen til Feide i 12 steg: følg pakkane i ditt eige tempo, og finn feilen i seks brukarstøtte-saker</span></li>
+            <li data-fag="drift brukarstotte tek" data-sok="ping, traceroute, ruter"><a href="ping.html">Ping til verda</a>
                 <span class="forklaring">Ekte ping og traceroute til andre sida av jorda, med kart, DNS og AS-nummer</span></li>
-            <li data-fag="drift tek"><a href="subnettknappen.html">Subnettknappen</a><span class="merke">Test</span>
+            <li data-fag="drift tek" data-sok="IPv6, ipconfig, gateway, ruter, subnett, nettmaske, binær, heksadesimal"><a href="subnettknappen.html">Subnettknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Binær, hex, IP-adresser, nettmasker og subnett – øv i labben og ta knappen i bronse, sølv og gull</span></li>
-            <li data-fag="drift tek"><a href="brannmurknappen.html">Brannmur- og portknappen</a><span class="merke">Test</span>
+            <li data-fag="drift tek" data-sok="DNS, TCP, UDP, brannmur, subnett, port, HTTPS, SSH, RDP, SMB, domene"><a href="brannmurknappen.html">Brannmur- og portknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Tenesteportar, TCP/UDP, regelrekkjefølgje og brannmur-konfigurator utan lockout – ta knappen i bronse, sølv og gull</span></li>
             <li data-fag="drift tek"><a href="https://statisk.ndla.no/simulering/vlan/">NDLA VLAN-simulator</a>
                 <span class="forklaring">Visuell introduksjon til VLAN på svitsjar og aksesspunkt med 6 oppgåver og ekspertmodus (ekstern, NDLA)</span></li>
-            <li data-fag="drift"><a href="vlanknappen.html">VLAN-knappen</a><span class="merke">Test</span>
+            <li data-fag="drift" data-sok="DHCP, VLAN, IPv6, ipconfig, gateway, Wi-Fi, trunk, ruter, svitsj, switch, brannmur, subnett"><a href="vlanknappen.html">VLAN-knappen</a><span class="merke">Test</span>
                 <span class="forklaring">Steg 2 etter NDLA: øv på Access vs. Trunk, 802.1Q-tagging og feilsøking, og ta knappen i bronse, sølv og gull</span></li>
-            <li data-fag="drift brukarstotte"><a href="windows-brannmur.html">Windows 11-brannmuren</a>
+            <li data-fag="drift brukarstotte" data-sok="DNS, TCP, UDP, ping, Wi-Fi, ruter, brannmur, subnett, port, RDP, SMB, VPN, Active Directory, GPO, gruppepolicy, domene, Intune"><a href="windows-brannmur.html">Windows 11-brannmuren</a>
                 <span class="forklaring">Opplæring for Vg2 IT og komande Microsoft-lærlingar: profilar, regelprioritet, wf.msc-labb, PowerShell, pfirewall.log, brukarstøtte-saker og øvingsbevis</span></li>
-            <li data-fag="brukarstotte drift"><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a>
+            <li data-fag="brukarstotte drift" data-sok="DHCP, VLAN, TCP, UDP, ping, Wi-Fi, brannmur, port, SMB, GPO, gruppepolicy, Intune, Spooler, IPP"><a href="skrivarfeilsoking.html">Feilsøking av skrivar</a>
                 <span class="forklaring">Frå «Skriv ut» til papir for Vg2 IT og lærlingar: utskriftskjeda, Spooler, TCP/IP vs. WSD, Follow-Me/pull-print, PowerShell-labb, brukarstøtte-saker og øvingsbevis</span></li>
             <li data-fag="brukarstotte"><a href="brukarstotte-simulator/">Brukarstøtte-Simulatoren</a>
                 <span class="forklaring">Øv på førstelinje-brukarstøtte: øvingssak + 8 realistiske Vg2-saker med brukardialog, diagnoseverktøy, kunnskapsbase, SLA og skiftbevis</span></li>
-            <li data-fag="brukarstotte drift"><a href="itil-labben.html">Service Desk, ITIL og krevjande brukarar</a>
+            <li data-fag="brukarstotte drift" data-sok="DHCP, DNS, VLAN, Wi-Fi, MFA, Spooler, SLA, ITIL, incident"><a href="itil-labben.html">Service Desk, ITIL og krevjande brukarar</a>
                 <span class="forklaring">Sorter saker (Incident/Problem/Change/Request), prioriter med SLA-matrise, skriv klarspråk vs. sakslogg og handter krevjande brukarar – med øvingsbevis</span></li>
-            <li data-fag="drift brukarstotte"><a href="intune-simulator.html">Microsoft Intune-simulator</a>
+            <li data-fag="drift brukarstotte" data-sok="Wi-Fi, brannmur, BitLocker, Intune, Autopilot, Entra"><a href="intune-simulator.html">Microsoft Intune-simulator</a>
                 <span class="forklaring">Lær om MDM/MAM og prøv deg på 8 praktiske oppgåver: einingar, BitLocker-nøkkel, samsvarspolicyar, appar, Retire vs. Wipe og Windows Autopilot</span></li>
-            <li data-fag="drift brukarstotte"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a>
+            <li data-fag="drift brukarstotte" data-sok="domene, Intune, Entra, MFA, incident"><a href="m365-admin-simulator.html">Microsoft 365 Admin-simulator</a>
                 <span class="forklaring">Lær å administrere bedriftsløysingar av M365 med 8 praktiske oppgåver: brukarar, lisensar, MFA, delte postboksar, offboarding, RBAC-roller, Teams-grupper og tenestestatus</span></li>
-            <li data-fag="utvikling drift"><a href="hakk-og-fiks.html">Hakk og fiks – Applikasjonssikkerheit</a>
+            <li data-fag="utvikling drift" data-sok="hash, salt, XSS, IDOR, OWASP, API, JSON, database"><a href="hakk-og-fiks.html">Hakk og fiks – Applikasjonssikkerheit</a>
                 <span class="forklaring">Test 5 klassiske sårbarheiter (XSS, IDOR, klartekst-passord, API-nøkkel, innloggings-injeksjon), bygg inn fiksen og verifiser – med øvingsbevis</span></li>
-            <li data-fag="utvikling"><a href="ux-katastrofe.html">Fiks katastrofe-nettsida (UX &amp; WCAG)</a>
+            <li data-fag="utvikling" data-sok="WCAG, universell utforming"><a href="ux-katastrofe.html">Fiks katastrofe-nettsida (UX &amp; WCAG)</a>
                 <span class="forklaring">Fiks 10 konkrete brukar- og tilgjengefeil på ei kantine-nettside i sanntid og omset klager til funksjonelle krav – med øvingsbevis</span></li>
-            <li data-fag="drift tek"><a href="qam.html">QAM-labben</a>
+            <li data-fag="drift tek" data-sok="Wi-Fi, ruter"><a href="qam.html">QAM-labben</a>
                 <span class="forklaring">Korleis Wi-Fi brukar imaginære tal til å sende bit, med støy</span></li>
-            <li data-fag="tek"><a href="blokkjede.html">Blokkjeder</a>
+            <li data-fag="tek" data-sok="hash"><a href="blokkjede.html">Blokkjeder</a>
                 <span class="forklaring">Prøv å jukse i klassekassa: hash, utvinning, nettverk og 51 %-angrep</span></li>
-            <li data-fag="tek utvikling brukarstotte"><a href="sprakmodell.html">Slik verkar ein språkmodell</a>
+            <li data-fag="tek utvikling brukarstotte" data-sok="språkmodell, token, temperatur"><a href="sprakmodell.html">Slik verkar ein språkmodell</a>
                 <span class="forklaring">Token, gjetting av neste ord og temperatur – prøv ein bitte liten språkmodell og sjå kvifor KI kan dikte opp svar</span></li>
-            <li data-fag="utvikling tek"><a href="haiku.html">Haiku-generator</a>
+            <li data-fag="utvikling tek" data-sok="JSON, token"><a href="haiku.html">Haiku-generator</a>
                 <span class="forklaring">Ein ekte språkmodell skriv haiku på nynorsk – samanlikn betalt, gratis og europeisk modell, sjå pris i øre og få terningkast frå KI-sensor</span></li>
-            <li data-fag="utvikling tek"><a href="chat.html">Claude-chat</a>
-                <span class="forklaring">Chat med Claude, Mistral, DeepSeek, Qwen og gratismodellar etter innlogging med GitHub eller Google (OAuth) – modell og pris i øre under kvart svar</span></li>
-            <li data-fag="utvikling tek"><a href="debatten.html">KI-debatten</a>
-                <span class="forklaring">La to språkmodellar diskutere statisk mot dynamisk IP, eller kva du vil – vel modell og modus (blid, sur, sarkastisk …) på kvar side, la gjerne ein programleiar gje karakterar og kåre vinnaren, og høyr dei med stemme. Krev innlogging</span></li>
-            <li data-fag="utvikling tek"><a href="visdom.html">Visdomsord-generator</a>
+            <li data-fag="utvikling tek" data-sok="Supabase, token"><a href="chat.html">Claude-chat</a>
+                <span class="forklaring">Chat med Claude, Mistral, DeepSeek, Qwen og gratismodellar etter innlogging med GitHub eller Google (OAuth, berre for godkjende brukarar) – modell og pris i øre under kvart svar</span></li>
+            <li data-fag="utvikling tek" data-sok="språkmodell, token"><a href="debatten.html">KI-debatten</a>
+                <span class="forklaring">La to språkmodellar diskutere statisk mot dynamisk IP, eller kva du vil – vel modell og modus (blid, sur, sarkastisk …) på kvar side, la gjerne ein programleiar gje karakterar og kåre vinnaren, og høyr dei med stemme. Krev innlogging, berre for godkjende brukarar</span></li>
+            <li data-fag="utvikling tek" data-sok="token, temperatur"><a href="visdom.html">Visdomsord-generator</a>
                 <span class="forklaring">Visdomsord frå Hávamál, Konfucius, stoikarane, Laozi og fleire – eller la KI lage nye og dra i temperaturen til det blir rot</span></li>
             <li data-fag="utvikling drift brukarstotte tek"><a href="kvaereg.html">Kva er eg?</a>
                 <span class="forklaring">KI-en tenkjer på eitt av 169 IT-omgrep – finn det med ti ja/nei-spørsmål, åleine eller to saman. Prøv å lure fasiten ut av han</span></li>
-            <li data-fag="utvikling drift tek"><a href="vaktmeister.html">Passordvaktmeisteren</a>
+            <li data-fag="utvikling drift tek" data-sok="språkmodell"><a href="vaktmeister.html">Passordvaktmeisteren</a>
                 <span class="forklaring">Lur passordet ut av vaktmeister Vemund – seks brett med prompt-injection, sosial manipulering, filter og KI-vakt</span></li>
-            <li data-fag="utvikling"><a href="testing.html">Test, feilsøk og dokumenter</a>
+            <li data-fag="utvikling" data-sok="README, funksjon"><a href="testing.html">Test, feilsøk og dokumenter</a>
                 <span class="forklaring">Finn feilen i billettprisane: testtilfelle, grenseverdiar, dev/test/prod, feilsøking steg for steg, README og øvingsbevis</span></li>
-            <li data-fag="brukarstotte drift"><a href="feilsoking.html">Feilsøkingsmetodikk</a>
+            <li data-fag="brukarstotte drift" data-sok="DHCP, DNS, VLAN, OSI, TCP, ping, ipconfig, nslookup, gateway, Wi-Fi, ruter, svitsj, switch, brannmur, port, sertifikat"><a href="feilsoking.html">Feilsøkingsmetodikk</a>
                 <span class="forklaring">Seks faste steg, lagvis feilsøking etter OSI-modellen, interaktiv ping-trapp, quiz og øvingsbevis</span></li>
-            <li data-fag="brukarstotte drift utvikling"><a href="ressursar.html">Ressursar for Vg2 IT</a>
+            <li data-fag="brukarstotte drift utvikling" data-sok="Active Directory, Docker, Intune"><a href="ressursar.html">Ressursar for Vg2 IT</a>
                 <span class="forklaring">Kvar finn du hjelp på nettet? Dei beste nettstadene og aktuelle subreddit for Brukarstøtte, Driftsstøtte og Utvikling, med søk</span></li>
-            <li data-fag="drift brukarstotte tek"><a href="filsystem.html">Filsystem-labben</a>
+            <li data-fag="drift brukarstotte tek" data-sok="ruter, NTFS, FAT32, ext4, Btrfs, snapshot, backup, sikkerheitskopi"><a href="filsystem.html">Filsystem-labben</a>
                 <span class="forklaring">Lagre, slett og kutt straumen på ein simulert disk med FAT32, exFAT, NTFS, ext4 og Btrfs – vel rett filsystem og løys 12 oppdrag i bronse, sølv og gull – med øvingsbevis</span></li>
-            <li data-fag="drift"><a href="hypervlab.html">Hyper-V-lab: rekkjefølgja</a>
+            <li data-fag="drift" data-sok="DNS, nslookup, svitsj, switch, domene, Hyper-V"><a href="hypervlab.html">Hyper-V-lab: rekkjefølgja</a>
                 <span class="forklaring">Drill stega i nettverkslaben: Hyper-V, privat svitsj, server, klient, fast IP, AD og DNS – trykk på rett neste steg, på tid</span></li>
-            <li data-fag="drift tek utvikling"><a href="roslabben.html">Trusselbiletet og ROS-labben</a>
+            <li data-fag="drift tek utvikling" data-sok="VLAN, Wi-Fi, ruter, svitsj, switch, brannmur, MFA, tofaktor, passkey, backup, sikkerheitskopi, ROS, phishing, ransomware, løysepengevirus"><a href="roslabben.html">Trusselbiletet og ROS-labben</a>
                 <span class="forklaring">Kven står bak angrepa? Fyll ut risikomatrise for tannklinikk, lokalavis/demokrati eller din eigen eksamens-ROS og skriv ut</span></li>
-            <li data-fag="tek utvikling drift brukarstotte"><a href="personvernknappen.html">Personvernknappen</a><span class="merke">Test</span>
+            <li data-fag="tek utvikling drift brukarstotte" data-sok="backup, sikkerheitskopi, GDPR, personopplysningar, databehandlar"><a href="personvernknappen.html">Personvernknappen</a><span class="merke">Test</span>
                 <span class="forklaring">GDPR, innebygd personvern og 72-timarsvarsel ved datalekkasje: øv i labben og ta knappen i bronse, sølv og gull</span></li>
             <li data-fag="brukarstotte drift utvikling tek"><a href="https://ndla.no/nn/utdanning/informasjonsteknologi-og-medieproduksjon/23f18a24131e">IM på NDLA</a>
                 <span class="forklaring">Fagstoff for informasjonsteknologi og medieproduksjon, Vg1 og Vg2 (ekstern, NDLA)</span></li>
@@ -467,7 +484,7 @@
         <ul>
             <li data-fag="anna"><a href="nigangen.html">Nigangen</a><span class="merke">Test</span>
                 <span class="forklaring">Øv på 9-gongen med tabellmønster, «tiargongen minus éin» og fingermetoden – og ta knappen i bronse, sølv og gull</span></li>
-            <li data-fag="utvikling anna"><a href="klassetavla.html">Klassetavla</a>
+            <li data-fag="utvikling anna" data-sok="database, Supabase, RLS"><a href="klassetavla.html">Klassetavla</a>
                 <span class="forklaring">Felles meldingstavle i sanntid med Supabase – læraren opnar og stengjer, databasen (RLS) seier nei resten av tida</span></li>
             <li data-fag="anna"><a href="klasseskjerm.html">Klasseskjerm</a>
                 <span class="forklaring">Storskjerm for klasserommet: lydmålar frå Sensorlab-appen til venstre og hjelpeliste til høgre – elevane skannar QR-koden og ber om hjelp frå mobilen (treng romkode)</span></li>
@@ -485,27 +502,27 @@
     <section id="kode101" class="kurs">
         <h2>Kode 101</h2>
         <ul>
-            <li data-fag="drift brukarstotte tek"><a href="cmd101.html">CMD 101</a>
+            <li data-fag="drift brukarstotte tek" data-sok="DHCP, DNS, ARP, TCP, IPv6, ping, tracert, ipconfig, nslookup, gateway, Wi-Fi, ruter, domene, backup, sikkerheitskopi, variabel, løkke"><a href="cmd101.html">CMD 101</a>
                 <span class="forklaring">Kommandolinja i Windows: mapper, filer, nettverk og batch-filer</span></li>
-            <li data-fag="drift brukarstotte"><a href="powershell101.html">PowerShell 101</a>
+            <li data-fag="drift brukarstotte" data-sok="DHCP, DNS, TCP, IPv6, ping, tracert, ipconfig, nslookup, gateway, Wi-Fi, ruter, svitsj, switch, Active Directory, domene, Spooler, hash, JSON, variabel, løkke, funksjon, array"><a href="powershell101.html">PowerShell 101</a>
                 <span class="forklaring">Cmdletar, objekt i røyrleidningen, skript og Active Directory</span></li>
-            <li data-fag="drift utvikling tek"><a href="linux101.html">Linux 101</a>
+            <li data-fag="drift utvikling tek" data-sok="DNS, ping, ruter, port, SSH, Docker, sudo, chmod, systemd, cron, apt, git, løkke, array"><a href="linux101.html">Linux 101</a>
                 <span class="forklaring">Terminalen på ein Linux-server: filer, rettar, sudo, pakkar, tenester, nettverk og SSH</span></li>
-            <li data-fag="utvikling tek"><a href="python101.html">Python 101</a>
+            <li data-fag="utvikling tek" data-sok="JSON, variabel, løkke, funksjon"><a href="python101.html">Python 101</a>
                 <span class="forklaring">Ekte Python i nettlesaren: variablar, input, løkker, lister og funksjonar</span></li>
-            <li data-fag="utvikling tek"><a href="htmlcss101.html">HTML og CSS 101</a>
+            <li data-fag="utvikling tek" data-sok="klasse"><a href="htmlcss101.html">HTML og CSS 101</a>
                 <span class="forklaring">Lag di eiga nettside med direktevising: taggar, lenker, bilete, farge, boksar og flexbox</span></li>
-            <li data-fag="utvikling"><a href="javascript101.html">JavaScript 101</a>
+            <li data-fag="utvikling" data-sok="variabel, løkke, funksjon, array"><a href="javascript101.html">JavaScript 101</a>
                 <span class="forklaring">Ekte JavaScript i nettlesaren: variablar, prompt, vilkår, løkker, arrays og funksjonar</span></li>
-            <li data-fag="utvikling"><a href="typescript101.html">TypeScript 101</a>
+            <li data-fag="utvikling" data-sok="JSON, variabel, løkke, funksjon, array, klasse"><a href="typescript101.html">TypeScript 101</a>
                 <span class="forklaring">Ekte TypeScript-kompilator i nettlesaren: typar, interface, union-typar, null-sikkerheit og generics</span></li>
-            <li data-fag="utvikling"><a href="csharp101.html">C# 101</a>
+            <li data-fag="utvikling" data-sok="variabel, løkke, funksjon, array, klasse"><a href="csharp101.html">C# 101</a>
                 <span class="forklaring">Første steg i C#: typar, Console, vilkår, løkker, tabellar og metodar</span></li>
-            <li data-fag="utvikling drift"><a href="sql101.html">SQL 101</a>
+            <li data-fag="utvikling drift" data-sok="API, JOIN, SELECT, database, SQLite, Supabase, RLS"><a href="sql101.html">SQL 101</a>
                 <span class="forklaring">Ekte SQLite i nettlesaren: SELECT, WHERE, JOIN, GROUP BY, endre data – og vidare til Supabase</span></li>
-            <li data-fag="utvikling drift"><a href="git101.html">Git 101</a>
+            <li data-fag="utvikling drift" data-sok="README, git, commit, merge, branch"><a href="git101.html">Git 101</a>
                 <span class="forklaring">Versjonskontroll i Git Bash med levande teikning: commit, staging, greiner, merge, konfliktar og GitHub</span></li>
-            <li data-fag="drift utvikling"><a href="docker101.html">Docker 101</a>
+            <li data-fag="drift utvikling" data-sok="port, container, Docker, Compose, sudo, apt, database"><a href="docker101.html">Docker 101</a>
                 <span class="forklaring">Containerar på ein Linux-server med levande teikning: image, portar, volum, Dockerfile og Compose</span></li>
         </ul>
     </section>
@@ -515,13 +532,13 @@
         <ul>
             <li data-fag="tek"><a href="rot13.html">ROT-chiffer</a>
                 <span class="forklaring">Flytt bokstavar, sjå kvifor ROT13 er spesielt, og knekk koden</span></li>
-            <li data-fag="tek utvikling drift"><a href="hash.html">Hashfunksjonar</a>
+            <li data-fag="tek utvikling drift" data-sok="hash, salt, SHA-256, MD5"><a href="hash.html">Hashfunksjonar</a>
                 <span class="forklaring">MD5, SHA-1, SHA-256 og SHA-512, skredeffekt, salt og filsjekk</span></li>
-            <li data-fag="tek drift"><a href="symmetrisk.html">Symmetrisk kryptering</a>
+            <li data-fag="tek drift" data-sok="salt, AES"><a href="symmetrisk.html">Symmetrisk kryptering</a>
                 <span class="forklaring">AES med passord: same nøkkel låser og låser opp</span></li>
-            <li data-fag="tek drift utvikling"><a href="asymmetrisk.html">Asymmetrisk kryptering</a>
+            <li data-fag="tek drift utvikling" data-sok="SHA-256, AES, RSA, signatur, sertifikat"><a href="asymmetrisk.html">Asymmetrisk kryptering</a>
                 <span class="forklaring">RSA med offentleg og privat nøkkel, signatur og leike-RSA</span></li>
-            <li data-fag="tek drift"><a href="krypteringsknappen.html">Krypteringsknappen</a><span class="merke">Test</span>
+            <li data-fag="tek drift" data-sok="Wi-Fi, hash, salt, SHA-256, MD5, AES, RSA, signatur, sertifikat, brute force, heksadesimal"><a href="krypteringsknappen.html">Krypteringsknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Test deg sjølv og ta knappen i bronse, sølv og gull</span></li>
         </ul>
     </section>
@@ -529,21 +546,21 @@
     <section id="innlogging">
         <h2>Innlogging og tillit</h2>
         <ul>
-            <li data-fag="tek brukarstotte drift utvikling"><a href="passord.html">Passord og passordknekking</a>
+            <li data-fag="tek brukarstotte drift utvikling" data-sok="tofaktor, hash, bcrypt, SHA-256, MD5, brute force"><a href="passord.html">Passord og passordknekking</a>
                 <span class="forklaring">Kor lenge held passordet ditt, og eit ekte brute force-angrep</span></li>
-            <li data-fag="tek brukarstotte drift"><a href="totp.html">Tofaktor med kodeapp</a>
+            <li data-fag="tek brukarstotte drift" data-sok="tofaktor"><a href="totp.html">Tofaktor med kodeapp</a>
                 <span class="forklaring">Skann QR-koden med mobilen og sjå korleis koden blir rekna ut</span></li>
-            <li data-fag="tek brukarstotte utvikling"><a href="passkeys.html">Passkeys</a>
+            <li data-fag="tek brukarstotte utvikling" data-sok="HTTPS, TPM, passkey, signatur"><a href="passkeys.html">Passkeys</a>
                 <span class="forklaring">Innlogging utan passord, og kvifor phishing ikkje verkar</span></li>
-            <li data-fag="tek drift"><a href="diffie-hellman.html">Diffie-Hellman</a>
+            <li data-fag="tek drift" data-sok="HTTPS, sertifikat"><a href="diffie-hellman.html">Diffie-Hellman</a>
                 <span class="forklaring">Bli einige om ein hemmeleg nøkkel med fargeblanding og tal</span></li>
-            <li data-fag="tek drift utvikling"><a href="sertifikat.html">Sertifikat og HTTPS</a>
+            <li data-fag="tek drift utvikling" data-sok="HTTPS, TLS, domene, phishing, signatur, sertifikat"><a href="sertifikat.html">Sertifikat og HTTPS</a>
                 <span class="forklaring">Tillitskjeda, hengelåsen og feilmeldingane i nettlesaren</span></li>
-            <li data-fag="drift brukarstotte tek"><a href="tpm.html">TPM-brikka</a>
+            <li data-fag="drift brukarstotte tek" data-sok="BitLocker, TPM, UEFI, Secure Boot, sertifikat"><a href="tpm.html">TPM-brikka</a>
                 <span class="forklaring">Målt oppstart, BitLocker og gjenopprettingsskjermen</span></li>
-            <li data-fag="tek brukarstotte drift"><a href="innloggingsknappen.html">Innloggingsknappen</a><span class="merke">Test</span>
+            <li data-fag="tek brukarstotte drift" data-sok="domene, BitLocker, TPM, Secure Boot, tofaktor, passkey, phishing, hash, AES, signatur, sertifikat, brute force"><a href="innloggingsknappen.html">Innloggingsknappen</a><span class="merke">Test</span>
                 <span class="forklaring">Test deg sjølv og ta knappen i bronse, sølv og gull</span></li>
-            <li data-fag="tek brukarstotte drift"><a href="phishingknappen.html">Phishing-detektiven</a><span class="merke">Test</span>
+            <li data-fag="tek brukarstotte drift" data-sok="HTTPS, domene, MFA, tofaktor, phishing"><a href="phishingknappen.html">Phishing-detektiven</a><span class="merke">Test</span>
                 <span class="forklaring">Ekte eller phishing? Peik på teiknet som avslører meldinga, og ta knappen i bronse, sølv og gull</span></li>
         </ul>
     </section>
@@ -676,7 +693,7 @@
 
             const fagOrd = fagListe.map(f => FAGNAMN[f]).filter(Boolean);
             if (fagListe.includes('tek')) fagOrd.push('teknologiforståelse');
-            li._sokeTekst = (li.textContent + ' ' + fagOrd.join(' ')).toLowerCase();
+            li._sokeTekst = (li.textContent + ' ' + fagOrd.join(' ') + ' ' + (li.dataset.sok || '')).toLowerCase(); // data-sok: emneord frå innhaldet på sida
 
             const etikettar = fagListe.map(f => KORTNAMN[f]).filter(Boolean);
             if (etikettar.length) {

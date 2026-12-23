@@ -24,10 +24,10 @@
         /* Grøn tittellinje – varemerket */
         header { background: var(--gron); color: #fff; }
         header .innhald { padding-top: 18px; padding-bottom: 26px; }
-        header a.tilbake { color: #e6f3e6; text-decoration: none; font-weight: 600; font-size: 15px; }
+        header a.tilbake { color: #f2faf2; text-decoration: none; font-weight: 600; font-size: 15px; }
         header a.tilbake:hover { text-decoration: underline; }
         h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.05; margin: 14px 0 8px; letter-spacing: -.02em; }
-        .ingress { margin: 0; font-size: 18px; color: #e6f3e6; max-width: 36em; }
+        .ingress { margin: 0; font-size: 18px; color: #f2faf2; max-width: 36em; }
 
         main { padding-top: 10px; padding-bottom: 40px; }
         section { margin-top: 30px; }
@@ -65,16 +65,17 @@
         <div class="kort gron">
             <h2>Kort fortalt</h2>
             <ul>
-                <li><strong>Du treng ikkje logge inn</strong>, og sida har ingen brukarkontoar.</li>
+                <li><strong>Du treng ikkje logge inn</strong> for å bruke kursa, knappane og labbane. Berre Claude-chat og KI-debatten har innlogging.</li>
                 <li><strong>Ingen sporing, ingen reklame</strong> og ingen analyseverktøy (som Google Analytics).</li>
                 <li><strong>Framdrifta di ligg berre i nettlesaren din</strong> – ikkje hos læraren og ikkje på nokon server.</li>
                 <li><strong>Nokre få sider er felles for klassen</strong>. Det du skriv der, kan andre sjå. Bruk førenamn eller eit kallenamn, aldri fullt namn eller andre personopplysningar.</li>
+                <li><strong>På KI-sidene går teksten din til ein språkmodell</strong> hos eit anna selskap. Skriv aldri noko privat der, verken om deg sjølv eller andre.</li>
             </ul>
         </div>
     </section>
 
     <section>
-        <h2>1. Lagra berre på eininga di</h2>
+        <h2>1. Lagra berre på maskina di</h2>
         <p>Kurs (Kode 101), knappar (bronse, sølv og gull), labbar, øvingsbevis, namnet du skriv på bevisa og val av lyst/mørkt tema blir lagra i <em>localStorage</em> – eit lite lager i nettlesaren på maskina eller telefonen du brukar. Ingen andre kan sjå det.</p>
         <ul>
             <li>Vil du ta med framdrifta til ei anna maskin, bruk <strong>Min framdrift → Eksporter</strong> på framsida.</li>
@@ -84,8 +85,8 @@
 
     <section>
         <h2>2. Sider som sender data til ei felles teneste</h2>
-        <p>Desse sidene må lagre noko sentralt for at klassen skal sjå det same. Alt anna på sandkassa gjer det ikkje.</p>
-        <div class="tabell-ramme">
+        <p>Desse sidene må lagre noko sentralt for at klassen skal sjå det same.</p>
+        <div class="tabell-ramme" tabindex="0" role="region" aria-label="Sider som lagrar felles data">
             <table>
                 <thead>
                     <tr><th>Side</th><th>Kva blir sendt</th><th>Kvar det blir lagra</th><th>Kven kan sjå det</th></tr>
@@ -134,8 +135,29 @@
     </section>
 
     <section>
-        <h2>3. Tenester sida hentar innhald frå</h2>
-        <p>Som dei fleste nettsider hentar sandkassa skrifttypar, programbibliotek og opne data frå andre. Då ser den tenesta IP-adressa til eininga di, slik ho gjer når du opnar ei kva som helst nettside. Ingenting av det du skriv, blir sendt med.</p>
+        <h2>3. Sider med kunstig intelligens (KI)</h2>
+        <p>Teksten du skriv, går frå nettlesaren til ein liten funksjon hos Supabase, vidare til OpenRouter og derifrå til selskapet som køyrer språkmodellen (til dømes Anthropic, Google eller Mistral). Funksjonen på imstord.no lagrar ikkje teksten, men selskapa på vegen har sine eigne reglar.</p>
+        <div class="tabell-ramme" tabindex="0" role="region" aria-label="KI-sidene og kva dei sender">
+            <table>
+                <thead>
+                    <tr><th>Side</th><th>Kva blir sendt</th><th>Innlogging</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><a href="haiku.html">Haiku</a> og <a href="visdom.html">Visdomsord</a></td><td>Stikkordet eller temaet du skriv (maks 40 teikn)</td><td>Nei</td></tr>
+                    <tr><td><a href="kvaereg.html">Kva er eg?</a></td><td>Spørsmåla dine (maks 140 teikn)</td><td>Nei</td></tr>
+                    <tr><td><a href="vaktmeister.html">Passordvaktmeisteren</a></td><td>Det du skriv til Vemund (maks 300 teikn)</td><td>Nei</td></tr>
+                    <tr><td><a href="ping.html">Ping til verda</a></td><td>Berre måletal, stadnamn og adressa du pinga</td><td>Nei</td></tr>
+                    <tr><td><a href="melodi.html">Kva er melodien?</a></td><td>Det spelet treng for at programleiaren skal kunne kommentere runden</td><td>Nei</td></tr>
+                    <tr><td><a href="chat.html">Claude-chat</a> og <a href="debatten.html">KI-debatten</a></td><td>Heile samtalen eller debatten. Skrur du på stemme i debatten, blir teksten òg send til ein talemodell.</td><td>GitHub eller Google</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p><strong>Innlogging:</strong> Loggar du inn med GitHub eller Google, får Supabase-prosjektet e-postadressa, namnet og profilbiletet ditt frå kontoen, og lagrar det som ein brukar. Passordet ditt ser vi aldri. Berre brukarar som læraren har lagt til, får bruke chatten og debatten, så det er ingen grunn til å logge inn elles. Vil du ha brukaren sletta, sei frå (sjå punkt 5).</p>
+    </section>
+
+    <section>
+        <h2>4. Tenester sida hentar innhald frå</h2>
+        <p>Som dei fleste nettsider hentar sandkassa skrifttypar, programbibliotek og opne data frå andre. Då ser den tenesta IP-adressa di, slik ho gjer når du opnar ei kva som helst nettside. Det du skriv i kursa og labbane, blir ikkje sendt med. Unntaket er sider der du sjølv slår opp noko, til dømes ei adresse du vil pinge.</p>
         <ul>
             <li><strong>Drift:</strong> GitHub Pages (sjølve nettsida)</li>
             <li><strong>Skrift og bibliotek:</strong> Google Fonts, cdnjs (Cloudflare) og jsDelivr</li>
@@ -145,8 +167,8 @@
     </section>
 
     <section>
-        <h2>4. Spørsmål eller sletting</h2>
-        <p>Har du skrive noko på ei felles side som du vil ha fjerna, eller lurer du på noko om personvern her, ta kontakt med Frode (IT-lærar på IM, <a href="https://www.stord.vgs.no">Stord vidaregåande skule</a>).</p>
+        <h2>5. Spørsmål eller sletting</h2>
+        <p>Har du skrive noko på ei felles side som du vil ha fjerna, vil du ha ein innlogga brukar sletta, eller lurer du på noko om personvern her, ta kontakt med Frode (IT-lærar på IM, <a href="https://www.stord.vgs.no">Stord vidaregåande skule</a>).</p>
     </section>
 
 </main>
@@ -154,7 +176,7 @@
 <footer>
     <div class="innhald">
         <a href="index.html">← IMSTORD si sandkasse</a>
-        <span>Sist oppdatert 18.12.2026</span>
+        <span>Sist oppdatert 23.12.2026</span>
     </div>
 </footer>
 </body>
