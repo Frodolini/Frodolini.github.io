@@ -313,7 +313,7 @@
                     <option value="2">2×</option>
                 </select>
             </label>
-            <label><input type="checkbox" id="auto" checked> Gå vidare automatisk</label>
+            <label><input type="checkbox" id="auto" autocomplete="off"> Gå vidare automatisk</label>
         </div>
         <div class="dots" id="dots"></div>
     </div>
@@ -799,7 +799,7 @@
     }
 
     function ui() {
-        $("bPlay").textContent = playing ? "❚❚ Pause" : (cur === steps.length - 1 && finished ? "↺ Spel igjen" : "▶ Spel");
+        $("bPlay").textContent = playing ? "❚❚ Pause" : (cur === steps.length - 1 && finished ? "↺ Spel igjen" : ventar ? "▶ Neste steg" : "▶ Spel");
         $("capTitle").textContent = "Steg " + (cur + 1) + " av " + steps.length + ": " + steps[cur].title;
         Array.from(dots.children).forEach((b, i) => {
             b.classList.toggle("on", i === cur);
@@ -809,11 +809,13 @@
     }
 
     let finished = false;
+    let ventar = false; // steget er ferdig, og eleven må sjølv gå vidare
     async function go(i, play) {
         token++;
         pk.textContent = "";
         cur = i;
         finished = false;
+        ventar = false;
         S = stateBefore(i);
         render();
         if (play !== undefined) playing = play;
@@ -831,6 +833,7 @@
         if (i < steps.length - 1) {
             if ($("auto").checked) { go(i + 1); return; }
             playing = false;
+            ventar = true;
             say(sayTxt + " – Trykk «Neste» for å halde fram.");
         } else {
             playing = false;
@@ -841,6 +844,7 @@
 
     $("bPlay").addEventListener("click", () => {
         if (finished) { go(0, true); return; }
+        if (ventar) { go(cur + 1, true); return; }
         playing = !playing;
         if (playing) $("capText").textContent = sayTxt;
         ui();
