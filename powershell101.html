@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cmdletar, objekt i røyrleidningen, skript og Active Directory.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>PowerShell 101</title>
 <!-- Kode 101: PowerShell 101 – simulator for Windows PowerShell 5.1. Laga for IM ved Stord vidaregåande skule. -->
@@ -48,7 +49,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -76,11 +77,11 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel:not(.utan) pre { padding-right: 12px; padding-top: 34px; } }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -90,20 +91,22 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjon .laerer { color: var(--grå); font-size: 14px; margin: 6px 0 12px; }
 #leksjon .laerer b { color: var(--gron-mork); }
 #leksjon p { margin: 8px 0; }
-#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; }
+#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; overflow-wrap: anywhere; }
+.heil { white-space: nowrap; }
 #leksjon h3 { font-size: 15px; margin: 18px 0 6px; color: var(--gron-mork); }
 .eksempel { position: relative; margin: 8px 0 12px; }
-.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; overflow-x: auto; line-height: 1.4; }
+.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
 .eksempel .prov { position: absolute; top: 6px; right: 6px; background: var(--gron); color: #fff; border: none; border-radius: 4px; padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .eksempel .prov:hover { background: var(--gron-mork); }
 .tips { background: var(--gul); border-left: 4px solid var(--gul-kant); padding: 8px 12px; border-radius: 4px; margin: 10px 0; }
 table.juks { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0; }
 table.juks td, table.juks th { border-bottom: 1px solid var(--linje); padding: 4px 6px; text-align: left; vertical-align: top; }
 table.juks td:first-child { font-family: var(--mono); white-space: nowrap; }
+@media (max-width: 600px) { table.juks td:first-child { white-space: normal; overflow-wrap: anywhere; } }
 
 /* ---------- Oppgåver ---------- */
 .oppgaver { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
-.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em 1fr auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
+.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
 .oppgave .ikon { font-size: 16px; line-height: 1.4; color: #9aa59f; }
 .oppgave.loyst { background: var(--gron-lys); border-color: #a5d6a7; }
 .oppgave.loyst .ikon { color: var(--gron); }
@@ -405,7 +408,7 @@ const LEKSJONAR = [
       { id: "l1o1", tekst: "Skriv <code>Get-Date</code> for å sjå dato og klokkeslett.", hint: ["Skriv <code>Get-Date</code> og trykk Enter.", "Store og små bokstavar spelar inga rolle – <code>get-date</code> verkar òg."],
         sjekk: ctx => kj(ctx, "Get-Date") && feilfri(ctx) },
       { id: "l1o2", tekst: "Vis berre <b>årstalet</b> ved å hente eigenskapen <code>Year</code> frå datoen.", hint: ["Set parentes rundt kommandoen, så punktum og eigenskapen: <code>(Kommando).Eigenskap</code>", "<code>(Get-Date).Year</code>"],
-        sjekk: ctx => kj(ctx, "Get-Date") && ctx.utdata.includes(String(new Date().getFullYear())) && !/\d:\d\d/.test(ctx.utdata) && linjer(ctx).length <= 3 },
+        sjekk: ctx => (kj(ctx, "Get-Date") || /\$\w+\.year\b/i.test(ctx.kommando)) && ctx.utdata.includes(String(new Date().getFullYear())) && !/\d:\d\d/.test(ctx.utdata) && linjer(ctx).length <= 3 },
       { id: "l1o3", tekst: "Bruk <code>Get-Help</code> til å lese om kommandoen <code>Get-Process</code>.", hint: ["Skriv <code>Get-Help</code> og så namnet på kommandoen du vil lære om.", "<code>Get-Help Get-Process</code>"],
         sjekk: ctx => (spor(ctx).hjelp || []).includes("Get-Process") }
     ] },
@@ -434,7 +437,7 @@ Get-ChildItem</pre></div>
       { id: "l2o3", tekst: "Gå vidare inn i mappa <code>skule</code> (inne i Documents), og så heilt tilbake til heimemappa.", hint: ["Står du i Documents: <code>cd skule</code>. Elles: <code>cd ~\\Documents\\skule</code>", "Tilbake heim: <code>cd ~</code> (eller <code>cd ..</code> to gonger)."],
         sjekk: ctx => ctx.tilstand.logg.besokte.some(s => s.toLowerCase() === "c:\\users\\elev\\documents\\skule") && ctx.tilstand.cwd.toLowerCase() === HEIMSTI.toLowerCase() && spor(ctx).cmdlets.some(c => /^(Set-Location|cd\.\.|Pop-Location)$/.test(c.namn)) },
       { id: "l2o4", tekst: "Finn alle <code>.txt</code>-filer i heimemappa <b>og alle undermappene</b> med éin kommando.", hint: ["Bruk <code>Get-ChildItem</code> med parameteren <code>-Recurse</code> og eit filter.", "Stå i heimemappa og skriv <code>Get-ChildItem -Recurse -Filter *.txt</code>"],
-        sjekk: ctx => (spor(ctx).gci || []).some(g => g.rek && ((g.filter && /\.txt$/i.test(g.filter)) || (g.include || []).some(x => /\.txt$/i.test(x))) && HEIMSTI.toLowerCase().startsWith(g.sti.toLowerCase().replace(/\\\*\.txt$/i, ""))) && /notat\.txt/i.test(ctx.utdata) && /huskeliste\.txt/i.test(ctx.utdata) }
+        sjekk: ctx => ((spor(ctx).gci || []).some(g => g.rek && HEIMSTI.toLowerCase() === g.sti.toLowerCase()) && kj(ctx, "Where-Object") && /notat\.txt/i.test(ctx.utdata) && /huskeliste\.txt/i.test(ctx.utdata) && !/katt\.jpg|ferie\.png|oppsett\.exe/i.test(ctx.utdata)) || (spor(ctx).gci || []).some(g => g.rek && ((g.filter && /\.txt$/i.test(g.filter)) || (g.include || []).some(x => /\.txt$/i.test(x))) && HEIMSTI.toLowerCase().startsWith(g.sti.toLowerCase().replace(/\\\*\.txt$/i, ""))) && /notat\.txt/i.test(ctx.utdata) && /huskeliste\.txt/i.test(ctx.utdata) }
     ] },
   { id: "l3", tittel: "Filer og mapper", laerer: "å lage, skrive til, lese, kopiere og slette filer og mapper.",
     html: `
@@ -611,7 +614,7 @@ while ($svar -ne "ja") {
 <p>Lag eit skript i Notisblokk:</p>
 <div class="eksempel"><pre>notepad hei.ps1</pre></div>
 <p>Skriv for eksempel dette i Notisblokk og trykk <b>Lagre</b>:</p>
-<div class="eksempel"><pre>$namn = Read-Host "Kva heiter du"
+<div class="eksempel utan"><pre style="padding-right:12px">$namn = Read-Host "Kva heiter du"
 Write-Host "Hei, $namn!" -ForegroundColor Green</pre></div>
 <p>Skript i mappa du står i, køyrer du med <code>.\\</code> først. Men første gong får du ein feil! Windows stoppar skript som standard (<b>ExecutionPolicy</b> er <code>Restricted</code>) – for å verne mot skadeleg kode.</p>
 <div class="eksempel"><pre>.\\hei.ps1</pre></div>
@@ -671,7 +674,7 @@ Si-Hei -Namn Kari</pre></div>
 </ul>
 <h3>PowerShell 5.1 og PowerShell 7</h3>
 <p>Det du har brukt her, er <b>Windows PowerShell 5.1</b>, som følgjer med Windows. Den nye versjonen, <b>PowerShell 7</b>, er gratis, open kjeldekode og verkar òg på Mac og Linux. Han heiter <code>pwsh</code> og blir installert ved sida av 5.1:</p>
-<div class="eksempel"><pre>winget install --id Microsoft.PowerShell</pre></div>
+<div class="eksempel utan"><pre style="padding-right:12px">winget install --id Microsoft.PowerShell</pre></div>
 <p>Nokre skilnader: i PowerShell 7 finst <code>&amp;&amp;</code> og <code>||</code>, <code>cd -</code> (gå tilbake), og fleire cmdlets har fått nye parametrar. Nesten alt du har lært her, verkar likt.</p>
 <h3>Skriv skript i VS Code</h3>
 <p>Installer <b>Visual Studio Code</b> og utvidinga <b>PowerShell</b>. Då får du fargar, autofullføring og feilsøking for <code>.ps1</code>-filer.</p>
@@ -716,7 +719,7 @@ const LAERAR_HTML = `<ul>
 <li><b>Same maskin som CMD 101:</b> Filene ligg i same lagring som CMD 101-sida, så ei fil som er laga i CMD, finst òg i PowerShell (og omvendt).</li>
 <li><b>Lagring:</b> Framdrift, kommandohistorikk og filer blir berre lagra i nettlesaren til eleven (localStorage). «Start på nytt» slettar alt på denne sida, også dei felles filene.</li>
 <li><b>Feilmeldingar:</b> Dei raude feilmeldingane er i ekte PowerShell 5.1-format, og under kjem ei forklaring på nynorsk (💡). Ei god øving er å la elevane lese feilen og forklare han før dei les forklaringa.</li>
-<li><b>Tips til timen:</b> Leksjon 1–5 passar for Vg1 (grunnleggjande driftsstøtte). Leksjon 6–10 (tenester, nettverksfeilsøking, skript og AD) passar godt på Vg2. Samanlikn gjerne med CMD 101 – same oppgåve, to verktøy.</li>
+<li><b>Tips til timen:</b> Leksjon 1–5 passar for Vg1 (Teknologiforståing). Leksjon 6–10 (tenester, nettverksfeilsøking, skript og AD) passar godt på Vg2 (Driftsstøtte). Samanlikn gjerne med CMD 101 – same oppgåve, to verktøy.</li>
 <li>Kursbeviset kan skrivast ut eller lagrast som PDF.</li>
 </ul>`;
 
@@ -781,7 +784,7 @@ function teiknListe() {
         const ok = l.oppgaver.filter(o => loyste.has(o.id)).length;
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
-        li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
+        li.innerHTML = `<button type="button"${i === aktivIndeks ? ' aria-current="step"' : ""}><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
         li.querySelector("button").onclick = () => visLeksjon(i);
         ol.appendChild(li);
     });
@@ -805,7 +808,10 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
-    el.querySelectorAll(".eksempel").forEach(ex => {
+    /* Flagg som -v og namn som Get-Process skal ikkje delast ved bindestreken når linja blir broten */
+    [...el.querySelectorAll(".eksempel pre"), ...[...el.querySelectorAll("table.juks td:first-child")].filter(c => !c.childElementCount)].forEach(p => { p.innerHTML = p.innerHTML.replace(/(^|[\s|;({])((?:--?|[A-Za-z]+-)[A-Za-z][\w-]*)/g, '$1<span class="heil">$2</span>'); });
+    el.querySelectorAll("code").forEach(c => { if (c.textContent.length < 22) c.classList.add("heil"); });
+    el.querySelectorAll(".eksempel:not(.utan)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
         b.type = "button"; b.className = "prov"; b.textContent = "Prøv";
@@ -865,7 +871,7 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(4000, tekst.length * 75));
 }
 
 /* ================== OPPGÅVESJEKK ================== */
@@ -896,6 +902,9 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else {   // på mobil ligg oppgåva ofte utanfor skjermen når terminalen er framme
+        const li = document.querySelector(`#leksjon .oppgave[data-id="${nye[0].id}"]`), r = li && li.getBoundingClientRect();
+        if (r && (r.bottom < 0 || r.top > window.innerHeight)) toast(leksjonStatus(aktiv) === "ferdig" ? "✔ Bra! Leksjonen er fullført. Rull opp for å gå vidare." : `✔ Bra! Oppgåve ${aktiv.oppgaver.indexOf(aktiv.oppgaver.find(o => o.id === nye[0].id)) + 1} av ${aktiv.oppgaver.length} er løyst.`);
     }
     teiknFullfort();
     teiknListe();
@@ -922,7 +931,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -5416,13 +5425,22 @@ cmdlet("Get-ChildItem", { ...MGMT, alias: ["dir", "gci", "ls"], param: ["Path:s[
       k.tolk.spor.gci.push({ sti: FS.tekst(deler), rek, filter: p.Filter || (sisteJoker ? deler[deler.length - 1] : null), include: p.Include });
       if (sisteJoker) {
         const treff = utvidSti(sti, k, { stille: true });
+        if (rek && !treff.some(t => t.node.t === "d")) {   // «dir *.txt -Recurse» leitar i alle undermapper
+          const pat = deler[deler.length - 1], far = FS.finn(deler.slice(0, -1));
+          const sok = (dd, nn, d) => {
+            const b = sorterBarn(FS.barnListe(nn));
+            for (const [nm, n] of b) if (jokerMatch(nm, pat) && ok(nm, n)) send([...dd, nm], n, far.deler);
+            if (d < djupn) for (const [nm, n] of b) if (n.t === "d") sok([...dd, nm], n, d + 1);
+          };
+          if (far && far.node.t === "d") sok(far.deler, far.node, 0);
+          continue;
+        }
         if (!treff.length) continue;
         const basis = treff[0].deler.slice(0, -1);
         // PS: ein jokerteikn-sti listar treffa sjølve (og innhaldet i mapper berre med -Recurse)
         const mapper = treff.filter(t => t.node.t === "d"), filer = treff.filter(t => t.node.t !== "d");
         for (const t of [...mapper, ...filer]) { const nm = t.deler[t.deler.length - 1]; if (ok(nm, t.node) || (rek && t.node.t === "d" && !p.Filter)) { if (ok(nm, t.node)) send(t.deler, t.node, basis); } }
         if (rek) for (const t of mapper) list(t.deler, t.node, 1, basis);
-        if (rek) { const pat = deler[deler.length - 1]; const far = FS.finn(deler.slice(0, -1)); if (far) { const sok = (dd, nn) => { for (const [nm, n] of sorterBarn(FS.barnListe(nn))) { if (n.t === "d") sok([...dd, nm], n); } }; } }
         continue;
       }
       const f = FS.finn(deler);
@@ -5483,7 +5501,7 @@ cmdlet("New-Item", { ...MGMT, alias: ["ni"], whatIf: true, param: ["Path:s[]@0|"
     let stiar = p.Path || (p.Name ? ["."] : null);
     if (!stiar) { const s = await k.les("Path[0]: "); stiar = [s]; }
     let type = normItemType(p.ItemType, k);
-    if (!type) { const s = await k.les("Type: "); type = normItemType(s, k); }
+    if (!type) type = "File";   // PowerShell 5.1: utan -ItemType blir det ei fil
     for (let sti of stiar) {
       if (p.Name) sti = sti.replace(/[\\/]$/, "") + "\\" + p.Name;
       if (k.whatIf) { k.kvaOm(type === "Directory" ? "Create Directory" : "Create File", "Destination: " + FS.tekst(tilDeler(sti, SESJON.cwd))); continue; }
@@ -6342,7 +6360,7 @@ ekstern("systeminfo", "systeminfo.exe", async (args, inn, k) => {
   await k.sov(900);
   ["", "Host Name:                     IM-PC07", "OS Name:                       Microsoft Windows 11 Education", "OS Version:                    10.0.26100 N/A Build 26100", "OS Manufacturer:               Microsoft Corporation", "OS Configuration:              Member Workstation", "OS Build Type:                 Multiprocessor Free", "Registered Owner:              IM-avdelinga", "Registered Organization:       Vestland fylkeskommune", "System Manufacturer:           Dell Inc.", "System Model:                  OptiPlex 7010", "System Type:                   x64-based PC", "Processor(s):                  1 Processor(s) Installed.", "                               [01]: Intel64 Family 6 Model 191 Stepping 2 GenuineIntel ~2500 Mhz", "Windows Directory:             C:\\Windows", "System Directory:              C:\\Windows\\system32", "System Locale:                 en-us;English (United States)", "Time Zone:                     (UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna", "Total Physical Memory:         16,215 MB", "Available Physical Memory:     8,998 MB", "Domain:                        skule.vlfk.no", "Logon Server:                  \\\\DC01", "Network Card(s):               2 NIC(s) Installed.", "                               [01]: Intel(R) Ethernet Connection (17) I219-LM", "                                     Connection Name: Ethernet", "                                     DHCP Enabled:    Yes", "                                     DHCP Server:     10.120.0.10", "                                     IP address(es)", "                                     [01]: 10.120.14.57", "                               [02]: Intel(R) Wi-Fi 6E AX211 160MHz", "                                     Connection Name: Wi-Fi", "                                     Status:          Media disconnected"].forEach(x => k.ut(x));
 }, "Viser informasjon om maskinen og Windows.");
-for (const n of ["arp", "netstat", "tasklist", "taskkill", "route", "netsh", "sfc", "chkdsk", "diskpart", "gpupdate", "gpresult", "winget", "robocopy", "xcopy", "where", "certutil", "reg", "wmic", "sc", "net"]) IKKJE_MED.add(n);
+for (const n of ["arp", "netstat", "tasklist", "taskkill", "route", "netsh", "sfc", "chkdsk", "diskpart", "gpupdate", "gpresult", "winget", "robocopy", "xcopy", "where", "certutil", "reg", "sc", "net", "tree"]) IKKJE_MED.add(n);
 for (const n of ["invoke-webrequest", "invoke-restmethod", "out-gridview", "get-ciminstance", "get-wmiobject", "start-job", "get-job", "receive-job", "invoke-command", "enter-pssession", "new-pssession", "get-eventlog", "get-winevent", "get-hotfix", "compare-object", "tee-object", "get-itemproperty", "set-itemproperty", "new-itemproperty", "get-acl", "set-acl", "get-credential", "start-transcript", "stop-transcript", "get-printer", "get-disk", "get-volume", "get-netfirewallrule", "new-netfirewallrule", "get-nettcpconnection", "get-netroute", "test-wsman", "get-filehash", "expand-archive", "compress-archive", "measure-command", "get-unique", "invoke-history", "get-scheduledtask", "get-appxpackage", "get-windowsupdate", "install-module", "find-module", "update-module", "rename-computer", "add-computer", "set-netipaddress", "new-netipaddress", "set-dnsclientserveraddress", "get-smbshare", "new-smbshare", "get-localgroupmember", "new-localuser", "add-localgroupmember", "show-command", "get-clipboard", "set-clipboard", "set-date", "wait-process", "debug-process", "get-pssession"]) IKKJE_MED.add(n);
 ALIASAR.set("iwr", "Invoke-WebRequest"); ALIASAR.set("irm", "Invoke-RestMethod"); ALIASAR.set("curl", "Invoke-WebRequest"); ALIASAR.set("wget", "Invoke-WebRequest"); ALIASAR.set("ogv", "Out-GridView"); ALIASAR.set("diff", "Compare-Object"); ALIASAR.set("compare", "Compare-Object"); ALIASAR.set("tee", "Tee-Object"); ALIASAR.set("gwmi", "Get-WmiObject"); ALIASAR.set("icm", "Invoke-Command"); ALIASAR.set("gp", "Get-ItemProperty"); ALIASAR.set("sp", "Set-ItemProperty"); ALIASAR.set("r", "Invoke-History"); ALIASAR.set("gu", "Get-Unique"); ALIASAR.set("gcb", "Get-Clipboard"); ALIASAR.set("scb", "Set-Clipboard"); ALIASAR.set("sajb", "Start-Job");
 for (const [a, m] of [["gcm", "Get-Command"], ["man", "help"], ["gcs", "Get-PSCallStack"]]) ALIASAR.set(a, m);
@@ -6844,6 +6862,9 @@ const LINUX = {
   "python": "Python er ikkje installert i simulatoren. Prøv <a href=\"python101.html\">Python 101</a>!", python3: "Python er ikkje installert i simulatoren. Prøv <a href=\"python101.html\">Python 101</a>!", dotnet: "dotnet er ikkje installert i simulatoren. Prøv <a href=\"csharp101.html\">C# 101</a>!",
   "dir/w": "I PowerShell: <code>Get-ChildItem | Format-Wide</code>", "cd/": "Skriv mellomrom: <code>cd \\</code>", ver: "I PowerShell: <code>$PSVersionTable</code> (eller <code>[Environment]::OSVersion</code>).", "set": "", tree: "<code>tree</code> er eit CMD-program. Prøv <code>Get-ChildItem -Recurse</code> (eller <code>tree</code> i CMD 101).", color: "Fargar set du med <code>Write-Host \"tekst\" -ForegroundColor Green</code>.", title: "Tittel: <code>$Host.UI.RawUI.WindowTitle = \"Mitt vindauge\"</code> (ikkje med i simulatoren).", "findstr": "I PowerShell: <code>Select-String</code>.", "dir/s": "I PowerShell: <code>Get-ChildItem -Recurse</code>"
 };
+LINUX.wmic = "<code>wmic</code> er fjerna frå Windows 11. Bruk <code>Get-CimInstance</code> på ein ekte maskin, t.d. <code>Get-CimInstance Win32_OperatingSystem</code>. I simulatoren kan du prøve <code>Get-ComputerInfo</code>.";
+/* Desse høyrer til CMD, eller er program som ikkje er med her */
+const IKKJE_LINUX = new Set(["wmic", "code", "python", "python3", "dotnet", "dir/w", "dir/s", "cd/", "ver", "color", "title", "findstr", "print"]);
 const FEILNAMN = {
   "get-file": "Get-ChildItem", "get-files": "Get-ChildItem", "get-dir": "Get-ChildItem", "get-directory": "Get-ChildItem", "get-folder": "Get-ChildItem", "list-files": "Get-ChildItem", "show-files": "Get-ChildItem",
   "get-ip": "Get-NetIPAddress", "get-ipaddress": "Get-NetIPAddress", "get-ipconfig": "Get-NetIPConfiguration", "get-network": "Get-NetIPConfiguration", "get-user": "Get-LocalUser", "get-users": "Get-LocalUser", "get-time": "Get-Date", "get-dato": "Get-Date",
@@ -6875,7 +6896,7 @@ function hjelpFor(e, tolk) {
     const n = ek.kommando || (e.maal || "").replace(/:String$/, "");
     const l = n.toLowerCase();
     if (e.forslag) return `PowerShell køyrer ikkje skript og program frå mappa du står i berre ved å skrive namnet – av tryggleiksomsyn. Skriv <code>.\\${escH(n)}</code> (punktum og skråstrek først).`;
-    if (LINUX[l] !== undefined && LINUX[l]) return `<code>${escH(n)}</code> er ikkje ein Windows-kommando. ${LINUX[l]}`;
+    if (LINUX[l] !== undefined && LINUX[l]) return IKKJE_LINUX.has(l) ? LINUX[l] : `<code>${escH(n)}</code> er ikkje ein Windows-kommando. ${LINUX[l]}`;
     if (/^[a-z]+$/i.test(n) && ek.args && ek.args.length && ek.args[0].verdi !== undefined && typeof ek.args[0].verdi === "string") {
       const saman = n + "-" + ek.args[0].verdi;
       const c = [...CMDLETS.values()].find(c => c.namn.toLowerCase() === saman.toLowerCase());

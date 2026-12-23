@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kommandolinja i Windows: mapper, filer, nettverk og batch-filer.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>CMD 101</title>
 <!-- Kode 101: CMD 101 – simulert kommandolinje (cmd.exe) for Vg1/Vg2 IM. Éi sjølvstendig fil. -->
@@ -48,7 +49,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -76,11 +77,11 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel:not(.utan) pre { padding-right: 12px; padding-top: 34px; } }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -90,20 +91,22 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjon .laerer { color: var(--grå); font-size: 14px; margin: 6px 0 12px; }
 #leksjon .laerer b { color: var(--gron-mork); }
 #leksjon p { margin: 8px 0; }
-#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; }
+#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; overflow-wrap: anywhere; }
+.heil { white-space: nowrap; }
 #leksjon h3 { font-size: 15px; margin: 18px 0 6px; color: var(--gron-mork); }
 .eksempel { position: relative; margin: 8px 0 12px; }
-.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; overflow-x: auto; line-height: 1.4; }
+.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
 .eksempel .prov { position: absolute; top: 6px; right: 6px; background: var(--gron); color: #fff; border: none; border-radius: 4px; padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .eksempel .prov:hover { background: var(--gron-mork); }
 .tips { background: var(--gul); border-left: 4px solid var(--gul-kant); padding: 8px 12px; border-radius: 4px; margin: 10px 0; }
 table.juks { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0; }
 table.juks td, table.juks th { border-bottom: 1px solid var(--linje); padding: 4px 6px; text-align: left; vertical-align: top; }
 table.juks td:first-child { font-family: var(--mono); white-space: nowrap; }
+@media (max-width: 600px) { table.juks td:first-child { white-space: normal; overflow-wrap: anywhere; } }
 
 /* ---------- Oppgåver ---------- */
 .oppgaver { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
-.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em 1fr auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
+.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
 .oppgave .ikon { font-size: 16px; line-height: 1.4; color: #9aa59f; }
 .oppgave.loyst { background: var(--gron-lys); border-color: #a5d6a7; }
 .oppgave.loyst .ikon { color: var(--gron); }
@@ -470,7 +473,7 @@ ${ex("tasklist | findstr chrome")}
       { id: "l5o2", tekst: "Finn alle <code>.txt</code>-filer i heile brukarmappa di med <code>dir /s</code>.", hint: ["Gå til <code>C:\\Users\\elev</code> først.", "Skriv <code>dir /s /b *.txt</code>"],
         sjekk: ctx => koyrt(ctx, "dir", e => e.ok && brytarar(e).has("s") && /\.txt/i.test(e.utdata)) },
       { id: "l5o3", tekst: "Bruk <code>findstr</code> til å finne linja med «IP» i <code>notat.txt</code> (i <code>Documents</code>).", hint: ["Forma er <code>findstr tekst fil</code>.", "Skriv <code>findstr IP notat.txt</code> når du står i Documents."],
-        sjekk: ctx => koyrt(ctx, "findstr", e => /IP står for/.test(e.utdata)) },
+        sjekk: ctx => koyrt(ctx, ["findstr", "find"], e => /IP står for/.test(e.utdata)) },
       { id: "l5o4", tekst: "Vis <code>huskeliste.txt</code> (på Desktop) sortert: send <code>type</code> gjennom røyret <code>|</code> til <code>sort</code>.", hint: ["Gå til Desktop med <code>cd C:\\Users\\elev\\Desktop</code>.", "Skriv <code>type huskeliste.txt | sort</code>"],
         sjekk: ctx => koyrt(ctx, "sort", e => e.iRoyr && /Kjøpe mjølk/.test(e.utdata) && /Trening/.test(e.utdata)) },
     ]},
@@ -541,7 +544,7 @@ ${ex('systeminfo | findstr /i "os"')}
       { id: "l8o3", tekst: "Spotify brukar for mykje minne. Avslutt <code>Spotify.exe</code> med <code>taskkill</code>.", hint: ["Bruk <code>/im</code> og programnamnet frå <code>tasklist</code>.", "Skriv <code>taskkill /im Spotify.exe /f</code>"],
         sjekk: ctx => !ctx.tilstand.prosessar.some(p => lc(p.namn) === "spotify.exe") },
       { id: "l8o4", tekst: "Bruk <code>systeminfo</code> og <code>findstr</code> saman (med <code>|</code>) for å vise berre linjene om OS-et (operativsystemet).", hint: ["Utskrifta frå <code>systeminfo</code> skal gjennom røyret til <code>findstr</code>.", "Skriv <code>systeminfo | findstr /i \"os\"</code>"],
-        sjekk: ctx => koyrt(ctx, "findstr", e => e.iRoyr && /OS Name/.test(e.utdata) && !/Total Physical Memory/.test(e.utdata)) },
+        sjekk: ctx => koyrt(ctx, ["findstr", "find"], e => e.iRoyr && /OS Name/.test(e.utdata) && !/Total Physical Memory/.test(e.utdata)) },
     ]},
 
   { id: "l9", tittel: "Variablar og batch-filer", laerer: "å bruke variablar, og å lage små program (batch-filer) som køyrer fleire kommandoar etter kvarandre.",
@@ -582,7 +585,8 @@ ${fil("meny.bat", "@echo off\n:meny\necho 1 = Vis IP-adressa   2 = Avslutt\nset 
 <ul>
 <li>Alt er ekte: <code>del</code> og <code>rd /s /q</code> slettar filer for godt.</li>
 <li>I Windows 11 opnar CMD ofte i <b>Windows Terminal</b>, der du kan ha fleire faner med CMD og PowerShell.</li>
-<li>Nokre kommandoar (t.d. <code>ipconfig /release</code>) koplar deg verkeleg frå nettet.</li>
+<li>Har maskinen norsk Windows, kjem mange av svara på norsk, t.d. «IPv4-adresse» i staden for «IPv4 Address». Kommandoane heiter det same, men med <code>findstr</code> må du då leite etter dei norske orda.</li>
+<li>Nokre kommandoar gjer noko på ordentleg: <code>ipconfig /release</code> koplar deg verkeleg frå nettet (og krev gjerne at CMD er opna som administrator).</li>
 <li>Ekte CMD har mange fleire kommandoar og brytarar, t.d. <code>for</code>-løkker og <code>robocopy</code>.</li>
 <li>Filsystemet her er delt med <a href="powershell101.html">PowerShell 101</a> – filene du lagar her, finn du att der.</li>
 </ul>
@@ -680,7 +684,7 @@ function teiknListe() {
         const ok = l.oppgaver.filter(o => loyste.has(o.id)).length;
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
-        li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
+        li.innerHTML = `<button type="button"${i === aktivIndeks ? ' aria-current="step"' : ""}><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
         li.querySelector("button").onclick = () => visLeksjon(i);
         ol.appendChild(li);
     });
@@ -704,6 +708,9 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
+    /* Flagg som -v og namn som Get-Process skal ikkje delast ved bindestreken når linja blir broten */
+    [...el.querySelectorAll(".eksempel pre"), ...[...el.querySelectorAll("table.juks td:first-child")].filter(c => !c.childElementCount)].forEach(p => { p.innerHTML = p.innerHTML.replace(/(^|[\s|;({])((?:--?|[A-Za-z]+-)[A-Za-z][\w-]*)/g, '$1<span class="heil">$2</span>'); });
+    el.querySelectorAll("code").forEach(c => { if (c.textContent.length < 22) c.classList.add("heil"); });
     el.querySelectorAll(".eksempel").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
@@ -764,7 +771,7 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(4000, tekst.length * 75));
 }
 
 /* ================== OPPGÅVESJEKK ================== */
@@ -795,6 +802,9 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else {   // på mobil ligg oppgåva ofte utanfor skjermen når terminalen er framme
+        const li = document.querySelector(`#leksjon .oppgave[data-id="${nye[0].id}"]`), r = li && li.getBoundingClientRect();
+        if (r && (r.bottom < 0 || r.top > window.innerHeight)) toast(leksjonStatus(aktiv) === "ferdig" ? "✔ Bra! Leksjonen er fullført. Rull opp for å gå vidare." : `✔ Bra! Oppgåve ${aktiv.oppgaver.indexOf(aktiv.oppgaver.find(o => o.id === nye[0].id)) + 1} av ${aktiv.oppgaver.length} er løyst.`);
     }
     teiknFullfort();
     teiknListe();
@@ -821,7 +831,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -1212,7 +1222,7 @@ function ventTast() {
     const o = { rej, rydd: () => { T.modus = "opptatt"; } };
     o.t = null;
     ventarar.add(o);
-    T.tastRes = () => { ventarar.delete(o); T.tastRes = null; T.modus = "opptatt"; res(); };
+    T.tastRes = tast => { ventarar.delete(o); T.tastRes = null; T.modus = "opptatt"; res(tast); };
   });
 }
 
@@ -1321,7 +1331,7 @@ inn.addEventListener("keydown", e => {
     if (["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock"].includes(e.key)) return;
     if (e.ctrlKey && lc(e.key) === "c") { e.preventDefault(); ctrlC(); return; }
     e.preventDefault();
-    if (T.tastRes) T.tastRes();
+    if (T.tastRes) T.tastRes(e.key);
     return;
   }
   if (e.ctrlKey && !e.altKey && lc(e.key) === "c") {
@@ -1338,7 +1348,7 @@ inn.addEventListener("keydown", e => {
   requestAnimationFrame(teikn);
 });
 inn.addEventListener("input", () => {
-  if (T.modus === "opptatt" || T.modus === "tast") { if (T.modus === "tast" && T.tastRes) T.tastRes(); inn.value = ""; teikn(); return; }
+  if (T.modus === "opptatt" || T.modus === "tast") { if (T.modus === "tast" && T.tastRes) T.tastRes(inn.value === "\n" ? "Enter" : inn.value.slice(-1)); inn.value = ""; teikn(); return; }
   if (/\n/.test(inn.value)) {   // mobil: Enter kan kome som linjeskift
     const deler = inn.value.split("\n");
     inn.value = deler[0];
@@ -1391,6 +1401,7 @@ function simLim(tekst) {
   if (T.modus === "prompt" || T.modus === "les") { inn.value = t; inn.setSelectionRange(t.length, t.length); }
   fokuserTerm();
   teikn();
+  if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* =====================================================================
@@ -1600,7 +1611,7 @@ async function koyrSetning(linje, ktx, ekspandert = false) {
   for (const s of segs) {
     if (s.op === "&&" && !S.sistOk) continue;
     if (s.op === "||" && S.sistOk) continue;
-    const t = s.tekst.trim();
+    const t = /^\s*@?\s*set\s+\/p/i.test(s.tekst) ? s.tekst.trimStart() : s.tekst.trim();
     if (!t) {
       if (s.op || segs.length > 1) { skriv((s.op ? s.op : "&") + " was unexpected at this time.\n"); S.sistOk = false; if (ktx.batch) throw new BatchSlutt(1); return; }
       continue;
@@ -1708,7 +1719,7 @@ async function koyrIf(rest, ktx) {
 async function koyrEin(cmdTekst, ktx, stdin, tilTerminal, iRoyr) {
   const r = delOmdirigering(cmdTekst);
   if (r.feil) { skriv(r.feil + "\n"); S.sistOk = false; return { ut: "" }; }
-  let tekst = r.tekst.trim().replace(/^@+\s*/, "");
+  let tekst = (/^\s*@?\s*set\s+\/p/i.test(r.tekst) ? r.tekst.trimStart() : r.tekst.trim()).replace(/^@+\s*/, "");
   if (!tekst) { S.sistOk = true; return { ut: "" }; }
   if (r.inn) {
     const abs = absSti(r.inn); const n = hent(abs);
@@ -1834,7 +1845,7 @@ async function koyrBatch(abs, args, ktxForelder, startEtikett = null) {
   const ktx = { batch: b, raa: "" };
   while (pc < setn.length) {
     const raa = setn[pc++];
-    const t = raa.trim();
+    const t = /^\s*@?\s*set\s+\/p/i.test(raa) ? raa.trimStart() : raa.trim();   // set /p: mellomrommet til slutt høyrer til spørsmålet
     if (++steg % 40 === 0) { await new Promise(r => setTimeout(r, 0)); }
     if (S.avbrote) {
       S.avbrote = false;
@@ -1902,6 +1913,9 @@ const LINUX = { ls: "dir", clear: "cls", pwd: "cd", cat: "type", rm: "del", man:
   head: "more", tail: "more", which: "where", sudo: null, apt: null, "apt-get": null, ip: "ipconfig", top: "tasklist", uname: "ver",
   history: "doskey /history", rmdir: "rd", traceroute: "tracert", dig: "nslookup", wc: "find /c /v \"\"", echo: "echo", chmod: "attrib", "ls -l": "dir" };
 
+/* Program som finst i ekte Windows, men ikkje her */
+const IKKJE_MED = new Set(["robocopy", "winget", "net", "netsh", "gpupdate", "gpresult", "reg", "sc", "diskpart", "dism", "route", "nbtstat", "pathping", "certutil", "icacls", "takeown", "powershell", "pwsh", "wsl", "ssh", "ftp", "telnet", "fc", "comp", "subst", "schtasks", "runas", "clip", "choice", "forfiles", "msconfig", "regedit", "taskmgr", "control", "calc", "mspaint", "winver", "mklink", "assoc", "ftype", "verify", "format", "cipher", "logoff", "manage-bde", "bcdedit", "setx", "query", "quser", "mstsc", "driverquery", "powercfg"]);
+
 function fileFinstIkkje(io, namn, dirAbs = S.cwd) {
   const p = hent(dirAbs);
   const forslag = p && p.t === "d" ? naermast(basenamn(absSti(namn)), Object.keys(p.c)) : null;
@@ -1912,7 +1926,10 @@ function fileFinstIkkje(io, namn, dirAbs = S.cwd) {
 function ukjend(namn, rest, io) {
   const l = lc(namn);
   const melding = `'${namn}' is not recognized as an internal or external command,\noperable program or batch file.`;
-  if (l in LINUX) {
+  const prog = l.replace(/\.(exe|com)$/, "");
+  if (IKKJE_MED.has(prog)) { io.hjelp(prog === "powershell" || prog === "pwsh" ? "PowerShell har si eiga side i Kode 101: PowerShell 101. Filene dine er dei same der." : `\`${prog}\` finst i ekte Windows, men er ikkje med i simulatoren.`); return false; }
+  if (prog === "wmic") { io.feil(melding, "`wmic` er eit gammalt verktøy som Microsoft har fjerna frå Windows 11. Bruk PowerShell i staden, t.d. `Get-CimInstance Win32_OperatingSystem`. Her i CMD finn du mykje av det same med `systeminfo`."); return false; }
+  if (Object.hasOwn(LINUX, l)) {
     const alt = LINUX[l];
     if (l === "sudo") return io.feil(melding, "`sudo` finst berre i Linux/macOS. I Windows opnar du CMD som administrator: høgreklikk på «Ledetekst» og vel «Køyr som administrator».") ?? false;
     if (l === "apt" || l === "apt-get") return io.feil(melding, "Dette er pakkehandteraren i Linux. I Windows heiter ein liknande kommando `winget` (finst ikkje i simulatoren).") ?? false;
@@ -1936,7 +1953,7 @@ function ukjend(namn, rest, io) {
 }
 
 /* ---------- kommandoar ---------- */
-const KOMMANDOAR = {};
+const KOMMANDOAR = Object.create(null);
 const K = KOMMANDOAR;
 
 K.ver = async (a, io) => { io.ut("\n" + VERSJON + "\n"); };
@@ -2101,7 +2118,7 @@ K.dir = async (a, io) => {
     const linjer = [];
     let filer = 0, byte = 0, dirs = 0;
     const erRot = sti.length <= 3;
-    if (!erRot && (monster === "*" || monster === "*.*")) { linjer.push([".", dn]); linjer.push(["..", dn]); dirs += 2; }
+    if (!erRot && (monster === "*" || monster === "*.*") && (!af || !af.type || (af.type === "d") !== af.ikkje)) { linjer.push([".", dn]); linjer.push(["..", dn]); dirs += 2; }
     for (const k of namn) { const c = dn.c[k]; linjer.push([k, c]); if (c.t === "d") dirs++; else { filer++; byte += bytar(c.d); } }
     if (!namn.length && !(rek && vis)) return false;
     if (!namn.length) return false;
@@ -2125,7 +2142,7 @@ K.dir = async (a, io) => {
     if (!seksjon(dirAbs)) {
       if (!hent(dirAbs) || !Object.keys(hent(dirAbs).c).length && dirAbs.length > 3 && (monster === "*")) { /* tom mappe: vis . og .. */ }
       const dn = hent(dirAbs);
-      if (dn && dirAbs.length > 3 && (monster === "*" || monster === "*.*")) {
+      if (dn && dirAbs.length > 3 && (monster === "*" || monster === "*.*") && (!af || !af.type)) {
         io.ut("\n Directory of " + dirAbs + "\n\n" + dirLinje(".", dn) + "\n" + dirLinje("..", dn) + "\n");
         io.ut(String(0).padStart(16) + " File(s) " + "0".padStart(14) + " bytes\n" + String(2).padStart(16) + " Dir(s)  " + talFmt(DIR_FRI).padStart(15) + " bytes free\n");
         return;
@@ -2206,7 +2223,7 @@ K.rmdir = K.rd = async (a, io) => {
     if (n.t !== "d") { io.feil("The directory name is invalid.", `«${basenamn(abs)}» er ei fil. Filer slettar du med \`del ${basenamn(abs)}\`.`); ok = false; continue; }
     if (erVerna(abs) || abs.length <= 3) { io.feil("Access is denied.", HJ.verna); ok = false; continue; }
     if (lc(S.cwd) === lc(abs) || lc(S.cwd).startsWith(lc(abs) + "\\")) { io.feil("The process cannot access the file because it is being used by another process.", "Du står inni mappa du prøver å slette. Gå ut av ho først, t.d. med `cd ..`."); ok = false; continue; }
-    if (Object.keys(n.c).length && !sw.has("s")) { io.feil("The directory is not empty.", `Mappa er ikkje tom. Slett innhaldet først, eller bruk \`rd /s ${namn}\` for å slette mappa med alt innhald (ver forsiktig – det går ikkje an å angre!).`); ok = false; continue; }
+    if (Object.keys(n.c).length && !sw.has("s")) { io.feil("The directory is not empty.", `Mappa er ikkje tom. Slett innhaldet først, eller bruk \`rd /s ${/\s/.test(namn) ? '"' + namn + '"' : namn}\` for å slette mappa med alt innhald (ver forsiktig – det går ikkje an å angre!).`); ok = false; continue; }
     if (sw.has("s") && !sw.has("q")) {
       const s = await sporJN(namn + ", Are you sure (Y/N)? ");
       if (s !== "y") continue;
@@ -2234,6 +2251,11 @@ K.type = async (a, io) => {
     } else liste = [abs];
     for (const s of liste) {
       const n = hent(s);
+      if (!n && o.length > 1) {   // «type mi fil.txt»: CMD ser to namn
+        const heil = a.trim(), hn = hent(absSti(heil));
+        io.feil("The system cannot find the file specified.\nError occurred while processing: " + namn + ".", hn && namn === o[0] ? `Filnamnet har mellomrom, så CMD trur det er fleire filer. Set hermeteikn rundt: \`type "${heil}"\`.` : undefined);
+        ok = false; continue;
+      }
       if (!n) { fileFinstIkkje(io, namn, forelderAv(s) && hent(forelderAv(s).sti) ? forelderAv(s).sti : S.cwd); ok = false; continue; }
       if (n.t === "d") { io.feil("Access is denied.", `«${basenamn(s)}» er ei mappe, ikkje ei fil. Bruk \`dir ${basenamn(s)}\` for å sjå innhaldet.`); ok = false; continue; }
       if (fleire) skriv("\n" + basenamn(s) + "\n\n\n");
@@ -2544,7 +2566,7 @@ K.findstr = async (a, io) => {
   const o = ord(a);
   const sw = new Set(); const pos = []; let cStreng = null;
   for (const x of o) {
-    if (!x.q && /^\/c:/i.test(x.v)) { cStreng = x.v.slice(3); continue; }
+    if (/^\/c:/i.test(x.v)) { cStreng = x.v.slice(3); continue; }
     if (!x.q && x.v.startsWith("/") && x.v.length > 1) { x.v.split("/").filter(Boolean).forEach(s => sw.add(lc(s))); continue; }
     pos.push(x.v);
   }
@@ -2604,7 +2626,19 @@ K.more = async (a, io) => {
   const { pos } = bryt(a);
   const inndata = lesInndata(io, pos, "more");
   if (inndata === null) { io.hjelp("`more` viser tekst éi side om gongen. Bruk han med ei fil eller bak eit røyr: `dir /s | more`."); return; }
-  for (const f of inndata) f.linjer.forEach(l => io.ut(l + "\n"));
+  const linjer = inndata.flatMap(f => f.linjer);
+  let att = Infinity;   // linjer att før neste pause
+  const side = Math.max(5, Math.floor(termEl.clientHeight / (parseFloat(getComputedStyle(termEl).lineHeight) || 20)) - 3);
+  if (io.tilTerminal && linjer.length > side) { att = side; io.hjelp("`more` stoppar for kvar skjermside: Trykk mellomrom for neste side, Enter for éi linje til eller `q` for å avslutte."); }
+  for (let i = 0; i < linjer.length; i++) {
+    io.ut(linjer[i] + "\n");
+    if (--att > 0 || i === linjer.length - 1) continue;
+    skriv("-- More  -- ");
+    const tast = await ventTast();
+    T.delvis = ""; teikn();
+    if (/^q$/i.test(tast || "")) return;
+    att = tast === "Enter" ? 1 : side;
+  }
 };
 
 /* set */

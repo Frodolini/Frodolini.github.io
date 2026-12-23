@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Containerar på ein Linux-server med levande teikning: image, portar, volum, Dockerfile og Compose.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Docker 101</title>
 <!-- Kode 101 – Docker. Bygd på felles mal for Kode 101-sidene. Linux-serveren, Docker og Docker Hub er simulerte i nettlesaren (ingen eksterne bibliotek). -->
@@ -48,7 +49,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -76,11 +77,11 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel:not(.utan) pre { padding-right: 12px; padding-top: 34px; } }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -90,20 +91,22 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjon .laerer { color: var(--grå); font-size: 14px; margin: 6px 0 12px; }
 #leksjon .laerer b { color: var(--gron-mork); }
 #leksjon p { margin: 8px 0; }
-#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; }
+#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; overflow-wrap: anywhere; }
+.heil { white-space: nowrap; }
 #leksjon h3 { font-size: 15px; margin: 18px 0 6px; color: var(--gron-mork); }
 .eksempel { position: relative; margin: 8px 0 12px; }
-.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; overflow-x: auto; line-height: 1.4; }
+.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
 .eksempel .prov { position: absolute; top: 6px; right: 6px; background: var(--gron); color: #fff; border: none; border-radius: 4px; padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .eksempel .prov:hover { background: var(--gron-mork); }
 .tips { background: var(--gul); border-left: 4px solid var(--gul-kant); padding: 8px 12px; border-radius: 4px; margin: 10px 0; }
 table.juks { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0; }
 table.juks td, table.juks th { border-bottom: 1px solid var(--linje); padding: 4px 6px; text-align: left; vertical-align: top; }
 table.juks td:first-child { font-family: var(--mono); white-space: nowrap; }
+@media (max-width: 600px) { table.juks td:first-child { white-space: normal; overflow-wrap: anywhere; } }
 
 /* ---------- Oppgåver ---------- */
 .oppgaver { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
-.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em 1fr auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
+.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
 .oppgave .ikon { font-size: 16px; line-height: 1.4; color: #9aa59f; }
 .oppgave.loyst { background: var(--gron-lys); border-color: #a5d6a7; }
 .oppgave.loyst .ikon { color: var(--gron); }
@@ -172,7 +175,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .vtittel { display: flex; align-items: center; gap: 8px; background: #202020; color: #e6e6e6; font-size: 12.5px; height: 32px; padding-left: 10px; flex: none; user-select: none; border-radius: 8px 8px 0 0; }
 .vtittel .vikon { width: 18px; height: 14px; background: #1d63ed; border-radius: 3px; flex: none; }
 .vtittel .vnamn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
-.vtittel button { background: none; border: 1px solid #555; color: #ddd; border-radius: 5px; font: inherit; font-size: 12px; padding: 2px 9px; cursor: pointer; margin-right: 8px; }
+.vtittel button { background: none; border: 1px solid #555; color: #ddd; border-radius: 5px; font: inherit; font-size: 12px; padding: 4px 9px; cursor: pointer; margin-right: 8px; }
 .vtittel button:hover { background: #333; }
 #term { flex: 1 1 0; min-height: 160px; overflow-y: auto; overflow-x: hidden; padding: 4px 10px 10px; font-family: var(--mono); font-size: 14px; line-height: 1.32; color: #cccccc; background: #0c0c0c; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; cursor: text; position: relative; tab-size: 8; }
 #term::-webkit-scrollbar { width: 10px; }
@@ -221,7 +224,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .dk h4 { margin: 0; font-size: 12px; color: var(--grå); text-transform: uppercase; letter-spacing: .03em; }
 .dk .pil { align-self: center; font-size: 11px; color: var(--grå); text-align: center; line-height: 1.2; font-family: var(--mono); }
 .dk .pil span { display: block; font-size: 18px; color: #9aa59f; }
-.dk .ingen { color: #9aa59f; font-size: 12px; font-style: italic; }
+.dk .ingen { color: var(--grå); font-size: 12px; font-style: italic; }
 .bil, .ko, .vo { border: 1px solid var(--linje); border-radius: 6px; padding: 4px 6px; min-width: 0; background: #fbfdfc; }
 .bil .bn, .ko .kn, .vo .vn { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bil .bn { font-weight: bold; }
@@ -422,7 +425,7 @@ const LEKSJONAR = [
 <p>«Det verkar på min maskin!» Program treng rett versjon av bibliotek, innstillingar og andre program for å køyre. Flyttar du programmet til ein annan server, manglar det ofte noko.</p>
 <p>Ein <b>container</b> løyser dette: Programmet blir pakka saman med alt det treng, og køyrer isolert frå resten av maskina. Same pakke køyrer likt på PC-en din, på skuleserveren og i skya.</p>
 <table class="juks">
-<tr><td>image</td><td>ei ferdig pakke med program og filer – ei oppskrift som berre kan lesast</td></tr>
+<tr><td>image</td><td>ei ferdig pakke med program og filer. Pakken kan berre lesast, ikkje endrast</td></tr>
 <tr><td>container</td><td>eit image som køyrer. Du kan starte mange containerar frå same image</td></tr>
 <tr><td>Docker Hub</td><td>ein nettstad med tusenvis av ferdige image du kan laste ned</td></tr>
 </table>
@@ -439,7 +442,7 @@ const LEKSJONAR = [
     <div class="lag os">Eitt operativsystem (delt kjerne)</div>
     <div class="lag mv">Maskinvare</div></div>
 </div>
-<p>Til høgre er du logga inn på Linux-serveren <code>im-server</code>, der Docker er installert. Under terminalen ser du ei levande teikning av image, containerar og volum. Sjekk først at Docker svarar:</p>
+<p>Til høgre (på mobil: nedanfor) er du logga inn på Linux-serveren <code>im-server</code>, der Docker er installert. Under terminalen ser du ei levande teikning av image, containerar og volum. Sjekk først at Docker svarar:</p>
 ${ex(`docker --version`)}
 <p>Køyr så den første containeren. <code>docker run</code> lastar ned imaget om det manglar, lagar ein container og startar han:</p>
 ${ex(`docker run hello-world`)}
@@ -463,6 +466,7 @@ ${ex(`docker pull nginx`)}
 ${ex(`docker pull nginx:alpine`)}
 <p>Sjå kva image som ligg på serveren. Legg merke til skilnaden i storleik:</p>
 ${ex(`docker images`)}
+<p>Simulatoren viser lista slik Docker 27 gjer. Frå Docker 29 ser ho litt annleis ut: Namn og tag står saman (<code>nginx:latest</code>), og storleiken står under <code>DISK USAGE</code>.</p>
 <p>Du kan gi containeren ein kommando å køyre, rett etter namnet på imaget. Containeren startar, køyrer kommandoen og avsluttar:</p>
 ${ex(`docker run alpine echo "Hei frå ein container"`)}
 ${ex(`docker run alpine cat /etc/os-release`)}
@@ -507,9 +511,9 @@ ${ex(`docker logs web`)}
 
 { id: "l4", tittel: "Stopp, start og rydd", laerer: "å stoppe, starte og slette containerar, og kvifor du bør rydde.",
   html: `
-<p>Denne leksjonen bruker containeren <code>web</code> frå leksjon 3. Manglar han, startar du han slik:</p>
+<p>Denne leksjonen brukar containeren <code>web</code> frå leksjon 3. Manglar han, startar du han slik:</p>
 ${ex(`docker run -d --name web -p 8080:80 nginx`)}
-<p>Stopp containeren. Han blir ikkje sletta, berre sett på pause med alt innhaldet sitt:</p>
+<p>Stopp containeren. Då avsluttar programmet, men containeren blir ikkje sletta. Filene hans ligg der framleis:</p>
 ${ex(`docker stop web`)}
 <p>No svarar ikkje port 8080 lenger. Prøv <code>curl localhost:8080</code>. Start han igjen med same namn, portar og innstillingar:</p>
 ${ex(`docker start web`)}
@@ -770,7 +774,7 @@ function teiknListe() {
         const ok = l.oppgaver.filter(o => loyste.has(o.id)).length;
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
-        li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
+        li.innerHTML = `<button type="button"${i === aktivIndeks ? ' aria-current="step"' : ""}><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
         li.querySelector("button").onclick = () => visLeksjon(i);
         ol.appendChild(li);
     });
@@ -794,6 +798,9 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
+    /* Flagg som -v og namn som Get-Process skal ikkje delast ved bindestreken når linja blir broten */
+    [...el.querySelectorAll(".eksempel pre"), ...[...el.querySelectorAll("table.juks td:first-child")].filter(c => !c.childElementCount)].forEach(p => { p.innerHTML = p.innerHTML.replace(/(^|[\s|;({])((?:--?|[A-Za-z]+-)[A-Za-z][\w-]*)/g, '$1<span class="heil">$2</span>'); });
+    el.querySelectorAll("code").forEach(c => { if (c.textContent.length < 22) c.classList.add("heil"); });
     el.querySelectorAll(".eksempel:not(.utan)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
@@ -854,7 +861,7 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(4000, tekst.length * 75));
 }
 
 /* ================== OPPGÅVESJEKK ================== */
@@ -885,6 +892,9 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else {   // på mobil ligg oppgåva ofte utanfor skjermen når terminalen er framme
+        const li = document.querySelector(`#leksjon .oppgave[data-id="${nye[0].id}"]`), r = li && li.getBoundingClientRect();
+        if (r && (r.bottom < 0 || r.top > window.innerHeight)) toast(leksjonStatus(aktiv) === "ferdig" ? "✔ Bra! Leksjonen er fullført. Rull opp for å gå vidare." : `✔ Bra! Oppgåve ${aktiv.oppgaver.indexOf(aktiv.oppgaver.find(o => o.id === nye[0].id)) + 1} av ${aktiv.oppgaver.length} er løyst.`);
     }
     teiknFullfort();
     teiknListe();
@@ -911,7 +921,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -971,10 +981,11 @@ function tolk(linje) {
         if (c === "&" && linje[i + 1] === "&") { avslutt("&&"); i++; continue; }
         if (c === ";") { avslutt(";"); continue; }
         if (c === "|" && linje[i + 1] === "|") { avslutt("||"); i++; continue; }
+        if (c === "|") return { royr: true };
         if (c === ">") { fullfor(); const leggTil = linje[i + 1] === ">"; if (leggTil) i++; omd = { leggTil }; continue; }
         cur += c; harCur = true;
     }
-    if (q) return { feil: "hermeteikn" };
+    if (q) return { feil: q };
     avslutt(null);
     return { kmd };
 }
@@ -1336,6 +1347,7 @@ const FELLES = {
             if (mål.length > 1) io.ut(t + ":");
             let b = m.vis.barn(p);
             if (!alle) b = b.filter(x => !x.n.startsWith("."));
+            else b = [{ n: ".", d: true }, { n: "..", d: true }, ...b];
             if (lang) { io.ut(`total ${b.length * 4}`); for (const x of b) io.html(linje(x.n, x.d, x.d ? 0 : m.vis.les((p === "/" ? "" : p) + "/" + x.n).length)); }
             else if (b.length) io.html(b.map(x => x.d ? F.d(x.n) : E(x.n)).join("  "));
         });
@@ -1352,11 +1364,12 @@ const FELLES = {
                 const t = m.vis.les(p);
                 if (t) io.ut(t.replace(/\n$/, ""));
                 if (!m.kont && p === BLOGG + "/compose.yaml") st.flagg.catCompose = true;
+                if (m.kont && p === "/etc/hostname") st.flagg.hostnameInne = true;
             }
         }
         return kode;
     },
-    echo(a, io) { io.ut(a.join(" ")); },
+    echo(a, io, m) { io.ut(a.filter((o, i) => !(i === 0 && /^-[neE]+$/.test(o))).join(" ")); if (m.kont && m.kont.bilete.base === "alpine" && a.length) st.flagg.ekko = true; },
     mkdir(a, io, m) {
         const p_ = a.includes("-p"), mål = a.filter(x => !x.startsWith("-"));
         if (!mål.length) { io.ut("mkdir: missing operand"); return 1; }
@@ -1516,7 +1529,7 @@ function finnBilete(ref) {
 }
 function hentBilete(ref, io, viaRun, stille) {
     const [repo, tag] = delRef(ref);
-    const h = HUB[repo], pre = viaRun ? "docker: " : "";
+    const h = har(HUB, repo) ? HUB[repo] : null, pre = viaRun ? "docker: " : "";
     if (viaRun && !stille) io.ut(`Unable to find image '${repo}:${tag}' locally`);
     if (!h) {
         io.ut(`${pre}Error response from daemon: pull access denied for ${repo}, repository does not exist or may require 'docker login': denied: requested access to the resource is denied`);
@@ -1790,7 +1803,6 @@ const DOCKER = {
             return 125;
         }
         if (bil.base === "hello-world") st.flagg.hello = true;
-        if (cmd[0] === "echo" && cmd.length > 1) st.flagg.ekko = true;
         if (f["-d"]) {
             io.ut(c.id);
             if (res.krasj) io.hjelp(`Containeren starta, men stoppa med ein gong. Sjå status med ${kd("docker ps -a")}, og finn årsaka med ${kd("docker logs " + c.namn)}.`);
@@ -1952,7 +1964,9 @@ const DOCKER = {
         return 0;
     },
     inspect(a, io) {
-        const mål = a.filter(x => !x.startsWith("-"));
+        const r = lesFlagg(a, { "-f": 1, "-s": 0, "--type": 1 }, { blanda: true, alias: { "--format": "-f" } });
+        if (r.feil) return flaggFeil(r, io, "inspect");
+        const mål = r.rest, mal = r.f["-f"] ? r.f["-f"][0] : null;
         if (!mål.length) { io.ut(`docker: 'docker inspect' requires at least 1 argument.`); return 1; }
         const ut = [];
         let kode = 0;
@@ -1969,6 +1983,12 @@ const DOCKER = {
             else if (b) ut.push({ Id: "sha256:" + b.id, RepoTags: st.bilete.filter(x => x.id === b.id).map(x => x.repo + ":" + x.tag), Size: b.str, Architecture: "amd64", Os: "linux", Config: { Cmd: delOrd(b.cmd || ""), Env: Object.entries(b.env).map(([k, x]) => k + "=" + x), WorkingDir: b.wd === "/" ? "" : b.wd }, RootFS: { Type: "layers", Layers: Array.from({ length: b.lag }, (_, i) => "sha256:" + b.id.slice(i * 3) + b.id.slice(0, i * 3)) } });
             else if (v) ut.push(volumInfo(ref));
             else { io.ut(`Error: No such object: ${ref}`); kode = 1; }
+        }
+        if (mal) {
+            const mm = /^\{\{\s*((?:\.\w+)+)\s*\}\}$/.exec(mal);
+            if (!mm) { io.hjelp(`Simulatoren kan berre enkle malar, til dømes ${kd("docker inspect -f '{{.State.Status}}' web")}.`); return 1; }
+            for (const o of ut) { const v = mm[1].slice(1).split(".").reduce((y, k) => y === undefined || y === null || !har(y, k) ? undefined : y[k], o); io.ut(v === undefined ? "<no value>" : typeof v === "object" ? JSON.stringify(v) : String(v)); }
+            return kode;
         }
         if (ut.length) io.ut(JSON.stringify(ut, null, 4));
         else io.ut("[]");
@@ -2543,7 +2563,7 @@ const VERT_KMD = {
             io.ut(`curl: (7) Failed to connect to ${mm[2]} port ${port} after 0 ms: Couldn't connect to server`);
             const stoppa = st.kont.find(c => c.status !== "running" && c.portar.some(p => p.vert === port));
             const utanPort = koyrande().find(c => (HUB[c.bilete.base] || {}).port && !c.portar.length);
-            io.hjelp(stoppa ? `Ingenting svarar på port ${kd(port)}. Containeren ${kd(stoppa.namn)} bruker den porten, men han er stoppa. Start han med ${kd("docker start " + stoppa.namn)}.`
+            io.hjelp(stoppa ? `Ingenting svarar på port ${kd(port)}. Containeren ${kd(stoppa.namn)} brukar den porten, men han er stoppa. Start han med ${kd("docker start " + stoppa.namn)}.`
                 : utanPort && !koyrande().some(c => c.portar.length) ? `Ingenting svarar på port ${kd(port)}. Containeren ${kd(utanPort.namn)} køyrer, men ingen port er opna inn til han. Lag han på nytt med ${kd("-p " + port + ":" + HUB[utanPort.bilete.base].port)}.`
                 : `Ingenting svarar på port ${kd(port)} på serveren. ${kd("docker ps")} viser kva portar som er opne (kolonnen PORTS).`);
             return 7;
@@ -2618,7 +2638,8 @@ function koyrOrd(ord, io, m, stille127) {
 /* Køyr ei tekstlinje (med &&, ; og >) i eit miljø */
 function koyrTekst(linje, io, m) {
     const t = tolk(linje);
-    if (t.feil) { io.ut(`${m.skal}: unexpected EOF while looking for matching quote`); io.hjelp("Eit hermeteikn er ikkje lukka. Sjekk at kvart hermeteikn har ein partnar."); return 2; }
+    if (t.feil) { io.ut(`${m.skal}: unexpected EOF while looking for matching \`${t.feil}'`); io.hjelp("Eit hermeteikn er ikkje lukka. Sjekk at kvart hermeteikn har ein partnar."); return 2; }
+    if (t.royr) { io.hjelp(`Røyr (${kd("|")}) mellom kommandoar er ikkje med i denne simulatoren. Det øver du på i <a href="linux101.html">Linux 101</a>.`); return 2; }
     let kode = 0;
     for (const k of t.kmd) {
         if (k.kopling === "&&" && kode !== 0) continue;
@@ -2626,7 +2647,6 @@ function koyrTekst(linje, io, m) {
         const iSkal = !!st.skal;
         let ord = k.ord;
         if (!ord.length && k.omd) { if (k.omd.fil) { const p = abs(k.omd.fil, m); if (!m.vis.erFil(p) || !k.omd.leggTil) m.vis.skriv(p, ""); } continue; }
-        if (ord.includes("|")) { io.ut(`${m.skal}: syntax error near unexpected token \`|'`); io.hjelp("Simulatoren støttar ikkje røyr (|) mellom kommandoar."); kode = 2; continue; }
         if (k.omd) {
             if (k.omd.fil === undefined) { io.ut(`${m.skal}: syntax error near unexpected token \`newline'`); return 2; }
             const p = abs(k.omd.fil, m);
@@ -2873,6 +2893,7 @@ function simLim(tekst) {
     const t = tekst.replace(/\r/g, "").trim().split("\n").map(s => s.trim()).filter(Boolean).join(" && ");
     inn.value = t; inn.setSelectionRange(t.length, t.length);
     fokuserTerm(); teikn();
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
     if (st.skal && /^(docker|cd ~|nano|curl)\b/.test(t)) toast("Du er inne i ein container. Skriv exit først for å kome tilbake til serveren.");
 }
 

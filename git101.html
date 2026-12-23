@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Versjonskontroll i Git Bash med levande teikning: commit, staging, greiner, merge, konfliktar og GitHub.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Git 101</title>
 <!-- Kode 101 – Git. Bygd på felles mal for Kode 101-sidene. Git, Git Bash og GitHub er simulerte i nettlesaren (ingen eksterne bibliotek). -->
@@ -48,7 +49,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -76,11 +77,11 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel:not(.utan) pre { padding-right: 12px; padding-top: 34px; } }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -90,20 +91,22 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjon .laerer { color: var(--grå); font-size: 14px; margin: 6px 0 12px; }
 #leksjon .laerer b { color: var(--gron-mork); }
 #leksjon p { margin: 8px 0; }
-#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; }
+#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; overflow-wrap: anywhere; }
+.heil { white-space: nowrap; }
 #leksjon h3 { font-size: 15px; margin: 18px 0 6px; color: var(--gron-mork); }
 .eksempel { position: relative; margin: 8px 0 12px; }
-.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; overflow-x: auto; line-height: 1.4; }
+.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
 .eksempel .prov { position: absolute; top: 6px; right: 6px; background: var(--gron); color: #fff; border: none; border-radius: 4px; padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .eksempel .prov:hover { background: var(--gron-mork); }
 .tips { background: var(--gul); border-left: 4px solid var(--gul-kant); padding: 8px 12px; border-radius: 4px; margin: 10px 0; }
 table.juks { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0; }
 table.juks td, table.juks th { border-bottom: 1px solid var(--linje); padding: 4px 6px; text-align: left; vertical-align: top; }
 table.juks td:first-child { font-family: var(--mono); white-space: nowrap; }
+@media (max-width: 600px) { table.juks td:first-child { white-space: normal; overflow-wrap: anywhere; } }
 
 /* ---------- Oppgåver ---------- */
 .oppgaver { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
-.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em 1fr auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
+.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
 .oppgave .ikon { font-size: 16px; line-height: 1.4; color: #9aa59f; }
 .oppgave.loyst { background: var(--gron-lys); border-color: #a5d6a7; }
 .oppgave.loyst .ikon { color: var(--gron); }
@@ -172,7 +175,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .vtittel { display: flex; align-items: center; gap: 8px; background: #202020; color: #e6e6e6; font-size: 12.5px; height: 32px; padding-left: 10px; flex: none; user-select: none; border-radius: 8px 8px 0 0; }
 .vtittel .vikon { width: 18px; height: 16px; background: linear-gradient(135deg, #f05133 0 50%, #2b2b2b 50%); border-radius: 3px; flex: none; }
 .vtittel .vnamn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
-.vtittel button { background: none; border: 1px solid #555; color: #ddd; border-radius: 5px; font: inherit; font-size: 12px; padding: 2px 9px; cursor: pointer; margin-right: 8px; }
+.vtittel button { background: none; border: 1px solid #555; color: #ddd; border-radius: 5px; font: inherit; font-size: 12px; padding: 4px 9px; cursor: pointer; margin-right: 8px; }
 .vtittel button:hover { background: #333; }
 #term { flex: 1 1 0; min-height: 160px; overflow-y: auto; overflow-x: hidden; padding: 4px 10px 10px; font-family: var(--mono); font-size: 14px; line-height: 1.32; color: #cccccc; background: #0c0c0c; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; cursor: text; position: relative; tab-size: 8; }
 #term::-webkit-scrollbar { width: 10px; }
@@ -208,11 +211,11 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .fil:hover { background: var(--gron-lys); }
 .fil .merke { font-weight: bold; width: 1.3em; text-align: center; flex: none; border-radius: 3px; font-size: 10.5px; line-height: 1.5; }
 .fil.u .merke { background: #fde2e1; color: #b3261e; } .fil.m .merke { background: #ffe8cc; color: #a85b00; } .fil.ok .merke { color: #9aa59f; }
-.fil.s .merke { background: #d7f2dc; color: #1b5e20; } .fil.k .merke { background: #b3261e; color: #fff; } .fil.ig { color: #9aa59f; font-style: italic; }
+.fil.s .merke { background: #d7f2dc; color: #1b5e20; } .fil.k .merke { background: #b3261e; color: #fff; } .fil.ig { color: var(--grå); font-style: italic; }
 .fil.u, .fil.m { color: #8a1c13; } .fil.s { color: #1b5e20; }
-.boks .ingen { color: #9aa59f; font-size: 12px; font-style: italic; }
+.boks .ingen { color: var(--grå); font-size: 12px; font-style: italic; }
 .boks .commitinfo { font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.boks .commitinfo .sha { color: #a07800; }
+.boks .commitinfo .sha { color: #7a6200; }
 .graftittel { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 10px 0; font-size: 12px; color: var(--grå); }
 .graftittel b { color: var(--tekst); }
 .grafboks { overflow-x: auto; padding: 0 6px 4px; }
@@ -388,7 +391,7 @@ function nrHovud() { const r = nr(); return r ? (r.refs["refs/heads/main"] || r.
 function nrHistorikk() { const r = nr(); if (!r) return []; const s = new Set(); Object.values(r.refs).forEach(x => forfedrar(x).forEach(y => s.add(y))); return [...s]; }
 
 const LEKSJONAR = [
-{ id: "l1", tittel: "Kva er versjonskontroll?", laerer: "kvifor vi bruker Git, kva eit repo og ein commit er, og dei første kommandoane i Git Bash.",
+{ id: "l1", tittel: "Kva er versjonskontroll?", laerer: "kvifor vi brukar Git, kva eit repo og ein commit er, og dei første kommandoane i Git Bash.",
   html: `
 <p>Har du nokon gong hatt filer som heiter <code>oppgåve.docx</code>, <code>oppgåve_ferdig.docx</code> og <code>oppgåve_HEILT_ferdig2.docx</code>? Det er versjonskontroll for hand – og det blir fort rot.</p>
 <p><b>Git</b> er eit program som hugsar kvar einaste versjon av prosjektet ditt. Når du er nøgd, tek du eit «bilete» av alle filene. Eit slikt bilete heiter ein <b>commit</b>. Då kan du alltid sjå kva som er endra, gå tilbake til ein eldre versjon og arbeide saman med andre utan å skrive over arbeidet deira.</p>
@@ -397,8 +400,8 @@ const LEKSJONAR = [
 <tr><td>commit</td><td>eit lagra bilete av filene, med ei melding om kva du har gjort</td></tr>
 <tr><td>GitHub</td><td>ein nettstad der du kan lagre repoa dine og dele dei med andre</td></tr>
 </table>
-<p>Til høgre har du <b>Git Bash</b>, terminalen som følgjer med Git for Windows. Linja <code>elev@IM-PC MINGW64 ~</code> viser kven du er, og kvar du står. <code>~</code> er heimemappa di. Under terminalen ser du ei levande teikning av Git-repoet – ho blir oppdatert etter kvar kommando.</p>
-<p>Git Bash bruker Linux-kommandoar: <code>ls</code> viser kva som ligg i mappa, <code>cd</code> byter mappe, og <code>cat</code> viser innhaldet i ei fil.</p>
+<p>Til høgre (på mobil: nedanfor) har du <b>Git Bash</b>, terminalen som følgjer med Git for Windows. Linja <code>elev@IM-PC MINGW64 ~</code> viser kven du er, og kvar du står. <code>~</code> er heimemappa di. Under terminalen ser du ei levande teikning av Git-repoet – ho blir oppdatert etter kvar kommando.</p>
+<p>Git Bash brukar Linux-kommandoar: <code>ls</code> viser kva som ligg i mappa, <code>cd</code> byter mappe, og <code>cat</code> viser innhaldet i ei fil.</p>
 ${ex(`ls`)}
 ${ex(`cd nettside`)}
 <p>Sjekk kva versjon av Git som er installert:</p>
@@ -495,7 +498,7 @@ ${ex(`git branch`)}
 <p>Stjerna viser kva grein du står på. Byt grein med <code>git switch</code>:</p>
 ${ex(`git switch meny`)}
 <p>Når du lagar ein commit, flyttar merkelappen til greina du står på, seg fram til den nye commiten. Dei andre greinene blir verande der dei er.</p>
-<p>Snarveg: <code>git switch -c namn</code> lagar ei ny grein og byter til ho med ein gong. Mange bruker også den eldre kommandoen <code>git checkout</code>, som gjer det same: <code>git checkout meny</code> og <code>git checkout -b namn</code>.</p>
+<p>Snarveg: <code>git switch -c namn</code> lagar ei ny grein og byter til ho med ein gong. Mange brukar også den eldre kommandoen <code>git checkout</code>, som gjer det same: <code>git checkout meny</code> og <code>git checkout -b namn</code>.</p>
 <div class="tips">💡 Når du byter grein, endrar Git filene i arbeidsmappa så dei passar med greina. Byter du tilbake, er filene der att.</div>`,
   oppgaver: [
     { id: "l5o1", tekst: "Lag ei ny grein som heiter <code>meny</code>.", hint: ["<code>git branch meny</code>", "Du må ha minst éin commit før du kan lage greiner."],
@@ -550,7 +553,7 @@ ${exUtan(`<<<<<<< HEAD\n    <h1>Velkomen til nettsida mi</h1>\n=======\n    <h1>
       sjekk: c => !!st.flagg.konflikt },
     { id: "l7o2", tekst: "Løys konflikten: Fjern markørane, lagre fila og køyr <code>git add</code>.", hint: ["<code>nano index.html</code> – slett linjene med <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> og <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, og behald den overskrifta du vil ha.", "<code>git add index.html</code>"],
       sjekk: c => { const r = nr(); if (st.flagg.konfliktLoyst) return true; return !!r && !!r.merge && r.merge.hadde && !r.merge.konfliktar.length && !Object.values(r.index).some(s => harMarkorar(blob(s))); } },
-    { id: "l7o3", tekst: "Fullfør flettinga med ein commit.", hint: ["<code>git commit -m \"Løys konflikt\"</code> – eller berre <code>git commit</code>, så bruker Git ei ferdig melding."],
+    { id: "l7o3", tekst: "Fullfør flettinga med ein commit.", hint: ["<code>git commit -m \"Løys konflikt\"</code> – eller berre <code>git commit</code>, så brukar Git ei ferdig melding."],
       sjekk: c => !!st.flagg.konfliktLoyst },
   ]},
 
@@ -577,7 +580,7 @@ ${ex(`git clone https://github.com/frodolini/git101-demo.git`)}
       sjekk: c => !!nr() && ghNokkel(nr().remotes.origin) === "elev/nettside" },
     { id: "l8o2", tekst: "Push <code>main</code> til GitHub, og set opp sporing med <code>-u</code>.", hint: ["<code>git push -u origin main</code>"],
       sjekk: c => { const r = nr(), gh = st.gh["elev/nettside"]; return !!r && !!gh.refs.main && !!r.upstream.main && erForfar(gh.refs.main, r.refs["refs/heads/main"]); } },
-    { id: "l8o3", tekst: "Trykk på knappen «Jonas endrar repoet på GitHub», og hent endringa hennar med <code>git pull</code>.", hint: ["Knappen står i leksjonsteksten over.", "Stå i <code>nettside</code> og skriv <code>git pull</code>."],
+    { id: "l8o3", tekst: "Trykk på knappen «Jonas endrar repoet på GitHub», og hent endringa hans med <code>git pull</code>.", hint: ["Knappen står i leksjonsteksten over.", "Stå i <code>nettside</code> og skriv <code>git pull</code>."],
       sjekk: c => { const h = nrHovud(), k = st.flagg.kollega || []; return !!h && k.some(s => erForfar(s, h)); } },
     { id: "l8o4", tekst: "Gjer ei eiga endring, commit ho og push ho, slik at GitHub får commiten din etter den Jonas laga.", hint: ["Endre ei fil, så <code>git commit -am \"...\"</code>.", "<code>git push</code> – fekk du <code>rejected</code>? Køyr <code>git pull</code> først."],
       sjekk: c => { const g = st.gh["elev/nettside"].refs.main, k = st.flagg.kollega || []; return !!g && k.some(s => s !== g && erForfar(s, g)) && !k.includes(g); } },
@@ -600,7 +603,7 @@ ${ex(`git clone https://github.com/frodolini/git101-demo.git`)}
 </ul>
 <p>Konfliktar blir viste med knappar som «Accept Current Change» og «Accept Incoming Change» – det er dei same markørane som du har sett her.</p>
 <h3>3. GitHub Desktop</h3>
-<p><b>GitHub Desktop</b> (desktop.github.com) er eit grafisk program for Git og GitHub. Det er fint for å kome i gang, og bruker dei same omgrepa: commit, branch, push og pull.</p>
+<p><b>GitHub Desktop</b> (desktop.github.com) er eit grafisk program for Git og GitHub. Det er fint for å kome i gang, og brukar dei same omgrepa: commit, branch, push og pull.</p>
 <h3>4. Innlogging mot GitHub</h3>
 <p>Første gong du pushar, opnar Git eit vindauge der du loggar inn på GitHub i nettlesaren. Passordet ditt fungerer ikkje direkte i terminalen – GitHub krev innlogging via nettlesaren eller ein <i>token</i>.</p>
 <h3>5. Publiser nettsida med GitHub Pages</h3>
@@ -652,7 +655,7 @@ LEKSJONAR.forEach((l, i) => {
 
 const LAERAR_HTML = `<ul>
 <li><b>Simulert Git:</b> Git, Git Bash og GitHub er simulerte i nettlesaren. Utskrifta og feilmeldingane er som i Git for Windows (på engelsk), med ei forklaring på nynorsk under. Commit-ID-ane er ekte SHA-1-hashar av Git-objekt, men sida treng ingen eksterne bibliotek og ingen nettilgang.</li>
-<li><b>Støtta kommandoar:</b> <code>init</code>, <code>config</code>, <code>status</code> (<code>-s</code>), <code>add</code>, <code>rm</code>, <code>mv</code>, <code>commit</code> (<code>-m</code>, <code>-a</code>), <code>log</code> (<code>--oneline</code>, <code>--graph</code>, <code>--all</code>), <code>show</code>, <code>diff</code> (<code>--staged</code>), <code>restore</code>, <code>reset</code>, <code>branch</code>, <code>switch</code>, <code>checkout</code>, <code>merge</code> (med ekte tre-vegs fletting og konfliktmarkørar), <code>remote</code>, <code>fetch</code>, <code>pull</code>, <code>push</code> og <code>clone</code>. Bash: <code>ls</code>, <code>cd</code>, <code>pwd</code>, <code>cat</code>, <code>echo &gt;</code>, <code>mkdir</code>, <code>touch</code>, <code>rm</code>, <code>cp</code>, <code>mv</code>, <code>clear</code>, <code>nano</code>.</li>
+<li><b>Støtta kommandoar:</b> <code>init</code>, <code>config</code>, <code>status</code> (<code>-s</code>), <code>add</code>, <code>rm</code>, <code>mv</code>, <code>commit</code> (<code>-m</code>, <code>-a</code>, <code>--amend</code>), <code>log</code> (<code>--oneline</code>, <code>--graph</code>, <code>--all</code>), <code>show</code>, <code>diff</code> (<code>--staged</code>), <code>restore</code>, <code>reset</code>, <code>branch</code>, <code>switch</code>, <code>checkout</code>, <code>merge</code> (med ekte tre-vegs fletting og konfliktmarkørar), <code>remote</code>, <code>fetch</code>, <code>pull</code>, <code>push</code> og <code>clone</code>. Bash: <code>ls</code>, <code>cd</code>, <code>pwd</code>, <code>cat</code>, <code>echo &gt;</code>, <code>mkdir</code>, <code>touch</code>, <code>rm</code>, <code>cp</code>, <code>mv</code>, <code>clear</code>, <code>nano</code>.</li>
 <li><b>«GitHub»:</b> <code>https://github.com/elev/nettside.git</code> (tomt repo som eleven eig) og <code>https://github.com/frodolini/git101-demo.git</code> (ferdig repo til <code>git clone</code>). Knappen «Jonas endrar repoet på GitHub» lagar ein commit på GitHub, så eleven kan øve på <code>pull</code> og avvist <code>push</code>.</li>
 <li><b>Sjekk av oppgåver:</b> sida les tilstanden i repoet (commitar, greiner, staging, remote) – ikkje den eksakte kommandoteksten. Nokre oppgåver krev at eleven har sett noko (t.d. <code>git diff</code>).</li>
 <li><b>«Gjer klar maskina»:</b> I leksjon 2–9 kan eleven hoppe rett inn. Stega frå dei førre leksjonane blir då gjorde automatisk, men oppgåvene der tel ikkje på kursbeviset før eleven trykkjer «Nullstill maskina» og gjer dei sjølv.</li>
@@ -715,7 +718,7 @@ function teiknListe() {
         const ok = l.oppgaver.filter(o => loyste.has(o.id)).length;
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
-        li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
+        li.innerHTML = `<button type="button"${i === aktivIndeks ? ' aria-current="step"' : ""}><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
         li.querySelector("button").onclick = () => visLeksjon(i);
         ol.appendChild(li);
     });
@@ -739,6 +742,9 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
+    /* Flagg som -v og namn som Get-Process skal ikkje delast ved bindestreken når linja blir broten */
+    [...el.querySelectorAll(".eksempel pre"), ...[...el.querySelectorAll("table.juks td:first-child")].filter(c => !c.childElementCount)].forEach(p => { p.innerHTML = p.innerHTML.replace(/(^|[\s|;({])((?:--?|[A-Za-z]+-)[A-Za-z][\w-]*)/g, '$1<span class="heil">$2</span>'); });
+    el.querySelectorAll("code").forEach(c => { if (c.textContent.length < 22) c.classList.add("heil"); });
     el.querySelectorAll(".eksempel:not(.utan)").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
@@ -799,7 +805,7 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(4000, tekst.length * 75));
 }
 
 /* ================== OPPGÅVESJEKK ================== */
@@ -830,6 +836,9 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else {   // på mobil ligg oppgåva ofte utanfor skjermen når terminalen er framme
+        const li = document.querySelector(`#leksjon .oppgave[data-id="${nye[0].id}"]`), r = li && li.getBoundingClientRect();
+        if (r && (r.bottom < 0 || r.top > window.innerHeight)) toast(leksjonStatus(aktiv) === "ferdig" ? "✔ Bra! Leksjonen er fullført. Rull opp for å gå vidare." : `✔ Bra! Oppgåve ${aktiv.oppgaver.indexOf(aktiv.oppgaver.find(o => o.id === nye[0].id)) + 1} av ${aktiv.oppgaver.length} er løyst.`);
     }
     teiknFullfort();
     teiknListe();
@@ -856,7 +865,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -1246,6 +1255,7 @@ const F = {
     g: t => `<span class="fg">${E(t)}</span>`, r: t => `<span class="fr">${E(t)}</span>`, y: t => `<span class="fy">${E(t)}</span>`,
     c: t => `<span class="fc">${E(t)}</span>`, b: t => `<span class="fb">${E(t)}</span>`, m: t => `<span class="fm">${E(t)}</span>`,
 };
+const winSti = p => p.replace(/^\/c\//, "C:/");   // Git for Windows skriv C:/Users/…
 const kd = s => "<code>" + E(s) + "</code>";
 const FEIL = 1, FATAL = 128;
 const IKKJE_REPO = "fatal: not a git repository (or any of the parent directories): .git";
@@ -1263,7 +1273,7 @@ function finnRepo(io) {
 }
 function brukar(repo) { return { a: cfgHent(repo, "user.name"), e: cfgHent(repo, "user.email") }; }
 function iTid() { const d = new Date(); return { tid: Math.floor(d.getTime() / 1000), tz: d.getTimezoneOffset() }; }
-function relTilCwd(root, rel) { return relSti(st.cwd, root + "/" + rel); }
+function relTilCwd(root, rel) { return relSti(st.cwd, root + "/" + rel) + (rel.endsWith("/") ? "/" : ""); }
 function oppdaterRef(repo, ref, sha) { if (sha) repo.refs[ref] = sha; else delete repo.refs[ref]; }
 function settHeadSha(repo, sha) { if (repo.head.startsWith("refs/")) repo.refs[repo.head] = sha; else repo.head = sha; }
 
@@ -1418,7 +1428,11 @@ function git(args, io) {
     const k = a.shift();
     if (k === "--version" || k === "-v" || k === "version") { io.ut("git version " + GIT_VERSJON); st.flagg.versjon = true; return 0; }
     if (k === "help" || k === "--help" || k === "-h") { io.ut("Launching default browser to display HTML ..."); io.hjelp(`I ekte Git Bash opnar hjelpa seg i nettlesaren. Her kan du bruke leksjonane og jukselappen i leksjon 9. Skriv t.d. ${kd("git status")} for å sjå kva som skjer.`); return 0; }
-    const fn = GITK[k];
+    const fn = Object.hasOwn(GITK, k) ? GITK[k] : null;
+    if (!fn && ["stash", "tag", "rebase", "cherry-pick", "revert", "reflog", "blame", "bisect", "clean", "worktree", "submodule", "grep", "gui", "gc", "describe", "shortlog", "archive", "apply", "am", "hook", "lfs", "maintenance", "sparse-checkout", "ls-files", "rev-parse", "cat-file"].includes(k)) {
+        io.hjelp(`${kd("git " + k)} finst i ekte Git, men er ikkje med i simulatoren.`);
+        return 1;
+    }
     if (!fn) {
         io.ut(`git: '${k}' is not a git command. See 'git --help'.`);
         const n = naermast(k, GIT_KMD);
@@ -1434,9 +1448,9 @@ GITK.init = (a, io) => {
     const root = mappe ? absSti(mappe) : st.cwd;
     if (erFil(root)) { io.ut(`fatal: cannot mkdir ${mappe}: File exists`); return FATAL; }
     mkdirP(root);
-    if (st.repos[root]) { io.ut(`Reinitialized existing Git repository in ${root}/.git/`); io.hjelp("Repoet fanst frå før. Ingenting er sletta – Git berre sjekka at alt er på plass."); return 0; }
+    if (st.repos[root]) { io.ut(`Reinitialized existing Git repository in ${winSti(root)}/.git/`); io.hjelp("Repoet fanst frå før. Ingenting er sletta – Git berre sjekka at alt er på plass."); return 0; }
     st.repos[root] = nyttRepo();
-    io.ut(`Initialized empty Git repository in ${root}/.git/`);
+    io.ut(`Initialized empty Git repository in ${winSti(root)}/.git/`);
     const yttre = Object.keys(st.repos).find(r => r !== root && root.startsWith(r + "/"));
     if (root === HEIM) io.hjelp(`Du laga eit repo i heile heimemappa (${kd("~")}). Det var neppe meininga! Slett det med ${kd("rm -rf .git")}, og gå inn i prosjektmappa med ${kd("cd nettside")} før du køyrer ${kd("git init")}.`);
     else if (yttre) io.hjelp(`Denne mappa ligg inne i eit anna repo (${kd(visSti(yttre))}). Repo inne i repo blir fort rotete. Var det meininga?`);
@@ -1495,32 +1509,42 @@ GITK.status = (a, io) => {
     if (g) io.ut(`On branch ${g}`); else io.html(F.r("HEAD detached at ") + E(kort(h)));
     if (g && h) skrivSporing(io, repo, g);
     if (!h) { io.ut(""); io.ut("No commits yet"); }
+    let luft = !h || !!repo.merge || !!(g && repo.upstream[g]);   // tom linje framfor første bolk berre når det står noko over
+    const tom = () => { if (luft) io.ut(""); luft = true; };
+    const omdoypt = new Map();   // ny → gammal, når innhaldet er likt
+    for (const n of d.staged.filter(y => y.t === "new file")) {
+        const gm = d.staged.find(y => y.t === "deleted" && tre(h)[y.p] === repo.index[n.p] && ![...omdoypt.values()].includes(y.p));
+        if (gm) omdoypt.set(n.p, gm.p);
+    }
     if (repo.merge) {
         if (d.unmerged.length) { io.ut("You have unmerged paths."); io.ut('  (fix conflicts and run "git commit")'); io.ut('  (use "git merge --abort" to abort the merge)'); }
         else { io.ut("All conflicts fixed but you are still merging."); io.ut('  (use "git commit" to conclude merge)'); }
     }
     let noko = false;
     if (d.staged.length) {
-        noko = true; io.ut(""); io.ut("Changes to be committed:");
+        noko = true; tom(); io.ut("Changes to be committed:");
         if (!repo.merge) io.ut(h ? '  (use "git restore --staged <file>..." to unstage)' : '  (use "git rm --cached <file>..." to unstage)');
-        for (const x of d.staged) io.html("\t" + F.g((x.t + ":").padEnd(12) + rp(x.p)));
+        for (const x of d.staged) {
+            if (x.t === "deleted" && [...omdoypt.values()].includes(x.p)) continue;
+            io.html("\t" + F.g(omdoypt.has(x.p) ? "renamed:    " + rp(omdoypt.get(x.p)) + " -> " + rp(x.p) : (x.t + ":").padEnd(12) + rp(x.p)));
+        }
     }
     if (d.unmerged.length) {
-        io.ut(""); io.ut("Unmerged paths:"); io.ut('  (use "git add <file>..." to mark resolution)');
+        tom(); io.ut("Unmerged paths:"); io.ut('  (use "git add <file>..." to mark resolution)');
         for (const p of d.unmerged) io.html("\t" + F.r("both modified:   " + rp(p)));
     }
     if (d.unstaged.length) {
-        io.ut(""); io.ut("Changes not staged for commit:");
+        tom(); io.ut("Changes not staged for commit:");
         io.ut(`  (use "git add${d.unstaged.some(x => x.t === "deleted") ? "/rm" : ""} <file>..." to update what will be committed)`);
         io.ut('  (use "git restore <file>..." to discard changes in working directory)');
         for (const x of d.unstaged) io.html("\t" + F.r((x.t + ":").padEnd(12) + rp(x.p)));
     }
     const ut = untrackedVis(d);
     if (ut.length) {
-        io.ut(""); io.ut("Untracked files:"); io.ut('  (use "git add <file>..." to include in what will be committed)');
+        tom(); io.ut("Untracked files:"); io.ut('  (use "git add <file>..." to include in what will be committed)');
         for (const p of ut) io.html("\t" + F.r(rp(p)));
     }
-    io.ut("");
+    tom();
     if (d.staged.length || d.unmerged.length) { if (d.unmerged.length && !d.staged.length) io.ut('no changes added to commit (use "git add" and/or "git commit -a")'); }
     else if (d.unstaged.length) io.ut('no changes added to commit (use "git add" and/or "git commit -a")');
     else if (ut.length) io.ut('nothing added to commit but untracked files present (use "git add" to track)');
@@ -1580,7 +1604,7 @@ GITK.add = (a, io) => {
     const valt = new Set();
     for (const spec of a) {
         const treff = pathspec(root, spec, kand);
-        if (treff === null) { io.ut(`fatal: ${absSti(spec)}: '${spec}' is outside repository at '${root}'`); return FATAL; }
+        if (treff === null) { io.ut(`fatal: ${spec}: '${spec}' is outside repository at '${winSti(root)}'`); return FATAL; }
         const nest = nestaRepo(root).find(n => absSti(spec) === root + "/" + n);
         if (nest) { io.ut(`warning: adding embedded git repository: ${nest}`); io.hjelp(`${kd(nest)} er eit eige Git-repo inne i dette repoet. Det blir fort rot – flytt det ut av ${kd(visSti(root))}.`); continue; }
         const ok = treff.filter(p => tving || p in repo.index || !erIgnorert(root, p, monster));
@@ -1638,7 +1662,7 @@ GITK.mv = (a, io) => {
 GITK.commit = (a, io) => {
     const r = finnRepo(io); if (!r) return FATAL;
     const { root, repo } = r;
-    let alle = false;
+    let alle = false, amend = false;
     const meldingar = [];
     for (let i = 0; i < a.length; i++) {
         const x = a[i];
@@ -1646,7 +1670,8 @@ GITK.commit = (a, io) => {
         else if (x.startsWith("--message=")) meldingar.push(x.slice(10));
         else if (/^-[a-z]+$/.test(x) && x.includes("m")) { if (x.includes("a")) alle = true; if (x.endsWith("m")) { if (i + 1 >= a.length) { io.ut(`error: switch \`m' requires a value`); return 129; } meldingar.push(a[++i]); } else meldingar.push(x.slice(x.indexOf("m") + 1)); }
         else if (x === "-a" || x === "--all") alle = true;
-        else if (x === "--amend") { io.ut("fatal: --amend er ikkje med i simulatoren"); io.hjelp(`${kd("--amend")} endrar den siste commiten. Det er ikkje med i simulatoren – lag heller ein ny commit.`); return FATAL; }
+        else if (x === "--amend") amend = true;
+        else if (x === "--no-edit") { /* behald meldinga */ }
         else if (x.startsWith("-")) { io.ut(`error: unknown switch \`${x.replace(/^-+/, "")}'`); return 129; }
         else { io.ut(`error: pathspec '${x}' did not match any file(s) known to git`); io.hjelp(`Meldinga må stå i hermeteikn rett etter ${kd("-m")}: ${kd(`git commit -m "${a.slice(i).join(" ")}"`)}. Utan hermeteikn trur Git at orda er filnamn.`); return FEIL; }
     }
@@ -1658,10 +1683,12 @@ GITK.commit = (a, io) => {
         io.hjelp(`Konflikten er ikkje løyst enno. Rett ${kd(d.unmerged[0])} (fjern markørane), og køyr ${kd("git add " + d.unmerged[0])} før du commitar.`);
         return FATAL;
     }
-    if (!d.staged.length && !repo.merge) {
+    if (amend && !h) { io.ut("fatal: You have nothing to amend."); return FATAL; }
+    if (amend && repo.merge) { io.ut("fatal: You are in the middle of a merge -- cannot amend."); return FATAL; }
+    if (!d.staged.length && !repo.merge && !amend) {
         if (g) io.ut(`On branch ${g}`);
         if (g && h) skrivSporing(io, repo, g);
-        if (!h) { io.ut(""); io.ut("No commits yet"); }
+        if (!h) { io.ut(""); io.ut("Initial commit"); }
         const ut = untrackedVis(d);
         if (d.unstaged.length) {
             io.ut("Changes not staged for commit:"); io.ut('  (use "git add <file>..." to update what will be committed)'); io.ut('  (use "git restore <file>..." to discard changes in working directory)');
@@ -1683,6 +1710,7 @@ GITK.commit = (a, io) => {
     }
     let msg = meldingar.join("\n\n").trim();
     if (!msg && repo.merge) msg = repo.merge.msg;
+    if (!msg && amend) msg = commit(h).m;
     if (!msg) {
         io.ut("hint: Waiting for your editor to close the file...");
         io.ut("Aborting commit due to empty commit message.");
@@ -1690,15 +1718,17 @@ GITK.commit = (a, io) => {
         return FEIL;
     }
     const tid = iTid();
-    const foreldre = h ? [h] : [];
+    const foreldre = amend ? [...commit(h).p] : h ? [h] : [];
     if (repo.merge) foreldre.push(repo.merge.head);
     const nyttTre = { ...repo.index };
     const sha = lagCommitObj(nyttTre, foreldre, namn, epost, tid.tid, tid.tz, msg);
     const varMerge = repo.merge;
     settHeadSha(repo, sha);
     repo.merge = null;
-    io.ut(`[${g || "detached HEAD"}${h ? "" : " (root-commit)"} ${kort(sha)}] ${msg.split("\n")[0]}`);
-    if (!varMerge) skrivStat(io, tre(h), nyttTre, false);
+    io.ut(`[${g || "detached HEAD"}${foreldre.length ? "" : " (root-commit)"} ${kort(sha)}] ${msg.split("\n")[0]}`);
+    if (amend) io.ut(` Date: ${datoGit(commit(h).tid, commit(h).tz)}`);
+    if (!varMerge && foreldre.length < 2) skrivStat(io, tre(foreldre[0]), nyttTre, false);
+    if (amend) io.hjelp(`${kd("--amend")} bytte ut den siste commiten med ein ny, som får ny ID. Bruk det berre på commitar du ikkje har pusha enno.`);
     if (root === NETTSIDE && varMerge && varMerge.hadde) {
         if (!Object.values(nyttTre).some(s => harMarkorar(blob(s)))) st.flagg.konfliktLoyst = true;
         else io.hjelp(`Commiten inneheld framleis konfliktmarkørar! Rett fila, og lag ein ny commit.`);
@@ -1715,14 +1745,19 @@ GITK.log = (a, io) => {
     let n = Infinity;
     const nv = verdiFlagg(a, "-n", "--max-count"); if (nv) n = +nv;
     const ni = a.findIndex(x => /^-\d+$/.test(x)); if (ni >= 0) { n = +a[ni].slice(1); a.splice(ni, 1); }
+    flagg(a, "--");
     const ukjend = a.find(x => x.startsWith("-"));
+    if (ukjend && /^(-p|--patch|--stat|--pretty|--format|--author|--since|--until|--follow|--reverse|--grep|--no-merges|--merges|--name-only|--abbrev-commit|--no-decorate)(=|$)/.test(ukjend)) { io.hjelp(`Flagget ${kd(ukjend)} finst i ekte Git, men er ikkje med i simulatoren. Prøv ${kd("git log --oneline")} eller ${kd("git show ID")}.`); return FATAL; }
     if (ukjend) { io.ut(`fatal: unrecognized argument: ${ukjend}`); return FATAL; }
     let start = [];
+    const stiar = [];   // git log fil: berre commitar som endra fila
+    for (let i = a.length - 1; i >= 0; i--) if (!revSha(repo, a[i]) && finst(absSti(a[i]))) stiar.push(absSti(a.splice(i, 1)[0]).slice(root.length + 1));
     if (alle) start = Object.values(repo.refs).concat(headSha(repo) ? [headSha(repo)] : []);
     else if (a.length) { for (const x of a) { const s = revSha(repo, x); if (!s) { io.ut(`fatal: ambiguous argument '${x}': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'`); return FATAL; } start.push(s); } }
     else { const h = headSha(repo); if (!h) { io.ut(`fatal: your current branch '${greinNamn(repo)}' does not have any commits yet`); io.hjelp(`Det finst ingen commitar enno. Lag den første med ${kd("git add .")} og ${kd('git commit -m "..."')}.`); return FATAL; } start = [h]; }
     const sett = new Set(); start.forEach(s => forfedrar(s).forEach(x => sett.add(x)));
-    const liste = [...sett].sort((x, y) => generasjon(y) - generasjon(x) || commit(y).tid - commit(x).tid).slice(0, n);
+    const roert = s => !stiar.length || stiar.some(p => { const f = commit(s).p, vel = o => Object.keys(o).filter(k => !p || k === p || k.startsWith(p + "/")).map(k => k + o[k]).join(); return f.length < 2 && vel(tre(s)) !== vel(tre(f[0])); });
+    const liste = [...sett].filter(roert).sort((x, y) => generasjon(y) - generasjon(x) || commit(y).tid - commit(x).tid).slice(0, n);
     const linjeFor = s => oneline ? [F.y(kort(s)) + dekor(repo, s) + " " + E(commit(s).m.split("\n")[0])] : blokk(repo, s);
     linjeFor.oneline = oneline;
     if (graf) skrivGraf(io, liste, linjeFor);
@@ -1804,7 +1839,19 @@ GITK.diff = (a, io) => {
     else { fra = repo.index; til = wtTre; }
     const kon = repo.merge ? new Set(repo.merge.konfliktar) : new Set();
     if (!staged && !revs.length && kon.size) {
-        for (const p of kon) { if (filter && !filter(p)) continue; io.html(F.b(`diff --cc ${p}`)); for (const l of linjer(wt[p] || "")) io.html(/^(<{7}|={7}|>{7})/.test(l) ? F.y("++" + l) : E("  " + l)); }
+        for (const p of kon) {
+            if (filter && !filter(p)) continue;
+            const vaar = blob(tre(h)[p]), deira = blob(tre(repo.merge.head)[p]), no = wt[p] || "";
+            const pluss = gml => diffOps(linjer(gml), linjer(no)).filter(o => o[0] !== "-").map(o => o[0]);
+            const k1 = pluss(vaar), k2 = pluss(deira), l = linjer(no), endra = l.map((_, i) => i).filter(i => k1[i] === "+" || k2[i] === "+");
+            io.html(F.b(`diff --cc ${p}`));
+            io.html(F.b(`index ${kort(tre(h)[p] || "0000000")},${kort(tre(repo.merge.head)[p] || "0000000")}..0000000`));
+            io.html(F.b(`--- a/${p}`)); io.html(F.b(`+++ b/${p}`));
+            if (!endra.length) continue;
+            const fra = Math.max(0, endra[0] - 3), til_ = Math.min(l.length - 1, endra[endra.length - 1] + 3), n = k => { let tal = 0; for (let i = fra; i <= til_; i++) if (k[i] !== "+") tal++; return tal; };
+            io.html(F.c(`@@@ -${fra + 1},${n(k1)} -${fra + 1},${n(k2)} +${fra + 1},${til_ - fra + 1} @@@`));
+            for (let i = fra; i <= til_; i++) { const m = k1[i] + k2[i]; io.html(m === "  " ? E(m + l[i]) : F.g(m + l[i])); }
+        }
     }
     const noko = skrivDiff(io, fra, til, p => (!filter || filter(p)) && !(!staged && !revs.length && kon.has(p)));
     if (root === NETTSIDE && noko && !staged) st.flagg.diff = true;
@@ -1866,7 +1913,9 @@ GITK.reset = (a, io) => {
     if (!h) { io.ut("fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree."); return FATAL; }
     if (stiar.length) {
         const mt = tre(mal);
-        for (const spec of stiar) { const t = pathspec(root, spec, [...new Set([...Object.keys(repo.index), ...Object.keys(mt)])]) || []; t.forEach(p => { if (mt[p]) repo.index[p] = mt[p]; else delete repo.index[p]; }); }
+        for (const spec of stiar) { const t = pathspec(root, spec, [...new Set([...Object.keys(repo.index), ...Object.keys(mt)])]) || []; t.forEach(p => { if (root === NETTSIDE && repo.index[p] !== mt[p]) st.flagg.restoreStaged = true; if (mt[p]) repo.index[p] = mt[p]; else delete repo.index[p]; }); }
+        const etter = statusData(root).unstaged;
+        if (etter.length) { io.ut("Unstaged changes after reset:"); etter.forEach(y => io.ut(`${y.t === "deleted" ? "D" : "M"}\t${y.p}`)); }
         return 0;
     }
     const mt = tre(mal);
@@ -1882,6 +1931,7 @@ GITK.reset = (a, io) => {
     }
     settHeadSha(repo, mal);
     if (!soft) {
+        if (root === NETTSIDE && statusData(root).staged.length) st.flagg.restoreStaged = true;
         repo.index = { ...mt }; repo.merge = null;
         const d = statusData(root);
         if (d.unstaged.length) { io.ut("Unstaged changes after reset:"); d.unstaged.forEach(x => io.ut(`${x.t === "deleted" ? "D" : "M"}\t${x.p}`)); }
@@ -1923,7 +1973,7 @@ GITK.branch = (a, io) => {
         for (const n of a) {
             const ref = "refs/heads/" + n;
             if (!repo.refs[ref]) { io.ut(`error: branch '${n}' not found`); const nn = naermast(n, lokaleGreiner(repo)); io.hjelp(`Det finst inga grein som heiter ${kd(n)}.` + (nn ? ` Meinte du ${kd(nn)}?` : ` Sjå greinene med ${kd("git branch")}.`)); kode = FEIL; continue; }
-            if (n === g) { io.ut(`error: cannot delete branch '${n}' used by worktree at '${root}'`); io.hjelp(`Du kan ikkje slette greina du står på. Byt til ei anna grein først, t.d. ${kd("git switch main")}.`); kode = FEIL; continue; }
+            if (n === g) { io.ut(`error: cannot delete branch '${n}' used by worktree at '${winSti(root)}'`); io.hjelp(`Du kan ikkje slette greina du står på. Byt til ei anna grein først, t.d. ${kd("git switch main")}.`); kode = FEIL; continue; }
             const merkt = h && erForfar(repo.refs[ref], h) || (repo.upstream[n] && erForfar(repo.refs[ref], repo.refs[`refs/remotes/${repo.upstream[n].remote}/${repo.upstream[n].grein}`]));
             if (!merkt && !tvingSlett) {
                 io.ut(`error: the branch '${n}' is not fully merged.`);
@@ -1979,6 +2029,7 @@ function byttGrein(io, root, repo, mal, opts) {
         if (hi.lokale.length || hi.usporte.length) { skrivHindring(io, hi, "checkout"); return FEIL; }
         skrivTre(root, repo, tre(h), tre(malSha));
     } else if (!h && malSha) { skrivTre(root, repo, {}, tre(malSha)); }
+    if (greinNamn(repo)) repo.forrige = greinNamn(repo);
     if (mal.grein) {
         repo.head = "refs/heads/" + mal.grein;
         if (opts.ny) io.ut(`Switched to a new branch '${mal.grein}'`); else io.ut(`Switched to branch '${mal.grein}'`);
@@ -2002,6 +2053,7 @@ function lagOgByt(io, root, repo, n, fraRev) {
     if (!fra) { io.ut(`fatal: invalid reference: ${fraRev}`); return FATAL; }
     if (fra !== h) { const hi = hindringar(root, repo, tre(h), tre(fra)); if (hi.lokale.length || hi.usporte.length) { skrivHindring(io, hi, "checkout"); return FEIL; } skrivTre(root, repo, tre(h), tre(fra)); }
     repo.refs["refs/heads/" + n] = fra;
+    if (greinNamn(repo)) repo.forrige = greinNamn(repo);
     repo.head = "refs/heads/" + n;
     if (fraRev && repo.refs["refs/remotes/" + fraRev]) { const m = /^([^/]+)\/(.+)$/.exec(fraRev); repo.upstream[n] = { remote: m[1], grein: m[2] }; io.ut(`branch '${n}' set up to track '${fraRev}'.`); }
     io.ut(`Switched to a new branch '${n}'`);
@@ -2019,10 +2071,12 @@ GITK.switch = (a, io) => {
     const ny = verdiFlagg(a, "-c", "--create") ?? verdiFlagg(a, "-b");
     const tvingNy = verdiFlagg(a, "-C");
     const detach = flagg(a, "--detach", "-d");
+    if (a[0] === "-c" || a[0] === "--create" || a[0] === "-C") { io.ut(`error: switch \`${a[0].replace(/^-+/, "")}' requires a value`); io.hjelp(`Skriv namnet på den nye greina etter ${kd("-c")}: ${kd("git switch -c meny")}.`); return 129; }
+    if (repo.merge) { io.ut('fatal: cannot switch branch while merging\nConsider "git merge --quit" or "git worktree add".'); io.hjelp(`Du er midt i ein merge. Løys konflikten og commit – eller avbryt med ${kd("git merge --abort")} – før du byter grein.`); return FATAL; }
     if (ny || tvingNy) { if (tvingNy) delete repo.refs["refs/heads/" + tvingNy]; return lagOgByt(io, root, repo, ny || tvingNy, a[0]); }
     if (!a.length) { io.ut("fatal: missing branch or commit argument"); io.hjelp(`Skriv kva grein du vil byte til, t.d. ${kd("git switch main")}. Sjå greinene med ${kd("git branch")}.`); return FATAL; }
     const n = a[0];
-    if (n === "-") { io.ut("fatal: invalid reference: @{-1}"); return FATAL; }
+    if (n === "-") { if (!repo.forrige || !repo.refs["refs/heads/" + repo.forrige]) { io.ut("fatal: invalid reference: @{-1}"); return FATAL; } return byttGrein(io, root, repo, { grein: repo.forrige }, {}); }
     if (repo.refs["refs/heads/" + n] && !detach) return byttGrein(io, root, repo, { grein: n }, {});
     if (detach) { const s = revSha(repo, n); if (!s) { io.ut(`fatal: invalid reference: ${n}`); return FATAL; } return byttGrein(io, root, repo, { sha: s }, { rev: n }); }
     const sp = sporFjern(io, root, repo, n);
@@ -2042,7 +2096,7 @@ GITK.checkout = (a, io) => {
     const dd = a.indexOf("--");
     if (dd >= 0) return GITK.restore(a.slice(dd + 1), io);
     if (!a.length) { return 0; }
-    const n = a[0];
+    const n = a[0] === "-" && repo.forrige && repo.refs["refs/heads/" + repo.forrige] ? repo.forrige : a[0];
     if (repo.refs["refs/heads/" + n]) return byttGrein(io, root, repo, { grein: n }, {});
     const sp = sporFjern(io, root, repo, n);
     if (sp !== null) return sp;
@@ -2406,10 +2460,11 @@ function tolk(linje) {
         if (c === "&" && linje[i + 1] === "&") { avslutt("&&"); i++; continue; }
         if (c === ";") { avslutt(";"); continue; }
         if (c === "|" && linje[i + 1] === "|") { avslutt("||"); i++; continue; }
+        if (c === "|") return { royr: true };
         if (c === ">") { fullfor(); const leggTil = linje[i + 1] === ">"; if (leggTil) i++; omd = { leggTil }; continue; }
         cur += c; harCur = true;
     }
-    if (q) return { feil: "hermeteikn" };
+    if (q) return { feil: q };
     avslutt(null);
     return { kmd };
 }
@@ -2569,7 +2624,8 @@ const ALLE_KMD = ["git", "ls", "cd", "pwd", "cat", "echo", "mkdir", "touch", "rm
 /* Køyr éi linje. io samlar utskrift. Returnerer siste exit-kode. */
 function koyrLinje(linje, io) {
     const t = tolk(linje);
-    if (t.feil) { io.ut("bash: unexpected EOF while looking for matching quote"); io.hjelp("Eit hermeteikn er ikkje lukka. Sjekk at kvar <code>\"</code> har ein partnar."); return 2; }
+    if (t.feil) { io.ut("bash: unexpected EOF while looking for matching `" + t.feil + "'"); io.hjelp("Eit hermeteikn er ikkje lukka. Sjekk at kvar <code>\"</code> har ein partnar."); return 2; }
+    if (t.royr) { io.hjelp(`Røyr (${kd("|")}) er ikkje med i denne simulatoren. Det øver du på i <a href="linux101.html">Linux 101</a>.`); return 2; }
     let kode = 0;
     for (const k of t.kmd) {
         if (k.kopling === "&&" && kode !== 0) continue;
@@ -2586,7 +2642,7 @@ function koyrLinje(linje, io) {
         if (!fn) {
             io.ut(`bash: ${namn}: command not found`);
             const w = WIN_KMD[namn.toLowerCase()];
-            if (w) io.hjelp(`${kd(namn)} er ein Windows-kommando (CMD). Git Bash bruker Linux-kommandoar: skriv ${kd(w)} i staden.`);
+            if (w) io.hjelp(`${kd(namn)} er ein Windows-kommando (CMD). Git Bash brukar Linux-kommandoar: skriv ${kd(w)} i staden.`);
             else if (/^(add|commit|status|push|pull|init|log|branch|merge|switch|checkout|clone|diff|restore)$/i.test(namn)) io.hjelp(`Git-kommandoar startar med ${kd("git")}: skriv ${kd("git " + linje.trim())}.`);
             else { const n = naermast(namn, ALLE_KMD); io.hjelp(n ? `Meinte du ${kd(n)}?` : `Skriv ${kd("help")} for å sjå kva kommandoar som finst i simulatoren.`); }
             kode = 127; continue;
@@ -2803,6 +2859,7 @@ function simLim(tekst) {
     const t = tekst.replace(/\r/g, "").trim().split("\n").map(s => s.trim()).filter(Boolean).join(" && ");
     inn.value = t; inn.setSelectionRange(t.length, t.length);
     fokuserTerm(); teikn();
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* =====================================================================
@@ -2888,7 +2945,7 @@ function teiknModell() {
         const ghRefs = {};
         for (const [n, s] of Object.entries(gh.refs)) (ghRefs[s] = ghRefs[s] || []).push({ n, t: "gh" });
         html += `<div class="graftittel"><span><b>GitHub</b> · ${E(ghNokkel(origin))}</span><span>remote: origin</span></div>`;
-        html += `<div class="grafboks" id="grafGh">${Object.keys(gh.refs).length ? svgGraf(Object.values(gh.refs), ghRefs, null, null, null, true) : '<div class="ingen" style="padding:4px 6px 8px;color:#9aa59f;font-style:italic">Tomt repo – ingen commitar enno. Bruk <code>git push</code>.</div>'}</div>`;
+        html += `<div class="grafboks" id="grafGh">${Object.keys(gh.refs).length ? svgGraf(Object.values(gh.refs), ghRefs, null, null, null, true) : '<div class="ingen" style="padding:4px 6px 8px;color:var(--grå);font-style:italic">Tomt repo – ingen commitar enno. Bruk <code>git push</code>.</div>'}</div>`;
     }
     html += `<div class="forklaring-graf">● = commit · <span class="lbl-gron">grøn</span> merkelapp = grein · <span class="lbl-raud">raud</span> = slik GitHub var sist (origin/…) · <b>HEAD</b> = her står du</div>`;
     modellEl.innerHTML = html;
@@ -2898,7 +2955,7 @@ function teiknModell() {
 const LANE_FARGAR = ["#388e3c", "#1e88e5", "#d81b60", "#ef6c00", "#ab47bc", "#0097a7"];
 function svgGraf(starter, refs, repo, h, g, erGh) {
     const sett = new Set(); starter.filter(Boolean).forEach(s => forfedrar(s).forEach(x => sett.add(x)));
-    if (!sett.size) return `<div style="padding:4px 6px 8px;color:#9aa59f;font-style:italic;font-size:12px">Ingen commitar enno. Den første commiten blir ein sirkel her.</div>`;
+    if (!sett.size) return `<div style="padding:4px 6px 8px;color:var(--grå);font-style:italic;font-size:12px">Ingen commitar enno. Den første commiten blir ein sirkel her.</div>`;
     const liste = [...sett].sort((a, b) => generasjon(a) - generasjon(b) || commit(a).tid - commit(b).tid);
     // spor (lanes): hovudgreina først
     const lane = {};

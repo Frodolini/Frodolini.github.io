@@ -49,7 +49,7 @@ header.topp .tilbake { color: #fff; text-decoration: none; font-size: 14px; padd
 header.topp .tilbake:hover { background: var(--gron-mork); }
 header.topp .titlar { flex: 1 1 260px; min-width: 0; }
 header.topp h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-header.topp .under { margin: 2px 0 0; font-size: 13px; opacity: .9; }
+header.topp .under { margin: 2px 0 0; font-size: 13px; }
 header.topp .hogre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .framdrift { font-size: 13px; min-width: 130px; }
 .framdrift .linje { height: 6px; background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 4px; overflow: hidden; }
@@ -77,11 +77,11 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjonsliste .status { width: 1.2em; text-align: center; flex: none; }
 #leksjonsliste .sirkel { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; opacity: .75; }
 #leksjonsliste .sirkel.halv { background: linear-gradient(90deg, currentColor 50%, transparent 50%); opacity: 1; }
-@media (max-width: 600px) { #leksjon .eksempel pre { padding-right: 12px; padding-top: 34px; } }
+@media (max-width: 600px) { #leksjon .eksempel:not(.utan) pre { padding-right: 12px; padding-top: 34px; } }
 #leksjonsliste .nr { color: var(--grå); width: 1.6em; flex: none; }
-#leksjonsliste li.aktiv .nr { color: #dfeee0; }
+#leksjonsliste li.aktiv .nr { color: #fff; }
 #leksjonsliste .tal { margin-left: auto; font-size: 12px; color: var(--grå); }
-#leksjonsliste li.aktiv .tal { color: #dfeee0; }
+#leksjonsliste li.aktiv .tal { color: #fff; }
 #leksjonsliste .ferdig .status { color: var(--gron); }
 #leksjonsliste li.aktiv.ferdig .status { color: #fff; }
 
@@ -91,20 +91,22 @@ main.oppsett { flex: 1; min-height: 0; display: grid; grid-template-columns: min
 #leksjon .laerer { color: var(--grå); font-size: 14px; margin: 6px 0 12px; }
 #leksjon .laerer b { color: var(--gron-mork); }
 #leksjon p { margin: 8px 0; }
-#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; }
+#leksjon code { font-family: var(--mono); background: var(--kode-bg); padding: 1px 4px; border-radius: 3px; font-size: 13.5px; overflow-wrap: anywhere; }
+.heil { white-space: nowrap; }
 #leksjon h3 { font-size: 15px; margin: 18px 0 6px; color: var(--gron-mork); }
 .eksempel { position: relative; margin: 8px 0 12px; }
-.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; overflow-x: auto; line-height: 1.4; }
+.eksempel pre { margin: 0; background: #1e1e1e; color: #e6e6e6; font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; padding-right: 70px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
 .eksempel .prov { position: absolute; top: 6px; right: 6px; background: var(--gron); color: #fff; border: none; border-radius: 4px; padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
 .eksempel .prov:hover { background: var(--gron-mork); }
 .tips { background: var(--gul); border-left: 4px solid var(--gul-kant); padding: 8px 12px; border-radius: 4px; margin: 10px 0; }
 table.juks { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0; }
 table.juks td, table.juks th { border-bottom: 1px solid var(--linje); padding: 4px 6px; text-align: left; vertical-align: top; }
 table.juks td:first-child { font-family: var(--mono); white-space: nowrap; }
+@media (max-width: 600px) { table.juks td:first-child { white-space: normal; overflow-wrap: anywhere; } }
 
 /* ---------- Oppgåver ---------- */
 .oppgaver { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
-.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em 1fr auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
+.oppgave { border: 1px solid var(--linje); border-radius: 8px; padding: 9px 12px; display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; transition: background .4s, border-color .4s; }
 .oppgave .ikon { font-size: 16px; line-height: 1.4; color: #9aa59f; }
 .oppgave.loyst { background: var(--gron-lys); border-color: #a5d6a7; }
 .oppgave.loyst .ikon { color: var(--gron); }
@@ -200,7 +202,7 @@ details.laerar ul { padding-left: 20px; margin: 6px 0; }
 .p-sti { color: #729fcf; font-weight: bold; }
 #termUt .ls-d { color: #729fcf; font-weight: bold; }
 #termUt .ls-x { color: #8ae234; font-weight: bold; }
-#termUt .raud { color: #ef2929; font-weight: bold; }
+#termUt .raud { color: #ff5c5c; font-weight: bold; }
 
 /* ---------- nano ---------- */
 #nano { position: absolute; left: 0; right: 0; top: 32px; bottom: 0; background: #300a24; color: #eeeeec; display: none; flex-direction: column; z-index: 6; font-family: var(--mono); font-size: 15px; }
@@ -428,7 +430,7 @@ ${ex("nano hugseliste.txt")}
       { id: "l4o1", tekst: "Les fila <code>velkomen.txt</code> i heimemappa di.", hint: ["Bruk <code>cat</code> og namnet på fila.", "Står du ein annan stad, kan du skrive <code>cat ~/velkomen.txt</code>."],
         sjekk: ctx => koyrt(ctx, ["cat", "less", "more"], e => e.ok && e.args.some(a => /velkomen\.txt$/.test(a))) },
       { id: "l4o2", tekst: "Vis dei <b>tre siste</b> linjene i <code>/var/log/syslog</code>.", hint: ["<code>tail</code> viser slutten av ei fil. Talet på linjer set du med <code>-n</code>.", "Skriv: <code>tail -n 3 /var/log/syslog</code>"],
-        sjekk: ctx => koyrt(ctx, "tail", e => e.ok && /syslog/.test(e.args.join(" ")) && e.utdata.trim().split("\n").length === 3) },
+        sjekk: ctx => koyrt(ctx, "tail", e => e.ok && /CRON\[2466\]/.test(e.utdata) && e.utdata.trim().split("\n").length === 3) },
       { id: "l4o3", tekst: "Lag fila <code>dagbok.txt</code> i heimemappa med <code>echo</code> og <code>&gt;</code>.", hint: ["Teksten etter <code>echo</code> blir send til fila med <code>&gt;</code>.", 'Skriv: <code>echo "Måndag: Linux 101" &gt; dagbok.txt</code>'],
         sjekk: ctx => linjer(nodeI(ctx, H + "/dagbok.txt")) >= 1 },
       { id: "l4o4", tekst: "Legg til ei linje til i <code>dagbok.txt</code> utan å overskrive den første.", hint: ["To piler, <code>&gt;&gt;</code>, legg til på slutten.", 'Skriv: <code>echo "Tysdag: Docker 101" &gt;&gt; dagbok.txt</code>'],
@@ -455,11 +457,11 @@ ${ex('find . -name "*.txt"')}
 <div class="tips">På norsk tastatur finn du <code>|</code> til venstre for 1-tasten.</div>`,
     oppgaver: [
       { id: "l5o1", tekst: "Finn alle linjene med <code>Failed</code> i <code>/var/log/auth.log</code>.", hint: ["<code>grep</code> tek først søkjeordet, så fila.", 'Skriv: <code>grep "Failed" /var/log/auth.log</code>'],
-        sjekk: ctx => koyrt(ctx, "grep", e => e.ok && /auth\.log/.test(e.args.join(" ")) && /failed/i.test(e.args.join(" "))) },
+        sjekk: ctx => koyrt(ctx, "grep", e => e.ok && !harFlagg(e, "v") && /failed/i.test(e.args.join(" ")) && (/auth\.log/.test(e.args.join(" ")) || e.utdata.trim().split("\n").filter(l => /Failed password/.test(l)).length === 7)) },
       { id: "l5o2", tekst: "Tel kor mange mislukka innloggingar det er, ved å sende resultatet vidare til <code>wc -l</code>.", hint: ["Set <code>|</code> mellom dei to kommandoane.", 'Skriv: <code>grep "Failed" /var/log/auth.log | wc -l</code> (<code>grep -c</code> verkar også).'],
         sjekk: ctx => koyrt(ctx, "wc", e => e.ok && e.royrFra === "grep" && e.utdata.trim() === "7") || koyrt(ctx, "grep", e => e.ok && harFlagg(e, "c") && e.utdata.trim() === "7") },
       { id: "l5o3", tekst: "Kva IP-adresse står bak angrepet? Finn linjene med <code>Failed</code> som <b>ikkje</b> kjem frå <code>10.120</code>-nettet til skulen.", hint: ["Du treng to <code>grep</code> etter kvarandre med røyr mellom. Flagget <code>-v</code> snur søket.", 'Skriv: <code>grep "Failed" /var/log/auth.log | grep -v "10.120"</code>'],
-        sjekk: ctx => koyrt(ctx, "grep", e => e.ok && harFlagg(e, "v") && /203\.0\.113\.45/.test(e.utdata) && e.utdata.trim().split("\n").every(l => /Failed/.test(l) && !/from 10\.120\./.test(l))) },
+        sjekk: ctx => koyrt(ctx, "grep", e => e.ok && harFlagg(e, "v")) && koyrt(ctx, "grep", e => e.ok && /203\.0\.113\.45/.test(e.utdata) && e.utdata.trim().split("\n").every(l => /Failed/.test(l) && !/from 10\.120\./.test(l))) },
       { id: "l5o4", tekst: "Sorter <code>handleliste.txt</code> i <code>Dokument</code> alfabetisk.", hint: ["Bruk <code>sort</code> og stien til fila.", "Skriv: <code>sort ~/Dokument/handleliste.txt</code>"],
         sjekk: ctx => koyrt(ctx, "sort", e => e.ok && /brød/.test(e.utdata)) },
       { id: "l5o5", tekst: "Finn alle <code>.txt</code>-filene under heimemappa di med <code>find</code>.", hint: ["<code>find</code> treng ein stad å starte og eit namn å leite etter.", 'Skriv: <code>find ~ -name "*.txt"</code>'],
@@ -502,7 +504,7 @@ ${ex("chmod 600 Dokument/notat.txt")}
     html: `
 <p>Administratoren i Linux heiter <b>root</b> og har lov til alt. Ein vanleg brukar som <code>elev</code> har ikkje lov til å endre systemet, og heller ikkje lese alt. Fila med passord-hashane er eit godt døme:</p>
 ${ex("cat /etc/shadow")}
-<p>Med <code>sudo</code> framfor ein kommando køyrer du <b>akkurat den kommandoen</b> som root. Første gongen må du skrive passordet ditt. Du ser ingenting medan du skriv – ikkje eingong stjerner. Det er meint slik.</p>
+<p>Med <code>sudo</code> framfor ein kommando køyrer du <b>akkurat den kommandoen</b> som root. Første gongen må du skrive passordet ditt. Du ser ingenting medan du skriv, ikkje eingong stjerner. Det er meint slik. (Frå Ubuntu 26.04 er dette endra: Der ser du ei stjerne for kvart teikn.)</p>
 ${ex("sudo cat /etc/shadow")}
 <p>Program i Linux kjem som <b>pakkar</b> frå eit sentralt lager, litt som ein appbutikk. På Ubuntu heiter verktøyet <code>apt</code>. Først hentar du den ferske lista over pakkar, så installerer du:</p>
 ${ex("sudo apt update")}
@@ -553,7 +555,7 @@ ${ex("df -h")}
       { id: "l8o3", tekst: "Sjekk om SSH-tenesta køyrer.", hint: ["Skriv: <code>systemctl status ssh</code>. Sjå etter <code>active (running)</code>."],
         sjekk: ctx => koyrt(ctx, "systemctl", e => e.args[0] === "status" && /^(ssh|sshd)(\.service)?$/.test(e.args[1] || "") && /Active:/.test(e.utdata)) },
       { id: "l8o4", tekst: "Start tenesta <code>cron</code> på nytt.", hint: ["Å styre tenester krev <code>sudo</code>.", "Skriv: <code>sudo systemctl restart cron</code>"],
-        sjekk: ctx => koyrt(ctx, "systemctl", e => e.ok && e.sudo && e.args[0] === "restart") },
+        sjekk: ctx => koyrt(ctx, "systemctl", e => e.ok && e.sudo && e.args[0] === "restart" && /^cron(\.service)?$/.test(e.args[1] || "")) },
       { id: "l8o5", tekst: "Sjekk kor mykje ledig plass det er på disken.", hint: ["Skriv: <code>df -h</code>"],
         sjekk: ctx => koyrt(ctx, "df", e => e.ok) },
     ]},
@@ -574,7 +576,7 @@ ${ex("ssh elev@im-srv02")}
       { id: "l9o1", tekst: "Finn IP-adressa til serveren.", hint: ["Skriv: <code>ip a</code>"],
         sjekk: ctx => koyrt(ctx, "ip", e => e.ok && /^(a|addr|address)$/.test(e.args.filter(a => !a.startsWith("-"))[0] || "")) || koyrt(ctx, "hostname", e => e.ok && e.args.includes("-I")) },
       { id: "l9o2", tekst: "Send fire ping til <code>8.8.8.8</code>.", hint: ["Talet set du med <code>-c</code>.", "Skriv: <code>ping -c 4 8.8.8.8</code>"],
-        sjekk: ctx => koyrt(ctx, "ping", e => e.ok && e.args.includes("8.8.8.8")) },
+        sjekk: ctx => koyrt(ctx, "ping", e => e.ok && e.args.includes("8.8.8.8") && /^4 packets transmitted/m.test(e.utdata)) },
       { id: "l9o3", tekst: "Logg inn på den andre serveren, <code>im-srv02</code>, med SSH.", hint: ["Skriv: <code>ssh elev@im-srv02</code>", "Svar <code>yes</code> på spørsmålet om fingeravtrykket, og skriv eit passord (kva som helst)."],
         sjekk: ctx => koyrt(ctx, "ssh", e => e.ok) },
       { id: "l9o4", tekst: "Kontroller at du verkeleg er på <code>im-srv02</code>, og logg ut att.", hint: ["<code>hostname</code> viser kva maskin du er på.", "Skriv <code>hostname</code> og så <code>exit</code>."],
@@ -649,7 +651,7 @@ function teiknListe() {
         const ok = l.oppgaver.filter(o => loyste.has(o.id)).length;
         const li = document.createElement("li");
         li.className = (i === aktivIndeks ? "aktiv " : "") + st;
-        li.innerHTML = `<button type="button"><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
+        li.innerHTML = `<button type="button"${i === aktivIndeks ? ' aria-current="step"' : ""}><span class="status" title="${st === "ferdig" ? "Ferdig" : st === "igang" ? "I gang" : "Ikkje starta"}">${STATUSIKON[st]}</span><span class="nr">${i + 1}.</span><span>${esc(l.tittel)}</span>${l.oppgaver.length ? `<span class="tal">${ok}/${l.oppgaver.length}</span>` : ""}</button>`;
         li.querySelector("button").onclick = () => visLeksjon(i);
         ol.appendChild(li);
     });
@@ -673,6 +675,9 @@ function visLeksjon(i, rull = true) {
             <button type="button" class="neste" ${i === LEKSJONAR.length - 1 ? "disabled" : ""}>Neste ▶</button>
         </div>
         <details class="laerar"><summary>For læraren</summary>${LAERAR_HTML}</details>`;
+    /* Flagg som -v og namn som Get-Process skal ikkje delast ved bindestreken når linja blir broten */
+    [...el.querySelectorAll(".eksempel pre"), ...[...el.querySelectorAll("table.juks td:first-child")].filter(c => !c.childElementCount)].forEach(p => { p.innerHTML = p.innerHTML.replace(/(^|[\s|;({])((?:--?|[A-Za-z]+-)[A-Za-z][\w-]*)/g, '$1<span class="heil">$2</span>'); });
+    el.querySelectorAll("code").forEach(c => { if (c.textContent.length < 22) c.classList.add("heil"); });
     el.querySelectorAll(".eksempel").forEach(ex => {
         const pre = ex.querySelector("pre");
         const b = document.createElement("button");
@@ -733,7 +738,7 @@ let toastTid = null;
 function toast(tekst) {
     const t = document.getElementById("toast");
     t.textContent = tekst; t.classList.add("vis");
-    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), 3200);
+    clearTimeout(toastTid); toastTid = setTimeout(() => t.classList.remove("vis"), Math.max(4000, tekst.length * 75));
 }
 
 /* ================== OPPGÅVESJEKK ================== */
@@ -764,6 +769,9 @@ function sjekkOppgaver(ctx) {
     if (andre.length) {
         const o = andre[0];
         toast(`✔ Bra! Du løyste ei oppgåve i leksjon ${LEKSJONAR.indexOf(o.leksjon) + 1}: ${o.leksjon.tittel}`);
+    } else {   // på mobil ligg oppgåva ofte utanfor skjermen når terminalen er framme
+        const li = document.querySelector(`#leksjon .oppgave[data-id="${nye[0].id}"]`), r = li && li.getBoundingClientRect();
+        if (r && (r.bottom < 0 || r.top > window.innerHeight)) toast(leksjonStatus(aktiv) === "ferdig" ? "✔ Bra! Leksjonen er fullført. Rull opp for å gå vidare." : `✔ Bra! Oppgåve ${aktiv.oppgaver.indexOf(aktiv.oppgaver.find(o => o.id === nye[0].id)) + 1} av ${aktiv.oppgaver.length} er løyst.`);
     }
     teiknFullfort();
     teiknListe();
@@ -790,7 +798,7 @@ function teiknBevis() {
         <div class="skule">Dato: ${datoTekst()}</div>
         <ul>${leks.map((l, i) => {
             const lok = l.oppgaver.filter(o => loyste.has(o.id)).length;
-            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:#888">(${lok}/${l.oppgaver.length})</span></li>`;
+            return `<li>${lok === l.oppgaver.length ? "✔" : "○"} ${LEKSJONAR.indexOf(l) + 1}. ${esc(l.tittel)} <span style="color:var(--grå)">(${lok}/${l.oppgaver.length})</span></li>`;
         }).join("")}</ul>
         <div class="sum">${ok} av ${n} oppgåver</div>
         ${alt ? "" : `<div class="manglar">Manglar: ${manglar.map(l => esc(l.tittel)).join(", ")}</div>`}`;
@@ -1285,6 +1293,7 @@ function simLim(tekst) {
     if (T.modus === "prompt") { inn.value = t; inn.setSelectionRange(t.length, t.length); }
     fokuserTerm();
     teikn();
+    if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("sim").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* =====================================================================
@@ -1327,8 +1336,8 @@ function tokeniser(l) {
         const two = l.slice(i, i + 2);
         if (cur === null && l.slice(i, i + 4) === "2>&1") { tok.push({ t: "o", v: "2>&1" }); i += 4; continue; }
         if (cur === null && two === "2>") { tok.push({ t: "o", v: "2>" }); i += 2; continue; }
-        if (two === "&&" || two === "||" || two === ">>") { push(); tok.push({ t: "o", v: two }); i += 2; continue; }
-        if ("|;<>&".includes(c)) { push(); tok.push({ t: "o", v: c }); i++; continue; }
+        if (two === "&&" || two === "||" || two === ">>") { push(); tok.push({ t: "o", v: two, i }); i += 2; continue; }
+        if ("|;<>&".includes(c)) { push(); tok.push({ t: "o", v: c, i }); i++; continue; }
         legg(c); i++;
     }
     push();
@@ -1381,6 +1390,7 @@ function parse(tok) {
                 liste.push({ pl, op }); op = t.v === "&" ? ";" : t.v; pl = []; cmd = ny(); break;
         }
     }
+    if (tom(cmd) && tok.length && tok[tok.length - 1].v === "|") throw new Error("syntax error: unexpected end of file");
     if (!tom(cmd)) pl.push(cmd);
     if (pl.length) liste.push({ pl, op });
     return liste;
@@ -1388,11 +1398,24 @@ function parse(tok) {
 
 async function koyrLinje(linje) {
     let liste;
-    try { liste = parse(tokeniser(linje)); }
-    catch (e) { if (e instanceof Avbrot) throw e; skriv("bash: " + e.message + "\n"); S.sisteKode = 2; return 2; }
-    for (const { pl, op } of liste) {
+    /* Del på ; && || først, og fyll inn variablar i kvar del rett før han køyrer (så «namn=Kari; echo $namn» verkar) */
+    const delar = [];
+    try {
+        const tok = tokeniser(linje);
+        liste = parse(tok);
+        let fra = 0;
+        for (const t of tok) if (t.t === "o" && [";", "&&", "||", "&"].includes(t.v)) { delar.push(linje.slice(fra, t.i)); fra = t.i + t.v.length; }
+        delar.push(linje.slice(fra));
+    }
+    catch (e) { if (e instanceof Avbrot) throw e; skriv("bash: " + e.message + "\n");
+        if (/unexpected EOF/.test(e.message)) hint("hermeteikn", "Eit hermeteikn er ikkje lukka. Kvart `\"` og `'` må ha ein partnar. (Ekte Bash viser `>` og ventar på resten. Då kjem du ut med Ctrl+C.)");
+        S.sisteKode = 2; return 2; }
+    const kjelder = delar.filter(d => /\S/.test(d) && !/^\s*#/.test(d));
+    for (let i = 0; i < liste.length; i++) {
+        const op = liste[i].op;
         if (op === "&&" && S.sisteKode !== 0) continue;
         if (op === "||" && S.sisteKode === 0) continue;
+        const pl = i > 0 && kjelder.length === liste.length ? parse(tokeniser(kjelder[i]))[0].pl : liste[i].pl;
         S.sisteKode = await koyrRoyr(pl);
     }
     return S.sisteKode;
@@ -1701,7 +1724,7 @@ function kopierFlytt(kmd, a, io, flytt) {
     }
     const maal = d.rest[d.rest.length - 1], kjelder = d.rest.slice(0, -1), maalAbs = norm(maal), maalNode = hent(maalAbs);
     const tilMappe = !!maalNode && maalNode.t === "d";
-    if (kjelder.length > 1 && !tilMappe) { io.feil(`${kmd}: target '${maal}' is not a directory`); return 1; }
+    if (kjelder.length > 1 && !tilMappe) { io.feil(`${kmd}: target '${maal}'${maalNode ? "" : ": No such file or directory"}${maalNode ? " is not a directory" : ""}`); return 1; }
     let kode = 0;
     for (const k of kjelder) {
         const kAbs = norm(k), r = slaa(kAbs);
@@ -1825,11 +1848,12 @@ K.uniq = (a, io) => {
     return r.feil ? 1 : 0;
 };
 K.cut = (a, io) => {
-    const d = del(a, "df");
-    if (!d.v.f) { io.feil("cut: you must specify a list of bytes, characters, or fields"); hint("cut", "Døme: `cut -d \";\" -f 1 Dokument/elevar.txt` hentar første felt når felta er skilde med semikolon."); return 1; }
-    const skilje = d.v.d ?? "\t", felt = d.v.f.split(",").map(x => parseInt(x, 10) - 1);
+    const d = del(a, "dfc"), val = d.v.f || d.v.c;
+    if (!val) { io.feil("cut: you must specify a list of bytes, characters, or fields"); hint("cut", "Døme: `cut -d \";\" -f 1 Dokument/elevar.txt` hentar første felt når felta er skilde med semikolon."); return 1; }
+    const skilje = d.v.d ?? "\t", omr = val.split(",").map(x => { const m = /^(\d*)(-?)(\d*)$/.exec(x) || []; return [+m[1] || 1, m[2] ? +m[3] || Infinity : +m[1]]; });
+    const vel = p => p.filter((_, i) => omr.some(([fra, til]) => i + 1 >= fra && i + 1 <= til));
     const r = lesFiler("cut", d.rest, io);
-    for (const x of r.ut) for (const l of linjerAv(x.tekst)) { const p = l.split(skilje); io.ut((p.length === 1 ? l : felt.map(i => p[i] ?? "").join(skilje)) + "\n"); }
+    for (const x of r.ut) for (const l of linjerAv(x.tekst)) { const p = d.v.c ? [...l] : l.split(skilje); io.ut((d.v.c ? vel(p).join("") : p.length === 1 ? l : vel(p).join(skilje)) + "\n"); }
     return r.feil ? 1 : 0;
 };
 K.find = (a, io) => {
@@ -2166,7 +2190,7 @@ K.ping = async (a, io) => {
     if (!(n > 0)) { io.feil(`ping: invalid argument: '${d.v.c}'`); return 2; }
     if (!d.v.c) hint("pingc", "Ekte `ping` i Linux held fram til du trykkjer Ctrl+C. Simulatoren stoppar etter fire pakkar. Med `-c 4` bestemmer du talet sjølv.");
     const v = slaaOppVert(maal);
-    if (!v && !erIp(maal)) { io.feil(`ping: ${maal}: Temporary failure in name resolution`); hint("pingdns", "Namnet let seg ikkje slå opp i DNS. Sjekk skrivemåten. Verkar `ping 8.8.8.8`, men ikkje namn, er det DNS som er problemet."); return 2; }
+    if (!v && !erIp(maal)) { io.feil(`ping: ${maal}: Name or service not known`); hint("pingdns", "Namnet let seg ikkje slå opp i DNS. Sjekk skrivemåten. Verkar `ping 8.8.8.8`, men ikkje namn, er det DNS som er problemet."); return 2; }
     const ip = v ? v.ip : maal, lokal = /^10\.120\.20\./.test(ip);
     io.ut(`PING ${maal} (${ip}) 56(84) bytes of data.\n`);
     let sendt = 0, fekk = 0; const tider = [];
@@ -2204,7 +2228,7 @@ K.ssh = async (a, io) => {
     if (S.vert !== "im-srv01") { hint("sshalt", "Du er alt innlogga på ein annan maskin. Logg ut med `exit` før du koplar til på nytt."); return 255; }
     const [b, v] = maal.includes("@") ? maal.split("@") : ["elev", maal];
     const vert = slaaOppVert(v);
-    if (!vert && !erIp(v)) { io.feil(`ssh: Could not resolve hostname ${v}: Temporary failure in name resolution`); hint("sshnamn", "Maskinnamnet finst ikkje. Den andre serveren heiter `im-srv02`."); return 255; }
+    if (!vert && !erIp(v)) { io.feil(`ssh: Could not resolve hostname ${v}: Name or service not known`); hint("sshnamn", "Maskinnamnet finst ikkje. Den andre serveren heiter `im-srv02`."); return 255; }
     if (!vert || vert.ip !== "10.120.20.12") {
         if (vert && ["127.0.0.1", "10.120.20.11"].includes(vert.ip)) hint("sshsjolv", "Det er maskinen du alt sit på. Prøv `ssh elev@im-srv02`.");
         else { await vent(900); io.feil(`ssh: connect to host ${v} port 22: ${vert ? "Connection timed out" : "No route to host"}`); hint("sshrute", "Simulatoren har berre éin server til å logge inn på: `im-srv02`."); }
