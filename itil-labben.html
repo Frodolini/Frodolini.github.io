@@ -135,9 +135,9 @@ header .under { margin: 0; font-size: 15px; opacity: .92; max-width: 68ch; }
     font-family: var(--mono); font-size: 12px; opacity: .88;
     background: rgba(0,0,0,.1); padding: 1px 7px; border-radius: 999px;
 }
-.fane.aktiv .tal { background: rgba(255,255,255,.24); opacity: 1; }
+.fane.aktiv .tal { background: rgba(0,0,0,.22); opacity: 1; }
 
-main { max-width: 980px; margin: 0 auto; padding: 18px 16px 54px; }
+main { scroll-margin-top: 58px; max-width: 980px; margin: 0 auto; padding: 18px 16px 54px; }
 .panel { display: none; }
 .panel.aktiv { display: block; }
 
@@ -278,7 +278,7 @@ table.matrise td button {
 
 <nav class="fanebar" aria-label="Delar i øvinga">
     <div class="fanebar-in">
-        <button type="button" class="fane aktiv" data-tab="typar">1. ITIL-typar <span class="tal" id="tal-typar">0/8</span></button>
+        <button type="button" class="fane aktiv" aria-pressed="true" data-tab="typar">1. ITIL-typar <span class="tal" id="tal-typar">0/8</span></button>
         <button type="button" class="fane" data-tab="sla">2. Prioritet &amp; SLA <span class="tal" id="tal-sla">0/6</span></button>
         <button type="button" class="fane" data-tab="klarsprak">3. Klarspråk &amp; logg <span class="tal" id="tal-klarsprak">0/5</span></button>
         <button type="button" class="fane" data-tab="brukar">4. Krevjande brukarar <span class="tal" id="tal-brukar">0/6</span></button>
@@ -295,21 +295,22 @@ table.matrise td button {
             <div class="ref-grid">
                 <div class="ref-boks">
                     <strong>Hending (Incident)</strong>
-                    <span>Noko som skal verke, har stoppa eller blitt tregare. Målet er å få brukaren raskt i gang att.</span>
+                    <span>Eit uventa avbrot, eller ei teneste som er blitt dårlegare. Målet er å få brukaren raskt i gang att.</span>
                 </div>
                 <div class="ref-boks">
                     <strong>Problem (Problem)</strong>
-                    <span>Den bakanforliggjande rotårsaka bak fleire like hendingar. Målet er å hindre at feilen kjem att.</span>
+                    <span>Årsaka, eller den moglege årsaka, bak éi eller fleire hendingar. Målet er å hindre at feilen kjem att.</span>
                 </div>
                 <div class="ref-boks">
                     <strong>Endring (Change)</strong>
-                    <span>Planlagt endring i system, nettverk eller rettar – må vurderast for risiko og godkjennast før gjennomføring.</span>
+                    <span>Leggje til, endre eller fjerne noko som kan påverke tenestene. Risikoen må vurderast og endringa godkjennast først.</span>
                 </div>
                 <div class="ref-boks">
                     <strong>Tenesteførespurnad (Service Request)</strong>
                     <span>Standard bestilling eller førespurnad (tilgang, programvare, utstyr, spørsmål) utan at noko er øydelagt.</span>
                 </div>
             </div>
+            <p class="dempa" style="margin:12px 0 0;"><strong>Vanleg misforståing:</strong> Eit «problem» i ITIL er ikkje det same som ein feil. At skrivaren er nede no, er ei hending. Å finne ut kvifor han går ned kvar måndag, er eit problem.</p>
         </div>
         <div id="typarListe"></div>
     </section>
@@ -318,7 +319,7 @@ table.matrise td button {
     <section class="panel" id="panel-sla">
         <div class="kort">
             <h2>Del 2: Prioriteringsmatrise, SLA og eskalering</h2>
-            <p class="dempa">Alt hastar for brukaren som ringer – difor må Service Desk måle <strong>Effekt</strong> (kor mange blir ramma?) mot <strong>Hastverk</strong> (kor mykje stoppar arbeidet?). Trykk på ei rute i matrisen for å sjå responstid (SLA).</p>
+            <p class="dempa">Alt hastar for brukaren som ringer – difor må Service Desk måle <strong>Effekt</strong> (kor mange blir ramma?) mot <strong>Hastverk</strong> (kor mykje stoppar arbeidet?). SLA (Service Level Agreement) er avtalen om kor raskt IT skal svare og løyse. Trykk på ei rute i matrisa for å sjå fristen.</p>
             <div class="matrise-wrap">
                 <table class="matrise" aria-label="Prioriteringsmatrise Effekt mot Hastverk">
                     <thead>
@@ -351,7 +352,7 @@ table.matrise td button {
                     </tbody>
                 </table>
             </div>
-            <div class="matrise-info" id="matriseInfo">
+            <div class="matrise-info" id="matriseInfo" aria-live="polite">
                 Trykk på ein prioritet i tabellen (P1–P4) for å sjå SLA-kravet hos FjordTech AS.
             </div>
         </div>
@@ -386,7 +387,7 @@ table.matrise td button {
     <section class="panel" id="panel-bevis">
         <div class="kort bevis-skjul">
             <h2>Oversikt og innleveringsbevis</h2>
-            <p class="dempa">For å låse opp øvingsbeviset må du svare på alle sakene og ha minst <strong>75 % rette i kvar del</strong> (6/8, 5/6, 4/5 og 5/6).</p>
+            <p class="dempa">For å låse opp øvingsbeviset må du ha minst <strong>6/8, 5/6, 4/5 og 5/6 rette</strong> i dei fire delane. Du kan prøve kvar sak på nytt.</p>
             <div class="sum-grid" id="sumGrid"></div>
         </div>
         <div id="bevisInnhald"></div>
@@ -400,20 +401,20 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": 
 
 const SLA_INFO = {
     P1: "P1 – Kritisk (SLA: respons innan 15 min, løysing/omveg innan 1 time). Heile bedrifta eller ei kritisk teneste står stille. Varsle driftsleiar straks.",
-    P2: "P2 – Høg (SLA: innan 4 timar). Ei heil avdeling eller viktig teneste er sterkt hemma utan god omveg.",
-    P3: "P3 – Middels (SLA: innan 1 arbeidsdag). Éin brukar står fast, eller ei avdeling har ein mellombels omveg.",
-    P4: "P4 – Låg (SLA: innan 3 arbeidsdagar). Mindre irritasjonar eller standardønske som kan planleggjast i vanleg kø."
+    P2: "P2 – Høg (SLA: løysing/omveg innan 4 timar). Ei heil avdeling står fast, eller heile bedrifta er ramma, men har ein omveg.",
+    P3: "P3 – Middels (SLA: løysing innan 1 arbeidsdag). Éin brukar står fast, eller ei avdeling er ramma, men har ein omveg.",
+    P4: "P4 – Låg (SLA: løysing innan 3 arbeidsdagar). Éin brukar har ein omveg, eller saka kan vente og gå i vanleg kø."
 };
 
 const TYPAR = [
     { id: "t1", nr: "SD-201", tittel: "Kassaapparatet i kantina får ikkje kontakt med nettverket", tekst: "Kassamedarbeidar ringer: «Nettet på kassa-PC-en datt ut for fem minutt sidan, og no kan ingen betale med kort.»", fasit: "Incident", forkl: "Ei teneste som skal verke har stoppa uventa. Det er ei klassisk hending (Incident) som må rettast raskt." },
     { id: "t2", nr: "SD-202", tittel: "Ny lærling treng tilgang til økonomimappa og Microsoft 365-lisens", tekst: "Avdelingsleiar sender skjema: «Jonas startar på måndag og treng standard programvarepakke og lesetilgang til Faktura-mappa.»", fasit: "Service Request", forkl: "Ingenting er øydelagt – dette er ei planlagd, standard bestilling av tilgang og lisens (Service Request)." },
-    { id: "t3", nr: "SD-203", tittel: "Skrivaren i 2. etasje har mista nettet fem måndagar på rad", tekst: "Vi har fått 5 separate saker der restart av skrivaren hjelper ein dag, men kvar måndag står han som «Fråkopla» att.", fasit: "Problem", forkl: "Når same hending skjer om att og om att, opprettar vi eit Problem for å finne rotårsaka (t.d. WSD + skiftande DHCP-IP) og fikse ho varig." },
-    { id: "t4", nr: "SD-204", tittel: "Flytte brannmurregel for nytt rekneskapssystem fredag kveld", tekst: "Driftsleiar ber om at port TCP 8443 blir opna mot ny ekstern tenar før bruk på måndag.", fasit: "Change", forkl: "Å endre brannmurreglar eller infrastruktur må gjennom Change Management (risikovurdering, godkjenning og planlagt tidspunkt) for å unngå nedetid." },
-    { id: "t5", nr: "SD-205", tittel: "Elev-PC får ikkje logga på etter tre feil passord", tekst: "«Hei, eg tastar inn passordet mitt, men no står det berre at kontoen er låst i 15 minutt.»", fasit: "Incident", forkl: "Brukaren får ikkje tilgang til ein konto som skal verke. Hending (Incident) som 1.-linje kan sjekke/opne etter ID-kontroll." },
-    { id: "t6", nr: "SD-206", tittel: "Ønske om oppgradering av minne på redigerings-PC", tekst: "Medielærar spør om éin stasjonær PC kan få 32 GB RAM før videoprosjektet om tre veker.", fasit: "Service Request", forkl: "Ei standard bestilling av ny maskinvare/oppgradering på førespurnad – ikkje ein akutt feil." },
+    { id: "t3", nr: "SD-203", tittel: "Skrivaren i 2. etasje har mista nettet fem måndagar på rad", tekst: "Vi har løyst fem saker ved å starte skrivaren på nytt, men kvar måndag står han som «Fråkopla» att. No vil teamleiaren finne ut kvifor.", fasit: "Problem", forkl: "Når same hending skjer om att og om att, opprettar vi eit Problem for å finne rotårsaka (t.d. at skrivaren får ny IP-adresse frå DHCP) og rette ho varig." },
+    { id: "t4", nr: "SD-204", tittel: "Opne brannmurport for nytt rekneskapssystem fredag kveld", tekst: "Driftsleiar ber om at port TCP 8443 blir opna mot ny ekstern tenar før bruk på måndag.", fasit: "Change", forkl: "Å endre brannmurreglar eller infrastruktur må gjennom endringsprosessen, Change Management (risikovurdering, godkjenning og planlagt tidspunkt), for å unngå nedetid." },
+    { id: "t5", nr: "SD-205", tittel: "Tilsett får ikkje logga på etter for mange feil passord", tekst: "«Hei, eg tastar inn passordet mitt, men no står det berre at kontoen er låst i 15 minutt.»", fasit: "Incident", forkl: "Brukaren får ikkje tilgang til ein konto som skal verke. Hending (Incident) som 1.-linje kan løyse etter ID-kontroll. (Å bestille nytt passord utan at noko er feil, blir ofte ført som tenesteførespurnad.)" },
+    { id: "t6", nr: "SD-206", tittel: "Ønske om oppgradering av minne på redigerings-PC", tekst: "Marknadsavdelinga spør om éin stasjonær PC kan få 32 GB RAM før videoprosjektet om tre veker.", fasit: "Service Request", forkl: "Ei standard bestilling av ny maskinvare/oppgradering på førespurnad – ikkje ein akutt feil." },
     { id: "t7", nr: "SD-207", tittel: "Oppgradere kjerne-svitsjen med ny fastvare (firmware)", tekst: "Ny sikkerheitsoppdatering krev omstart av kjernesvitsjen, som gjev 5 minutt nedetid på heile huset.", fasit: "Change", forkl: "Planlagd oppdatering som påverkar heile infrastrukturen er ei endring (Change) som krev varsel og servicevindauge utanom arbeidstid." },
-    { id: "t8", nr: "SD-208", tittel: "Alle som koplar til «Kontor-WiFi» på Apple-maskiner fell ut etter 20 minutt", tekst: "Det kjem stadig inn enkelt-saker om Mac-brukarar som mistar Wi-Fi-et nøyaktig kvart 20. minutt.", fasit: "Problem", forkl: "Einskildsakene er hendingar, men etterforskinga for å finne kvifor akkurat Mac + dette aksesspunktet fell ut er eit Problem." }
+    { id: "t8", nr: "SD-208", tittel: "Finne ut kvifor Mac-ar mistar «Kontor-WiFi» kvart 20. minutt", tekst: "Det har kome mange enkeltsaker om dette. Kvar brukar kjem på nett att ved å kople til på nytt, men ingen veit kva som er årsaka.", fasit: "Problem", forkl: "Enkeltsakene er hendingar. Arbeidet med å finne den felles årsaka er eit Problem." }
 ];
 
 const SLA_SAKER = [
@@ -431,13 +432,13 @@ const SLA_SAKER = [
     },
     {
         id: "s3", nr: "SLA-103", tittel: "Skrivaren i sal-avdelinga skriv ikkje ut (heile avdelinga ramma)",
-        tekst: "Alle 14 på sal-avdelinga får feilmelding på skrivaren. Dei kan mellombels gå til skrivaren i 2. etasje, men det hemmar arbeidet.",
+        tekst: "Alle 14 på sal-avdelinga får feilmelding på skrivaren. Dei kan mellombels gå til skrivaren i 2. etasje, men det seinkar arbeidet.",
         fasitP: "P3", fasitEsk: "1. linje",
         forkl: "Ei avdeling er ramma, men dei har ein omveg (annan skrivar) → P3 Middels. 1.-linje sjekkar Print Spooler, kø og portstatus først."
     },
     {
         id: "s4", nr: "SLA-104", tittel: "Wi-Fi er heilt nede i heile verkstadbygget (25 tilsette utan systemtilgang)",
-        tekst: "Ingen i verkstadbygget får nett på nettbrett eller PC, og arbeidsordrane blir ikkje registrerte. Ingen kablet reserveplass.",
+        tekst: "Ingen i verkstadbygget får nett på nettbrett eller PC, og arbeidsordrane blir ikkje registrerte. Ingen reserveplass med kabel.",
         fasitP: "P2", fasitEsk: "2. linje",
         forkl: "Ei heil avdeling stoppar opp utan brukbar omveg = P2 Høg (4 t). Trådlaus infrastruktur/svitsj for heile bygget må eskalerast til nettverk på 2.-linje etter første sjekk."
     },
@@ -503,18 +504,18 @@ const KLARSPRAK = [
     },
     {
         id: "k4",
-        situasjon: "Ei nettside som brukarane skal nå, gir «ERR_NAME_NOT_RESOLVED» fordi ny intern DNS-oppføring manglar etter at ei teneste flytta IP.",
+        situasjon: "Ei nettside som brukarane skal nå, gir «ERR_CONNECTION_TIMED_OUT» fordi intern DNS framleis svarar med den gamle IP-adressa etter at tenaren fekk ny.",
         brukarVal: [
-            { t: "«Det manglar ein A-record i den interne DNS-sona etter at serveren fekk ny IP. Drift legg han inn no – køyr ipconfig /flushdns om ei halvtime, så skal det gå.»", ok: false },
+            { t: "«A-recorden i den interne DNS-sona peikar til gamal IP etter at serveren vart flytta. Drift rettar han no – køyr ipconfig /flushdns om ei halvtime, så skal det gå.»", ok: false },
             { t: "«Adressesystemet vårt peikar framleis til den gamle plasseringa for denne sida. Drift oppdaterer adressa no, og sida skal verke att innan 30 minutt.»", ok: true },
             { t: "«Sida er nok nede hos leverandøren akkurat no. Prøv å tømme nettlesarloggen og bruk Chrome i staden for Edge, så verkar ho kanskje betre i mellomtida.»", ok: false }
         ],
         loggVal: [
-            { t: "«Portalen gir ERR_NAME_NOT_RESOLVED i Edge for fleire brukarar. Prøvde Chrome og tømde hurtigbuffer utan hell. Truleg nede hos leverandøren – eskalert til 2.-linje.»", ok: false },
+            { t: "«Portalen gir ERR_CONNECTION_TIMED_OUT i Edge for fleire brukarar. Prøvde Chrome og tømde hurtigbuffer utan hell. Truleg nede hos leverandøren – eskalert til 2.-linje.»", ok: false },
             { t: "«Frå klient: ping til ny IP 10.10.20.15 OK, men nslookup portal.fjordtech.internal gir gamal IP 10.10.20.9. Eskalert til 2.-linje: oppdater A-record i intern DNS.»", ok: true },
             { t: "«portal.fjordtech.internal svarar ikkje. Ping til 10.10.20.9 timar ut, så serveren ser ut til å vere nede. Eskalert til 2.-linje for omstart av serveren snarast.»", ok: false }
         ],
-        forkl: "Unngå kommandoar og «A-record» til vanlege brukarar. Til 2.-linje sparer du masse tid med å vise resultatet av både ping og nslookup."
+        forkl: "Unngå kommandoar og ord som «A-record» til vanlege brukarar. Til 2.-linje sparer du masse tid med å vise resultatet av både ping og nslookup."
     },
     {
         id: "k5",
@@ -575,7 +576,7 @@ const BRUKAR_SAKER = [
         situasjon: "«Teams hakkar og folk høyrer meg ikkje! Eg skal ha viktig kundemøte om 4 minutt og eg kan ingenting om dette tekniske styret!»",
         val: [
             { t: "«Prøv å oppdatere lyddrivaren i Enhetsbehandling og start PC-en på nytt. Det tek berre eit par minutt, så skal du likevel rekke møtet med god margin.»", ok: false, f: "Drivaroppdatering og omstart rett før møtet kan ta lenger tid og gjere vondt verre. Først ein rask omveg, så feilsøking." },
-            { t: "«Dette løyser vi. Kan du bli med i møtet frå mobilen, eller slå av videoen ei stund? Då kjem du gjennom møtet, så feilsøkjer vi PC-en rett etterpå.»", ok: true, f: "Først ro og rask omveg (workaround) så kundenmøtet er redda, deretter grundig feilsøking etterpå." },
+            { t: "«Dette løyser vi. Kan du bli med i møtet frå mobilen, eller slå av videoen ei stund? Då kjem du gjennom møtet, så feilsøkjer vi PC-en rett etterpå.»", ok: true, f: "Først ro og rask omveg (workaround) så kundemøtet er redda, deretter grundig feilsøking etterpå." },
             { t: "«Det er nok heimenettet ditt som er ustabilt. Ring kunden og be om å utsetje møtet ei halvtime, så går vi gjennom ruteren din saman i mellomtida.»", ok: false, f: "Å utsetje kundemøtet er siste utveg. Det finst ein rask omveg som reddar møtet no." }
         ]
     },
@@ -589,6 +590,16 @@ const BRUKAR_SAKER = [
         ]
     }
 ];
+
+/* Lista blir teikna på nytt etter kvart svar. Flytt fokus til tilbakemeldinga, så tastatur- og
+   skjermlesarbrukarar ikkje hamnar øvst på sida. */
+function fokusSak(boksId, idx) {
+    const kort = document.getElementById(boksId).children[idx];
+    const mal = kort && (kort.querySelector(".fb") || kort.querySelector(".val-knapp.valt") || kort.querySelector(".val-knapp"));
+    if (!mal) return;
+    if (!mal.matches("button")) mal.tabIndex = -1;
+    mal.focus({ preventScroll: true });
+}
 
 function loadState() {
     try {
@@ -611,6 +622,21 @@ const save = () => {
         localStorage.setItem(KEY, JSON.stringify(state));
     } catch (_) {}
 };
+
+/* Svaralternativa blir viste i tilfeldig rekkjefølgje. Rekkjefølgja står fast til sida blir
+   lasta på nytt eller eleven prøver saka om att. Lagra svar brukar framleis den faste indeksen. */
+const rekkjer = {};
+function rekkje(id, n) {
+    if (!rekkjer[id]) {
+        const a = Array.from({ length: n }, (_, i) => i);
+        for (let i = n - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        rekkjer[id] = a;
+    }
+    return rekkjer[id];
+}
 
 /* ==================== DEL 1: TYPAR ==================== */
 function renderTypar() {
@@ -650,6 +676,7 @@ function renderTypar() {
             save();
             renderTypar();
             updateCounts();
+            fokusSak("typarListe", TYPAR.findIndex(t => t.id === b.dataset.t));
         });
     });
 }
@@ -690,7 +717,7 @@ function renderSla() {
                         </div>
                     </div>
                     <div>
-                        <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">2. Kven skal handle først?</p>
+                        <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">2. Kven skal løyse saka?</p>
                         <div class="val-rad">
                             ${["1. linje", "2. linje"].map(e => {
                                 let cls = "val-knapp";
@@ -717,6 +744,7 @@ function renderSla() {
             save();
             renderSla();
             updateCounts();
+            fokusSak("slaListe", SLA_SAKER.findIndex(s => s.id === id));
         });
     });
 }
@@ -731,7 +759,7 @@ function renderKlarsprak() {
         return `
             <article class="sak-kort">
                 <div class="sak-topp">
-                    <span class="sak-id">Case ${idx + 1} av ${KLARSPRAK.length}</span>
+                    <span class="sak-id">Sak ${idx + 1} av ${KLARSPRAK.length}</span>
                     <span>${ferdig ? (ok ? "✓ Begge rette" : "✕ Sjå kommentar") : "Vel melding til brukar og sakslogg"}</span>
                 </div>
                 <div class="sak-tittel">${esc(k.situasjon)}</div>
@@ -739,7 +767,8 @@ function renderKlarsprak() {
                     <div>
                         <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">A) Beste melding til brukaren:</p>
                         <div class="svar-liste">
-                            ${k.brukarVal.map((v, i) => {
+                            ${rekkje(k.id + "b", k.brukarVal.length).map(i => {
+                                const v = k.brukarVal[i];
                                 let cls = "val-knapp";
                                 if (ferdig) {
                                     if (v.ok) cls += " rett";
@@ -752,7 +781,8 @@ function renderKlarsprak() {
                     <div>
                         <p style="font-size:13.5px;font-weight:700;margin-bottom:6px;">B) Beste tekniske sakslogg til 2.-linje:</p>
                         <div class="svar-liste">
-                            ${k.loggVal.map((v, i) => {
+                            ${rekkje(k.id + "l", k.loggVal.length).map(i => {
+                                const v = k.loggVal[i];
                                 let cls = "val-knapp";
                                 if (ferdig) {
                                     if (v.ok) cls += " rett";
@@ -777,6 +807,7 @@ function renderKlarsprak() {
             save();
             renderKlarsprak();
             updateCounts();
+            fokusSak("klarsprakListe", KLARSPRAK.findIndex(k => k.id === id));
         });
     });
 }
@@ -797,7 +828,8 @@ function renderBrukar() {
                 <div class="sak-tittel">${esc(b.tittel)}</div>
                 <div class="sak-tekst">${esc(b.situasjon)}</div>
                 <div class="svar-liste">
-                    ${b.val.map((v, i) => {
+                    ${rekkje(b.id, b.val.length).map(i => {
+                        const v = b.val[i];
                         let cls = "val-knapp";
                         if (svart) {
                             if (v.ok) cls += " rett";
@@ -817,6 +849,7 @@ function renderBrukar() {
             save();
             renderBrukar();
             updateCounts();
+            fokusSak("brukarListe", BRUKAR_SAKER.findIndex(x => x.id === btn.dataset.br));
         });
     });
 }
@@ -827,9 +860,12 @@ document.addEventListener("click", e => {
     if (!b) return;
     const [del, id] = b.dataset.retry.split(":");
     delete state[del][id];
+    [id, id + "b", id + "l"].forEach(k => delete rekkjer[k]);
     save();
     ({ typar: renderTypar, sla: renderSla, klarsprak: renderKlarsprak, brukar: renderBrukar })[del]();
     updateCounts();
+    const [boks, liste] = { typar: ["typarListe", TYPAR], sla: ["slaListe", SLA_SAKER], klarsprak: ["klarsprakListe", KLARSPRAK], brukar: ["brukarListe", BRUKAR_SAKER] }[del];
+    fokusSak(boks, liste.findIndex(x => x.id === id));
 });
 
 /* ==================== POENG OG BEVIS ==================== */
@@ -877,7 +913,7 @@ function renderBevis(s) {
     }
 
     const lagraNamn = localStorage.getItem("kode101-namn") || "";
-    const dato = new Date().toLocaleDateString("nn-NO");
+    const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
     const totaltP = s.p1 + s.p2 + s.p3 + s.p4;
     const totaltMax = TYPAR.length + SLA_SAKER.length + KLARSPRAK.length + BRUKAR_SAKER.length;
 
@@ -946,15 +982,19 @@ function renderBevis(s) {
 /* ==================== NAVIGASJON OG TEMA ==================== */
 document.querySelectorAll(".fane").forEach(btn => {
     btn.addEventListener("click", () => {
-        document.querySelectorAll(".fane").forEach(b => b.classList.toggle("aktiv", b === btn));
+        document.querySelectorAll(".fane").forEach(b => { b.classList.toggle("aktiv", b === btn); b.setAttribute("aria-pressed", b === btn); });
         document.querySelectorAll(".panel").forEach(p => p.classList.toggle("aktiv", p.id === "panel-" + btn.dataset.tab));
+        if (document.querySelector("main").getBoundingClientRect().top < 0) document.querySelector("main").scrollIntoView();
     });
 });
 document.getElementById("btnTema").addEventListener("click", () => {
     const r = document.documentElement;
-    r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    const mork = (r.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+    r.setAttribute("data-theme", mork ? "light" : "dark");
 });
 document.getElementById("btnNullstill").addEventListener("click", () => {
+    if (!confirm("Vil du slette alle svara dine i denne øvinga og starte på nytt?")) return;
+    Object.keys(rekkjer).forEach(k => delete rekkjer[k]);
     state = { typar: {}, sla: {}, klarsprak: {}, brukar: {} };
     save();
     renderTypar(); renderSla(); renderKlarsprak(); renderBrukar(); updateCounts();

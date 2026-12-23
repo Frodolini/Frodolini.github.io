@@ -23,6 +23,7 @@
     --line: #d2dcd5;
     --accent: #0067b8;
     --accent-soft: #e6f2fc;
+    --on-accent: #ffffff;
     --ok: #157347;
     --ok-bg: #dff5e8;
     --bad: #b42318;
@@ -48,6 +49,7 @@
         --line: #2e3c34;
         --accent: #56b0ff;
         --accent-soft: #132d45;
+        --on-accent: #06223a;
         --ok: #4ade80;
         --ok-bg: #123522;
         --bad: #f87171;
@@ -70,6 +72,7 @@
     --line: #2e3c34;
     --accent: #56b0ff;
     --accent-soft: #132d45;
+    --on-accent: #06223a;
     --ok: #4ade80;
     --ok-bg: #123522;
     --bad: #f87171;
@@ -138,7 +141,7 @@ header.topp {
 }
 .tilbake:hover { background: var(--gron-mork); }
 .tema-knapp {
-    background: rgba(255,255,255,0.14);
+    background: rgba(0,0,0,0.18);
     color: #fff;
     border: 1px solid rgba(255,255,255,0.38);
     border-radius: 999px;
@@ -312,7 +315,7 @@ p { margin: 0 0 12px; max-width: 68ch; }
 .knapp.primar {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 .knapp.primar:hover:not(:disabled) { filter: brightness(1.08); }
 .knapp.gron {
@@ -344,7 +347,7 @@ p { margin: 0 0 12px; max-width: 68ch; }
 .fane[aria-pressed="true"], .fane.aktiv {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 /* Seksjon 1: Utskriftskjeda */
@@ -687,6 +690,8 @@ table.koe-tabell tr:last-child td { border-bottom: 0; }
     padding: 3px 8px;
     font-family: var(--mono);
     font-size: 11.5px;
+    min-height: 28px;
+    text-align: left;
     cursor: pointer;
     transition: background 0.14s, border-color 0.14s;
 }
@@ -701,6 +706,7 @@ table.koe-tabell tr:last-child td { border-bottom: 0; }
     white-space: pre-wrap;
     word-break: break-word;
 }
+.ps-tabell { white-space: pre; overflow-x: auto; }
 .ps-linje-cmd { color: #7cd98e; font-weight: 600; }
 .ps-linje-feil { color: #fca5a5; }
 .ps-linje-ok { color: #86efac; }
@@ -1071,7 +1077,7 @@ li > div { min-width: 0; overflow-wrap: anywhere; }
 
     <div class="merknad info" style="margin-bottom:0;">
         <strong class="merknad-tittel">Halveringsmetoden – det viktigaste spørsmålet i brukarstøtte</strong>
-        <p>Før du rører drivarar eller kablar, still alltid dette eine spørsmålet: <strong>«Gjeld problemet berre denne PC-en, eller får ingen skrive ut til denne skrivaren?»</strong> Får kollegaen ved sida av skrive ut? Då ligg feilen i steg 1–4 (app, drivar, Print Spooler, port eller lokalt nett/brannmur på brukaren si maskin). Får <em>ingen</em> skrive ut? Då er feilen i steg 5–7 (nettverk/VLAN, printserver/Follow-Me eller sjølve den fysiske skrivaren).</p>
+        <p>Før du rører drivarar eller kablar, still alltid dette eine spørsmålet: <strong>«Gjeld problemet berre denne PC-en, eller får ingen skrive ut til denne skrivaren?»</strong> Får kollegaen ved sida av skrive ut? Då ligg feilen som oftast i steg 1–4 (app, drivar, Print Spooler, port eller lokalt nett/brannmur på brukaren si maskin). Får <em>ingen</em> skrive ut? Då ligg feilen som oftast i steg 5–7 (nettverk/VLAN, printserver/Follow-Me eller sjølve den fysiske skrivaren).</p>
     </div>
 </section>
 
@@ -1079,23 +1085,29 @@ li > div { min-width: 0; overflow-wrap: anywhere; }
 <section class="kort" id="feil">
     <span class="seksjon-nr">Del 2 · Feilbibliotek</span>
     <h2>Dei 8 klassiske skrivarfeila</h2>
-    <p class="ingress">Ni av ti skrivarsaker i brukarstøtte fell inn under éin av desse åtte gjengangarane. Lær deg symptoma, så finn du rotårsaka på under eitt minutt.</p>
+    <p class="ingress">Dei fleste skrivarsakene i brukarstøtte liknar på éin av desse åtte. Lær deg symptoma, så finn du rotårsaka mykje raskare.</p>
 
     <div class="faner" id="feilFilter" role="group" aria-label="Filtrer skrivarfeil etter område">
-        <button type="button" class="fane aktiv" data-feil-kat="alle">Alle 8</button>
+        <button type="button" class="fane aktiv" aria-pressed="true" data-feil-kat="alle">Alle 8</button>
         <button type="button" class="fane" data-feil-kat="klient">Klient &amp; Spooler</button>
         <button type="button" class="fane" data-feil-kat="port">Port &amp; nettverk</button>
         <button type="button" class="fane" data-feil-kat="server">Drivar &amp; Follow-Me</button>
     </div>
 
     <div class="feil-rutenett" id="feilRutenett"></div>
+
+    <div class="merknad info" style="margin-bottom:0;">
+        <strong class="merknad-tittel">Nytt i Windows 11: mindre bruk av drivarar frå produsenten</strong>
+        <p><strong>Windows Protected Print</strong> kom med Windows 11 24H2. Når modusen er på, brukar PC-en berre den innebygde utskrifta i Windows, og drivarar frå produsentane blir fjerna. Då verkar berre Mopria-sertifiserte skrivarar. Modusen er av som standard. Er ein skrivar brått borte, sjekk <em>Innstillingar → Bluetooth og einingar → Skrivarar og skannarar</em>.</p>
+        <p>Microsoft sluttar òg å leggje ut nye drivarar frå produsentane i Windows Update, og frå juli 2026 vel Windows sin eigen IPP-drivar først. Treng brukaren stifting eller andre spesialval, kan du framleis hente drivaren hos produsenten.</p>
+    </div>
 </section>
 
 <!-- 3. INTERAKTIV FEILSØKINGSLABB -->
 <section class="kort" id="lab">
     <span class="seksjon-nr">Del 3 · Interaktiv labb</span>
     <h2>Feilsøkingslabb: Utskriftskø, portinspektør og PowerShell</h2>
-    <p class="ingress">Øv på fire realistiske feil i ein simulert Windows-skrivar. Du kan rette feilen både via port-/drivarkontrollane til høgre og med ekte PowerShell-kommandoar i konsollen nedst. Når du trur feilen er løyst, klikk <strong>Skriv ut testside</strong> for å få godkjent oppdraget!</p>
+    <p class="ingress">Øv på fire realistiske feil i ein simulert Windows-skrivar. Du kan rette feilen både via port-/drivarkontrollane til høgre og med PowerShell-kommandoar i konsollen nedst, dei same som i Windows. Når du trur feilen er løyst, klikk <strong>Skriv ut testside</strong> for å få godkjent oppdraget!</p>
 
     <div class="oppdrag-rad" id="labOppdragRad" aria-label="Vel labbscenario"></div>
 
@@ -1216,7 +1228,7 @@ li > div { min-width: 0; overflow-wrap: anywhere; }
         <div class="verktoy-kort">
             <span class="køyr">printmanagement.msc</span>
             <h3>Utskriftsbehandling</h3>
-            <p>Full oversikt over alle installerte skrivarar, portar, drivarar og aktive køar på både lokal PC og printserver (Windows Pro/Enterprise).</p>
+            <p>Full oversikt over alle installerte skrivarar, portar, drivarar og aktive køar på både lokal PC og printserver (Windows Pro/Enterprise). Manglar han, legg du han til under Valfrie funksjonar i Innstillingar.</p>
             <div class="når"><strong>Bruk når:</strong> Du vil sjå porttype, slette gamle drivarar eller skru av SNMP-status på ein TCP/IP-port.</div>
         </div>
         <div class="verktoy-kort">
@@ -1240,7 +1252,7 @@ li > div { min-width: 0; overflow-wrap: anywhere; }
     </div>
 
     <div class="faner" id="psVerktøyFilter" role="group" aria-label="Filtrer PowerShell-kommandoar">
-        <button type="button" class="fane aktiv" data-ps-kat="alle">Alle kommandoar</button>
+        <button type="button" class="fane aktiv" aria-pressed="true" data-ps-kat="alle">Alle kommandoar</button>
         <button type="button" class="fane" data-ps-kat="status">Status &amp; portar</button>
         <button type="button" class="fane" data-ps-kat="koe">Kø &amp; Spooler</button>
         <button type="button" class="fane" data-ps-kat="nett">Nettverkstest</button>
@@ -1304,7 +1316,7 @@ li > div { min-width: 0; overflow-wrap: anywhere; }
         <li>
             <div>
                 <h3>Kontroller drivar, papirformat og Point &amp; Print – og dokumenter</h3>
-                <p>Sjekk at skrivaren ikkje brukar generisk IPP-drivar når brukaren treng stifting/dupleks, at standardformatet er <strong>A4</strong> (ikkje Letter), og at drivarar på printserver følgjer Windows 11 Point &amp; Print-krav. Dokumenter rotårsak og løysing i saka.</p>
+                <p>Manglar brukaren stifting eller tosidig, sjekk om Windows har valt den generiske IPP-drivaren. Sjekk at standardformatet er <strong>A4</strong> (ikkje Letter). Krev drivaren frå printserveren administrator, må han rullast ut sentralt. Dokumenter rotårsak og løysing i saka.</p>
             </div>
         </li>
     </ol>
@@ -1312,7 +1324,7 @@ li > div { min-width: 0; overflow-wrap: anywhere; }
 
 <details class="laerar">
     <summary>For læraren (kompetansemål og bruk i undervisninga)</summary>
-    <p>Sida er laga for Vg2 Informasjonsteknologi (Brukarstøtte og Driftsstøtte) og førebur elevane på typiske skrivarproblem i læretida: systematisk feilsøking langs heile utskriftskjeda, Print Spooler og <code>spool\PRINTERS</code>, WSD vs. Standard TCP/IP-port, SNMP-status, drivarval (PCL6/PS/IPP), Letter/A4-feil, nettverk/VLAN/portar, Follow-Me-løysingar som PaperCut MF og Microsoft Universal Print, samt Point &amp; Print etter PrintNightmare.</p>
+    <p>Sida er laga for Vg2 Informasjonsteknologi (Brukarstøtte og Driftsstøtte) og førebur elevane på typiske skrivarproblem i læretida: systematisk feilsøking langs heile utskriftskjeda, Print Spooler og <code>spool\PRINTERS</code>, WSD vs. Standard TCP/IP-port, SNMP-status, drivarval (PCL6/PS/IPP), Letter/A4-feil, nettverk/VLAN/portar, Follow-Me-løysingar som PaperCut MF og Microsoft Universal Print, Point &amp; Print etter PrintNightmare og Windows Protected Print.</p>
     <p>Alt køyrer lokalt i nettlesaren. Ingen data blir sende til nokon server; berre beste poengsum og temaval blir lagra i <code>localStorage</code> på maskina til eleven.</p>
 </details>
 
@@ -1377,7 +1389,7 @@ const kjedeData = [
         sideKlasse: "info",
         kvaSkjer: "Drivaren omset dokumentet frå Windows til eit språk skrivaren forstår – vanlegvis PCL6 (Hewlett-Packard Printer Command Language), PostScript (PS) eller PWG/PDF via IPP. Her ligg òg funksjonar som tosidig (dupleks), stifting og skuffeval.",
         symptom: "Sider fulle av søppelteikn eller rå PostScript-kode (%!PS-Adobe), stifting/holing manglar fordi Microsoft IPP Class Driver blei vald automatisk, eller Point & Print-feil ved installasjon.",
-        split: "Sjekk drivar­namnet i Print Management eller med Get-Printer. Står det «Microsoft IPP Class Driver» eller feil produsent/modell, må rett Type 3/Type 4-drivar inn."
+        split: "Sjekk drivar­namnet i Print Management eller med Get-Printer. Står det «Microsoft IPP Class Driver» eller feil produsent/modell, er løysinga som oftast rett drivar frå produsenten."
     },
     {
         nr: 3,
@@ -1398,8 +1410,8 @@ const kjedeData = [
         side: "Berre denne PC-en",
         sideKlasse: "info",
         kvaSkjer: "Porten fortel Windows korleis jobben skal leverast vidare: direkte til ei IP-adresse over TCP 9100 (Standard TCP/IP-port), via IPP (TCP 631), automatisk oppdaga WSD-port, eller fysisk USB-kabel.",
-        symptom: "Skrivaren står som «Fråkopla (Offline)» på éin PC sjølv om skrivaren er på og kollegaen skriv ut fint. Ofte skuldast det ein WSD-port som mista sporet etter IP-bytte, eller at SNMP-status er påskrudd og får avslag.",
-        split: "Sjekk Get-PrinterPort. Ser du WSD-... eller SNMP Status Enabled = True på ein TCP/IP-port, har du som oftast funne synderen."
+        symptom: "Skrivaren står som «Fråkopla (Offline)» på éin PC sjølv om skrivaren er på og kollegaen skriv ut fint. Ofte er det ein WSD-port som ikkje finn skrivaren att etter IP-bytte, eller SNMP-status som er påskrudd utan at skrivaren svarar på SNMP.",
+        split: "Sjekk Get-PrinterPort. Ein WSD-port er den første du bør mistenkje. Er det ein TCP/IP-port med SNMPEnabled = True, må du sjekke om skrivaren faktisk svarar på SNMP."
     },
     {
         nr: 5,
@@ -1409,7 +1421,7 @@ const kjedeData = [
         side: "Éin PC (gjestenett/profil) eller ei avdeling (VLAN)",
         sideKlasse: "warn",
         kvaSkjer: "Trafikken går frå PC-en sitt nettverkskort gjennom Wi-Fi/svitsj og eventuelt ruter/brannmur fram til skrivaren eller printserveren: TCP 9100 (RAW), TCP 631 (IPP/IPPS), TCP 445 (SMB mot printserver) og UDP 161 (SNMP).",
-        symptom: "Brukaren sit på gjeste-Wi-Fi eller har Public nettverksprofil på PC-en, eller brannmuren mellom klient-VLAN og skrivar-VLAN slepp ikkje gjennom port 9100/631/445.",
+        symptom: "Brukaren sit på gjeste-Wi-Fi eller har nettverksprofilen Public på PC-en (då finn han ikkje skrivarar med automatisk søk), eller brannmuren mellom klient-VLAN og skrivar-VLAN slepp ikkje gjennom port 9100/631/445.",
         split: "Køyr Test-NetConnection <skrivar-ip> -Port 9100 (eller port 445 mot printserver). Blir TcpTestSucceeded = False, er det eit nettverks- eller brannmurproblem."
     },
     {
@@ -1421,7 +1433,7 @@ const kjedeData = [
         sideKlasse: "warn",
         kvaSkjer: "I skule- og bedriftsnett går jobben ofte til ein sentral printserver (SMB/IPP) eller ei skyteneste (Microsoft Universal Print), der PaperCut MF held jobben på vent til brukaren tappar RFID-kortet eller loggar inn på valfri skrivar.",
         symptom: "Jobben dukkar ikkje opp når eleven tappar kortet på skrivaren, melding om manglande kvote/fargekvote, BYOD-brukar sende jobben som «ola» i staden for «ola@skule.no», eller jobben har gått ut på tid.",
-        split: "Logg inn i PaperCut-admin/brukarportal: ligg jobben i «Jobs Pending Release» under rett brukarnamn? Viss nei, stoppa han før serveren. Viss ja, er det kortparing eller utløyst tilgang."
+        split: "Logg inn i PaperCut-admin/brukarportal: ligg jobben i «Jobs Pending Release» under rett brukarnamn? Viss nei, stoppa han før serveren. Viss ja, er det kortparinga eller tilgangen som er feil."
     },
     {
         nr: 7,
@@ -1470,6 +1482,7 @@ function teiknKjede() {
         btn.addEventListener("click", () => {
             aktivKjede = Number(btn.dataset.kjede);
             teiknKjede();
+            $("kjedeRad").querySelector(`[data-kjede="${aktivKjede}"]`).focus();
         });
     });
 }
@@ -1484,7 +1497,7 @@ const klassiskeFeil = [
         merke: "Svært vanleg",
         merkeKlasse: "block",
         symptom: "Skrivaren blir brått ståande som «Fråkopla (Offline)» etter straumbrot, helg eller ny DHCP-leige – sjølv om skrivaren er på og andre brukarar kan skrive ut.",
-        kvifor: "Når Windows finn ein nettverksskrivar automatisk, lagar han ofte ein WSD-port (Web Services for Devices) bunden til ei dynamisk adresse eller UUID. Når ruteren gir skrivaren ny IP via DHCP, mistar WSD-porten kontakten.",
+        kvifor: "Når Windows finn ein nettverksskrivar automatisk, lagar han ofte ein WSD-port (Web Services for Devices). Ein slik port har inga fast adresse. Windows må finne skrivaren med søk på lokalnettet, og det sviktar ofte når skrivaren har fått ny IP frå DHCP eller står i eit anna VLAN.",
         loysing: "Set fast IP (eller DHCP-reservasjon) på skrivaren, og legg han til med Standard TCP/IP-port (RAW 9100) i staden for WSD."
     },
     {
@@ -1514,8 +1527,8 @@ const klassiskeFeil = [
         merke: "Rå tekst / manglar val",
         merkeKlasse: "info",
         symptom: "Skrivaren spyr ut titals ark med uleselege teikn eller rå kode (%!PS-Adobe-3.0), eller brukaren manglar val for stifting, holing og tosidig utskrift.",
-        kvifor: "Drivaren snakkar PostScript til ein skrivar som berre kan PCL (eller omvendt). Eller Windows 11 la automatisk inn generisk Microsoft IPP Class Driver som manglar avanserte funksjonar.",
-        loysing: "Installer produsenten sin rette PCL6- eller Universal-drivar (Type 3/Type 4) i staden for feil språkdrivar eller generisk IPP-drivar."
+        kvifor: "Drivaren snakkar PostScript til ein skrivar som berre kan PCL (eller omvendt). Eller Windows 11 la automatisk inn den generiske Microsoft IPP Class Driver, som kan mangle avanserte funksjonar.",
+        loysing: "Installer rett PCL6- eller Universal-drivar frå produsenten, eller appen til skrivaren frå Microsoft Store om han finst der."
     },
     {
         kat: "klient",
@@ -1553,9 +1566,9 @@ const klassiskeFeil = [
         tittel: "Windows 11 Point & Print / PrintNightmare",
         merke: "Krev admin-rettar",
         merkeKlasse: "block",
-        symptom: "Vanleg brukar prøver å kople til ein delt skrivar på printserver (\\\\print01\\AvdNord) og får UAC-spørsmål om admin-passord eller feilkode 0x0000011b / «Tilgang nekta».",
-        kvifor: "Etter PrintNightmare-sårbarheita (CVE-2021-34527) innførte Microsoft standardinnstillinga RestrictDriverInstallationToAdministrators = 1: berre administratorar får installere skrivardrivarar frå printserver.",
-        loysing: "Distribuer skrivardrivarar på førehand via Intune/GPO (eller bruk Type 4 / Universal Print-drivarar som ikkje krev admin ved tilkopling), i staden for å svekkje sikkerheitsregisteret ukritisk."
+        symptom: "Vanleg brukar prøver å kople til ein delt skrivar på printserver (\\\\print01\\AvdNord) og får spørsmål om brukarnamn og passord til ein administrator før drivaren kan installerast.",
+        kvifor: "Etter PrintNightmare-sårbarheitene i 2021 (m.a. CVE-2021-34527 og CVE-2021-34481) innførte Microsoft standardinnstillinga RestrictDriverInstallationToAdministrators = 1: berre administratorar får installere skrivardrivarar frå printserver.",
+        loysing: "Rull ut drivaren på førehand med Intune eller GPO, eller bruk Microsoft Universal Print, som ikkje treng drivar frå serveren. Ikkje skru av sperra i registeret. (Feilkode 0x0000011b er ei anna sak: då krev den eine maskina kryptert RPC, og løysinga er å oppdatere Windows på både PC og printserver.)"
     }
 ];
 
@@ -1583,7 +1596,7 @@ function teiknFeil(kat) {
 }
 $("feilFilter").querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
-        $("feilFilter").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b === btn));
+        $("feilFilter").querySelectorAll("button").forEach(b => { b.classList.toggle("aktiv", b === btn); b.setAttribute("aria-pressed", b === btn); });
         teiknFeil(btn.dataset.feilKat);
     });
 });
@@ -1599,7 +1612,7 @@ const scenarioMalar = () => [
         printerName: "HP LaserJet Pro M404 - AvdNord",
         portName: "WSD-8a4f2c10-99b1",
         portType: "WSD",
-        portAddress: "10.20.40.88 (gammal DHCP)",
+        portAddress: "10.20.40.88",
         actualIp: "10.20.40.15",
         snmpEnabled: false,
         snmpBlockedOnPrinter: false,
@@ -1616,13 +1629,13 @@ const scenarioMalar = () => [
             "Test-NetConnection 10.20.40.15 -Port 9100",
             "Get-PrintJob -PrinterName 'HP LaserJet Pro M404 - AvdNord'"
         ],
-        sjekkLoyst: s => s.portType === "TCP/IP" && s.portAddress.trim() === "10.20.40.15",
+        sjekkLoyst: s => s.portType !== "WSD" && s.portAddress.trim() === "10.20.40.15",
         feilForklaring: s => {
-            if (s.portType === "WSD") return "Testsida blei send til den gamle WSD-porten (" + s.portName + "), som framleis peikar til feil DHCP-adresse. Byt porttype til Standard TCP/IP-port med statisk IP 10.20.40.15!";
-            if (s.portAddress.trim() !== "10.20.40.15") return "Standard TCP/IP-port er vald, men IP-adressa («" + s.portAddress + "») når ikkje skrivaren. Test med Test-NetConnection 10.20.40.15 -Port 9100 og legg inn rett IP.";
+            if (s.portType === "WSD") return "Testsida blei send til den gamle WSD-porten (" + s.portName + "), og den leitar framleis på den gamle adressa. Byt porttype til Standard TCP/IP-port mot 10.20.40.15!";
+            if (s.portAddress.trim() !== "10.20.40.15") return "Porttypen er bytt, men IP-adressa («" + s.portAddress + "») når ikkje skrivaren. Test med Test-NetConnection 10.20.40.15 -Port 9100 og legg inn rett IP.";
             return "Noko er framleis feil med portoppsettet.";
         },
-        okForklaring: "Testside skriven ut! WSD-porten blei bytt ut med ein stabil Standard TCP/IP-port mot 10.20.40.15 (RAW 9100)."
+        okForklaring: "Testside skriven ut! WSD-porten er bytt ut med ein port som har fast adresse, 10.20.40.15. Hugs å reservere adressa i DHCP, elles kan feilen kome att."
     },
     {
         id: 2,
@@ -1653,17 +1666,17 @@ const scenarioMalar = () => [
         ],
         sjekkLoyst: s => s.spoolerStatus === "Running" && !s.jobs.some(j => j.stuck),
         feilForklaring: s => {
-            if (s.jobs.some(j => j.stuck)) return "Testsida hamna bak jobb #14 som framleis sit fast i spool\\PRINTERS! Tøm låste filer i spool\\PRINTERS (eller fjern jobben etter at Spooler er restartet).";
-            if (s.spoolerStatus !== "Running") return "Jobben er borte, men Print Spooler står framleis i feiltilstand/stoppa. Start eller restart Spooler først!";
+            if (s.jobs.some(j => j.stuck)) return "Testsida hamna bak jobb #14 som framleis sit fast i spool\\PRINTERS! Tøm låste filer i spool\\PRINTERS (eller fjern jobben etter at Spooler er starta på nytt).";
+            if (s.spoolerStatus !== "Running") return "Jobben er borte, men Print Spooler står framleis i feiltilstand/stoppa. Start Spooler på nytt først!";
             return "Køen er ikkje klar enno.";
         },
-        okForklaring: "Testside skriven ut! Korrupt jobb #14 blei fjerna frå spool\\PRINTERS og Print Spooler køyrer reint att."
+        okForklaring: "Testside skriven ut! Korrupt jobb #14 blei fjerna frå spool\\PRINTERS og Print Spooler køyrer som han skal."
     },
     {
         id: 3,
         kort: "SNMP-status gir falsk «Fråkopla»",
         tittel: "Scenario 3: Falsk «Fråkopla» sjølv om port 9100 svarar",
-        skildring: "«Ricoh IM C3000 – Ekspedisjon» har Standard TCP/IP-port mot rett IP (10.20.40.22), men står likevel som Fråkopla. Test med Test-NetConnection 10.20.40.22 -Port 9100 i konsollen – og sjå på portinnstillingane!",
+        skildring: "«Ricoh IM C3000 – Ekspedisjon» har Standard TCP/IP-port mot rett IP (10.20.40.22), men står likevel som Fråkopla. Test med Test-NetConnection 10.20.40.22 -Port 9100 i konsollen, og sjå på portinnstillingane. Du kan fjerne haka for SNMP til høgre, eller lage ein ny port utan SNMP i PowerShell.",
         printerName: "Ricoh IM C3000 - Ekspedisjon",
         portName: "IP_10.20.40.22",
         portType: "TCP/IP",
@@ -1681,15 +1694,15 @@ const scenarioMalar = () => [
         snarvegar: [
             "Get-PrinterPort",
             "Test-NetConnection 10.20.40.22 -Port 9100",
-            "Test-NetConnection 10.20.40.22 -Port 161",
-            "Set-PrinterPort -Name 'IP_10.20.40.22' -SNMP $false"
+            "Add-PrinterPort -Name 'Ricoh_utan_SNMP' -PrinterHostAddress '10.20.40.22'",
+            "Set-Printer -Name 'Ricoh IM C3000 - Ekspedisjon' -PortName 'Ricoh_utan_SNMP'"
         ],
         sjekkLoyst: s => s.portType === "TCP/IP" && s.portAddress.trim() === "10.20.40.22" && !s.snmpEnabled,
         feilForklaring: s => {
-            if (s.snmpEnabled) return "Windows nektar å sende testsida fordi porten framleis spør skrivaren med SNMP (UDP 161), og skrivaren ikkje svarar på SNMP. Skru av «SNMP Status Enabled»!";
+            if (s.snmpEnabled) return "Windows held testsida att fordi porten framleis spør skrivaren med SNMP (UDP 161), og skrivaren ikkje svarar på SNMP. Skru av «SNMP Status Enabled»!";
             return "Sjekk at porttype er TCP/IP og IP-adressa er 10.20.40.22.";
         },
-        okForklaring: "Testside skriven ut! Når SNMP-status blei skrudd av på TCP/IP-porten, gjekk skrivaren straks tilbake til Klar."
+        okForklaring: "Testside skriven ut! Porten spør ikkje lenger med SNMP, så skrivaren gjekk tilbake til Klar."
     },
     {
         id: 4,
@@ -1708,22 +1721,23 @@ const scenarioMalar = () => [
         paper: "Letter",
         spoolerStatus: "Running",
         jobs: [
-            { id: 31, doc: "Terminprove_Vg2_stifta.pdf", user: "frode.g", status: "Pausa (Vantar Letter)", stuck: false }
+            { id: 31, doc: "Terminprove_Vg2_stifta.pdf", user: "lars.vik", status: "Pausa (Ventar på Letter)", stuck: false }
         ],
         snarvegar: [
             "Get-Printer",
             "Get-PrintJob -PrinterName 'Konica Minolta bizhub C360i - Studiehall'",
             "Set-Printer -Name 'Konica Minolta bizhub C360i - Studiehall' -DriverName 'Konica Minolta Universal PCL6'",
-            "Test-NetConnection 10.20.40.35 -Port 9100"
+            "Get-PrintConfiguration -PrinterName 'Konica Minolta bizhub C360i - Studiehall'",
+            "Set-PrintConfiguration -PrinterName 'Konica Minolta bizhub C360i - Studiehall' -PaperSize A4"
         ],
         sjekkLoyst: s => s.driver === s.expectedDriver && s.paper === "A4",
         feilForklaring: s => {
             const feil = [];
-            if (s.driver !== s.expectedDriver) feil.push("drivaren er framleis «" + s.driver + "» som ikkje støttar stifting på denne Konica Minolta-maskina (vel Konica Minolta Universal PCL6)");
+            if (s.driver !== s.expectedDriver) feil.push("drivaren er framleis «" + s.driver + "» som ikkje gir stifting på denne Konica Minolta-maskina (vel Konica Minolta Universal PCL6)");
             if (s.paper !== "A4") feil.push("standard papirformat står framleis på Letter i staden for A4");
             return "Testsida feila fordi " + feil.join(", og ") + ".";
         },
-        okForklaring: "Testside skriven ut med stifting på A4! Rett PCL6-drivar og A4-standard løyste både papirstopp-meldinga og manglande etterbehandling."
+        okForklaring: "Testside skriven ut med stifting på A4! Rett drivar ga stifting, og A4 som standard gjorde at skrivaren slutta å vente på Letter-papir."
     }
 ];
 
@@ -1743,9 +1757,13 @@ function bereknePrinterStatus(s) {
     if (s.portAddress.trim() !== s.actualIp) return { tekst: "Fråkopla (Feil IP)", kl: "block" };
     if (s.portType === "TCP/IP" && s.snmpEnabled && s.snmpBlockedOnPrinter) return { tekst: "Fråkopla (SNMP)", kl: "block" };
     if (s.jobs.some(j => j.stuck)) return { tekst: "Blokkert kø", kl: "warn" };
-    if (s.paper === "Letter") return { tekst: "Vantar Letter-papir", kl: "warn" };
+    if (s.paper === "Letter") return { tekst: "Ventar på Letter-papir", kl: "warn" };
     if (s.driver !== s.expectedDriver) return { tekst: "Klar (Generisk drivar)", kl: "warn" };
     return { tekst: "Klar (Ready)", kl: "allow" };
+}
+
+function kolonne(verdi, breidd) {
+    return (String(verdi) + " ").padEnd(breidd);
 }
 
 function loggPs(tekst, kl) {
@@ -1761,7 +1779,7 @@ function teiknLabOppdrag() {
         const erLoyst = labLoyst[sc.id];
         const erAktiv = i === aktivLabIdx;
         return `
-            <button type="button" class="oppdrag-kort ${erAktiv ? "aktiv" : ""} ${erLoyst ? "løyst" : ""}" data-scen="${i}">
+            <button type="button" class="oppdrag-kort ${erAktiv ? "aktiv" : ""} ${erLoyst ? "løyst" : ""}" aria-pressed="${erAktiv}" data-scen="${i}">
                 <span class="oppdrag-hake" aria-hidden="true">${erLoyst ? "✓" : sc.id}</span>
                 <div><strong>Scenario ${sc.id}:</strong> ${esc(sc.kort)}</div>
             </button>
@@ -1774,7 +1792,8 @@ function teiknLabOppdrag() {
             teiknLab();
             $("psLogg").innerHTML = "";
             loggPs(`# Scenario ${aktivScen().id} lasta: ${aktivScen().printerName}`, "ps-linje-cmd");
-            loggPs("Skriv 'help' eller bruk snarveiknappane over for å feilsøkje.\n");
+            loggPs("Skriv 'help' eller bruk snarvegane over for å feilsøkje.\n");
+            $("labOppdragRad").querySelector(`[data-scen="${aktivLabIdx}"]`).focus();
         });
     });
 }
@@ -1829,8 +1848,12 @@ function avbrytJobb(jobId) {
     const s = aktivScen();
     const jobb = s.jobs.find(j => j.id === jobId);
     if (!jobb) return;
+    if (s.spoolerStatus === "Stopped") {
+        visTestResultat(false, "Print Spooler er stoppa, så køen svarar ikkje. Start Spooler først.");
+        return;
+    }
     if (jobb.stuck && s.spoolerStatus !== "Running") {
-        visTestResultat(false, `Jobb #${jobId} sit fast i «Slettar …» fordi spoolsv.exe har låst fila i spool\\PRINTERS! Du må anten tømme spool\\PRINTERS eller køyre Stop/Restart-Service Spooler saman med oppryddinga.`);
+        visTestResultat(false, `Jobb #${jobId} sit fast i «Slettar …» fordi spoolsv.exe har låst fila i spool\\PRINTERS! Tøm spool\\PRINTERS, eller start Spooler på nytt og prøv igjen.`);
         return;
     }
     s.jobs = s.jobs.filter(j => j.id !== jobId);
@@ -1852,17 +1875,12 @@ $("restartSpoolerBtn").addEventListener("click", () => {
 
 $("tomPrintersBtn").addEventListener("click", () => {
     const s = aktivScen();
-    if (s.spoolerStatus !== "Running") {
-        // I praksis stoppar ein spooler, slettar filer og startar spooler att
-        s.jobs = s.jobs.filter(j => !j.stuck);
-        s.spoolerStatus = "Running";
-        loggPs("PS C:\\> Stop-Service Spooler; Remove-Item $env:SystemRoot\\System32\\spool\\PRINTERS\\* -Force; Start-Service Spooler", "ps-linje-cmd");
-        loggPs("Sletta låste .SPL/.SHD-filer og starta Print Spooler på nytt.\n", "ps-linje-ok");
-    } else {
-        s.jobs = s.jobs.filter(j => !j.stuck);
-        loggPs("PS C:\\> Remove-Item $env:SystemRoot\\System32\\spool\\PRINTERS\\* -Force", "ps-linje-cmd");
-        loggPs("Tømde kø-mappa spool\\PRINTERS.\n", "ps-linje-ok");
-    }
+    const n = s.jobs.length;
+    // Rett rekkjefølgje i verkelegheita: stopp tenesta, slett filene, start tenesta
+    s.jobs = [];
+    s.spoolerStatus = "Running";
+    loggPs("PS C:\\> Stop-Service Spooler; Remove-Item $env:SystemRoot\\System32\\spool\\PRINTERS\\* -Force; Start-Service Spooler", "ps-linje-cmd");
+    loggPs(`Tømde spool\\PRINTERS (${n} ${n === 1 ? "jobb" : "jobbar"}) og starta Print Spooler. Alle jobbane i køen er borte, så brukaren må skrive ut på nytt.\n`, "ps-linje-ok");
     $("testsideResultat").classList.add("skjult");
     teiknLab();
 });
@@ -1870,21 +1888,25 @@ $("tomPrintersBtn").addEventListener("click", () => {
 $("lagrePortDrivarBtn").addEventListener("click", () => {
     const s = aktivScen();
     const nyType = $("labPortType").value;
-    const nyAdr = $("labPortAdresse").value.trim() || s.portAddress;
+    // Ein WSD-port har ikkje noko adressefelt i Windows, så der blir adressa ståande
+    const nyAdr = nyType === "WSD" ? s.portAddress : ($("labPortAdresse").value.trim() || s.portAddress);
+    if (nyType !== s.portType || nyAdr !== s.portAddress) {
+        s.portName = nyType === "TCP/IP" ? "IP_" + nyAdr : nyType === "IPP" ? "IPP_" + nyAdr : "WSD-5c1d7e20-44ab";
+    }
     s.portType = nyType;
     s.portAddress = nyAdr;
-    if (nyType === "TCP/IP") s.portName = "IP_" + nyAdr;
-    else if (nyType === "IPP") s.portName = "IPP_" + nyAdr;
     s.snmpEnabled = $("labSnmp").checked;
     s.driver = $("labDrivar").value;
-    s.paper = $("labPapir").value;
-    if (s.paper === "A4") {
-        s.jobs.forEach(j => { if (j.status.includes("Letter")) j.status = "Klar for utskrift"; });
-    }
+    settPapir(s, $("labPapir").value);
     $("testsideResultat").classList.add("skjult");
     loggPs(`# Oppdaterte port/drivar: Port=${s.portName} (${s.portType}), SNMP=${s.snmpEnabled}, Drivar=${s.driver}, Papir=${s.paper}`, "ps-linje-cmd");
     teiknLab();
 });
+
+function settPapir(s, format) {
+    s.paper = format;
+    if (format === "A4") s.jobs.forEach(j => { if (j.status.includes("Letter")) j.status = "Klar for utskrift"; });
+}
 
 function visTestResultat(erOk, melding) {
     const boks = $("testsideResultat");
@@ -1895,15 +1917,19 @@ function visTestResultat(erOk, melding) {
 
 $("testsideKnapp").addEventListener("click", () => {
     const s = aktivScen();
-    if (s.sjekkLoyst(s)) {
+    const st = bereknePrinterStatus(s);
+    if (s.sjekkLoyst(s) && st.kl !== "block") {
         labLoyst[s.id] = true;
-        if (!s.jobs.some(j => j.doc === "Windows Test Page")) {
-            s.jobs.push({ id: 99, doc: "Windows Test Page", user: "admin", status: "Skriven ut ✓", stuck: false });
-        }
+        // Køen er fri: ventande jobbar går ut saman med testsida
+        s.jobs = [{ id: 99, doc: "Windows Test Page", user: "admin", status: "Skriven ut ✓", stuck: false }];
         visTestResultat(true, s.okForklaring);
         loggPs("PS C:\\> # Testside send til " + s.printerName + " → OK!", "ps-linje-ok");
     } else {
-        visTestResultat(false, s.feilForklaring(s));
+        visTestResultat(false, s.spoolerStatus === "Stopped"
+            ? "Print Spooler er stoppa, så ingenting kan skrivast ut. Start Spooler først (Start-Service Spooler)."
+            : s.sjekkLoyst(s)
+                ? `Skrivaren står framleis som «${st.tekst}». Sjå over porttype og IP-adresse (rett adresse er ${s.actualIp}).`
+                : s.feilForklaring(s));
         loggPs("PS C:\\> # Testside send til " + s.printerName + " → FEILA!", "ps-linje-feil");
     }
     teiknLab();
@@ -1921,15 +1947,24 @@ $("nullstillScenarioKnapp").addEventListener("click", () => {
 
 /* Mini PowerShell-motor for labben */
 function køyrPsKommando(raw) {
-    const cmd = raw.trim();
-    if (!cmd) return;
-    psHistorikk.unshift(cmd);
+    const linje = raw.trim();
+    if (!linje) return;
+    psHistorikk.unshift(linje);
     psHistIdx = -1;
-    loggPs("PS C:\\> " + cmd, "ps-linje-cmd");
+    loggPs("PS C:\\> " + linje, "ps-linje-cmd");
+    // Fleire kommandoar på same linje er skilde med semikolon (ikkje inni hermeteikn)
+    (linje.match(/(?:[^;'"]|'[^']*'|"[^"]*"|['"])+/g) || []).map(k => k.trim()).filter(Boolean).forEach(køyrEinPs);
+}
 
+function køyrEinPs(cmd) {
     const low = cmd.toLowerCase();
     const s = aktivScen();
     const st = bereknePrinterStatus(s);
+    s.andrePortar = s.andrePortar || [];
+    const param = namn => {
+        const m = cmd.match(new RegExp("-" + namn + "\\s+(?:'([^']*)'|\"([^\"]*)\"|(\\S+))", "i"));
+        return m ? (m[1] ?? m[2] ?? m[3]) : null;
+    };
 
     if (low === "cls" || low === "clear") {
         $("psLogg").innerHTML = "";
@@ -1940,33 +1975,63 @@ function køyrPsKommando(raw) {
 `Tilgjengelege kommandoar i labben:
   Get-Printer
   Get-PrinterPort
-  Get-PrintJob [-PrinterName "..."]
-  Remove-PrintJob -PrinterName "..." -ID <nr>
-  Restart-Service Spooler   (òg Stop-Service / Start-Service Spooler)
-  Set-PrinterPort -Name "..." -SNMP $false
-  Set-PrinterPort -Name "..." -PrinterHostAddress 10.20.40.15
+  Add-PrinterPort -Name "..." -PrinterHostAddress "<ip>"
+  Set-Printer -Name "..." -PortName "..."
   Set-Printer -Name "..." -DriverName "..."
+  Get-PrintConfiguration -PrinterName "..."
+  Set-PrintConfiguration -PrinterName "..." -PaperSize A4
+  Get-PrintJob -PrinterName "..."
+  Remove-PrintJob -PrinterName "..." -ID <nr>
+  Get-Service / Stop-Service / Start-Service / Restart-Service Spooler
+  Remove-Item $env:SystemRoot\System32\spool\PRINTERS\* -Force
   Test-NetConnection <ip> -Port <port>
-  cls\n`
+  ping <ip>
+  cls
+`
         );
+        return;
+    }
+
+    if (/^(get|set|add|remove)-print/.test(low) && s.spoolerStatus === "Stopped") {
+        loggPs("Print Spooler er stoppa, så skrivarkommandoane svarar ikkje. Køyr Start-Service Spooler først.\n", "ps-linje-feil");
         return;
     }
 
     if (low.startsWith("get-printerport")) {
+        const rad = (namn, type, adr, snmp) => kolonne(namn, 22) + kolonne(type === "WSD" ? "" : adr, 20) +
+            kolonne(type === "WSD" ? "WSD Port" : type === "IPP" ? "IPP Port" : "TCPMON.DLL", 13) + (type === "TCP/IP" ? (snmp ? "True" : "False") : "");
         loggPs(
-`Name                  PrinterHostAddress        PortMonitor           SNMP
-----                  ------------------        -----------           ----
-${s.portName.padEnd(22)}${s.portAddress.padEnd(26)}${(s.portType === "WSD" ? "WSD Port" : s.portType === "IPP" ? "IPP Monitor" : "Standard TCP/IP Port").padEnd(22)}${s.snmpEnabled}\n`
-        );
+`Name                  PrinterHostAddress  PortMonitor  SNMPEnabled
+----                  ------------------  -----------  -----------
+${[rad(s.portName, s.portType, s.portAddress, s.snmpEnabled), ...s.andrePortar.map(p => rad(p.namn, p.type, p.adr, p.snmp))].join("\n")}
+`, "ps-tabell");
+        if (s.portType === "WSD") loggPs("# WSD-porten har inga fast adresse. Get-Printer viser adressa Windows sist fann skrivaren på.\n");
         return;
     }
 
     if (low.startsWith("get-printer")) {
+        const wsd = s.portType === "WSD";
         loggPs(
-`Name                                      PortName              DriverName                     PrinterStatus
-----                                      --------              ----------                     -------------
-${s.printerName.padEnd(42)}${s.portName.padEnd(22)}${s.driver.padEnd(31)}${st.tekst}\n`
-        );
+`Name                                      PortName              DriverName                     PrinterStatus${wsd ? "           Location" : ""}
+----                                      --------              ----------                     -------------${wsd ? "           --------" : ""}
+${kolonne(s.printerName, 42)}${kolonne(s.portName, 22)}${kolonne(s.driver, 31)}${wsd ? kolonne(st.tekst, 24) + "http://" + s.portAddress + "/" : st.tekst}
+`, "ps-tabell");
+        return;
+    }
+
+    if (low.startsWith("get-printconfiguration")) {
+        loggPs(`PrinterName : ${s.printerName}\nPaperSize   : ${s.paper}\n`);
+        return;
+    }
+    if (low.startsWith("set-printconfiguration")) {
+        const papir = param("PaperSize");
+        if (papir && /^(a4|letter)$/i.test(papir)) {
+            settPapir(s, papir.toLowerCase() === "a4" ? "A4" : "Letter");
+            loggPs(`Standard papirformat er no ${s.paper}.\n`, "ps-linje-ok");
+            teiknLab();
+        } else {
+            loggPs("Oppgi papirformat, t.d.: Set-PrintConfiguration -PrinterName '...' -PaperSize A4\n", "ps-linje-feil");
+        }
         return;
     }
 
@@ -1978,24 +2043,24 @@ ${s.printerName.padEnd(42)}${s.portName.padEnd(22)}${s.driver.padEnd(31)}${st.te
         const linjer = s.jobs.map(j =>
             `${String(j.id).padEnd(6)}${j.doc.slice(0, 28).padEnd(30)}${j.user.padEnd(16)}${j.status}`
         ).join("\n");
-        loggPs(`ID    DocumentName                  UserName        JobStatus\n--    ------------                  --------        ---------\n${linjer}\n`);
+        loggPs(`ID    DocumentName                  UserName        JobStatus\n--    ------------                  --------        ---------\n${linjer}\n`, "ps-tabell");
         return;
     }
 
     if (low.startsWith("remove-printjob")) {
-        const idMatch = cmd.match(/-id\s+(\d+)/i);
-        if (!idMatch) {
+        const id = param("ID");
+        if (!id || !/^\d+$/.test(id)) {
             loggPs("Oppgi jobb-ID, t.d.: Remove-PrintJob -PrinterName '...' -ID 14\n", "ps-linje-feil");
             return;
         }
-        const jId = Number(idMatch[1]);
+        const jId = Number(id);
         const jobb = s.jobs.find(j => j.id === jId);
         if (!jobb) {
             loggPs(`Fann ingen jobb med ID ${jId}.\n`, "ps-linje-feil");
             return;
         }
         if (jobb.stuck && s.spoolerStatus !== "Running") {
-            loggPs(`ÅTVARING: Jobb #${jId} sit fast i «Slettar …» fordi spoolsv.exe har låst fila i spool\\PRINTERS. Køyr Restart-Service Spooler og tøm spool\\PRINTERS!\n`, "ps-linje-feil");
+            loggPs(`ÅTVARING: Jobb #${jId} sit fast i «Slettar …» fordi spoolsv.exe har låst fila i spool\\PRINTERS. Køyr Restart-Service Spooler og prøv igjen, eller stopp tenesta og tøm spool\\PRINTERS.\n`, "ps-linje-feil");
             return;
         }
         s.jobs = s.jobs.filter(j => j.id !== jId);
@@ -2004,13 +2069,28 @@ ${s.printerName.padEnd(42)}${s.portName.padEnd(22)}${s.driver.padEnd(31)}${st.te
         return;
     }
 
+    if (low.startsWith("remove-item") && /spool\\printers/.test(low)) {
+        if (s.spoolerStatus !== "Stopped") {
+            loggPs("Får ikkje sletta filene: dei er i bruk av ein annan prosess (spoolsv.exe). Køyr Stop-Service Spooler først.\n", "ps-linje-feil");
+            return;
+        }
+        const n = s.jobs.length;
+        s.jobs = [];
+        loggPs(`Sletta .SPL- og .SHD-filene til ${n} ${n === 1 ? "jobb" : "jobbar"}. Hugs å starte tenesta att: Start-Service Spooler\n`, "ps-linje-ok");
+        teiknLab();
+        return;
+    }
+
+    if (low.startsWith("get-service")) {
+        loggPs(`Status   Name     DisplayName\n------   ----     -----------\n${s.spoolerStatus === "Stopped" ? "Stopped" : "Running"}  Spooler  Print Spooler\n`, "ps-tabell");
+        if (s.spoolerStatus !== "Running" && s.spoolerStatus !== "Stopped") loggPs("# Tenesta står som Running, men heng likevel. Difor må du sjå på køen òg.\n");
+        return;
+    }
     if (low.startsWith("restart-service") && low.includes("spooler")) {
         s.spoolerStatus = "Running";
-        // Hvis jobb 14 er stuck i scenario 2, må brukeren også tømme eller fjerne etter restart, eller hvis den ikke er låst lengre:
-        loggPs("Restarting service 'Print Spooler (Spooler)'... Status: Running.\n", "ps-linje-ok");
-        if (s.jobs.some(j => j.stuck)) {
-            loggPs("Tips: Låsen er sleppt – fjern no jobb #14 med Remove-PrintJob -ID 14 eller knappen «Tøm spool\\PRINTERS».\n");
-        }
+        loggPs("Print Spooler starta på nytt (Status: Running).\n", "ps-linje-ok");
+        const fast = s.jobs.find(j => j.stuck);
+        if (fast) loggPs(`Tips: Låsen er sleppt. Fjern no jobb #${fast.id} med Remove-PrintJob, eller tøm spool\\PRINTERS.\n`);
         teiknLab();
         return;
     }
@@ -2028,37 +2108,54 @@ ${s.printerName.padEnd(42)}${s.portName.padEnd(22)}${s.driver.padEnd(31)}${st.te
     }
 
     if (low.startsWith("set-printerport")) {
-        let endra = false;
-        if (low.includes("-snmp")) {
-            const snmpFalse = low.includes("$false") || low.includes("false") || low.includes("0");
-            s.snmpEnabled = !snmpFalse;
-            endra = true;
+        loggPs("Set-PrinterPort finst ikkje i Windows. Lag ein ny port med Add-PrinterPort og flytt skrivaren over med Set-Printer -PortName, eller endre porten i printmanagement.msc.\n", "ps-linje-feil");
+        return;
+    }
+    if (low.startsWith("add-printerport")) {
+        const adr = param("PrinterHostAddress");
+        const namn = param("Name") || (adr ? "IP_" + adr : null);
+        if (!adr || !/^\d{1,3}(\.\d{1,3}){3}$/.test(adr)) {
+            loggPs("Oppgi namn og IP, t.d.: Add-PrinterPort -Name 'IP_10.20.40.15' -PrinterHostAddress '10.20.40.15'\n", "ps-linje-feil");
+            return;
         }
-        const ipMatch = cmd.match(/-printerhostaddress\s+([0-9.]+)/i);
-        if (ipMatch) {
-            s.portType = "TCP/IP";
-            s.portAddress = ipMatch[1];
-            s.portName = "IP_" + ipMatch[1];
-            endra = true;
+        if (namn.toLowerCase() === s.portName.toLowerCase() || s.andrePortar.some(p => p.namn.toLowerCase() === namn.toLowerCase())) {
+            loggPs(`Porten '${namn}' finst frå før. Vel eit anna namn.\n`, "ps-linje-feil");
+            return;
         }
-        if (endra) {
-            loggPs(`Port oppdatert: ${s.portName} (${s.portType}), Adresse=${s.portAddress}, SNMP=${s.snmpEnabled}\n`, "ps-linje-ok");
-            teiknLab();
-        } else {
-            loggPs("Bruk -SNMP $false eller -PrinterHostAddress <ip>.\n", "ps-linje-feil");
-        }
+        s.andrePortar.push({ namn, type: "TCP/IP", adr, snmp: /-snmp\s+\d/.test(low) });
+        loggPs(`Laga porten '${namn}' mot ${adr}. Skrivaren brukar framleis '${s.portName}'. Flytt han med Set-Printer -PortName.\n`, "ps-linje-ok");
         return;
     }
 
     if (low.startsWith("set-printer")) {
-        const drvMatch = cmd.match(/-drivername\s+['"]([^'"]+)['"]/i);
-        if (drvMatch) {
-            s.driver = drvMatch[1];
-            loggPs(`Endra drivar til '${s.driver}'. Hugs å kontrollere standard papirformat (A4) i inspektøren!\n`, "ps-linje-ok");
-            teiknLab();
+        const nyDrivar = param("DriverName");
+        const nyPort = param("PortName");
+        if (!nyDrivar && !nyPort) {
+            loggPs("Oppgi kva du vil endre, t.d.: Set-Printer -Name '...' -PortName 'IP_10.20.40.15' (eller -DriverName '...')\n", "ps-linje-feil");
             return;
         }
-        loggPs("Bruk t.d.: Set-Printer -Name '...' -DriverName 'Konica Minolta Universal PCL6'\n", "ps-linje-feil");
+        if (nyDrivar) {
+            const treff = [...$("labDrivar").options].find(o => o.value.toLowerCase() === nyDrivar.toLowerCase());
+            if (!treff) {
+                loggPs(`Drivaren '${nyDrivar}' er ikkje installert på PC-en. Sjå lista under Skrivardrivar til høgre.\n`, "ps-linje-feil");
+                return;
+            }
+            s.driver = treff.value;
+            loggPs(`Endra drivar til '${s.driver}'.\n`, "ps-linje-ok");
+        }
+        if (nyPort && nyPort.toLowerCase() !== s.portName.toLowerCase()) {
+            const i = s.andrePortar.findIndex(p => p.namn.toLowerCase() === nyPort.toLowerCase());
+            if (i < 0) {
+                loggPs(`Porten '${nyPort}' finst ikkje. Lag han først med Add-PrinterPort.\n`, "ps-linje-feil");
+                teiknLab();
+                return;
+            }
+            const p = s.andrePortar.splice(i, 1)[0];
+            s.andrePortar.push({ namn: s.portName, type: s.portType, adr: s.portAddress, snmp: s.snmpEnabled });
+            s.portName = p.namn; s.portType = p.type; s.portAddress = p.adr; s.snmpEnabled = p.snmp;
+            loggPs(`Skrivaren brukar no porten '${s.portName}' (${s.portAddress}).\n`, "ps-linje-ok");
+        }
+        teiknLab();
         return;
     }
 
@@ -2066,22 +2163,32 @@ ${s.printerName.padEnd(42)}${s.portName.padEnd(22)}${s.driver.padEnd(31)}${st.te
         const ipMatch = cmd.match(/(\d{1,3}(?:\.\d{1,3}){3})/);
         const portMatch = cmd.match(/-port\s+(\d+)/i);
         const targetIp = ipMatch ? ipMatch[1] : s.actualIp;
-        const targetPort = portMatch ? Number(portMatch[1]) : 9100;
         const rettIp = targetIp === s.actualIp;
-        const openPort = rettIp && (targetPort === 9100 || targetPort === 631 || targetPort === 80 || targetPort === 443 || (targetPort === 161 && !s.snmpBlockedOnPrinter));
+        if (!portMatch) {
+            loggPs(`ComputerName   : ${targetIp}\nRemoteAddress  : ${targetIp}\nInterfaceAlias : Ethernet\nPingSucceeded  : ${rettIp ? "True" : "False"}\n# Utan -Port er dette berre ein ping. Legg til -Port 9100 for å teste sjølve utskriftsporten.\n`,
+                rettIp ? "ps-linje-ok" : "ps-linje-feil");
+            return;
+        }
+        const targetPort = Number(portMatch[1]);
+        const openPort = rettIp && [80, 443, 631, 9100].includes(targetPort);
         loggPs(
 `ComputerName     : ${targetIp}
 RemoteAddress    : ${targetIp}
 RemotePort       : ${targetPort}
 InterfaceAlias   : Ethernet
 TcpTestSucceeded : ${openPort ? "True" : "False"}
-${!openPort && rettIp && targetPort === 161 ? "# Merknad: Skrivaren svarar ikkje på SNMP (UDP 161) – dette forklarar falsk Fråkopla om SNMP-status er på!\n" : ""}`,
+${targetPort === 161 ? "# Obs: Test-NetConnection testar berre TCP. SNMP brukar UDP 161, så denne testen seier ingenting om SNMP.\n" : ""}`,
             openPort ? "ps-linje-ok" : "ps-linje-feil"
         );
         return;
     }
+    if (low.startsWith("ping ")) {
+        const ip = (cmd.match(/(\d{1,3}(?:\.\d{1,3}){3})/) || [])[1];
+        loggPs(ip === s.actualIp ? `Reply from ${ip}: bytes=32 time=2ms TTL=64\n` : "Request timed out.\n", ip === s.actualIp ? "ps-linje-ok" : "ps-linje-feil");
+        return;
+    }
 
-    loggPs(`Ukjend kommando: '${cmd}'. Skriv 'help' for å sjå kommandoane som blir støtta i labben.\n`, "ps-linje-feil");
+    loggPs(`Ukjend kommando: '${cmd}'. Skriv 'help' for å sjå kommandoane du kan bruke i labben.\n`, "ps-linje-feil");
 }
 
 $("psForm").addEventListener("submit", e => {
@@ -2107,7 +2214,7 @@ $("psClearBtn").addEventListener("click", () => { $("psLogg").innerHTML = ""; })
 
 teiknLab();
 loggPs(`# Scenario 1 lasta: ${aktivScen().printerName}`, "ps-linje-cmd");
-loggPs("Skriv 'help' eller klikk på ein hurtigkommando over for å starte feilsøkinga.\n");
+loggPs("Skriv 'help' eller klikk på ein snarveg over for å starte feilsøkinga.\n");
 
 /* ================= DEL 4: POWERSHELL-VERKTØYKASSE ================= */
 const psVerktoy = [
@@ -2121,13 +2228,13 @@ const psVerktoy = [
         kat: "status",
         tittel: "Inspiser skrivarportar og sjekk om SNMP-status er på",
         cmd: "Get-PrinterPort | Select-Object Name, PrinterHostAddress, PortMonitor, SNMPEnabled",
-        forkl: "Avslører med éin gong om porten er WSD, har feil IP-adresse eller har SNMPEnabled = True som kan gi falsk «Fråkopla»."
+        forkl: "Viser om porten er WSD, kva IP-adresse han peikar på, og om SNMPEnabled = True kan gi falsk «Fråkopla»."
     },
     {
         kat: "status",
-        tittel: "Skru av SNMP-status på ein Standard TCP/IP-port",
-        cmd: 'Set-PrinterPort -Name "IP_10.20.40.22" -SNMP $false',
-        forkl: "Løyser falsk «Fråkopla» utan å klikke deg gjennom mange dialogboksar i Kontrollpanel."
+        tittel: "Flytt skrivaren til ein ny TCP/IP-port (utan SNMP-status)",
+        cmd: 'Add-PrinterPort -Name "Ricoh_utan_SNMP" -PrinterHostAddress "10.20.40.22"; Set-Printer -Name "Ricoh IM C3000 - Ekspedisjon" -PortName "Ricoh_utan_SNMP"',
+        forkl: "Same oppskrift for å kome bort frå WSD og for å bli kvitt falsk «Fråkopla». Obs: det finst ingen Set-PrinterPort. Vil du endre ein port som finst, gjer du det i printmanagement.msc."
     },
     {
         kat: "koe",
@@ -2139,19 +2246,19 @@ const psVerktoy = [
         kat: "koe",
         tittel: "Slett éin konkret jobb frå køen",
         cmd: 'Remove-PrintJob -PrinterName "Canon iR-ADV C5540 - Laerarrom" -ID 14',
-        forkl: "Fjernar éin bestemt jobb når brukaren ikkje treng at dei andre venta jobbane blir sletta."
+        forkl: "Fjernar berre éin jobb, så dei andre jobbane i køen blir ståande."
     },
     {
         kat: "koe",
-        tittel: "Restart Print Spooler – og tøm låste filer i spool\\PRINTERS",
+        tittel: "Tøm spool\\PRINTERS og start Print Spooler på nytt",
         cmd: "Stop-Service Spooler; Remove-Item $env:SystemRoot\\System32\\spool\\PRINTERS\\* -Force; Start-Service Spooler",
-        forkl: "Den sikre «slegge-kommandoen» (krev Admin-PowerShell) når ein korrupt jobb sit bom fast i «Slettar …»."
+        forkl: "Slegga når ein korrupt jobb sit bom fast i «Slettar …». Krev PowerShell som administrator. Obs: alle jobbane i køen forsvinn, så brukaren må skrive ut på nytt."
     },
     {
         kat: "nett",
         tittel: "Test om skrivarport 9100 (RAW) eller 631 (IPP) svarar",
         cmd: "Test-NetConnection 10.20.40.15 -Port 9100",
-        forkl: "Viser TcpTestSucceeded : True eller False. Beviser raskt om PC-en når skrivaren på nettverket, sjølv om ping (ICMP) er blokkert."
+        forkl: "Viser TcpTestSucceeded : True eller False. Seier om PC-en når skrivaren sjølv når ping (ICMP) er blokkert. Testar berre TCP, ikkje SNMP (UDP 161)."
     },
     {
         kat: "nett",
@@ -2179,7 +2286,7 @@ function teiknPsVerktoy(kat) {
 }
 $("psVerktøyFilter").querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
-        $("psVerktøyFilter").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b === btn));
+        $("psVerktøyFilter").querySelectorAll("button").forEach(b => { b.classList.toggle("aktiv", b === btn); b.setAttribute("aria-pressed", b === btn); });
         teiknPsVerktoy(btn.dataset.psKat);
     });
 });
@@ -2190,21 +2297,21 @@ const saker = [
     {
         id: "INC-2104",
         innmeldar: "Sunniva (Skulebibliotek)",
-        tittel: "Skrivaren blei «Fråkopla» etter straumbrot på måndag",
+        tittel: "Skrivaren blei «Fråkopla» etter straumbrot i helga",
         skildring: "«Hei! Skrivaren på biblioteket står som Fråkopla på PC-en min etter straumbrotet i helga. Men læraren som sit rett bak meg skreiv ut 20 ark for to minutt sidan!»",
         meta: [
             ["Omfang", "Berre PC-en til Sunniva"],
             ["Skrivarskjerm", "Klar (IP 10.20.40.15)"],
-            ["Nettverk", "Kopla til kablet kontornett"]
+            ["Nettverk", "Kopla med kabel til kontornettet"]
         ],
-        konsoll: "PS> Get-PrinterPort | Where Name -like '*WSD*'\nName                PrinterHostAddress   PortMonitor\n----                ------------------   -----------\nWSD-4f881a22-91cc   10.20.40.91          WSD Port",
+        konsoll: "PS> Get-Printer 'Bibliotek' | Select PortName, Location\nPortName            Location\n--------            --------\nWSD-4f881a22-91cc   http://10.20.40.91/",
         alternativ: [
             { tekst: "Byt porten frå WSD til Standard TCP/IP med fast IP 10.20.40.15.", rett: true },
             { tekst: "Be brukaren dra ut straumkabelen i 30 sekund, så skrivaren får ny DHCP-adresse.", rett: false },
             { tekst: "Installere drivaren på nytt, sidan WSD-drivaren ofte blir korrupt etter straumbrot.", rett: false },
             { tekst: "Leggje inn 10.20.40.91 som statisk adresse på skrivaren, så porten finn han att.", rett: false }
         ],
-        fasit: "Klassisk <strong>WSD + DHCP-feil</strong>! Når skrivaren fekk ny IP-adresse (<code>10.20.40.15</code>) etter straumbrotet, hang WSD-porten igjen på den gamle adressa (<code>10.20.40.91</code>). Å byte til ein <strong>Standard TCP/IP-port</strong> med statisk IP/reservasjon løyser problemet varig."
+        fasit: "Klassisk <strong>WSD + DHCP-feil</strong>! Når skrivaren fekk ny IP-adresse (<code>10.20.40.15</code>) etter straumbrotet, leita WSD-porten framleis på den gamle (<code>10.20.40.91</code>). Ein <strong>Standard TCP/IP-port</strong> og fast adresse på skrivaren (t.d. DHCP-reservasjon) løyser problemet varig."
     },
     {
         id: "INC-2112",
@@ -2216,14 +2323,14 @@ const saker = [
             ["Kø-status", "Jobb #14: Slettar ..."],
             ["Andre jobbar", "3 jobbar ventar bak #14"]
         ],
-        konsoll: "PS> Get-PrintJob -PrinterName 'Konica_2Etg'\nID   DocumentName        JobStatus\n--   ------------        ---------\n14   Kart_Verdskrig.pdf  Deleting, Error\n15   Prove_Vg2.docx      Spooling",
+        konsoll: "PS> Get-PrintJob -PrinterName 'Konica_2Etg'\nID   DocumentName        JobStatus\n--   ------------        ---------\n14   Kart_Verdskrig.pdf  Deleting, Error\n15   Prove_Vg2.docx      Normal\n16   Vekeplan.docx       Normal\n17   Kartoppgave.docx    Normal",
         alternativ: [
             { tekst: "Slette skrivaren i Innstillingar og leggje han til på nytt med same drivar.", rett: false },
             { tekst: "Stoppe Print Spooler, slette .SPL/.SHD i spool\\PRINTERS og starte han att.", rett: true },
             { tekst: "Avbryte jobb 15 i køen, sidan han ventar og blokkerer den feilande jobben.", rett: false },
             { tekst: "Setje SNMP Status Enabled til True på TCP/IP-porten, så køyrer køen vidare.", rett: false }
         ],
-        fasit: "Når ein jobb sit fast i <em>Slettar …</em>, har <code>spoolsv.exe</code> låst ei korrupt jobbfil i <code>%SystemRoot%\\System32\\spool\\PRINTERS</code>. Stopp <code>Spooler</code>, tøm mappa og start tenesta på nytt!"
+        fasit: "Når ein jobb sit fast i <em>Slettar …</em>, har <code>spoolsv.exe</code> låst ei korrupt jobbfil i <code>%SystemRoot%\\System32\\spool\\PRINTERS</code>. Stopp <code>Spooler</code>, tøm mappa og start tenesta på nytt. Då blir heile køen borte, så Torstein må skrive ut dei tre andre dokumenta ein gong til."
     },
     {
         id: "INC-2119",
@@ -2237,7 +2344,7 @@ const saker = [
         ],
         konsoll: "PS> Test-NetConnection 10.20.40.22 -Port 9100\nTcpTestSucceeded : True\n\nPS> Get-PrinterPort IP_10.20.40.22 | Select Name, SNMPEnabled\nName           SNMPEnabled\n----           -----------\nIP_10.20.40.22        True",
         alternativ: [
-            { tekst: "Slå av «SNMP Status Enabled» på porten (Set-PrinterPort -SNMP $false).", rett: true },
+            { tekst: "Slå av «SNMP Status Enabled» på porten i printmanagement.msc.", rett: true },
             { tekst: "Bytte tilbake frå Standard TCP/IP-port til WSD-port, som finn skrivaren sjølv.", rett: false },
             { tekst: "Endre portnummeret frå TCP 9100 til TCP 515 (LPR) på både PC og skrivar.", rett: false },
             { tekst: "Leggje til ein ny drivar for PostScript, fordi PCL6 krev at SNMP er av.", rett: false }
@@ -2251,7 +2358,7 @@ const saker = [
         skildring: "«Hjelp! Eg trykte Skriv ut på ei to-siders sjekkliste, og no spyr skrivaren ut ark etter ark med engelsk tekst og merkelege teikn øvst på kvart ark!»",
         meta: [
             ["Symptom", "Ark med '%!PS-Adobe-3.0'"],
-            ["Skrivartype", "Eldre HP LaserJet (kun PCL6)"],
+            ["Skrivartype", "Eldre HP LaserJet (berre PCL6)"],
             ["Endring", "La til skrivar manuelt i går"]
         ],
         konsoll: "PS> Get-Printer 'Verkstad-HP' | Select Name, DriverName\nName         DriverName\n----         ----------\nVerkstad-HP  HP Universal Printing PS",
@@ -2278,7 +2385,7 @@ const saker = [
             { tekst: "Bytte skrivardrivaren til Microsoft IPP Class Driver, som vel papir sjølv.", rett: false },
             { tekst: "Setje standard papirformat til A4 under Printing Defaults og sende på nytt.", rett: true },
             { tekst: "Leggje Letter-papir i skuff 1, sidan det er det skrivaren ventar på.", rett: false },
-            { tekst: "Restarte Print Spooler, så skrivaren les papirformatet på nytt.", rett: false }
+            { tekst: "Starte Print Spooler på nytt, så skrivaren les papirformatet på nytt.", rett: false }
         ],
         fasit: "Dette er den klassiske <strong>Letter vs. A4-fella</strong>! Så lenge <code>PaperSize</code> i Printing Defaults (eller sjølve dokumentet) er <code>Letter</code>, ventar skrivaren på amerikansk papirformat. Sett standarden til <strong>A4</strong>."
     },
@@ -2314,7 +2421,7 @@ const saker = [
         konsoll: "# PaperCut Admin -> Job Log (siste 5 min):\n10:14:08 | User: sara (ukjend i AD) | Doc: Naturfag.pdf | Status: Held (Unmatched user)\n10:14:15 | Kort-tapp på Canon-2Etg: sara.hauge@skule.no -> 0 jobbar",
         alternativ: [
             { tekst: "Bytte RFID-kortlesaren på Canon-skrivaren, sidan han ikkje les kortet til Sara.", rett: false },
-            { tekst: "Jobben kom med lokalt namn «sara», ikkje sara.hauge@skule.no. Logg på med skulekonto.", rett: true },
+            { tekst: "Jobben kom med det lokale namnet «sara». Ho må logge på med skulekontoen.", rett: true },
             { tekst: "Leggje til brukaren «sara» i PaperCut, så jobben blir kopla til kortet hennar.", rett: false },
             { tekst: "Tømme spool\\PRINTERS på PaperCut-serveren, sidan jobben står som Held.", rett: false }
         ],
@@ -2323,21 +2430,21 @@ const saker = [
     {
         id: "INC-2156",
         innmeldar: "Anders (Ny tilsett, standardbrukar)",
-        tittel: "Får feilkode 0x0000011b / admin-krav ved tilkopling til printserver",
-        skildring: "«Eg prøver å leggje til den delte skrivaren \\\\print01\\Okonomi-Ricoh på den nye Windows 11-PC-en min, men får spørsmål om administratorbrukarnamn eller feilkode 0x0000011b!»",
+        tittel: "Må ha administrator for å leggje til skrivar frå printserveren",
+        skildring: "«Eg prøver å leggje til den delte skrivaren \\\\print01\\Okonomi-Ricoh på den nye Windows 11-PC-en min, men då må eg skrive inn brukarnamn og passord til ein administrator, og det har eg ikkje!»",
         meta: [
             ["OS", "Windows 11 Enterprise"],
             ["Brukartilgang", "Standardbrukar (ikkje lokal admin)"],
             ["Skrivar", "\\\\print01\\Okonomi-Ricoh (Type 3-drivar)"]
         ],
-        konsoll: "# Hendingslogg (PrintService/Admin):\nInstallation of printer driver failed. Error 0x0000011b / RestrictDriverInstallationToAdministrators = 1 (Point and Print security)",
+        konsoll: "PS> Get-PrinterDriver | Where Name -like '*Ricoh*'\n(ingen treff: drivaren er ikkje installert på PC-en)\n\n# Point and Print-innstilling på PC-en:\nRestrictDriverInstallationToAdministrators : 1",
         alternativ: [
             { tekst: "Gi Anders lokal administrator-tilgang, så han kan leggje til skrivaren sjølv.", rett: false },
-            { tekst: "Point & Print-innstramminga: drivaren må rullast ut sentralt via Intune eller GPO.", rett: true },
+            { tekst: "Få drivaren rulla ut sentralt til PC-en med Intune eller GPO.", rett: true },
             { tekst: "Setje RestrictDriverInstallationToAdministrators til 0 i registeret på PC-en.", rett: false },
             { tekst: "Bytte nettverksprofilen til Offentleg, så RPC-kryptering blir slått av.", rett: false }
         ],
-        fasit: "Etter PrintNightmare-oppdateringane krev Windows 11 administrator-rettar for å installere ukjende Type 3-drivarar frå printserver (Point & Print). Riktig løysing i eit Microsoft-miljø er å <strong>rulle ut drivar/skrivar sentralt via Intune eller GPO</strong>, eller gå over til Type 4 / Microsoft Universal Print."
+        fasit: "Etter PrintNightmare i 2021 må du vere administrator for å installere skrivardrivarar frå ein printserver (Point &amp; Print). Rett løysing er å <strong>rulle ut drivaren sentralt med Intune eller GPO</strong>, eller gå over til Microsoft Universal Print, som ikkje treng drivar frå serveren."
     }
 ];
 
@@ -2368,7 +2475,7 @@ function teiknSak() {
                 ? "Svært bra! Du har god kontroll på dei klassiske skrivarfeila og PowerShell-verktøya."
                 : "God start! Sjå over utskriftskjeda og dei åtte klassiske feila, og prøv sakene ein gong til.";
         const lagraNamn = localStorage.getItem("kode101-namn") || "";
-        const dato = new Date().toLocaleDateString("nn-NO");
+        const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
         $("sakVisning").innerHTML = `
             <div class="merknad ${godkjend ? "ok" : "info"}" style="text-align:center; padding:24px;">
                 <strong style="font-family:var(--display); font-size:2rem; display:block; margin-bottom:6px;">${sakPoeng} av ${saker.length} rette</strong>
@@ -2439,8 +2546,8 @@ function teiknSak() {
             });
             $("skrCertPrint").addEventListener("click", () => {
                 document.body.classList.add("print-bevis-only");
+                window.addEventListener("afterprint", () => document.body.classList.remove("print-bevis-only"), { once: true });
                 window.print();
-                setTimeout(() => document.body.classList.remove("print-bevis-only"), 500);
             });
         }
         $("prøvIgjen").addEventListener("click", () => {
@@ -2455,8 +2562,14 @@ function teiknSak() {
     const s = saker[sakIdx];
     sakSvart = false;
     const metaHtml = s.meta.map(([k, v]) => `<div class="meta-felt"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
-    const altHtml = s.alternativ.map((a, i) => `
-        <button type="button" class="svar-knapp" data-alt="${i}">${esc(a.tekst)}</button>
+    // Tilfeldig rekkjefølgje, så rett svar ikkje står fast på same plass
+    const rekkje = s.alternativ.map((_, i) => i);
+    for (let i = rekkje.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rekkje[i], rekkje[j]] = [rekkje[j], rekkje[i]];
+    }
+    const altHtml = rekkje.map(i => `
+        <button type="button" class="svar-knapp" data-alt="${i}">${esc(s.alternativ[i].tekst)}</button>
     `).join("");
 
     $("sakVisning").innerHTML = `
@@ -2473,7 +2586,7 @@ function teiknSak() {
             </div>
         </div>
         <div class="svar-liste" id="svarListe">${altHtml}</div>
-        <div id="sakTilbakemelding"></div>
+        <div id="sakTilbakemelding" aria-live="polite"></div>
     `;
 
     $("svarListe").querySelectorAll("button").forEach(btn => {
@@ -2484,7 +2597,8 @@ function teiknSak() {
             const erRett = s.alternativ[valt].rett;
             if (erRett) sakPoeng++;
 
-            $("svarListe").querySelectorAll("button").forEach((b, i) => {
+            $("svarListe").querySelectorAll("button").forEach(b => {
+                const i = Number(b.dataset.alt);
                 b.disabled = true;
                 if (s.alternativ[i].rett) b.classList.add("rett");
                 else if (i === valt) b.classList.add("feil");
@@ -2501,6 +2615,7 @@ function teiknSak() {
             $("nesteSak").addEventListener("click", () => {
                 sakIdx++;
                 teiknSak();
+                $("saker").querySelector(".sak-topp").scrollIntoView({ block: "center" });
             });
         });
     });
