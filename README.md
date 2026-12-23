@@ -6,10 +6,10 @@ Sida ligg ute på **https://imstord.no** via GitHub Pages (eige domene, sjå `CN
 ## Oppbygging
 
 - **Alt er handskriven HTML.** Kvar side er éi sjølvstendig fil med eigen CSS og JavaScript, slik at ho kan opnast, kopierast og endrast utan å røre dei andre sidene. Det er ingen byggjesteg og ingen Jekyll (`.nojekyll`).
-- **`index.html`** er framsida og lenkjer til alt. Ho har òg ein samanleggbar **«Min framdrift»**-boks med eksport og import (`.json`-fil eller tekstkode) for alle kurs, knappar og labbar lagra i `localStorage`. Ei ny side skal ha ei lenkje her med `data-fag="..."` på `<li>`-elementet (`drift`, `brukarstotte`, `utvikling`, `tek`, `spel` eller `anna`), og datoen i «Sist oppdatert» nedst på framsida skal oppdaterast.
-- **Alle sider** skal ha `lang="nn"`, `<meta name="viewport">`, `favicon.svg` og ei lenkje tilbake til `index.html` (utanom `hjelp.html` og `klasseskjerm.html`, som er lagde for QR-kø og klasseromsskjerm).
+- **`index.html`** er framsida og lenkjer til alt. Ho har òg ein samanleggbar **«Min framdrift»**-boks med eksport og import (`.json`-fil eller tekstkode) for alle kurs, knappar og labbar lagra i `localStorage`. Ei ny side skal ha ei lenkje her med `data-fag="..."` på `<li>`-elementet (`drift`, `brukarstotte`, `utvikling`, `tek`, `spel` eller `anna`), og datoen i «Sist oppdatert» nedst på framsida skal oppdaterast. Attributtet `data-sok="..."` på same `<li>` er emneord frå innhaldet (t.d. DHCP), slik at søket finn sida.
+- **Alle sider** skal ha `lang="nn"`, `<meta name="viewport">`, `<meta name="description">`, `favicon.svg` og ei lenkje tilbake til `index.html` (utanom `hjelp.html` og `klasseskjerm.html`, som er lagde for QR-kø og klasseromsskjerm).
 - **`404.html`** blir vist når nokon går til ei adresse som ikkje finst.
-- **`personvern.html`** fortel kva sida lagrar og kvar. Lagar du ei ny side som sender data til Supabase, Google-ark eller ei anna teneste, skal ho førast opp der.
+- **`personvern.html`** fortel kva sida lagrar og kvar. Lagar du ei ny side som sender data til Supabase, Google-ark eller ei anna teneste, skal ho førast opp der. KI-sidene har eigen tabell (punkt 3).
 - **Lenkjer internt** skal vere relative (`index.html`, `kortspel/`) eller peike på `https://imstord.no/`, ikkje på frodolini.github.io.
 - **«Ny»-merke** blir ikkje brukte lenger. Eldre versjonar av spel står samla under «Eldre versjonar» nedst i Spel.
 
