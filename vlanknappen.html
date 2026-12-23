@@ -96,7 +96,7 @@ input[type=text], select {
     padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 14.5px; cursor: pointer;
 }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 600; }
 .btn.sm { padding: 4px 9px; font-size: 13px; border-radius: 6px; }
 .btn:disabled { opacity: .45; cursor: default; }
 
@@ -119,6 +119,9 @@ svg.topo { width: 100%; height: auto; display: block; }
 .port-boks strong { display: block; font-size: 14px; margin-bottom: 4px; }
 .chk-rad { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 13px; }
 .chk-rad label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-weight: 500; cursor: pointer; }
+.chk-rad input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.ord { margin: 0; padding-left: 20px; font-size: 15px; }
+.ord li { margin: 4px 0; }
 .trace-log {
     margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
     border: 1px solid var(--border); background: var(--panel2);
@@ -137,6 +140,7 @@ svg.topo { width: 100%; height: auto; display: block; }
 .nivaa svg { width: 110px; height: 110px; display: block; margin: 0 auto 6px; }
 .nivaa .t { font-weight: 700; font-size: 17px; }
 .nivaa .k { font-size: 13px; color: var(--muted); }
+.nivaa button.on .k { color: var(--text); }
 
 /* Framdrift + oppgåve */
 .fram { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -190,48 +194,50 @@ svg.topo { width: 100%; height: auto; display: block; }
         <!-- INTERAKTIV PRE-LABB -->
         <section class="card">
             <h2>Øv først: Svitsj- og 802.1Q-pakkelabben</h2>
-            <p class="small">Konfigurer portane i <strong>FjordTech AS</strong> sitt nettverk og send testpakkar for å sjå kva som skjer med 802.1Q-tagging, trunk og brannmur mellom VLAN.</p>
+            <ul class="ord">
+                <li><strong>VLAN:</strong> eitt fysisk nett delt i fleire skilde nett. Kvart nett har sitt nummer.</li>
+                <li><strong>Access-port:</strong> høyrer til eitt VLAN. Her koplar du PC-ar og skrivarar.</li>
+                <li><strong>Trunk-port:</strong> fører fleire VLAN over same kabel, til dømes mellom to svitsjar.</li>
+                <li><strong>802.1Q-tagg:</strong> ein liten lapp på kvar ramme som fortel kva VLAN ho høyrer til. Ei ramme er ein datapakke på lag 2.</li>
+                <li><strong>Native VLAN:</strong> det eine VLAN-et som går utan tagg på ein trunk. Det må vere likt i begge endar.</li>
+                <li><strong>Mellom to VLAN</strong> må trafikken gjennom ein ruter. Der kan brannmuren stoppe han.</li>
+            </ul>
+            <p style="margin-top:12px;"><strong>Prøv sjølv:</strong> Teikninga viser korleis nettet til <strong>FjordTech AS</strong> skal vere, men fleire av innstillingane er feil. Køyr testane, les årsaka, og rett innstillingane til alle fire testane er grøne samstundes.</p>
             <div class="lab-grid">
                 <div>
                     <div class="svg-wrap">
-                        <svg class="topo" viewBox="0 0 460 290" role="img" aria-label="Nettverkstopologi med Kontor-PC, Aksesspunkt, Svitsj 1, Svitsj 2, Skrivar, Filserver og Ruter">
+                        <svg class="topo" viewBox="0 0 440 262" role="img" aria-label="Nettverksteikning. Kontor-PC (VLAN 10) og aksesspunkt (VLAN 10 og 30) er kopla til Svitsj 1. Svitsj 1 og Svitsj 2 er kopla saman med ein trunk. Skrivar (VLAN 20), filserver (VLAN 40) og ruter med brannmur er kopla til Svitsj 2.">
                             <!-- Lenker -->
-                            <line x1="80" y1="70" x2="150" y2="145" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>
-                            <line x1="80" y1="220" x2="150" y2="155" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>
-                            <line x1="205" y1="150" x2="275" y2="150" stroke="currentColor" stroke-opacity=".5" stroke-width="4"/>
-                            <line x1="305" y1="125" x2="305" y2="62" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>
-                            <line x1="330" y1="145" x2="395" y2="80" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>
-                            <line x1="330" y1="155" x2="395" y2="215" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>
-                            <!-- Noder -->
-                            <rect x="18" y="38" width="96" height="44" rx="8" fill="var(--panel)" stroke="var(--v10)" stroke-width="2"/>
-                            <text x="66" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Kontor-PC</text>
-                            <text x="66" y="72" text-anchor="middle" font-size="10.5" fill="var(--muted)">VLAN 10</text>
-
-                            <rect x="18" y="198" width="96" height="48" rx="8" fill="var(--panel)" stroke="var(--v30)" stroke-width="2"/>
-                            <text x="66" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Aksesspunkt</text>
-                            <text x="66" y="234" text-anchor="middle" font-size="10" fill="var(--muted)">SSID 10 + 30</text>
-
-                            <rect x="145" y="128" width="66" height="44" rx="7" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
-                            <text x="178" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Svitsj 1</text>
-                            <text x="178" y="163" text-anchor="middle" font-size="10" fill="var(--muted)">P1 · P2 · Tr</text>
-
-                            <text x="240" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">TRUNK</text>
-
-                            <rect x="272" y="128" width="66" height="44" rx="7" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
-                            <text x="305" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Svitsj 2</text>
-                            <text x="305" y="163" text-anchor="middle" font-size="10" fill="var(--muted)">Tr · P3 · P4</text>
-
-                            <rect x="255" y="18" width="102" height="44" rx="8" fill="var(--panel)" stroke="var(--warn)" stroke-width="2"/>
-                            <text x="306" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Ruter / FW</text>
-                            <text x="306" y="52" text-anchor="middle" font-size="10" fill="var(--muted)">Inter-VLAN + WWW</text>
-
-                            <rect x="352" y="56" width="96" height="44" rx="8" fill="var(--panel)" stroke="var(--v20)" stroke-width="2"/>
-                            <text x="400" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Skrivar</text>
-                            <text x="400" y="90" text-anchor="middle" font-size="10.5" fill="var(--muted)">VLAN 20</text>
-
-                            <rect x="352" y="196" width="96" height="44" rx="8" fill="var(--panel)" stroke="var(--v40)" stroke-width="2"/>
-                            <text x="400" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Filserver</text>
-                            <text x="400" y="230" text-anchor="middle" font-size="10.5" fill="var(--muted)">VLAN 40</text>
+                            <line x1="60" y1="56" x2="140" y2="125" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+                            <line x1="60" y1="206" x2="140" y2="145" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+                            <line x1="180" y1="135" x2="270" y2="135" stroke="currentColor" stroke-opacity="0.5" stroke-width="4"/>
+                            <line x1="262" y1="110" x2="232" y2="56" stroke="currentColor" stroke-opacity="0.5" stroke-width="4"/>
+                            <line x1="300" y1="125" x2="384" y2="56" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+                            <line x1="300" y1="145" x2="384" y2="206" stroke="currentColor" stroke-opacity="0.35" stroke-width="3"/>
+                            <!-- Nodar -->
+                            <rect x="2" y="6" width="116" height="50" rx="8" fill="var(--panel)" stroke="var(--v10)" stroke-width="2"/>
+                            <text x="60.0" y="27" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Kontor-PC</text>
+                            <text x="60.0" y="46" text-anchor="middle" font-size="14" fill="var(--muted)">VLAN 10</text>
+                            <rect x="2" y="206" width="116" height="50" rx="8" fill="var(--panel)" stroke="var(--v30)" stroke-width="2"/>
+                            <text x="60.0" y="227" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Aksesspunkt</text>
+                            <text x="60.0" y="246" text-anchor="middle" font-size="14" fill="var(--muted)">VLAN 10 + 30</text>
+                            <rect x="108" y="110" width="88" height="50" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+                            <text x="152.0" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Svitsj 1</text>
+                            <text x="152.0" y="150" text-anchor="middle" font-size="14" fill="var(--muted)">P1 · P2 · Tr</text>
+                            <rect x="256" y="110" width="88" height="50" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+                            <text x="300.0" y="131" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Svitsj 2</text>
+                            <text x="300.0" y="150" text-anchor="middle" font-size="14" fill="var(--muted)">Tr · P3 · P4</text>
+                            <text x="226" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">TRUNK</text>
+                            <text x="206" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">TRUNK</text>
+                            <rect x="168" y="6" width="128" height="50" rx="8" fill="var(--panel)" stroke="var(--warn)" stroke-width="2"/>
+                            <text x="232.0" y="27" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Ruter</text>
+                            <text x="232.0" y="46" text-anchor="middle" font-size="14" fill="var(--muted)">med brannmur</text>
+                            <rect x="326" y="6" width="112" height="50" rx="8" fill="var(--panel)" stroke="var(--v20)" stroke-width="2"/>
+                            <text x="382.0" y="27" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Skrivar</text>
+                            <text x="382.0" y="46" text-anchor="middle" font-size="14" fill="var(--muted)">VLAN 20</text>
+                            <rect x="326" y="206" width="112" height="50" rx="8" fill="var(--panel)" stroke="var(--v40)" stroke-width="2"/>
+                            <text x="382.0" y="227" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">Filserver</text>
+                            <text x="382.0" y="246" text-anchor="middle" font-size="14" fill="var(--muted)">VLAN 40</text>
                         </svg>
                     </div>
                     <div class="row" style="margin-top:10px;">
@@ -240,12 +246,12 @@ svg.topo { width: 100%; height: auto; display: block; }
                         <button type="button" class="btn sm primary" data-test="guest-fs">Test: Gjest Wi-Fi → Filserver</button>
                         <button type="button" class="btn sm primary" data-test="pc-fs">Test: Kontor-PC → Filserver</button>
                     </div>
-                    <div id="labTrace" class="trace-log">Vel ein testpakke over for å sjå om ramma/pakken kjem fram, eller kvar ho blir droppa.</div>
+                    <div id="labTrace" class="trace-log" role="status">Vel ein testpakke over for å sjå om han kjem fram, eller kvar han stoppar.</div>
                 </div>
                 <div>
                     <div class="port-boks">
                         <strong>Svitsj 1 · Port 1 (Kontor-PC)</strong>
-                        <select id="cfgP1">
+                        <select id="cfgP1" aria-label="Svitsj 1, port 1 (Kontor-PC)">
                             <option value="acc-10">Access – VLAN 10 (Kontor)</option>
                             <option value="acc-30" selected>Access – VLAN 30 (Gjest)</option>
                             <option value="acc-20">Access – VLAN 20 (Skrivar)</option>
@@ -253,7 +259,7 @@ svg.topo { width: 100%; height: auto; display: block; }
                     </div>
                     <div class="port-boks">
                         <strong>Svitsj 1 · Port 2 (Aksesspunkt: Kontor + Gjest)</strong>
-                        <select id="cfgAP">
+                        <select id="cfgAP" aria-label="Svitsj 1, port 2 (aksesspunkt)">
                             <option value="acc-10" selected>Access – VLAN 10</option>
                             <option value="trunk">Trunk (802.1Q: VLAN 10, 30)</option>
                         </select>
@@ -270,11 +276,11 @@ svg.topo { width: 100%; height: auto; display: block; }
                     <div class="port-boks">
                         <strong>Svitsj 2 · Port 3 (Skrivar) &amp; Port 4 (Filserver)</strong>
                         <div class="row" style="margin-top:4px;">
-                            <select id="cfgPrint" style="flex:1;">
+                            <select id="cfgPrint" aria-label="Svitsj 2, port 3 (skrivar)" style="flex:1 1 200px;">
                                 <option value="20" selected>Skrivar: Access VLAN 20</option>
                                 <option value="10">Skrivar: Access VLAN 10</option>
                             </select>
-                            <select id="cfgFS" style="flex:1;">
+                            <select id="cfgFS" aria-label="Svitsj 2, port 4 (filserver)" style="flex:1 1 200px;">
                                 <option value="40" selected>Filserver: Access VLAN 40</option>
                                 <option value="30">Filserver: Access VLAN 30</option>
                             </select>
@@ -318,7 +324,7 @@ svg.topo { width: 100%; height: auto; display: block; }
                 <span class="mono" id="spRette">0 rette</span>
             </div>
             <div id="oppgBody"></div>
-            <div id="spFb"></div>
+            <div id="spFb" role="status"></div>
             <div class="row" style="margin-top:12px;">
                 <button type="button" class="btn primary" id="nesteBtn" style="display:none;">Neste →</button>
                 <button type="button" class="btn" id="avbrytBtn">Til start</button>
@@ -406,7 +412,7 @@ function runLabTest(testId) {
             }
         }
     } else if (testId === "guest-net") {
-        steps.push("1. Gjest på Wi-Fi sender trafikk merkt med SSID «Gjest» (VLAN 30) til Aksesspunktet.");
+        steps.push("1. Gjest på Wi-Fi sender trafikk til aksesspunktet på SSID-en «Gjest» (VLAN 30).");
         if (ap !== "trunk") {
             reason = "Aksesspunktet står på ein Access-port (berre VLAN 10)! Då kan ikkje AP-en sende VLAN 30-tagga trafikk for gjestene.";
         } else if (!trunkVlans.includes("30")) {
@@ -420,12 +426,12 @@ function runLabTest(testId) {
         steps.push("1. Gjest på Wi-Fi prøver å nå bedrifta sin Filserver (VLAN 40).");
         if (ap !== "trunk") {
             reason = "AP-porten er Access VLAN 10, så gjesten kjem ikkje ein gong inn i rett VLAN.";
-        } else if (!trunkVlans.includes("30") || !trunkVlans.includes("40")) {
-            reason = "Trunk manglar VLAN 30 eller 40.";
+        } else if (!trunkVlans.includes("30")) {
+            reason = "VLAN 30 manglar på trunken, så gjesten når ikkje eingong ruteren. Då har han heller ikkje internett.";
         } else if (fsVlan === "30") {
-            reason = "Å NEI! Filserveren står i VLAN 30 (same VLAN som gjestene) – gjestene når filserveren direkte utanom brannmuren!";
+            reason = "Filserveren står i VLAN 30 (same VLAN som gjestene) så gjestene når han direkte, utanom brannmuren! Flytt han til VLAN 40.";
         } else if (fwGjestFS) {
-            reason = "SIKKERHEITSFEIL! Brannmuren tillèt VLAN 30 (Gjest) → VLAN 40 (Filserver). Skru av den regelen for å isolere gjestene!";
+            reason = "Sikkerheitsfeil! Gjesten kjem inn på filserveren. Brannmuren tillèt VLAN 30 (Gjest) → VLAN 40 (Filserver). Skru av den regelen for å isolere gjestene!";
         } else {
             ok = true;
             steps.push("2. Ramma går på trunk [VLAN 30] til Ruter/Brannmur.");
@@ -437,26 +443,27 @@ function runLabTest(testId) {
             reason = `PC-en står i feil VLAN (${pcVlan}). Sett Port 1 til Access VLAN 10.`;
         } else if (fsVlan !== "40") {
             reason = "Filserveren står i feil VLAN (30). Flytt han til VLAN 40.";
-        } else if (!trunkVlans.includes("10") || !trunkVlans.includes("40")) {
-            reason = "Trunken må sleppe gjennom både VLAN 10 og VLAN 40.";
+        } else if (!trunkVlans.includes("10")) {
+            reason = "VLAN 10 manglar på trunken mellom Svitsj 1 og Svitsj 2, så PC-en når ikkje ruteren.";
         } else if (!fwKontorFS) {
             reason = "Brannmuren blokkerer Kontor (VLAN 10) → Filserver (VLAN 40).";
         } else {
             ok = true;
             steps.push("2. Trunken ber [VLAN 10] til Svitsj 2 og Ruteren (Inter-VLAN).");
             steps.push("3. Brannmuren godkjenner VLAN 10 → VLAN 40, og Svitsj 2 leverer utagga til Filserver!");
+            steps.push("Merk: VLAN 40 treng ikkje gå over trunken mellom svitsjane, for både ruteren og filserveren står på Svitsj 2.");
         }
     }
 
     out.className = "trace-log " + (ok ? "ok" : "bad");
-    out.innerHTML = `<strong>${ok ? "✓ Test vellykka" : "✕ Blokkert / feilkonfigurert"}</strong><br>${steps.map(esc).join("<br>")}${reason ? `<br><strong>Årsak:</strong> ${esc(reason)}` : ""}`;
+    out.innerHTML = `<strong>${ok ? "✓ Slik skal det vere" : "✕ Ikkje slik det skal vere"}</strong><br>${steps.map(esc).join("<br>")}${reason ? `<br><strong>Årsak:</strong> ${esc(reason)}` : ""}`;
 }
 document.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => runLabTest(b.dataset.test)));
 
 /* ==================== SPØRSMÅL OG OPPDRAG ==================== */
 const BRONSE_POOL = [
     { q: "Kva er hovudfordelen med å dele eit fysisk nettverk inn i fleire VLAN?", opts: ["Det skil brukargrupper i eigne kringkastingsdomene", "Det doblar farten i kabelen frå 1 Gbps til 2 Gbps", "Då treng ein ikkje lenger passord på Wi-Fi-nettet", "Det gjer at alle einingar får fast IP-adresse automatisk"], a: 0, f: "VLAN delar éin fysisk svitsj opp i fleire logiske nettverk med eigne kringkastingsdomene og betre sikkerheit." },
-    { q: "Kva for ein porttype bruker du på ein svitsjport som berre går til éi vanleg kontor-PC?", opts: ["Access-port", "Trunk-port", "Monitor-port", "Console-port"], a: 0, f: "Ein Access-port høyrer til eitt bestemt VLAN og sender vanlege, utagga rammer til sluttutstyr som PC og skrivar." },
+    { q: "Kva for ein porttype brukar du på ein svitsjport som berre går til éi vanleg kontor-PC?", opts: ["Access-port", "Trunk-port", "Monitor-port", "Console-port"], a: 0, f: "Ein Access-port høyrer til eitt bestemt VLAN og sender vanlege, utagga rammer til sluttutstyr som PC og skrivar." },
     { q: "Kva for ein porttype trengst mellom to svitsjar når trafikken til både VLAN 10, 20 og 30 skal over same kabel?", opts: ["Trunk-port", "Access-port", "Half-duplex-port", "Loopback-port"], a: 0, f: "Ein Trunk-port ber fleire VLAN over éin fysisk kabel ved å merke rammene med 802.1Q." },
     { q: "Eit trådlaust aksesspunkt sender ut to nett: «Tilsett» (VLAN 10) og «Gjest» (VLAN 30). Kva porttype må svitsjporten til aksesspunktet ha?", opts: ["Trunk-port som tillèt VLAN 10 og 30", "Access-port i VLAN 10, med VLAN 30 som gjest", "Access-port i VLAN 30, sidan gjestene er flest", "To Access-portar, éin for kvart VLAN"], a: 0, f: "Sidan aksesspunktet handterer fleire VLAN samstundes, må kabelen mellom AP og svitsj vere ein Trunk." },
     { q: "Kva heiter standarden som legg ein 4-bytes VLAN-lapp (tagg) inn i Ethernet-ramma?", opts: ["IEEE 802.1Q", "IEEE 802.11ax", "WPA3-Enterprise", "DHCPv4"], a: 0, f: "IEEE 802.1Q er standarden for VLAN-tagging på trunk-portar." },
@@ -464,28 +471,28 @@ const BRONSE_POOL = [
     { q: "På kva lag i OSI-modellen arbeider VLAN og svitsjar i utgangspunktet?", opts: ["Lag 2 – Datalenkelaget", "Lag 1 – Fysisk lag", "Lag 4 – Transportlaget", "Lag 7 – Applikasjonslaget"], a: 0, f: "VLAN segmenterer Ethernet-rammer og MAC-tabellar på lag 2." },
     { q: "Kva skjer når ei bedrift legg gjeste-Wi-Fi og intern filserver i same VLAN utan brannmur?", opts: ["Gjestene kan nå filserveren direkte på lokalnettet", "Gjestene får dobbelt så høg ping til Internett", "Filserveren blir automatisk kryptert med BitLocker", "Svitsjen nektar å gi ut Wi-Fi-namnet"], a: 0, f: "Alle i same VLAN ligg i same kringkastingsdomene og kan nå kvarandre direkte på lag 2." },
     { q: "Kan éin fysisk svitsj ha både portar i VLAN 10 og portar i VLAN 20 samstundes?", opts: ["Ja, kvart VLAN blir som ein eigen virtuell svitsj", "Nei, kvar svitsj kan berre ha eitt VLAN om gongen", "Ja, men berre om porten er sett opp som trunk", "Nei, då må ein ha to separate svitsjar i racket"], a: 0, f: "Heile poenget med VLAN er at éin fysisk svitsj kan ha fleire skilde logiske nett samstundes." },
-    { q: "Kvifor bør skrivarar, kamera og IoT-utstyr ofte få sitt eige VLAN?", opts: ["For å avgrense skaden om ei sårbar eining blir hacka", "Fordi skrivarar ikkje støttar TCP/IP på same nett som PC-ar", "For at dei skal få raskare nett og mindre forseinking", "Fordi IoT-utstyr berre kan bruke IPv6, ikkje IPv4"], a: 0, f: "IoT-utstyr og skrivarar har ofte sjeldne oppdateringar – eige VLAN hindrar at ein angripar hoppar rett til serverane." },
+    { q: "Kvifor bør skrivarar, kamera og IoT-utstyr ofte få sitt eige VLAN?", opts: ["For å avgrense skaden om ei sårbar eining blir hacka", "Fordi skrivarar ikkje støttar TCP/IP på same nett som PC-ar", "For at dei skal få raskare nett og mindre forseinking", "Fordi IoT-utstyr berre kan bruke IPv6, ikkje IPv4"], a: 0, f: "IoT-utstyr og skrivarar får sjeldan oppdateringar. Eige VLAN hindrar at ein angripar hoppar rett til serverane." },
     { q: "Kva gjer ein Access-port når han sender ei ramme UT til ein vanleg PC?", opts: ["Han fjernar VLAN-taggen, så PC-en får ei vanleg ramme", "Han legg på ein 802.1Q-tagg så PC-en veit kva VLAN han er i", "Han krypterer ramma så andre VLAN ikkje kan lese ho", "Han byter MAC-adressa til avsendaren med si eiga"], a: 0, f: "Vanlege PC-ar forventar utagga trafikk på access-porten; det er svitsjen som held orden på VLAN-et." },
     { q: "Kor mange fysiske kablar trengst mellom Svitsj 1 og Svitsj 2 for å føre 5 ulike VLAN?", opts: ["Éin kabel konfigurert som Trunk", "Minst fem separate kablar", "Ingen kabel, berre DHCP", "Éin kabel kopla til konsollporten"], a: 0, f: "Éin Trunk-link kan bere all VLAN-trafikk mellom svitsjane samstundes." },
-    { q: "Kva skjer om ei PC i VLAN 10 sender ein broadcast (t.d. ARP-spørjing) på lokalnettet?", opts: ["Berre portar i VLAN 10 får broadcasten", "Alle portar på heile svitsjen får broadcasten", "Broadcasten går vidare til ruteren og ut på Internett", "Broadcasten blir stoppa, ARP verkar ikkje i VLAN"], a: 0, f: "Kvart VLAN er sitt eige kringkastingsdomene, så broadcast stansar ved VLAN-grensa." },
-    { q: "Kva er det vanlegaste problemet når ein koplar ein ny svitsj rett frå øskja inn i eit nett med fleire VLAN?", opts: ["Alle portane står i VLAN 1, så dei andre VLAN-a kjem ikkje over", "Svitsjen gir alle klientane same IP-adresse frå fabrikken", "Svitsjen sender all trafikk tagga med VLAN 4094 som standard", "Alle VLAN blir sletta frå dei andre svitsjane i nettet"], a: 0, f: "Ukonfigurerte portar står normalt i standard-VLAN (ofte VLAN 1), utan trunking for dine eigne VLAN." }
+    { q: "Kva skjer om ein PC i VLAN 10 sender ein broadcast (t.d. ARP-spørjing) på lokalnettet?", opts: ["Berre portar i VLAN 10 får broadcasten", "Alle portar på heile svitsjen får broadcasten", "Broadcasten går vidare til ruteren og ut på Internett", "Broadcasten blir stoppa, ARP verkar ikkje i VLAN"], a: 0, f: "Kvart VLAN er sitt eige kringkastingsdomene, så broadcast stansar ved VLAN-grensa." },
+    { q: "Kva er det vanlegaste problemet når ein koplar ein ny svitsj rett frå øskja inn i eit nett med fleire VLAN?", opts: ["Alle portane står i VLAN 1, så dei andre VLAN-a kjem ikkje over", "Svitsjen gir alle klientane same IP-adresse frå fabrikken", "Svitsjen sender all trafikk tagga med VLAN 4094 frå fabrikken av", "Alle VLAN blir sletta frå dei andre svitsjane i nettet"], a: 0, f: "Ukonfigurerte portar står normalt i standard-VLAN (ofte VLAN 1), utan trunking for dine eigne VLAN." }
 ];
 
 const SOLV_POOL = [
-    { q: "Når trengst det ein ruter eller lag 3-svitsj i eit VLAN-nettverk?", opts: ["Når einingar i eitt VLAN skal nå eit anna VLAN", "Når to PC-ar i same VLAN skal kommunisere", "Når ein PC skal finne MAC-adressa til ein annan PC", "Berre når einingane brukar kabel, ikkje Wi-Fi"], a: 0, f: "Trafikk mellom ulike VLAN går gjennom eit subnett-skifte på lag 3 og krev ein ruter/brannmur eller L3-svitsj." },
-    { q: "Korleis heng VLAN og IP-subnett normalt saman i eit bedriftsnettverk?", opts: ["Kvart VLAN har sitt eige subnett (VLAN 10 = 10.10.10.0/24)", "Alle VLAN deler same subnett, men ulik gateway", "VLAN erstattar IP-adresser, så subnett trengst ikkje", "Berre VLAN 1 kan ha IPv4, dei andre brukar IPv6"], a: 0, f: "Kvart VLAN har sitt eige IP-subnett og si eiga standard gateway-adresse på ruteren/brannmuren." },
-    { q: "Ein elev set PC-en i ein svitsjport som ved eit uhell står i eit isolert VLAN utan DHCP-tenar eller DHCP-relay. Kva IP får Windows?", opts: ["Ein APIPA-adresse i 169.254.x.x", "Ei adresse frå 192.168.1.x som standard", "Den same IP-en som den førre PC-en", "127.0.0.1, loopback-adressa"], a: 0, f: "Når DHCP-førespurnaden ikkje når fram fordi porten står i feil VLAN, fell Windows tilbake til 169.254.x.x." },
+    { q: "Når trengst det ein ruter eller lag 3-svitsj i eit VLAN-nettverk?", opts: ["Når einingar i eitt VLAN skal nå eit anna VLAN", "Når to PC-ar i same VLAN skal kommunisere", "Når ein PC skal finne MAC-adressa til ein annan PC", "Berre når einingane brukar kabel, ikkje Wi-Fi"], a: 0, f: "Trafikk mellom ulike VLAN går frå eitt subnett til eit anna. Det skjer på lag 3 og krev ein ruter/brannmur eller L3-svitsj." },
+    { q: "Korleis heng VLAN og IP-subnett normalt saman i eit bedriftsnettverk?", opts: ["Kvart VLAN har sitt eige subnett (VLAN 10 = 10.10.10.0/24)", "Alle VLAN deler same subnett, men har kvar sin gateway på ruteren", "VLAN erstattar IP-adresser, så subnett trengst ikkje", "Berre VLAN 1 kan ha IPv4, dei andre brukar IPv6"], a: 0, f: "Kvart VLAN har sitt eige IP-subnett og si eiga standard gateway-adresse på ruteren/brannmuren." },
+    { q: "Ein elev set PC-en i ein svitsjport som ved eit uhell står i eit isolert VLAN utan DHCP-tenar eller DHCP-relay. Kva IP får Windows?", opts: ["Ei APIPA-adresse i 169.254.x.x", "Ei adresse frå 192.168.1.x som standard", "Den same IP-en som den førre PC-en", "127.0.0.1, loopback-adressa"], a: 0, f: "Når DHCP-førespurnaden ikkje når fram fordi porten står i feil VLAN, fell Windows tilbake til 169.254.x.x." },
     { q: "Kva betyr «Native VLAN» (eller untagged VLAN) på ein 802.1Q trunk-port?", opts: ["VLAN-et som går utan 802.1Q-tagg over trunken", "VLAN-et med høgast prioritet og mest bandbreidd", "Det første VLAN-et som vart oppretta på svitsjen", "Eit VLAN som automatisk krypterer all trafikk"], a: 0, f: "Native VLAN er trafikken som går utagga på trunken. Begge sider av trunken må vere einige om kva VLAN det er!" },
-    { q: "Kva skjer dersom Svitsj A har Native VLAN 1 på trunken, medan Svitsj B har Native VLAN 99 på same trunk?", opts: ["Utagga trafikk hamnar i feil VLAN i andre enden", "Trunken går ned, og begge svitsjane blokkerer porten", "Svitsjane vel automatisk det lågaste VLAN-et", "802.1Q-taggane blir fjerna frå alle VLAN"], a: 0, f: "Ulikt Native VLAN i kvar ende fører til at utagga trafikk skiftar VLAN midt på kabelen – ei klassisk feilkjelde." },
-    { q: "Kva er «Router-on-a-stick»?", opts: ["Éin trunk-kabel til ruteren, med eit subgrensesnitt per VLAN", "Ein ruter med éin port for kvart VLAN, kopla med kvar sin kabel", "Ein USB-nettverksadapter som gir ruteren ein ekstra port", "Å kople to aksesspunkt saman direkte, utan svitsj i mellom"], a: 0, f: "Med Router-on-a-stick bruker ruteren subgrensesnitt på éin trunk-port for å rute mellom alle VLAN." },
+    { q: "Kva skjer dersom Svitsj A har Native VLAN 1 på trunken, medan Svitsj B har Native VLAN 99 på same trunk?", opts: ["Utagga trafikk hamnar i feil VLAN i andre enden", "Trunken blir raskare, for no har han to Native VLAN", "Svitsjane vel automatisk det lågaste VLAN-et", "802.1Q-taggane blir fjerna frå alle VLAN"], a: 0, f: "Ulikt Native VLAN i kvar ende fører til at utagga trafikk skiftar VLAN midt på kabelen, ei klassisk feilkjelde. Cisco-svitsjar oppdagar det ofte sjølve: Dei varslar om «native VLAN mismatch», og kan sperre dei to VLAN-a på porten." },
+    { q: "Kva er «Router-on-a-stick»?", opts: ["Éin trunk-kabel til ruteren, med eit subgrensesnitt per VLAN", "Ein ruter med éin port for kvart VLAN, kopla med kvar sin kabel", "Ein USB-nettverksadapter som gir ruteren ein ekstra port", "Å kople to aksesspunkt saman direkte, utan svitsj i mellom"], a: 0, f: "Med Router-on-a-stick brukar ruteren subgrensesnitt på éin trunk-port for å rute mellom alle VLAN." },
     { q: "Kvifor plasserer mange bedrifter svitsjar, aksesspunkt og brannmur-admin på eit eige «Management VLAN»?", opts: ["Så brukarar og gjester ikkje når admin-sidene til utstyret", "Fordi nettverksutstyr berre kan styrast frå VLAN 99", "For å sleppe å bruke passord på svitsjane og aksesspunkta", "Fordi trafikken då får høgare prioritet enn vanleg trafikk"], a: 0, f: "Å skilje administrasjon frå brukartrafikk hindrar at elevar/gjester prøver å logge på svitsjar og aksesspunkt." },
     { q: "På ein trunk-port blir rammer frå VLAN 20 sende ut mot neste svitsj. Korleis ser ramma ut på kabelen?", opts: ["Ho har ein 802.1Q-tagg med VID = 20", "Ho er utagga, trunken skil ikkje VLAN", "Ho er tagga med VID = 1 som native", "MAC-adressa er erstatta av VLAN-ID-en"], a: 0, f: "Med mindre 20 er Native VLAN, får ramma ein 802.1Q-tagg med VID=20 over trunken." },
-    { q: "Kva er viktigast å sjekke i brannmuren etter at du har sett opp Inter-VLAN-ruting mellom VLAN 10 (Kontor) og VLAN 30 (Gjest)?", opts: ["At ein brannmurregel blokkerer gjest mot internt nett", "At alle portar frå 1 til 65535 er opne begge vegar", "At gjestene får IP frå same DHCP-scope som kontoret", "At trunken mellom svitsjane ikkje tillèt VLAN 30"], a: 0, f: "Viss ruteren ruter mellom VLAN utan filterreglar, kan gjester brått nå interne maskiner – då er poenget med isolasjon borte!" },
+    { q: "Kva er viktigast å sjekke i brannmuren etter at du har sett opp Inter-VLAN-ruting mellom VLAN 10 (Kontor) og VLAN 30 (Gjest)?", opts: ["At ein brannmurregel blokkerer gjest mot internt nett", "At alle portar frå 1 til 65535 er opne begge vegar", "At gjestene får IP-adresse frå same DHCP-scope som kontoret", "At trunken mellom svitsjane ikkje tillèt VLAN 30"], a: 0, f: "Viss ruteren ruter mellom VLAN utan filterreglar, kan gjester brått nå interne maskiner – då er poenget med isolasjon borte!" },
     { q: "Korleis hjelper «DHCP Relay» (ip helper-address) når DHCP-serveren berre står i Server-VLAN (VLAN 40)?", opts: ["Ruteren sender DHCP-broadcasten vidare som unicast til serveren", "Ruteren slår saman alle VLAN-a til eitt stort nett med eitt scope", "Klientane får DHCP-serveren si IP-adresse statisk frå ruteren", "Ruteren sjølv deler ut adresser og slår av DHCP-serveren"], a: 0, f: "Broadcast stansar ved VLAN-grensa, så ruteren må vidaresende DHCP-førespurnaden til sentral DHCP-server." },
-    { q: "Kva betyr det at ein svitsjport er sett opp med «Tagged VLAN 10, 30» og «Untagged VLAN 1»?", opts: ["Porten er ein trunk som taggar 10 og 30, og sender VLAN 1 utagga", "Porten blokkerer VLAN 10 og 30 og slepp berre VLAN 1 gjennom", "Porten er ein access-port i VLAN 1, med 10 og 30 som reserve", "Porten sender alle tre VLAN-a utagga ut til eininga"], a: 0, f: "I mange svitsjar (t.d. Aruba/HPE/Netgear/UniFi) definerer ein trunk ved å merkje VLAN som Tagged og eitt PVID/Native som Untagged." },
+    { q: "Kva betyr det at ein svitsjport er sett opp med «Tagged VLAN 10, 30» og «Untagged VLAN 1»?", opts: ["Porten er ein trunk som taggar 10 og 30, og sender VLAN 1 utagga", "Porten blokkerer VLAN 10 og 30 og slepp berre VLAN 1 gjennom", "Porten er ein access-port i VLAN 1, og held 10 og 30 klare i reserve", "Porten sender alle tre VLAN-a utagga ut til eininga"], a: 0, f: "I mange svitsjar (t.d. Aruba/HPE/Netgear/UniFi) definerer ein trunk ved å merkje VLAN som Tagged og eitt PVID/Native som Untagged." },
     { q: "Kva kommando på klienten i Windows er første steg for å sjå om du har hamna i rett VLAN/subnett?", opts: ["ipconfig /all", "ping 127.0.0.1", "netstat -an", "tracert 8.8.8.8"], a: 0, f: "IP-adressa og gatewayen avslører straks kva subnett/VLAN maskina har fått tildelt." },
     { q: "Kva skjer når ei utagga ramme kjem INN på ein Access-port med PVID = 20?", opts: ["Svitsjen handterer ramma som ein del av VLAN 20", "Svitsjen droppar ramma fordi ho manglar 802.1Q-tagg", "Svitsjen sender ho ut på alle VLAN for å vere sikker", "Svitsjen legg ho i VLAN 1, som er standard for utagga"], a: 0, f: "Access-portar set innvendig VLAN-merking lik PVID på utagga rammer som kjem inn frå PC-ar." },
-    { q: "Kvifor bør ikkje «VLAN 1» brukast som hovud-VLAN for vanleg kontor- eller gjestetrafikk?", opts: ["VLAN 1 er standard på nytt utstyr, så feil blir lettare", "Fordi VLAN 1 ikkje støttar IPv4, berre IPv6", "Fordi VLAN 1 er låst til 10 Mbps på dei fleste svitsjar", "Fordi Windows ikkje kan få DHCP-adresse i VLAN 1"], a: 0, f: "Beste praksis er å leggje brukartrafikk i eigne nummererte VLAN (t.d. 10, 20, 30) og halde ubrukte portar unna." }
+    { q: "Kvifor bør ikkje «VLAN 1» brukast som hovud-VLAN for vanleg kontor- eller gjestetrafikk?", opts: ["Alle nye portar står i VLAN 1, så kven som helst kan hamne der", "Fordi VLAN 1 ikkje støttar IPv4, berre IPv6", "Fordi VLAN 1 er låst til 10 Mbps på dei aller fleste svitsjar", "Fordi Windows ikkje kan få DHCP-adresse i VLAN 1"], a: 0, f: "Beste praksis er å leggje brukartrafikk i eigne nummererte VLAN (t.d. 10, 20, 30), og leggje ubrukte portar i eit eige, stengt VLAN." }
 ];
 
 const GULL_OPPDRAG = [
@@ -512,7 +519,7 @@ const GULL_OPPDRAG = [
         f: "Portane på Svitsj 2 stod rett i VLAN 10, men VLAN 10 var gløymt på trunk-lista mellom svitsjane – difor nådde ikkje DHCP-førespurnaden fram til Svitsj 1 og Ruteren."
     },
     {
-        tittel: "Oppdrag 3: Kablet PC når feil avdeling og feil skrivar",
+        tittel: "Oppdrag 3: PC med kabel har hamna i feil nett",
         symptom: "Ein ny tilsett på rekneskap (skal vere i VLAN 10, subnett 10.10.10.0/24) fekk plutseleg IP 10.30.0.48 og kjem ikkje inn på økonomisystemet.",
         oppsett: "ipconfig viser 10.30.0.48, gateway 10.30.0.1. VLAN 30 er Gjestenett (10.30.0.0/24).",
         opts: [
@@ -528,7 +535,7 @@ const GULL_OPPDRAG = [
         oppsett: "Trunk mellom Svitsj A og B: Svitsj A har Native VLAN 1, medan Svitsj B har Native VLAN 99.",
         opts: [
             { t: "Setje same Native VLAN i begge endar (helst eit ubrukt)", ok: true },
-            { t: "Slette trunken og bruke Wi-Fi mellom svitsjane", ok: false },
+            { t: "Slette trunken og bruke ei Wi-Fi-bru mellom svitsjane i staden", ok: false },
             { t: "Gjere om trunken til ein Access-port i VLAN 99", ok: false }
         ],
         f: "Native VLAN-mismatch gjer at utagga rammer blir sleppte ut i feil VLAN på motsett svitsj. Begge endar av ein trunk må alltid ha identisk Native VLAN."
@@ -540,13 +547,13 @@ const GULL_OPPDRAG = [
         opts: [
             { t: "Leggje ein blokkregel frå VLAN 30 til interne VLAN over Allow-regelen", ok: true },
             { t: "Flytte filserveren inn i VLAN 30, så dei deler same nettet", ok: false },
-            { t: "Skjule SSID-en «FjordTech-Gjest» så gjestene ikkje ser nettet", ok: false }
+            { t: "Skjule SSID-en «FjordTech-Gjest», så gjestene ikkje lenger kan sjå nettet", ok: false }
         ],
         f: "VLAN skil trafikk på lag 2, men så snart ein ruter koplar VLAN-a saman på lag 3, må brannmuren eksplisitt sperre Gjest → Interne nett."
     },
     {
-        tittel: "Oppdrag 6: Nytt kamera-VLAN kjem ikkje på nett, og når ikkje NVR",
-        symptom: "Du lagde eit nytt VLAN 50 for overvakingskamera på Svitsj 1 og 2 og tagga VLAN 50 på trunken. Kameraa får inga IP-adresse, og NVR i VLAN 40 når dei ikkje.",
+        tittel: "Oppdrag 6: Nytt kamera-VLAN kjem ikkje på nett",
+        symptom: "Du lagde eit nytt VLAN 50 for overvakingskamera på Svitsj 1 og 2 og tagga VLAN 50 på trunken. Kameraa får ingen IP-adresse, og opptakaren (NVR) i VLAN 40 når dei ikkje.",
         oppsett: "Svitsjane har VLAN 50 i databasen og på trunken, men på Ruteren er det berre oppretta subgrensesnitt for VLAN 10, 20, 30 og 40.",
         opts: [
             { t: "Opprette subgrensesnitt og DHCP for VLAN 50 på ruteren", ok: true },
@@ -582,11 +589,12 @@ function visStart() {
     document.getElementById("spel").style.display = "none";
     document.getElementById("resultat").style.display = "none";
 
-    const lagraNamn = localStorage.getItem("kode101-namn") || "";
+    let lagraNamn = "";
+    try { lagraNamn = localStorage.getItem("kode101-namn") || ""; } catch (_) {}
     if (!document.getElementById("namn").value && lagraNamn) document.getElementById("namn").value = lagraNamn;
 
     document.getElementById("nivaaVal").innerHTML = Object.entries(NIVA).map(([k, v]) => `
-        <button type="button" class="${k === valtNivaa ? "on" : ""}" data-n="${k}">
+        <button type="button" class="${k === valtNivaa ? "on" : ""}" aria-pressed="${k === valtNivaa}" data-n="${k}">
             ${knappSVG(k, "", "")}
             <div class="t">${v.namn}</div>
             <div class="k">${esc(v.skildring)}<br>Krav: ${v.krav}/${v.antal}</div>
@@ -595,6 +603,7 @@ function visStart() {
     document.querySelectorAll("#nivaaVal button").forEach(b => b.addEventListener("click", () => {
         valtNivaa = b.dataset.n;
         visStart();
+        document.querySelector("#nivaaVal .on").focus();
     }));
 
     const d = hentLagra();
@@ -662,6 +671,8 @@ function visOppgave() {
     document.getElementById("bar").style.width = `${Math.round((qi / oppg.length) * 100)}%`;
     document.getElementById("spFb").innerHTML = "";
     document.getElementById("nesteBtn").style.display = "none";
+    document.getElementById("nesteBtn").textContent = qi === oppg.length - 1 ? "Sjå resultat" : "Neste →";
+    window.scrollTo(0, 0);
 
     if (o.type === "mc") {
         document.getElementById("oppgBody").innerHTML = `
@@ -683,7 +694,7 @@ function visOppgave() {
             });
             document.getElementById("spFb").innerHTML = `<div class="fb ${ok ? "ok" : "bad"}"><strong>${ok ? "Rett! " : "Ikkje heilt. "}</strong>${esc(o.f)}</div>`;
             document.getElementById("spRette").textContent = `${rette} rette`;
-            document.getElementById("nesteBtn").style.display = "inline-block";
+            visNeste();
         }));
     } else {
         document.getElementById("oppgBody").innerHTML = `
@@ -708,11 +719,17 @@ function visOppgave() {
             });
             document.getElementById("spFb").innerHTML = `<div class="fb ${ok ? "ok" : "bad"}"><strong>${ok ? "Rett! " : "Ikkje heilt. "}</strong>${esc(o.f)}</div>`;
             document.getElementById("spRette").textContent = `${rette} rette`;
-            document.getElementById("nesteBtn").style.display = "inline-block";
+            visNeste();
         }));
     }
 }
 
+function visNeste() {
+    const n = document.getElementById("nesteBtn");
+    n.style.display = "inline-block";
+    n.focus({ preventScroll: true });
+    n.scrollIntoView({ block: "nearest" });
+}
 document.getElementById("nesteBtn").addEventListener("click", () => {
     qi++;
     if (qi < oppg.length) visOppgave();

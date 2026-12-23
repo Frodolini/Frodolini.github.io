@@ -20,9 +20,9 @@
     --okbg: #dcfce7;
     --bad: #b91c1c;
     --badbg: #fee2e2;
-    --warn: #a16207;
+    --warn: #92580a;
     --warnbg: #fef3c7;
-    --c1: #2563eb;
+    --c1: #1d4ed8;
     --c2: #c2410c;
     --c3: #7c3aed;
     --hl: #fde68a;
@@ -101,7 +101,7 @@ input[type=text], select {
     padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer;
 }
 .btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 600; }
 .btn.sm { padding: 4px 9px; font-size: 13px; border-radius: 6px; }
 .btn:disabled { opacity: .45; cursor: default; }
 details { background: var(--panel2); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
@@ -120,6 +120,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 .nivaa svg { width: 110px; height: 110px; display: block; margin: 0 auto 6px; }
 .nivaa b { display: block; font-size: 17px; }
 .nivaa .small { display: block; }
+.nivaa button.on .small { color: var(--text); }
 .nivaa .tatt { color: var(--ok); font-weight: 700; font-size: 13px; }
 .mine { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .mine svg { width: 90px; height: 90px; }
@@ -173,6 +174,7 @@ tr:last-child td { border-bottom: 0; }
 }
 .felt-boks span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
 .felt-boks b { display: block; font-size: 15px; margin-top: 2px; }
+.felt-boks .merke { display: inline-block; font-size: 12px; }
 
 /* Brannmur-tabell (Sølv og Gull) */
 .fw-tabell tr.standard-rad td {
@@ -186,9 +188,10 @@ tr:last-child td { border-bottom: 0; }
 .fw-tabell tr.treff-rett td { background: var(--okbg) !important; }
 .fw-tabell tr.treff-feil td { background: var(--badbg) !important; }
 .fw-tabell .kom { color: var(--muted); font-size: 13px; }
+.fw-tabell tr.peikbar:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .treff-tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
-.treff-tag.ok { background: var(--ok); color: #fff; }
-.treff-tag.bad { background: var(--bad); color: #fff; }
+.treff-tag.ok { background: var(--ok); color: var(--panel); }
+.treff-tag.bad { background: var(--bad); color: var(--panel); }
 
 /* Verdikt-knappar (Steg 1) */
 .dom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
@@ -203,7 +206,7 @@ tr:last-child td { border-bottom: 0; }
 
 /* Steg 2 boks & fleirval (Bronse + Sølv) */
 .peik-boks { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); }
-.peik-boks b { display: block; margin-bottom: 4px; }
+.peik-boks > b:first-child { display: block; margin-bottom: 4px; }
 .steg2-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .steg2-alt button {
     font: inherit; font-size: 15px; text-align: left; color: var(--text); cursor: pointer;
@@ -264,6 +267,32 @@ tr:last-child td { border-bottom: 0; }
 @media (max-width: 640px) {
     .leggtil-skjema { grid-template-columns: 1fr 1fr; }
     .leggtil-skjema .full { grid-column: 1 / -1; }
+    /* Mobil: kvar regel blir eit lite kort, så port og flytt/slett-knappane alltid er synlege */
+    .fw-tabell, .fw-tabell tbody, .test-tabell table, .test-tabell tbody { display: block; }
+    .fw-tabell thead, .test-tabell thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .fw-tabell tr, .test-tabell tr { display: grid; gap: 4px 8px; padding: 10px; align-items: center; border-bottom: 1px solid var(--border); }
+    .fw-tabell tr { grid-template-columns: 38px auto auto 1fr; }
+    .test-tabell tr { grid-template-columns: 20px auto 1fr; }
+    .fw-tabell tr:last-child, .test-tabell tr:last-child { border-bottom: 0; }
+    .fw-tabell td, .test-tabell td { border: 0; padding: 0; }
+    .test-tabell td:nth-child(2) { grid-column: 2 / -1; }
+    .test-tabell td:nth-child(3), .test-tabell td:nth-child(5) { grid-column: 2; }
+    .fw-tabell td:nth-child(5) { grid-row: 1; grid-column: 4; }
+    .fw-tabell td:nth-child(5)::before { content: "Port "; }
+    .fw-tabell td:nth-child(4), .fw-tabell td:nth-child(6), .fw-tabell td:nth-child(7) { grid-column: 2 / -1; }
+    .fw-tabell td:nth-child(4)::before { content: "Frå "; }
+    .fw-tabell td:nth-child(7):empty { display: none; }
+    .fw-tabell td[colspan] { grid-column: 1 / -1; }
+    .test-tabell td:nth-child(3)::before { content: "Frå "; }
+    .test-tabell td:nth-child(4)::before { content: "Til "; }
+    .test-tabell td:nth-child(5)::before { content: "Krav: "; }
+    .test-tabell td:nth-child(6)::before { content: "Fekk: "; }
+    .regel-knappar button { min-width: 44px; height: 36px; }
+    table.fw-tabell tbody tr[class] td { background: transparent !important; box-shadow: none !important; border-top: 0; }
+    .fw-tabell tr.standard-rad { background: var(--panel2); border-top: 2px dashed var(--border); }
+    .fw-tabell tr.peik-hover, .fw-tabell tr.valt-funn { background: var(--accent-soft); }
+    .fw-tabell tr.treff-rett { background: var(--okbg); }
+    .fw-tabell tr.treff-feil { background: var(--badbg); }
 }
 @media (max-width: 480px) {
     main { padding: 12px; }
@@ -295,11 +324,11 @@ tr:last-child td { border-bottom: 0; }
 
     <section class="card">
         <h2>2. Skriv fornamnet ditt</h2>
-        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" autocomplete="given-name">
+        <input type="text" id="namn" maxlength="20" placeholder="Fornamn" aria-label="Fornamn" autocomplete="given-name">
         <p class="small" style="margin-top:6px">Namnet kjem på knappen din.</p>
         <div class="row" style="margin-top:10px">
             <button class="btn primary" id="startknapp">Start</button>
-            <span class="small" id="startmsg"></span>
+            <span class="small" id="startmsg" role="status" style="color:var(--bad)"></span>
         </div>
     </section>
 
@@ -315,7 +344,7 @@ tr:last-child td { border-bottom: 0; }
 
     <section class="card">
         <h2>Kort repetisjon: portar, TCP/UDP og brannmur</h2>
-        <div class="tabell-wrap">
+        <div class="tabell-wrap" tabindex="0" role="region" aria-label="Tabell over portar">
             <table>
                 <thead>
                     <tr>
@@ -339,7 +368,7 @@ tr:last-child td { border-bottom: 0; }
                         <td><b>DNS</b></td>
                         <td><span class="merke udp">UDP</span> <span class="small">(og TCP)</span></td>
                         <td>Slår opp domenenamn til IP-adresse</td>
-                        <td>Intern DNS: berre lokalnett (UDP 53)</td>
+                        <td>Intern DNS: berre lokalnett, både UDP og TCP</td>
                     </tr>
                     <tr>
                         <td class="mono"><b>80</b></td>
@@ -351,7 +380,7 @@ tr:last-child td { border-bottom: 0; }
                     <tr>
                         <td class="mono"><b>443</b></td>
                         <td><b>HTTPS</b></td>
-                        <td><span class="merke tcp">TCP</span></td>
+                        <td><span class="merke tcp">TCP</span> <span class="small">(HTTP/3: UDP)</span></td>
                         <td>Kryptert nettside (TLS)</td>
                         <td>Open på offentleg webserver</td>
                     </tr>
@@ -365,7 +394,7 @@ tr:last-child td { border-bottom: 0; }
                     <tr>
                         <td class="mono"><b>3389</b></td>
                         <td><b>RDP</b></td>
-                        <td><span class="merke tcp">TCP</span></td>
+                        <td><span class="merke tcp">TCP</span> <span class="small">(og UDP)</span></td>
                         <td>Eksternt skrivebord på Windows</td>
                         <td>Berre driftsnett / VPN – <b>aldri</b> mot internett</td>
                     </tr>
@@ -375,6 +404,7 @@ tr:last-child td { border-bottom: 0; }
         <ul class="rep-punkter">
             <li><b>TCP vs. UDP:</b> <b>TCP</b> lagar tilkopling (handslag) og sjekkar at alle pakkar kjem fram i rett rekkjefølgje (SSH, HTTP/HTTPS, SMB, RDP). <b>UDP</b> sender raskt utan handslag eller stadfesting (DNS-oppslag, videosamtale, nettspel).</li>
             <li><b>Første treff vinn:</b> Brannmuren les reglane ovanfrå og ned. Første regel som matchar både protokoll, kjelde-IP og målport avgjer – reglar under kan bli <b>skugga</b>. Treffer ingen regel, gjeld <b>Standardregelen</b> nedst (helst <code>DENY</code>).</li>
+            <li><b>Ikkje alle brannmurar les slik:</b> «Første treff vinn» gjeld mellom anna i ruterar, Cisco-ACL-ar og Linux (iptables og UFW), og i alle oppgåvene her. Den innebygde brannmuren i Windows er annleis. Der vinn ein Block-regel alltid over ein Allow-regel, same kva rekkjefølgje dei står i. Øv på det i <a href="windows-brannmur.html">Windows 11-brannmuren</a>.</li>
             <li><b>CIDR-subnett:</b> <code>0.0.0.0/0</code> = alle IP-ar (heile verda), <code>/16</code> = dei to første tala i IP-en må stemme, <code>/24</code> = dei tre første tala må stemme, <code>/32</code> = éi eksakt IP-adresse.</li>
         </ul>
     </section>
@@ -613,7 +643,7 @@ bronse: [
     steg1:"DENY", steg2Spm:"Kva teneste høyrer til port 53?",
     steg2Rett:"DNS",
     steg2Alt:["DNS","RDP","HTTPS","SSH"],
-    forklaring:"Ein intern DNS-server skal ikkje svare internett (open resolver). Slike serverar blir misbrukte i DDoS-forsterkingsangrep.",
+    forklaring:"Ein intern DNS-server skal ikkje svare maskiner på internett (då er han ein «open resolver»). Slike serverar blir misbrukte i DDoS-forsterkingsangrep.",
     raad:"Intern DNS (UDP 53) skal berre vere open for eige lokalnett, aldri for internett." },
 
   { type:"trafikk", tittel:"IT-drift skal fjernstyre Windows-server med eksternt skrivebord",
@@ -651,7 +681,7 @@ bronse: [
     steg2Rett:"Port 53",
     steg2Alt:["Port 53","Port 80","Port 443","Port 22"],
     forklaring:"Vanlege DNS-oppslag er små og skal gå fort, så dei brukar UDP på port 53 – ingen tid går med til eit langt handslag.",
-    raad:"DNS-oppslag = UDP 53. (TCP 53 blir berre brukt ved store svar eller soneoverføring mellom serverar.)" },
+    raad:"Vanlege DNS-oppslag = UDP 53. Er svaret for stort for UDP, prøver PC-en på nytt med TCP 53." },
 
   { type:"proto", tittel:"Innlogging og kommandoar på ein Linux-server",
     kjelde:"Admin-PC", maal:"Linux-server", trafikk:"SSH-økt",
@@ -691,7 +721,7 @@ bronse: [
     steg1:"TCP", steg2Spm:"Kva port brukar HTTPS?",
     steg2Rett:"Port 443",
     steg2Alt:["Port 443","Port 80","Port 22","Port 445"],
-    forklaring:"Vanleg HTTPS brukar TCP port 443 med påliteleg levering og rett rekkjefølgje på alle pakkane.",
+    forklaring:"Vanleg HTTPS brukar TCP port 443 med påliteleg levering og rett rekkjefølgje på alle pakkane. (Nyare HTTP/3 brukar UDP 443, men då sørgjer protokollen QUIC sjølv for at alt kjem fram.)",
     raad:"HTTP (80) og HTTPS (443) byggjer på TCP for påliteleg overføring." },
 
   { type:"proto", tittel:"Tap av ein pakke under strøyming av direkte lyd",
@@ -770,7 +800,7 @@ solv: [
   { tittel:"DNS-oppslag frå skulenettet", server:"Intern DNS-server (10.10.0.53)",
     pakke:{ src:"10.10.8.21", proto:"UDP", port:53 },
     reglar:[
-      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Sperr soneoverføring" },
+      { handling:"DENY", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Sperr DNS over TCP" },
       { handling:"ALLOW", proto:"UDP", src:"10.10.0.0/16", port:53, kom:"DNS for skulenettet" },
     ],
     standard:"DENY",
@@ -1030,32 +1060,34 @@ gull: [
     loysingStandard:"DENY",
     forklaring:"På ein ekte server må du alltid leggje inn ALLOW for di eiga SSH-økt før du byter Standardregel til DENY. Deretter slepper berre SSH frå 10.20.4.0/24 og HTTPS frå 0.0.0.0/0 gjennom." },
 
-  { id:"g5", tittel:"Intern DNS-server – rett protokoll (UDP) og rett subnett",
+  { id:"g5", tittel:"Intern DNS-server – UDP og TCP, men berre for skulen",
     server:"DNS-server (Linux) · 192.168.100.53",
     sesjon:{ teneste:"SSH", src:"192.168.100.5", proto:"TCP", port:22 },
     krav:[
-      "Heile skulenettet (<code>192.168.0.0/16</code>) skal få gjere DNS-oppslag på <b>UDP port 53</b>.",
-      "Internett skal <b>ikkje</b> nå DNS-serveren (steng mot open resolver), og <b>TCP port 53</b> skal vere stengd for alle.",
+      "Heile skulenettet (<code>192.168.0.0/16</code>) skal nå DNS på både <b>UDP port 53</b> (vanlege oppslag) og <b>TCP port 53</b> (svar som er for store for UDP).",
+      "Internett skal <b>ikkje</b> nå DNS-serveren i det heile. Ein DNS-server som svarar alle, kan bli misbrukt i angrep (open resolver).",
       "Behald din eigen SSH-tilgang (<code>192.168.100.5/32</code>)."
     ],
     startReglar:[
       { handling:"ALLOW", proto:"TCP", src:"192.168.100.5/32", port:22, kom:"Din SSH-tilgang" },
-      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Feil protokoll og open for alle!" },
+      { handling:"ALLOW", proto:"TCP", src:"0.0.0.0/0", port:53, kom:"Manglar UDP og er open for alle!" },
     ],
     startStandard:"DENY",
     testar:[
       { namn:"Skule-PC gjer DNS-oppslag (UDP 53)", src:"192.168.12.40", proto:"UDP", port:53, venta:"ALLOW" },
-      { namn:"Skule-PC prøver TCP 53", src:"192.168.12.40", proto:"TCP", port:53, venta:"DENY" },
+      { namn:"Skule-PC hentar stort DNS-svar (TCP 53)", src:"192.168.12.40", proto:"TCP", port:53, venta:"ALLOW" },
       { namn:"Internett prøver UDP 53", src:"203.0.113.77", proto:"UDP", port:53, venta:"DENY" },
+      { namn:"Internett prøver TCP 53", src:"203.0.113.77", proto:"TCP", port:53, venta:"DENY" },
       { namn:"Din SSH-tilkopling", src:"192.168.100.5", proto:"TCP", port:22, venta:"ALLOW" },
       { namn:"Elev-PC prøver SSH", src:"192.168.12.40", proto:"TCP", port:22, venta:"DENY" },
     ],
     loysing:[
       { handling:"ALLOW", proto:"TCP", src:"192.168.100.5/32", port:22 },
       { handling:"ALLOW", proto:"UDP", src:"192.168.0.0/16", port:53 },
+      { handling:"ALLOW", proto:"TCP", src:"192.168.0.0/16", port:53 },
     ],
     loysingStandard:"DENY",
-    forklaring:"Slett den feilkonfigurerte TCP 53-regelen for 0.0.0.0/0, og legg til ALLOW UDP 192.168.0.0/16 på port 53. Då kan berre skulenettet gjere DNS-oppslag over UDP." },
+    forklaring:"Slett TCP 53-regelen for 0.0.0.0/0, og legg til to nye: ALLOW UDP 192.168.0.0/16 på port 53 og ALLOW TCP 192.168.0.0/16 på port 53. Éin regel gjeld berre éin protokoll, så DNS treng begge." },
 
   { id:"g6", tittel:"Blokker éin angripar utan å stengje nettsida",
     server:"Offentleg webserver (Linux) · 198.51.100.10",
@@ -1270,7 +1302,7 @@ function visStart() {
         try { const lagra = localStorage.getItem("kode101-namn") || ""; if (lagra) $("namn").value = lagra; } catch (_) {}
     }
     const mine = hentMine();
-    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button data-n="${k}" class="${k === valtNivaa ? "on" : ""}">
+    $("nivaval").innerHTML = Object.keys(NIVA).map(k => `<button type="button" data-n="${k}" aria-pressed="${k === valtNivaa}" class="${k === valtNivaa ? "on" : ""}">
         ${knappSVG(k)}<b>${NIVA[k].namn}</b><span class="small">${NIVA[k].tekst}</span>
         ${mine[k] ? `<span class="tatt">✓ Teken ${esc(mine[k].dato)}</span>` : ""}</button>`).join("");
     const har = Object.keys(NIVA).filter(k => mine[k]);
@@ -1278,7 +1310,7 @@ function visStart() {
     $("mine").innerHTML = har.map(k => knappSVG(k, mine[k].namn, mine[k].dato)).join("");
     $("start").style.display = "block"; $("spel").style.display = "none"; $("resultat").style.display = "none";
 }
-$("nivaval").onclick = e => { const b = e.target.closest("button"); if (!b) return; valtNivaa = b.dataset.n; visStart(); };
+$("nivaval").onclick = e => { const b = e.target.closest("button"); if (!b) return; valtNivaa = b.dataset.n; visStart(); $("nivaval").querySelector(".on").focus(); };
 
 /* ---------- Speltilstand ---------- */
 function stokk(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1438,7 +1470,7 @@ function visSolv() {
 
 function startSolvPeik() {
     steg = "peik";
-    document.querySelectorAll("#solvTabell tr[data-funn]").forEach(el => el.classList.add("peikbar"));
+    document.querySelectorAll("#solvTabell tr[data-funn]").forEach(el => { el.classList.add("peikbar"); el.tabIndex = 0; });
     $("handling").innerHTML = `<div class="peik-boks">
         <b>Du svara: ${domVal === "ALLOW" ? "✔ ALLOW" : "⛔ DENY"}.</b>
         Klikk no på den eksakte regelen i tabellen over – eller på <b>Standardregelen</b> nedst – som avgjorde utfallet for denne pakken.
@@ -1456,8 +1488,11 @@ document.addEventListener("pointerout", e => {
     if (valtNivaa !== "solv" || steg !== "peik") return;
     if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("#solvTabell tr[data-funn]")) reinHover();
 });
+document.addEventListener("keydown", e => {   // tastatur: Enter eller mellomrom vel regelen
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("#solvTabell tr.peikbar")) { e.preventDefault(); e.target.click(); }
+});
 document.addEventListener("click", e => {
-    if (valtNivaa !== "solv" || steg !== "peik") return;
+    if (valtNivaa !== "solv" || steg !== "peik" || e.detail > 1) return;
     const tr = e.target.closest("#solvTabell tr[data-funn]");
     if (!tr) return;
     e.preventDefault();
@@ -1471,7 +1506,7 @@ document.addEventListener("click", e => {
 function visSolvFasit() {
     const s = saker[idx];
     steg = "fasit";
-    document.querySelectorAll("#solvTabell tr[data-funn]").forEach(el => el.classList.remove("peikbar"));
+    document.querySelectorAll("#solvTabell tr[data-funn]").forEach(el => { el.classList.remove("peikbar"); el.removeAttribute("tabindex"); });
     const sim = evaluerPakke(s.pakke, s.reglar, s.standard);
     const domRett = domVal === sim.handling;
     const funnRett = valtFunn === sim.treff;
@@ -1617,6 +1652,9 @@ function koplaGullSkjema() {
                 if (j >= 0 && j < gullReglar.length) {
                     [gullReglar[i], gullReglar[j]] = [gullReglar[j], gullReglar[i]];
                     renderGull();
+                    const attende = $("gullTabell").querySelector(`[data-flytt="${flytt.dataset.flytt}"][data-i="${j}"]:not(:disabled)`)
+                        || $("gullTabell").querySelector(`[data-flytt][data-i="${j}"]:not(:disabled)`);
+                    if (attende) attende.focus();
                 }
                 return;
             }
@@ -1723,11 +1761,12 @@ function visFasitBoks(bestatt, tittel, kropp, nesteTekst) {
         <button class="btn primary" id="nesteSak">${sisteSak ? "Sjå resultat" : nesteTekst}</button>
     </div>`;
     $("score").textContent = `Rette: ${rette}`;
-    $("nesteSak").onclick = () => { if (sisteSak) visResultat(); else { idx++; visSak(); } };
+    $("nesteSak").onclick = e => { if (e.detail > 1) return; if (sisteSak) visResultat(); else { idx++; visSak(); } };
     document.querySelector(".fasit").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 $("handling").onclick = e => {
+    if (e.detail > 1) return;   // eit dobbeltklikk skal ikkje svare på neste steg òg
     const d = e.target.closest(".dom button");
     if (d && steg === "dom") {
         domVal = d.dataset.d;

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>QAM-labben</title>
+<meta name="description" content="QAM-labben: sjå korleis Wi-Fi sender fleire bit om gongen med QAM, og kvifor farten fell når signalet blir svakt.">
 <style>
 :root {
     --bg: #eef1f7;
@@ -20,7 +21,8 @@
     --q: #ea7a12;
     --sum: #1c2130;
     --accent: #7c3aed;
-    --ok: #059669;
+    --paa-accent: #ffffff;
+    --ok: #047857;
     --bad: #dc2626;
     --badbg: #fde2e2;
     color-scheme: light;
@@ -40,6 +42,7 @@
         --q: #fb923c;
         --sum: #f1f3f8;
         --accent: #a78bfa;
+        --paa-accent: #1e2331;
         --ok: #34d399;
         --bad: #f87171;
         --badbg: #5a2530;
@@ -77,14 +80,15 @@ h1 { margin: 4px 0 4px; font-size: 26px; }
     border-right: 1px solid var(--border);
 }
 .seg button:last-child { border-right: 0; }
-.seg button.on { background: var(--accent); color: #fff; }
+.seg button.on { background: var(--accent); color: var(--paa-accent); }
 .btn {
     border: 1px solid var(--border); background: var(--panel2); color: var(--text);
     padding: 8px 12px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer;
 }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-canvas { display: block; width: 100%; touch-action: none; }
-#plane { max-width: 440px; margin: 8px auto 0; cursor: crosshair; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paa-accent); }
+canvas { display: block; width: 100%; }
+#plane { max-width: 440px; margin: 8px auto 0; cursor: crosshair; touch-action: none; }
+#plane:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .readout {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 8px; margin-top: 12px;
@@ -124,7 +128,8 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
 
     <div class="card">
         <h2>1. Eit punkt i det komplekse planet</h2>
-        <p>Den vassrette aksen er den <b>vanlege</b> delen av talet (kalla I). Den loddrette er den <b>imaginære</b> delen (kalla Q). Dra punktet rundt og sjå kva som skjer med signalet under.</p>
+        <p>Den vassrette aksen er den <b>vanlege</b> delen av talet (kalla I). Den loddrette er den <b>imaginære</b> delen (kalla Q). Dra punktet rundt, eller bruk piltastane, og sjå kva som skjer med signalet under.</p>
+        <p>Dei faste punkta heiter ein <b>konstellasjon</b>. Kvart punkt står for sin eigen bitkode. Med 16 punkt treng du 4 bit for å gi alle kvar sin kode (2⁴ = 16). Eitt punkt som blir sendt, heiter eit <b>symbol</b>.</p>
         <div class="row">
             <span class="small">Konstellasjon:</span>
             <div class="seg" id="mSeg">
@@ -135,7 +140,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
                 <button data-m="1024">1024</button>
             </div>
         </div>
-        <canvas id="plane"></canvas>
+        <canvas id="plane" tabindex="0" role="application" aria-label="Det komplekse planet. Flytt punktet med piltastane."></canvas>
         <div class="row" style="justify-content:center;margin-top:8px">
             <button class="btn" id="snap">Fest til næraste punkt</button>
             <button class="btn" id="mulI">× i &nbsp;(snu 90°)</button>
@@ -151,7 +156,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     <div class="card">
         <h2>2. Det blir til ei radiobølgje</h2>
         <p>Senderen lagar to bølgjer som er forskyvde ein kvart periode (90°): ei for den vanlege delen og ei for den imaginære. Summen er det som faktisk blir sendt frå antenna.</p>
-        <canvas id="wave"></canvas>
+        <canvas id="wave" role="img" aria-label="Radiobølgja: vanleg del, imaginær del og summen som blir send"></canvas>
         <div class="legend">
             <span><i style="background:var(--i)"></i>Vanleg del (I)</span>
             <span><i style="background:var(--q)"></i>Imaginær del (Q)</span>
@@ -161,25 +166,28 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     </div>
 
     <div class="card">
-        <h2>3. Send ein melding gjennom støy</h2>
-        <p>Teksten blir gjort om til bit, bit blir til punkt, og punkta blir sende med støy på. Mottakaren vel næraste punkt. Ligg støyen for nær eit nabopunkt, blir det feil.</p>
+        <h2>3. Send ei melding gjennom støy</h2>
+        <p>Teksten blir gjort om til bit, bit blir til punkt, og punkta blir sende med støy på. Mottakaren vel næraste punkt. Dyttar støyen punktet nærare eit nabopunkt, blir det feil.</p>
         <div class="row">
-            <input type="text" id="msg" value="Hei frå Stord vgs!" maxlength="80">
+            <input type="text" id="msg" aria-label="Melding" value="Hei frå Stord vgs!" maxlength="80">
             <button class="btn primary" id="send">Send</button>
         </div>
-        <label class="slider" for="snr">Signalkvalitet: <span id="snrVal"></span></label>
+        <label class="slider" for="snr">Signalkvalitet (SNR): <span id="snrVal"></span></label>
         <input type="range" id="snr" min="0" max="45" step="1" value="30">
         <div class="ends"><span>Langt frå ruteren (mykje støy)</span><span>Rett ved ruteren</span></div>
-        <div class="rx" id="rx"></div>
+        <p class="small" style="margin:8px 0 0">SNR er kor mykje sterkare signalet er enn støyen. 10 dB er 10 gonger, 20 dB er 100 gonger og 30 dB er 1000 gonger.</p>
+        <div class="rx" id="rx" aria-label="Motteken tekst"></div>
         <div class="stat" id="stat"></div>
-        <p class="small" style="margin-top:10px">Dei mottekne punkta blir viste som ei sky i planet øvst. Prøv å byte mellom 16 og 1024 med same signalkvalitet.</p>
+        <p class="small" style="margin-top:10px">Dei mottekne punkta blir viste som ei sky i planet øvst. Prøv å byte mellom 16 og 1024 med same signalkvalitet. Dei fleste feil hamnar på nabopunktet. Difor har naboar kodar der berre éin bit er ulik (<b>Gray-koding</b>). Då gir eitt feil punkt oftast berre éin feil bit.</p>
+        <p class="small">Ekte Wi-Fi sender òg med ekstra bit til feilretting. Difor toler det meir støy enn labben her.</p>
     </div>
 
     <div class="card">
         <h2>Kvifor fell farten når du går frå ruteren?</h2>
-        <p>Fleire punkt gir fleire bit per signal, men punkta ligg tettare. Når signalet blir svakt, byter Wi-Fi automatisk til ein grovare konstellasjon som tåler meir støy.</p>
+        <p>Fleire punkt gir fleire bit per symbol, men punkta ligg tettare. Når signalet blir svakt, byter Wi-Fi automatisk til ein grovare konstellasjon som tåler meir støy.</p>
         <table>
-            <tr><th>QAM</th><th>Bit per signal</th><th>Typisk bruk</th></tr>
+            <tr><th>QAM</th><th>Bit per symbol</th><th>Typisk bruk</th></tr>
+            <tr><td>2 (BPSK)</td><td>1</td><td>Svakaste signalet</td></tr>
             <tr><td>4 (QPSK)</td><td>2</td><td>Svakt signal, lang avstand</td></tr>
             <tr><td>16</td><td>4</td><td>Middels signal</td></tr>
             <tr><td>64</td><td>6</td><td>Høgaste i Wi-Fi 4</td></tr>
@@ -279,8 +287,8 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         ctx.fillStyle = css('--pt');
         for (const c of cons) { ctx.beginPath(); ctx.arc(X(c.x), Y(c.y), r, 0, 7); ctx.fill(); }
         if (M <= 16) {
-            ctx.fillStyle = css('--muted'); ctx.font = '10px ui-monospace, monospace'; ctx.textAlign = 'center';
-            for (const c of cons) ctx.fillText(c.bits, X(c.x), Y(c.y) + 15);
+            ctx.fillStyle = css('--muted'); ctx.font = '12px ui-monospace, monospace'; ctx.textAlign = 'center';
+            for (const c of cons) ctx.fillText(c.bits, X(c.x), Y(c.y) + 17);
         }
 
         // mottekne punkt (støysky)
@@ -351,7 +359,7 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         const sign = pt.y < 0 ? ' − ' : ' + ';
         document.getElementById('rNum').textContent = fmt(pt.x) + sign + fmt(Math.abs(pt.y)) + 'i';
         document.getElementById('rAmp').textContent = fmt(amp);
-        document.getElementById('rPh').textContent = Math.round(deg) + '°';
+        document.getElementById('rPh').textContent = Math.round(deg) % 360 + '°';
         const n = cons[nearest(pt.x, pt.y)];
         document.getElementById('rBits').textContent = n.bits;
     }
@@ -373,6 +381,14 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
     plane.addEventListener('pointermove', e => { if (dragging) moveTo(e); });
     plane.addEventListener('pointerup', () => { dragging = false; });
     plane.addEventListener('pointercancel', () => { dragging = false; });
+    plane.addEventListener('keydown', e => {
+        const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        pt.x = Math.max(-R, Math.min(R, pt.x + d[0] * 0.05));
+        pt.y = Math.max(-R, Math.min(R, pt.y + d[1] * 0.05));
+        render();
+    });
 
     document.getElementById('snap').onclick = () => {
         const n = cons[nearest(pt.x, pt.y)];
@@ -445,25 +461,29 @@ footer { font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0
         const symErr = rxPoints.filter(p => !p.ok).length;
 
         // vis motteken tekst, marker teikn som er feil
-        const sent = Array.from(msg);
-        const got = Array.from(bitsToText(rxBits));
+        // (kvart teikn blir samanlikna for seg: æ, ø og å er to byte, så eitt feil teikn skal ikkje forskyve resten)
         const rx = document.getElementById('rx');
         rx.textContent = '';
-        got.forEach((ch, j) => {
+        let pos = 0;
+        Array.from(msg).forEach(orig => {
+            const len = textToBits(orig).length;
+            const fekk = rxBits.slice(pos, pos + len), rett = fekk === bits.slice(pos, pos + len);
+            pos += len;
+            const ch = rett ? orig : bitsToText(fekk).replace(/[\u0000-\u001f\u007f-\u009f]/g, '\ufffd');
             const span = document.createElement('span');
             span.textContent = ch === ' ' ? ' ' : ch;
-            if (ch !== sent[j]) span.className = 'err';
+            if (!rett) span.className = 'err';
             rx.appendChild(span);
         });
 
         const pct = origLen ? (100 * bitErr / origLen) : 0;
         const st = document.getElementById('stat');
-        st.innerHTML =
-            txSymbols.length + ' signal à ' + k + ' bit. ' +
+        st.innerHTML = !origLen ? 'Skriv ei melding først.' :
+            txSymbols.length + ' symbol à ' + k + ' bit. ' +
             (bitErr === 0
                 ? '<span class="good">Ingen bitfeil.</span>'
                 : '<span class="badtxt">' + bitErr + ' bitfeil av ' + origLen + ' (' + fmt(pct, 1) + ' %)</span>, ' +
-                  symErr + ' signal landa ved feil punkt.');
+                  symErr + ' symbol landa ved feil punkt.');
 
         render();
     }

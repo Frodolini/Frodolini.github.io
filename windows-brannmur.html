@@ -23,6 +23,7 @@
     --line: #d2dcd5;
     --accent: #0067b8;
     --accent-soft: #e6f2fc;
+    --paa-accent: #ffffff;
     --ok: #157347;
     --ok-bg: #dff5e8;
     --bad: #b42318;
@@ -48,6 +49,7 @@
         --line: #2e3c34;
         --accent: #56b0ff;
         --accent-soft: #132d45;
+        --paa-accent: #08131c;
         --ok: #4ade80;
         --ok-bg: #123522;
         --bad: #f87171;
@@ -70,6 +72,7 @@
     --line: #2e3c34;
     --accent: #56b0ff;
     --accent-soft: #132d45;
+    --paa-accent: #08131c;
     --ok: #4ade80;
     --ok-bg: #123522;
     --bad: #f87171;
@@ -138,7 +141,7 @@ header.topp {
 }
 .tilbake:hover { background: var(--gron-mork); }
 .tema-knapp {
-    background: rgba(255,255,255,0.14);
+    background: rgba(0,0,0,0.18);
     color: #fff;
     border: 1px solid rgba(255,255,255,0.38);
     border-radius: 999px;
@@ -365,7 +368,7 @@ p { margin: 0 0 12px; max-width: 68ch; }
 .prio-steg[aria-pressed="true"] .nr {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--paa-accent);
 }
 .prio-steg .namn { font-weight: 600; font-size: 14.5px; }
 .prio-detalj {
@@ -414,7 +417,7 @@ p { margin: 0 0 12px; max-width: 68ch; }
 .knapp.primar {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--paa-accent);
 }
 .knapp.primar:hover:not(:disabled) { filter: brightness(1.08); }
 .knapp.gron {
@@ -446,7 +449,7 @@ p { margin: 0 0 12px; max-width: 68ch; }
 .fane[aria-pressed="true"], .fane.aktiv {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--paa-accent);
 }
 
 /* Seksjon 2: Profil-utforskar */
@@ -619,7 +622,7 @@ p { margin: 0 0 12px; max-width: 68ch; }
 .oppdrag-kort.løyst .oppdrag-hake {
     background: var(--ok);
     border-color: var(--ok);
-    color: #fff;
+    color: var(--paa-accent);
 }
 .lab-bar {
     display: flex;
@@ -666,7 +669,7 @@ p { margin: 0 0 12px; max-width: 68ch; }
 .seg button:last-child { border-right: 0; }
 .seg button.aktiv {
     background: var(--accent);
-    color: #fff;
+    color: var(--paa-accent);
 }
 
 .tabell-ramme {
@@ -695,7 +698,9 @@ table.wf-tabell th {
     white-space: nowrap;
 }
 table.wf-tabell tr:last-child td { border-bottom: 0; }
-table.wf-tabell tr.deaktivert td { opacity: 0.55; }
+table.wf-tabell tr.deaktivert td { color: var(--muted); }
+table.wf-tabell tr.deaktivert strong { font-weight: 500; }
+table.wf-tabell tr.deaktivert .merke { background: var(--surface3); color: var(--muted); }
 table.wf-tabell tr.treff-allow td { background: var(--ok-bg); }
 table.wf-tabell tr.treff-block td { background: var(--bad-bg); }
 table.wf-tabell tr.treff-overstyrt td { background: var(--warn-bg); }
@@ -913,7 +918,7 @@ table.wf-tabell tr.treff-overstyrt td { background: var(--warn-bg); }
 .logg-token.aktiv {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--paa-accent);
 }
 .logg-token.drop-tok { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
 .logg-forklaring {
@@ -1105,6 +1110,24 @@ footer {
 @media (max-width: 640px) {
     section.kort { padding: 18px 15px; }
     .lab-bar { padding: 10px 12px; }
+    /* Mobil: kvar rad blir eit lite kort, så handling, port og profil alltid er synlege */
+    .wf-tabell, .wf-tabell tbody, .teneste-tabell, .teneste-tabell tbody { display: block; }
+    .wf-tabell thead, .teneste-tabell thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .wf-tabell tr { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    .teneste-tabell tr { display: block; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    .wf-tabell tr:last-child, .teneste-tabell tr:last-child { border-bottom: 0; }
+    table.wf-tabell td, .teneste-tabell td { border: 0; padding: 0; }
+    .teneste-tabell td { display: block; margin-bottom: 4px; }
+    .teneste-tabell .merke { white-space: normal; }
+    table.wf-tabell td { order: 4; }
+    table.wf-tabell td:nth-child(1) { order: 1; }
+    table.wf-tabell td:nth-child(2) { order: 2; flex: 1 1 calc(100% - 150px); }
+    table.wf-tabell td:nth-child(9) { order: 3; }
+    table.wf-tabell td:nth-child(7)::before { content: "IP: "; }
+    table.wf-tabell tr[class] td { background: transparent; }
+    .wf-tabell tr.treff-allow { background: var(--ok-bg); }
+    .wf-tabell tr.treff-block { background: var(--bad-bg); }
+    .wf-tabell tr.treff-overstyrt { background: var(--warn-bg); }
 }
 @media print {
     :root, :root[data-theme="dark"] {
@@ -1195,7 +1218,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
 <section class="kort" id="profilar">
     <span class="seksjon-nr">Del 2</span>
     <h2>Dei tre nettverksprofilane</h2>
-    <p class="ingress">Ein av dei aller vanlegaste brukarstøtte-sakene i Windows 11 er at PC-en står i <strong>feil nettverksprofil</strong>. Windows bruker tenesta <em>Network Location Awareness (NLA)</em> for å kjenne att kva nettverk maskina er kopla til, og vel éin av tre profilar per nettverkskort.</p>
+    <p class="ingress">Ei av dei aller vanlegaste brukarstøtte-sakene i Windows 11 er at PC-en står i <strong>feil nettverksprofil</strong>. Windows kjenner att kva nettverk maskina er kopla til, og vel éin av tre profilar for kvart nettverk. I Windows 11 er det tenesta <em>Network List Manager</em> som gjer dette. I eldre rettleiingar står det <em>NLA</em> (Network Location Awareness).</p>
 
     <div class="scenario-rad">
         <span>Test eit scenario:</span>
@@ -1263,7 +1286,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
 <section class="kort" id="lab">
     <span class="seksjon-nr">Del 4 · Interaktiv labb</span>
     <h2>Øv i Windows-brannmuren (<code>wf.msc</code>)</h2>
-    <p class="ingress">Her kan du slå reglar av og på, leggje til nye reglar og sende testpakkar gjennom Windows 11 sin ekte prioritetmotor. Prøv å løyse dei tre oppdraga under – dei blir automatisk godkjende når du får det til!</p>
+    <p class="ingress">Her kan du slå reglar av og på, leggje til nye reglar og sende testpakkar. Labben følgjer same prioritet som Windows 11: Blokker går føre Tillat. Løys dei tre oppdraga. Dei blir hakte av automatisk når du får det til.</p>
 
     <div class="oppdrag-rad" id="oppdragRad" aria-live="polite">
         <div class="oppdrag-kort" id="oppdrag-1">
@@ -1300,7 +1323,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
         </div>
     </div>
 
-    <div class="tabell-ramme">
+    <div class="tabell-ramme" tabindex="0" role="region" aria-label="Brannmurreglar">
         <table class="wf-tabell" aria-label="Brannmurreglar i wf.msc-labben">
             <thead>
                 <tr>
@@ -1378,6 +1401,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
             <button type="button" class="knapp primar" id="leggTilRegel">Legg til regel i brannmuren</button>
             <button type="button" class="knapp liten" id="kopierLivePs">Kopier PowerShell</button>
         </div>
+        <p id="nyMelding" role="status" style="margin:8px 0 0; font-size:14px; font-weight:600;"></p>
     </details>
 
     <!-- Pakketestar -->
@@ -1443,7 +1467,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
     <div class="ps-liste" id="psListe"></div>
 
     <div class="logg-boks">
-        <h3 style="margin-top:0;">Les ei ekte linje frå <code>pfirewall.log</code></h3>
+        <h3 style="margin-top:0;">Les ei linje frå <code>pfirewall.log</code></h3>
         <p style="font-size:14.5px; color:var(--muted); margin-bottom:8px;">Standard plassering er <code>%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log</code>. Logging er <strong>av som standard</strong> – du slår ho på per profil under <em>Eigenskapar → Logging → Loggfør droppa pakkar</em> i <code>wf.msc</code>. Klikk på felta under for å sjå kva dei tyder:</p>
         <div class="logg-linje" id="loggLinje" role="group" aria-label="Felt i pfirewall.log"></div>
         <div class="logg-forklaring" id="loggForklaring" aria-live="polite"></div>
@@ -1513,7 +1537,7 @@ p code, li code, td code { overflow-wrap: anywhere; }
 
 <details class="laerar">
     <summary>For læraren (kompetansemål og bruk i undervisninga)</summary>
-    <p>Sida er laga for Vg2 Informasjonsteknologi (Brukarstøtte og Driftsstøtte) som førebuing til læretid i IT-driftsfaget med Microsoft-miljø. Ho utfyller <a href="brannmurknappen.html">Brannmur- og portknappen</a> ved å gå i djupna på Windows 11-spesifikk åtferd: nettverksprofilar (NLA), regelprioritet (<code>Block</code> overstyrer <code>Allow</code>), Intune/GPO (<code>ActiveStore</code>), <code>wf.msc</code>, <code>NetSecurity</code>-cmdletar og analyse av <code>pfirewall.log</code>.</p>
+    <p>Sida er laga for Vg2 Informasjonsteknologi (Brukarstøtte og Driftsstøtte) som førebuing til læretid i IT-driftsfaget med Microsoft-miljø. Ho utfyller <a href="brannmurknappen.html">Brannmur- og portknappen</a> ved å gå i djupna på Windows 11-spesifikk åtferd: nettverksprofilar, regelprioritet (<code>Block</code> overstyrer <code>Allow</code>), Intune/GPO (<code>ActiveStore</code>), <code>wf.msc</code>, <code>NetSecurity</code>-cmdletar og analyse av <code>pfirewall.log</code>.</p>
     <p>Alt køyrer lokalt i nettlesaren. Ingen data blir sende til nokon server; berre beste poengsum og temaval blir lagra i <code>localStorage</code> på maskina til eleven.</p>
 </details>
 
@@ -1645,7 +1669,7 @@ const profilData = {
         tittel: "Domene-profilen (Domain)",
         merke: "Automatisk via AD",
         merkeKlasse: "info",
-        kort: "Blir vald automatisk når Windows-maskina er meldt inn i eit Active Directory-domene og får kontakt med domenekontrollaren (via NLA). Brukaren kan ikkje velje denne profilen manuelt.",
+        kort: "Blir vald automatisk når Windows-maskina er meldt inn i eit Active Directory-domene og får kontakt med domenekontrollaren. Brukaren kan ikkje velje denne profilen manuelt. Ein PC som berre er meldt inn i Entra ID, hamnar ikkje her av seg sjølv. Då må IT-drift setje det opp i Intune.",
         kvardag: "På kontoret eller over bedrifts-VPN som når domenekontrollaren. Her gjeld bedrifta sine eigne GPO-/Intune-reglar.",
         tenester: [
             ["Nettverksoppdaging (Network Discovery)", "Avhengig av GPO", "warn", "Ofte tillate internt på bedriftsnettet, eller avgrensa av IT-drift"],
@@ -1654,7 +1678,7 @@ const profilData = {
             ["Ping (ICMPv4 Echo Request)", "Blokkert som standard", "block", "Kan vere opna av GPO for overvaking og feilsøking"],
             ["Utgåande Microsoft 365 / Teams (HTTPS 443)", "Tillate", "allow", "Utgåande trafikk er tillaten som standard"]
         ],
-        gui: "Kan ikkje bytast manuelt – styrast av om maskina når Active Directory-domenekontrollaren. Viss ei domene-PC hamnar på Privat/Offentleg på kontoret, sjekk DNS og kontakt med domenekontrollaren (prøv omstart av tenesta NlaSvc).",
+        gui: "Kan ikkje bytast manuelt. Det avgjerande er om maskina når domenekontrollaren. Hamnar ein domene-PC på Privat eller Offentleg på kontoret, sjekkar du DNS og kontakten med domenekontrollaren. Slå så nettverkskortet av og på, så prøver Windows på nytt.",
         ps: 'Get-NetConnectionProfile | Select-Object Name, InterfaceAlias, NetworkCategory'
     },
     private: {
@@ -1667,7 +1691,7 @@ const profilData = {
             ["Nettverksoppdaging (Network Discovery)", "Tillate (valfritt)", "allow", "PC-en kan finne lokale skrivarar, skannarar og delte maskiner"],
             ["Fil- og skrivardeling (SMB, TCP 445)", "Tillate ved aktivering", "allow", "Fungerer på lokalt subnett når deling er slått på"],
             ["Eksternt skrivebord (RDP, TCP 3389)", "Tillate om RDP er på", "info", "Opnast når brukaren/admin slår på Eksternt skrivebord"],
-            ["Ping (ICMPv4 Echo Request)", "Blokkert som standard", "block", "Må aktiverast eksplisitt i wf.msc om maskina skal svare på ping"],
+            ["Ping (ICMPv4 Echo Request)", "Blokkert som standard", "block", "Blir opna når du slår på fil- og skrivardeling. Elles må du slå på regelen i wf.msc"],
             ["Utgåande Microsoft 365 / Teams (HTTPS 443)", "Tillate", "allow", "Utgåande trafikk er tillaten som standard"]
         ],
         gui: "Windows 11: Innstillingar → Nettverk og Internett → Wi-Fi (eller Ethernet) → klikk på nettverket → vel «Privat nettverk».",
@@ -1692,7 +1716,7 @@ const profilData = {
 };
 
 const profilScenario = {
-    ad: { profil: "domain", tekst: "Scenario: Kontor-PC kopla til bedriftsnettet. NLA kontaktar domenekontrollaren og vel automatisk Domene-profilen med bedrifta sine GPO-/Intune-reglar." },
+    ad: { profil: "domain", tekst: "Scenario: Kontor-PC kopla til bedriftsnettet. Windows finn domenekontrollaren og vel automatisk Domene-profilen med bedrifta sine GPO-/Intune-reglar." },
     nyttwifi: { profil: "public", tekst: "Scenario: Brukaren kopla til eit nytt Wi-Fi på kontoret og klagar over at nettverksskrivaren er borte. Windows sette nettverket til Offentleg som standard – og blokkerte lokal deling!" },
     heime: { profil: "private", tekst: "Scenario: Brukaren sit på heimekontor og treng kontakt med lokal skrivar. Privat-profilen er rett val på eit trygt heimenett." },
     kafe: { profil: "public", tekst: "Scenario: Brukaren sit på kafé-Wi-Fi. Her MÅ maskina stå i Offentleg-profilen, og eventuelt tilgang til kontoret skal gå gjennom kryptert VPN." }
@@ -1722,7 +1746,7 @@ function teiknProfil() {
         </div>
         <p class="full-bredde">${esc(p.kort)}</p>
         <p class="full-bredde" style="font-size:14.5px; color:var(--muted);"><strong>I brukarstøtte:</strong> ${esc(p.kvardag)}</p>
-        <div class="tabell-ramme" style="margin:12px 0;">
+        <div class="tabell-ramme" style="margin:12px 0;" tabindex="0" role="region" aria-label="Tenester på denne profilen">
             <table class="teneste-tabell" style="margin:0; border:0;">
                 <thead><tr><th>Teneste / trafikk</th><th>Typisk status</th><th>Kva det tyder for brukaren</th></tr></thead>
                 <tbody>${rader}</tbody>
@@ -1803,12 +1827,16 @@ const oppdragStatus = { 1: false, 2: false, 3: false };
 function erLokalSubnett(ip) {
     return /^192\.168\.10\.(\d{1,3})$/.test(ip.trim());
 }
+function gyldigIp(ip) {
+    const d = ip.split(".");
+    return d.length === 4 && d.every(x => /^\d{1,3}$/.test(x) && Number(x) <= 255);
+}
 
 function ipMatcharOmfang(ip, scope) {
     const rein = ip.trim();
     if (scope === "Any") return true;
     if (scope === "LocalSubnet") return erLokalSubnett(rein);
-    if (scope === "Internet") return !erLokalSubnett(rein) && !rein.startsWith("10.") && !rein.startsWith("127.");
+    if (scope === "Internet") return !/^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(rein);
     return rein === scope;
 }
 
@@ -1919,7 +1947,7 @@ function lagLivePs() {
     if ($("pPublic").checked) prof.push("Public");
     const profStr = prof.length ? prof.join(",") : "Domain";
 
-    const portDel = proto === "ICMPv4" ? "" : (port.toLowerCase() === "any" ? "" : ` -LocalPort ${port}`);
+    const portDel = proto === "ICMPv4" ? " -IcmpType 8" : (port.toLowerCase() === "any" ? "" : ` -LocalPort ${port}`);
     const scopeDel = omfang === "Any" ? "" : (omfang === "LocalSubnet" ? " -RemoteAddress LocalSubnet" : ` -RemoteAddress ${omfang}`);
     const cmd = `New-NetFirewallRule -DisplayName "${namn}" -Direction ${retning} -Protocol ${proto}${portDel}${scopeDel} -Profile ${profStr} -Action ${handling}`;
     $("psLive").innerHTML = `<span class="ps-label">Tilsvarande PowerShell-kommando:</span>${esc(cmd)}`;
@@ -1950,10 +1978,10 @@ $("leggTilRegel").addEventListener("click", () => {
     if ($("pPrivate").checked) prof.push("Private");
     if ($("pPublic").checked) prof.push("Public");
 
-    if (!namn) { $("labMelding").textContent = "Skriv inn eit tydeleg regelnamn først."; return; }
-    if (!prof.length) { $("labMelding").textContent = "Vel minst éin nettverksprofil (Domene, Privat eller Offentleg)."; return; }
+    if (!namn) { $("nyMelding").textContent = "Skriv inn eit tydeleg regelnamn først."; return; }
+    if (!prof.length) { $("nyMelding").textContent = "Vel minst éin nettverksprofil (Domene, Privat eller Offentleg)."; return; }
     if (proto !== "ICMPv4" && port.toLowerCase() !== "any" && (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) {
-        $("labMelding").textContent = "Port må vere eit tal mellom 1 og 65535, eller Any.";
+        $("nyMelding").textContent = "Port må vere eit tal mellom 1 og 65535, eller Any.";
         return;
     }
 
@@ -1970,6 +1998,7 @@ $("leggTilRegel").addEventListener("click", () => {
         source: "Lokal"
     });
     $("labMelding").textContent = "";
+    $("nyMelding").textContent = `Regelen «${namn}» ligg no nedst i tabellen over.`;
     sistTreff = {};
     teiknWfTabell();
     sjekkOppdrag3();
@@ -2003,6 +2032,9 @@ $("nullstillLab").addEventListener("click", () => {
     $("labFilterVal").querySelectorAll("button").forEach(b => b.classList.toggle("aktiv", b.dataset.labFilter === "Alle"));
     $("labMelding").textContent = "";
     $("testResultat").classList.add("skjult");
+    [1, 2, 3].forEach(n => { oppdragStatus[n] = false; });
+    oppdaterOppdragUI();
+    $("nyMelding").textContent = "";
     teiknWfTabell();
 });
 
@@ -2031,13 +2063,23 @@ document.querySelectorAll("[data-preset]").forEach(btn => {
 $("testProto").addEventListener("change", () => {
     $("testPort").disabled = $("testProto").value === "ICMPv4";
     if ($("testProto").value === "ICMPv4") $("testPort").value = "Any";
+    else if ($("testPort").value === "Any") $("testPort").value = "";
 });
 
 function køyrPakkeTest() {
     const dir = $("testRetning").value;
     const proto = $("testProto").value;
-    const port = proto === "ICMPv4" ? "Any" : ($("testPort").value.trim() || "Any");
-    const ip = $("testIp").value.trim() || "192.168.10.42";
+    const port = proto === "ICMPv4" ? "Any" : $("testPort").value.trim();
+    const ip = $("testIp").value.trim();
+    const portFeil = proto !== "ICMPv4" && (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535);
+    if (portFeil || !gyldigIp(ip)) {
+        sistTreff = {};
+        teiknWfTabell();
+        const r = $("testResultat");
+        r.classList.remove("skjult", "allow", "block");
+        r.innerHTML = `<p style="margin:0;"><strong>${portFeil ? "Skriv eit portnummer mellom 1 og 65535." : "Skriv ei gyldig IPv4-adresse, til dømes 192.168.10.42."}</strong></p>`;
+        return;
+    }
 
     const treffBlock = [];
     const treffAllow = [];
@@ -2129,7 +2171,7 @@ const psKommandoar = [
     },
     {
         kat: "status",
-        tittel: "Sjekk kva nettverksprofil Windows bruker akkurat no",
+        tittel: "Sjekk kva nettverksprofil Windows brukar akkurat no",
         cmd: "Get-NetConnectionProfile",
         forkl: "Viser NetworkCategory (DomainAuthenticated, Private eller Public) for kvart aktivt nettverkskort."
     },
@@ -2155,7 +2197,7 @@ const psKommandoar = [
         kat: "feilsok",
         tittel: "Finn reglar som gjeld ein bestemt port (t.d. 3389)",
         cmd: "Get-NetFirewallPortFilter | Where-Object {$_.LocalPort -eq 3389} | Get-NetFirewallRule | Select-Object DisplayName, Enabled, Action, Profile",
-        forkl: "Sporar opp både Tillat- og Blokker-reglar for ein spesifikk port i staden for å leite manuelt blant hundrevis av reglar i wf.msc."
+        forkl: "Sporar opp både Tillat- og Blokker-reglar for ein spesifikk port i staden for å leite manuelt blant hundrevis av reglar i wf.msc. Merk: Dette søkjer berre i dei lokale reglane, ikkje i reglar frå GPO og Intune."
     },
     {
         kat: "reglar",
@@ -2205,6 +2247,7 @@ const loggFelt = [
     { tok: "192.168.10.12", namn: "Mål-IP (dst-ip)", tekst: "IP-adressa som skulle ta imot pakken – i dette dømet PC-en du feilsøkjer på." },
     { tok: "54321", namn: "Kjeldeport (src-port)", tekst: "Tilfeldig høg port på klienten som sende førespurnaden. Du skal nesten aldri filtrere på kjeldeport." },
     { tok: "445", namn: "Målport (dst-port)", tekst: "Tenesteporten! Port 445 er SMB (Windows fil- og skrivardeling). Her ser du med éin gong at det er SMB som blir blokkert." },
+    { tok: "52 S 1874203311 0 64240 - - -", namn: "Storleik og TCP-detaljar (size, tcpflags, tcpsyn, tcpack, tcpwin, icmptype, icmpcode, info)", tekst: "Desse treng du sjeldan. S er flagget SYN, altså den første pakken i ei ny tilkopling. Ein strek tyder at feltet ikkje gjeld for denne pakken." },
     { tok: "RECEIVE", namn: "Retning (path)", tekst: "RECEIVE tyder innkomande trafikk mot denne PC-en. SEND tyder utgåande trafikk som blir stoppa av ein utgåande Blokker-regel." }
 ];
 
@@ -2274,7 +2317,7 @@ const saker = [
             ["Teams / web", "Verkar hos brukaren"],
             ["Brannmur", "Standard Windows 11-reglar"]
         ],
-        konsoll: "PS> Test-NetConnection 192.168.10.44 -Port 3389\nPingSucceeded    : False\nTcpTestSucceeded : True",
+        konsoll: "PS> Test-NetConnection 192.168.10.44\nPingSucceeded    : False\n\nPS> Test-NetConnection 192.168.10.44 -Port 3389\nTcpTestSucceeded : True",
         alternativ: [
             { tekst: "Nettverkskortet på maskina til brukaren er øydelagt og må bytast ut.", rett: false },
             { tekst: "Windows 11 blokkerer innkomande ping som standard, så maskina er oppe.", rett: true },
@@ -2293,14 +2336,14 @@ const saker = [
             ["Rettar", "Lokal brukar / støtte"],
             ["Symptom", "Gråa ut i Windows-sikkerheit"]
         ],
-        konsoll: "PS> Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName '*FagApp*'\nDisplayName : Intune - Blokker ukjende lokale portar\nPolicyStore : MDM\nAction      : Block",
+        konsoll: "PS> Get-NetFirewallRule -DisplayName 'Intune*'\n# Ingen treff: Regelen ligg ikkje lokalt\n\nPS> Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName 'Intune*' | Select DisplayName,Action\nDisplayName : Intune - Blokker ukjende lokale portar\nAction      : Block",
         alternativ: [
             { tekst: "Slette regelen i registeret (regedit), så brukaren kjem forbi Intune-sperra.", rett: false },
             { tekst: "Avinstallere Microsoft Defender, så Windows-brannmuren slepp programmet fram.", rett: false },
-            { tekst: "Stadfeste reglane i ActiveStore, dokumentere behovet og eskalere til Intune-admin.", rett: true },
+            { tekst: "Stadfeste reglane i ActiveStore, dokumentere behovet og eskalere til drift.", rett: true },
             { tekst: "Lage ein ny lokal Allow-regel i wf.msc, fordi lokale reglar overstyrer Intune.", rett: false }
         ],
-        fasit: "På Intune-/GPO-styrte bedriftsmaskiner skal brukarstøtte <strong>aldri</strong> prøve å omgå sentrale sikkerheitspolicyar. Bruk <code>-PolicyStore ActiveStore</code> for å finne kva policy som blokkerer, og send ein tydeleg bestilling/eskalering med port, protokoll og grunngjeving til drift."
+        fasit: "På Intune-/GPO-styrte bedriftsmaskiner skal brukarstøtte <strong>aldri</strong> prøve å omgå sentrale sikkerheitspolicyar. Bruk <code>-PolicyStore ActiveStore</code> for å finne kva policy som blokkerer, og send ei tydeleg bestilling med port, protokoll og grunngjeving til drift."
     },
     {
         id: "INC-1070",
@@ -2314,7 +2357,7 @@ const saker = [
         ],
         konsoll: "PS> Get-NetFirewallRule -DisplayName '*lager*' | Select DisplayName,Enabled,Action,Profile\nDisplayName : lager.exe\nEnabled     : True\nAction      : Block\nProfile     : Private, Public",
         alternativ: [
-            { tekst: "Endre den automatiske Blokker-regelen for lager.exe til Tillat på Private/Domain.", rett: true },
+            { tekst: "Endre den automatiske Blokker-regelen for lager.exe til Tillat på Privat.", rett: true },
             { tekst: "Slå av heile Windows-brannmuren på lager-PC-en, sidan han står bak ruteren.", rett: false },
             { tekst: "Køyre «Gjenopprett standardinnstillingar» på brannmuren og prøve programmet att.", rett: false },
             { tekst: "Be brukaren klikke «Tillat tilgang» på alle framtidige varsel, òg på Offentleg.", rett: false }
@@ -2334,7 +2377,7 @@ const saker = [
         konsoll: "# Foreslått (FARLEG!) kommando frå leverandør:\nNew-NetFirewallRule -DisplayName 'RDP' -Direction Inbound -Protocol TCP -LocalPort 3389 -Profile Any -RemoteAddress Any -Action Allow",
         alternativ: [
             { tekst: "Køyre kommandoen, men endre -Profile Any til -Profile Domain først.", rett: false },
-            { tekst: "Avslå RDP mot Any. Krev VPN eller sikker fjernsupport frå avgrensa IP-ar.", rett: true },
+            { tekst: "Avslå RDP mot Any. Krev VPN eller godkjend fjernsupport i staden.", rett: true },
             { tekst: "Køyre kommandoen, men byte TCP med UDP, så færre skannar finn porten.", rett: false },
             { tekst: "Opne port 3389 mot Any, men skru av ping så ingen finn maskina.", rett: false }
         ],
@@ -2353,8 +2396,8 @@ const saker = [
         konsoll: "PS> Test-NetConnection kurs.eksempel.no -Port 443\nWARNING: Name resolution of kurs.eksempel.no failed\nTcpTestSucceeded : False",
         alternativ: [
             { tekst: "Lag ein ny utgåande Allow-regel for TCP 443 i Windows-brannmuren.", rett: false },
-            { tekst: "Slå av Windows-brannmuren i 10 minutt for å sjå om nettsida lastar.", rett: false },
-            { tekst: "Utgåande 443 er tillate som standard – konsollen viser ein DNS-feil.", rett: true },
+            { tekst: "Slå av Windows-brannmuren i 10 minutt for å sjå om nettsida lastar då.", rett: false },
+            { tekst: "Utgåande 443 er tillate som standard. Konsollen viser ein DNS-feil.", rett: true },
             { tekst: "Byt nettverksprofil frå Domain til Private for å opne for HTTPS.", rett: false }
         ],
         fasit: "Klassisk felle! Brukarar (og kollegaer) skuldar ofte på brannmuren for alt. Men Windows 11 tillèt <strong>utgåande trafikk som standard</strong>, og <code>Test-NetConnection</code> avslørte med éin gong at det er <strong>DNS-oppslaget</strong> som feilar, ikkje brannmuren. Sjekk <code>nslookup</code> og DNS-innstillingar i staden!"
@@ -2371,12 +2414,12 @@ const saker = [
         ],
         konsoll: "PS> Test-NetConnection 10.20.30.50 -Port 1433\nTcpTestSucceeded : False\n# På SQL-tenaren (pfirewall.log):\n2026-11-27 10:05:11 DROP TCP 192.168.10.25 10.20.30.50 51902 1433 ... RECEIVE",
         alternativ: [
-            { tekst: "Pakken kjem fram, men SQL-tenaren sin innkomande brannmur droppar TCP 1433.", rett: true },
+            { tekst: "Pakken kjem fram, men innkomande brannmur på SQL-tenaren droppar han.", rett: true },
             { tekst: "Loggen viser at brukaren sin eigen PC blokkerer utgåande trafikk til 1433.", rett: false },
             { tekst: "Loggen viser at kjeldeport 51902 må opnast innkomande på klienten.", rett: false },
             { tekst: "Loggen viser at SQL-tenesta er stoppa, så ingenting lyttar på 1433.", rett: false }
         ],
-        fasit: "Blinkskot! At pakken dukkar opp i <code>pfirewall.log</code> på serveren som <code>DROP ... RECEIVE</code> betyr at han kom seg både ut frå klienten og gjennom nettverket, men blei stoppa av <strong>innkomande brannmur på SQL-tenaren</strong>. No har du handfast bevis til serverdrifta!"
+        fasit: "At pakken dukkar opp i <code>pfirewall.log</code> på serveren som <code>DROP ... RECEIVE</code> betyr at han kom seg både ut frå klienten og gjennom nettverket, men blei stoppa av <strong>innkomande brannmur på SQL-tenaren</strong>. No har du eit sikkert bevis å gi til serverdrifta."
     }
 ];
 
@@ -2407,7 +2450,7 @@ function teiknSak() {
                 ? "Svært bra! Du har god kontroll på profilar, regelprioritet og sikker feilsøking."
                 : "God start! Sjå over del 1–5 og prøv sakene ein gong til – då sit dette i fingrane.";
         const lagraNamn = localStorage.getItem("kode101-namn") || "";
-        const dato = new Date().toLocaleDateString("nn-NO");
+        const dato = new Date().toLocaleDateString(["nn-NO", "nb-NO"]);
         $("sakVisning").innerHTML = `
             <div class="merknad ${godkjend ? "ok" : "info"}" style="text-align:center; padding:24px;">
                 <strong style="font-family:var(--display); font-size:2rem; display:block; margin-bottom:6px;">${sakPoeng} av ${saker.length} rette</strong>
@@ -2490,8 +2533,11 @@ function teiknSak() {
     const s = saker[sakIdx];
     sakSvart = false;
     const metaHtml = s.meta.map(([k, v]) => `<div class="meta-felt"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
-    const altHtml = s.alternativ.map((a, i) => `
-        <button type="button" class="svar-knapp" data-alt="${i}">${esc(a.tekst)}</button>
+    // Ny rekkjefølgje kvar gong, så rett svar ikkje står fast på same plass
+    const rekkje = s.alternativ.map((_, i) => i);
+    for (let i = rekkje.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rekkje[i], rekkje[j]] = [rekkje[j], rekkje[i]]; }
+    const altHtml = rekkje.map(i => `
+        <button type="button" class="svar-knapp" data-alt="${i}">${esc(s.alternativ[i].tekst)}</button>
     `).join("");
 
     $("sakVisning").innerHTML = `
@@ -2508,7 +2554,7 @@ function teiknSak() {
             </div>
         </div>
         <div class="svar-liste" id="svarListe">${altHtml}</div>
-        <div id="sakTilbakemelding"></div>
+        <div id="sakTilbakemelding" role="status"></div>
     `;
 
     $("svarListe").querySelectorAll("button").forEach(btn => {
@@ -2519,7 +2565,8 @@ function teiknSak() {
             const erRett = s.alternativ[valt].rett;
             if (erRett) sakPoeng++;
 
-            $("svarListe").querySelectorAll("button").forEach((b, i) => {
+            $("svarListe").querySelectorAll("button").forEach(b => {
+                const i = Number(b.dataset.alt);
                 b.disabled = true;
                 if (s.alternativ[i].rett) b.classList.add("rett");
                 else if (i === valt) b.classList.add("feil");
@@ -2533,9 +2580,12 @@ function teiknSak() {
                 </div>
             `;
             teiknSakTopp();
-            $("nesteSak").addEventListener("click", () => {
+            $("nesteSak").focus({ preventScroll: true });
+            $("nesteSak").addEventListener("click", e => {
+                if (e.detail > 1) return;
                 sakIdx++;
                 teiknSak();
+                document.querySelector("#saker .sak-topp").scrollIntoView({ block: "start", behavior: "instant" });
             });
         });
     });
