@@ -403,6 +403,7 @@
             <div class="larar-liste">
                 <p><strong>Alt på sida kan brukast fritt.</strong> Bruk det gjerne i eiga undervisning. Programbibliotek og innhald frå andre følgjer sine eigne vilkår.</p>
                 <p><strong>Ingen innlogging og ingenting å installere.</strong> Nesten alt verkar rett i nettlesaren, òg på mobil. Framdrifta til eleven blir lagra på eiga maskin og kan flyttast med «Min framdrift».</p>
+                <p><strong>Veit du ikkje kvar du skal starte?</strong> <a href="laeringsveg.html">Læringsvegen</a> tek deg gjennom faga i rett rekkjefølgje, heilt fram til eksamen.</p>
                 <p><strong>Vel fag øvst.</strong> Du kan òg lenkje rett til eit fag:
                     <a href="?fag=drift">Driftsstøtte</a>, <a href="?fag=brukarstotte">Brukarstøtte</a>, <a href="?fag=utvikling">Utvikling</a> og <a href="?fag=tek">Teknologiforståing</a>.</p>
                 <p><strong>Tre slags sider:</strong> <em>101-kursa</em> lærer bort eit verktøy frå botnen, <em>labbane og simulatorane</em> gir realistiske saker, og <em>knappane</em> er testar i bronse, sølv og gull.</p>
@@ -416,6 +417,8 @@
         <h2>Læring</h2>
         <h3>IT-fag: drift, brukarstøtte og utvikling</h3>
         <ul>
+            <li data-fag="tek drift brukarstotte utvikling" data-sok="læringsveg privatist eksamen rekkjefølgje pensum læreplan kompetansemål plan start studieplan ndla ikm1002 itk2001 itk2002 itk2003 itk2004"><a href="laeringsveg.html">Læringsvegen</a>
+                <span class="forklaring">IT-faga i rett rekkjefølgje frå første bit til eksamen: 36 etappar med stoff herifrå og frå NDLA, for privatistar og elevar</span></li>
             <li data-fag="drift brukarstotte tek" data-sok="DHCP, DNS, ARP, NAT, VLAN, UDP, ipconfig, gateway, RADIUS, 802.1X, Wi-Fi, brannmur, HTTPS, TLS, UEFI, Secure Boot, Windows Hello, sertifikat"><a href="oppstart.html">Oppstart på skulenettet</a>
                 <span class="forklaring">Frå av-knappen til Feide i 12 steg: følg pakkane i ditt eige tempo, og finn feilen i seks brukarstøtte-saker</span></li>
             <li data-fag="drift brukarstotte tek" data-sok="ping, traceroute, ruter"><a href="ping.html">Ping til verda</a>
@@ -860,7 +863,7 @@
             'subnettknappen', 'vlanknappen-v1', 'personvernknappen', 'krypteringsknappen', 'innloggingsknappen', 'nigangen',
             'imstord_intune_sim_v1', 'imstord_m365_sim_v1', 'windows-brannmur-best', 'skrivarfeilsoking-best',
             'itil-labben-v1', 'hakk-og-fiks-v1', 'ux-katastrofe-v1', 'feilsoking-v1', 'roslabben-v1',
-            'testing-ferdig', 'testing-data', 'fslab-done', 'fslab-best'
+            'testing-ferdig', 'testing-data', 'fslab-done', 'fslab-best', 'laeringsveg-v1'
         ]);
 
         const lesJson = (k, std = null) => {
@@ -1025,6 +1028,12 @@
                 const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
                 if (Array.isArray(a) && Array.isArray(b)) return JSON.stringify([...new Set([...a, ...b])]);
                 return Array.isArray(a) ? eksRaw : impRaw;
+            }
+            if (key === 'laeringsveg-v1') {
+                const a = parseTrygg(eksRaw), b = parseTrygg(impRaw);
+                if (!a || !b) return a ? eksRaw : impRaw;
+                const saman = f => [...new Set([...(Array.isArray(a[f]) ? a[f] : []), ...(Array.isArray(b[f]) ? b[f] : [])])];
+                return JSON.stringify({ gjort: saman('gjort'), hopp: saman('hopp') });
             }
             if (key === 'windows-brannmur-best' || key === 'skrivarfeilsoking-best' || key === 'fslab-best') {
                 return String(Math.max(Number(eksRaw) || 0, Number(impRaw) || 0));

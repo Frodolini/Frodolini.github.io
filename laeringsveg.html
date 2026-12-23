@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Læringsvegen – IT-faga steg for steg</title>
+<meta name="description" content="Ein læringsveg for privatistar og elevar gjennom Teknologiforståing, Driftsstøtte, Brukarstøtte og Utvikling, med stoff frå imstord.no og NDLA i rett rekkjefølgje.">
+<link rel="canonical" href="https://imstord.no/laeringsveg.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+<!--
+  Læringsvegen. Kvart steg har ein fast data-id (t.d. "d3-2"). Framdrifta til elevane er lagra på desse,
+  så ikkje byt om på data-id når du flyttar eller fjernar eit steg. Nye steg får eit nytt nummer.
+-->
+<style>
+:root {
+    --gron: #2e7d32; --gron-mork: #1b5e20;
+    --bakgrunn: #f3f7f1; --flate: #ffffff; --blekk: #16231a; --dempa: #56635a;
+    --linje: #d5ded3; --lenke: #1b5e20; --sol: #ffd54a; --sol-tekst: #4a3800;
+    --les: #1f5a86; --ov: #1b5e20; --test: #7a5200; --gjer: #7b3f61;
+    --overskrift: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+    --tekst: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bakgrunn: #111a13; --flate: #19241c; --blekk: #e7eee7; --dempa: #a3b1a6;
+        --linje: #2d3b30; --lenke: #93dc98;
+        --les: #93c9f0; --ov: #93dc98; --test: #f2c661; --gjer: #eaa9cb;
+        color-scheme: dark;
+    }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bakgrunn); color: var(--blekk); font-family: var(--tekst); font-size: 17px; line-height: 1.55; }
+.innhald { max-width: 800px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+a { color: var(--lenke); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--sol); outline-offset: 2px; border-radius: 4px; }
+main :focus-visible { outline-color: var(--gron); }
+@media (prefers-color-scheme: dark) { main :focus-visible { outline-color: var(--sol); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hopp { position: absolute; left: -999px; top: 8px; background: var(--sol); color: var(--sol-tekst); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+.hopp:focus { left: 8px; z-index: 10; }
+
+header { background: var(--gron); color: #fff; }
+header .innhald { padding-top: 16px; padding-bottom: 26px; }
+header a { color: #fff; font-size: 15px; }
+h1 { font-family: var(--overskrift); font-weight: 800; font-size: clamp(38px, 9vw, 62px); line-height: .98; letter-spacing: -.025em; margin: 18px 0 0; }
+.ingress { margin: 12px 0 0; max-width: 34em; font-size: 18px; }
+
+nav { background: var(--gron-mork); position: sticky; top: 0; z-index: 5; }
+nav .innhald { display: flex; gap: 4px; overflow-x: auto; padding-top: 7px; padding-bottom: 7px; scrollbar-width: none; }
+nav .innhald::-webkit-scrollbar { display: none; }
+nav a { flex: none; color: #fff; text-decoration: none; font-size: 14.5px; font-weight: 600; padding: 7px 11px; border-radius: 8px; }
+nav a:hover { background: rgba(255,255,255,.16); }
+nav a span { font-weight: 400; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+main { padding-top: 22px; padding-bottom: 48px; }
+h2 { font-family: var(--overskrift); font-weight: 750; font-size: 30px; line-height: 1.1; letter-spacing: -.015em; margin: 0; }
+h3 { font-family: var(--overskrift); font-size: 20px; line-height: 1.2; margin: 0 0 6px; }
+h4 { font-size: 17px; margin: 24px 0 2px; }
+p { margin: 0 0 10px; }
+
+/* Neste steg */
+.neste { background: var(--flate); border: 1px solid var(--linje); border-radius: 14px; padding: 18px 18px 20px; }
+.neste .kvar { color: var(--dempa); font-size: 15px; margin: 0; }
+.neste h2 { font-size: 25px; margin: 2px 0 6px; }
+.knapp { font: 700 17px var(--tekst); display: inline-block; background: var(--gron); color: #fff; border: 0; border-radius: 10px; text-decoration: none; padding: 12px 20px; cursor: pointer; margin-top: 4px; }
+.knapp:hover { background: var(--gron-mork); }
+.stolpe { height: 8px; background: var(--linje); border-radius: 4px; overflow: hidden; margin: 8px 0 12px; }
+.stolpe span { display: block; height: 100%; width: 0; background: var(--gron); }
+@media (prefers-color-scheme: dark) { .stolpe span { background: #6fce76; } }
+
+.slik { margin: 26px 0 0; }
+.slagliste { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; grid-template-columns: 1fr; gap: 6px; }
+@media (min-width: 620px) { .slagliste { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
+.info { margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--linje); }
+
+section { padding-top: 44px; }
+.trinn { color: var(--dempa); font-weight: 500; }
+.fakta { color: var(--dempa); font-size: 15.5px; margin: 6px 0 0; }
+.hopp-over { display: inline-flex; align-items: center; gap: 9px; font-size: 15.5px; padding: 4px 0; cursor: pointer; }
+input[type=checkbox] { width: 24px; height: 24px; margin: 0; accent-color: var(--gron); flex: none; cursor: pointer; }
+
+/* Vegen: ei strek med nummererte stopp */
+.etappe { position: relative; }
+.etappe::before { content: ""; position: absolute; left: 19px; top: 0; bottom: 0; width: 3px; background: var(--linje); }
+.fagtopp + .etappe::before { top: 30px; }
+.etappe.sist::before { bottom: auto; height: 30px; }
+.etappe[open].sist::before { height: auto; bottom: 0; }
+.etappe > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 9px 0; min-height: 58px; }
+.etappe > summary::-webkit-details-marker { display: none; }
+.nr { position: relative; flex: none; width: 41px; height: 41px; border-radius: 50%; display: grid; place-items: center; background: var(--flate); border: 3px solid var(--linje); font: 700 16px var(--tekst); font-variant-numeric: tabular-nums; }
+.et-tittel { font-family: var(--overskrift); font-weight: 650; font-size: 19px; line-height: 1.2; }
+.etappe > summary:hover .et-tittel { text-decoration: underline; text-underline-offset: 4px; }
+.et-tal { margin-left: auto; flex: none; color: var(--dempa); font-size: 15px; font-variant-numeric: tabular-nums; }
+.etappe.ferdig .nr { background: var(--gron); border-color: var(--gron); color: #fff; }
+.etappe.no .nr { background: var(--sol); border-color: var(--sol); color: var(--sol-tekst); }
+.et-kropp { margin-left: 55px; padding: 2px 0 26px; }
+@media (max-width: 520px) { .et-kropp { margin-left: 41px; } .etappe > summary { gap: 12px; } }
+section.hoppa .etappe, section.hoppa .info { display: none; }
+
+.stega { list-style: none; margin: 14px 0 0; padding: 0; }
+.steg { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--linje); }
+.steg > div { min-width: 0; }
+.steg p { margin: 2px 0 0; }
+.slag { font-weight: 700; margin-right: 3px; }
+.les .slag { color: var(--les); } .ov .slag { color: var(--ov); } .test .slag { color: var(--test); } .lag .slag { color: var(--gjer); }
+.stegnamn { font-weight: 700; }
+.valfri { font-size: 14px; color: var(--dempa); }
+.mi { font-size: 14.5px; color: var(--dempa); }
+.mi:not(:empty)::before { content: " · "; }
+.ndla { list-style: none; margin: 3px 0 0; padding: 0; }
+.ndla li { padding: 3px 0; line-height: 1.4; }
+.steg.gjort .stegnamn { font-weight: 500; }
+.steg.gjort > div { opacity: .78; }
+
+.hjelp { color: var(--dempa); font-size: 15.5px; margin: 0 0 6px; }
+.spm, .maal { border-top: 1px solid var(--linje); }
+.spm summary, .maal summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.spm p { padding: 0 0 8px 18px; }
+.maal { margin-top: 18px; }
+.maal summary { font-weight: 500; color: var(--dempa); }
+.maal ul { margin: 0 0 8px; padding-left: 20px; font-size: 15.5px; }
+code { font: .93em ui-monospace, Consolas, monospace; background: color-mix(in srgb, var(--gron) 12%, transparent); border-radius: 4px; padding: 1px 5px; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 16px; }
+caption { text-align: left; font-weight: 700; padding-bottom: 4px; }
+th, td { text-align: left; padding: 8px 10px 8px 0; border-top: 1px solid var(--linje); vertical-align: top; }
+thead th { border-top: 0; color: var(--dempa); font-weight: 600; font-size: 15px; }
+tbody th { font-weight: 600; }
+@media (max-width: 350px) { table { font-size: 14.5px; } th, td { padding-right: 6px; } }
+.lenkeliste { margin: 6px 0 14px; padding-left: 20px; }
+.nullstill { font: 600 15.5px var(--tekst); background: none; border: 0; padding: 6px 0; color: var(--lenke); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+footer { border-top: 1px solid var(--linje); color: var(--dempa); font-size: 15px; }
+footer .innhald { padding-top: 18px; padding-bottom: 28px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="hopp" href="#innhald">Hopp til innhaldet</a>
+<header>
+    <div class="innhald">
+        <a href="index.html">← Til framsida</a>
+        <h1>Læringsvegen</h1>
+        <p class="ingress">IT-faga i rett rekkjefølgje, frå første bit til eksamen. For deg som vil ta dei som privatist, og for deg som går i klassa og vil sjå heilskapen.</p>
+    </div>
+</header>
+<nav aria-label="Fag">
+    <div class="innhald">
+        <a href="#tek">Teknologi­forståing<span></span></a>
+        <a href="#drift">Driftsstøtte<span></span></a>
+        <a href="#brukar">Brukarstøtte<span></span></a>
+        <a href="#utv">Utvikling<span></span></a>
+        <a href="#til-slutt">Tverrfagleg<span></span></a>
+        <a href="#eksamen">Om eksamen</a>
+    </div>
+</nav>
+<main id="innhald" class="innhald">
+    <div class="neste" id="neste">
+        <p class="kvar" id="nesteKvar">Du startar her</p>
+        <h2 id="nesteTittel">Datamaskina frå innsida</h2>
+        <p id="nesteSteg">Vegen går gjennom fire fag. Ta éin etappe om gongen.</p>
+        <a class="knapp" id="nesteKnapp" href="#t1">Start</a>
+    </div>
+
+    <div class="slik">
+        <h3>Slik bruker du vegen</h3>
+        <p>Kvar etappe har nokre få steg. Ta dei ovanfrå og ned, og kryss av etter kvart. Alt stoffet er gratis.</p>
+        <ul class="slagliste">
+            <li class="les"><span class="slag">Les</span> forklaringar hos NDLA</li>
+            <li class="ov"><span class="slag">Øv</span> i labbar og kurs, dei fleste på imstord.no</li>
+            <li class="test"><span class="slag">Test</span> deg med bronse, sølv og gull</li>
+            <li class="lag"><span class="slag">Gjer</span> noko sjølv, på di eiga maskin</li>
+        </ul>
+        <p>Avkryssingane blir lagra i denne nettlesaren. Skal du byte maskin, bruker du «Min framdrift» på <a href="index.html">framsida</a>.</p>
+        <p><strong>Tid:</strong> Læreplanen reknar 636 timar til saman på dei fire faga. Med ti timar i veka er det litt over 60 veker. Kan du noko frå før, går det fortare.</p>
+        <p><strong>Utstyr:</strong> Du kjem langt med ein vanleg PC. Til serverlaben i Driftsstøtte bør han ha minst 16 GB minne og god diskplass.</p>
+    </div>
+
+    <section id="tek" data-fag="tek" aria-labelledby="h-tek">
+        <div class="fagtopp">
+            <h2 id="h-tek"><span class="trinn">Vg1</span> Teknologiforståing</h2>
+            <p class="fakta">Fagkode IKM1002 · 159 timar i læreplanen · <span class="fagtal"></span></p>
+            <div class="stolpe" aria-hidden="true"><span></span></div>
+            <p>Her byrjar du, same kva IT-fag du skal ta etterpå. Du lærer korleis maskiner og nett verkar, og korleis du held data trygge. Alt dette blir brukt att i Vg2.</p>
+            <label class="hopp-over"><input type="checkbox" data-hopp="tek"> Eg har dette faget frå før</label>
+        </div>
+        <details class="etappe" id="t1">
+            <summary><span class="nr" aria-hidden="true">1</span><span class="et-tittel"><span class="sr">Etappe 1: </span>Datamaskina frå innsida</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Alt anna i IT kviler på dette: kva maskina består av, og korleis ho lagrar tekst, bilete og lyd som nullar og einarar.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="t1-1" aria-labelledby="k-t1-1 n-t1-1">
+                    <div><span class="slag" id="k-t1-1">Les</span> <span class="stegnamn" id="n-t1-1">Analogt, digitalt, bit og byte</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/analoge-signal/1cf4d4564f" target="_blank" rel="noopener">Analoge signal</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/digitalisering/3135cb2b64" target="_blank" rel="noopener">Digitalisering</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/talsystem/ef9ae22cc4" target="_blank" rel="noopener">Talsystem</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/grunneiningane-bit-og-byte-og-konvertering-mellom-prefiks/c244d9e4e6" target="_blank" rel="noopener">Grunneiningane bit og byte og konvertering mellom prefiks</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t1-2" aria-labelledby="k-t1-2 n-t1-2">
+                    <div><span class="slag" id="k-t1-2">Øv</span> <a class="stegnamn" href="https://learningcontent.cisco.com/games/binary/index.html" target="_blank" rel="noopener" id="n-t1-2">Cisco Binary Game</a><p>Spel til du reknar mellom binært og desimalt utan å tenkje deg lenge om. Spelet ligg hos Cisco og er på engelsk.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t1-3" aria-labelledby="k-t1-3 n-t1-3">
+                    <div><span class="slag" id="k-t1-3">Øv</span> <a class="stegnamn" href="svartkvitt.html" data-side="svartkvitt.html" id="n-t1-3">Svart-kvitt</a><span class="mi"></span><p>Sjå kva som skjer med tala når eit fargebilete blir gjort om, piksel for piksel.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t1-4" aria-labelledby="k-t1-4 n-t1-4">
+                    <div><span class="slag" id="k-t1-4">Les</span> <span class="stegnamn" id="n-t1-4">Delane i datamaskina</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/prosessoren/d589269a21" target="_blank" rel="noopener">Prosessoren</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/hovudkortet/5acc026e45" target="_blank" rel="noopener">Hovudkortet</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/arbeidsminne-ram/29aa766b85" target="_blank" rel="noopener">Arbeidsminne (RAM)</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/lagringseiningar/db769fcf0d" target="_blank" rel="noopener">Lagringseiningar</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/straumforsyning-psu/82229c4f1d" target="_blank" rel="noopener">Straumforsyning (PSU)</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t1-5" aria-labelledby="k-t1-5 n-t1-5">
+                    <div><span class="slag" id="k-t1-5">Les</span> <span class="stegnamn" id="n-t1-5">Operativsystem og drivarar</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/operativsystem/c04d611412" target="_blank" rel="noopener">Operativsystem</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/drivarar/050197bf5a" target="_blank" rel="noopener">Drivarar</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/minnehierarki/45e59c7c76" target="_blank" rel="noopener">Minnehierarki</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t1-6" aria-labelledby="k-t1-6 n-t1-6">
+                    <div><span class="slag" id="k-t1-6">Gjer</span> <span class="stegnamn" id="n-t1-6">Kartlegg di eiga maskin</span><p>Finn prosessor, mengda RAM, type disk og versjon av operativsystemet. Skriv det ned, og forklar kva kvar del gjer.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på bit og byte?</summary><p>Ein bit er 0 eller 1. Ein byte er 8 bit. Nettfart blir oppgjeven i bit per sekund og filstorleik i byte, så 100 Mbit/s er høgst 12,5 MB per sekund.</p></details>
+            <details class="spm"><summary>Kvifor blir maskina treg når minnet (RAM) er fullt?</summary><p>Då må operativsystemet flytte data mellom minnet og disken. Disken er mykje tregare enn minnet.</p></details>
+            <details class="spm"><summary>Kva gjer ein drivar?</summary><p>Han er programvara som lèt operativsystemet snakke med ei bestemt maskinvare, til dømes eit skjermkort eller ein skrivar.</p></details>
+            </div>
+        </details>
+        <details class="etappe" id="t2">
+            <summary><span class="nr" aria-hidden="true">2</span><span class="et-tittel"><span class="sr">Etappe 2: </span>Slik verkar internett</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Når du veit kva som skjer frå du skriv ei adresse til sida kjem opp, forstår du òg kva som er gale når det stoppar.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="t2-1" aria-labelledby="k-t2-1 n-t2-1">
+                    <div><span class="slag" id="k-t2-1">Les</span> <span class="stegnamn" id="n-t2-1">Internett i korte trekk</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/internett-og-world-wide-web/ccfa0e8cb6" target="_blank" rel="noopener">Internett og World Wide Web</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/internetts-historie/6de3242170" target="_blank" rel="noopener">Internetts historie</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/linjesvitsjing-og-pakkesvitsjing/6f14b1b49f" target="_blank" rel="noopener">Linjesvitsjing og pakkesvitsjing</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t2-2" aria-labelledby="k-t2-2 n-t2-2">
+                    <div><span class="slag" id="k-t2-2">Les</span> <span class="stegnamn" id="n-t2-2">Lag, pakkar og adresser</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/introduksjon-til-datanettverk/b05487840c" target="_blank" rel="noopener">Introduksjon til datanettverk</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/tcpip-modellen/c1053bcf94" target="_blank" rel="noopener">TCP/IP-modellen</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/ip-adresser/a14943faa6" target="_blank" rel="noopener">IP-adresser</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/ipv4/018c76ed9c" target="_blank" rel="noopener">IPv4</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/nat/7e73ed9876" target="_blank" rel="noopener">NAT</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t2-3" aria-labelledby="k-t2-3 n-t2-3">
+                    <div><span class="slag" id="k-t2-3">Les</span> <span class="stegnamn" id="n-t2-3">DHCP og DNS</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/dhcp/1e7b730b39" target="_blank" rel="noopener">DHCP</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/dns-oppslag/500f524200" target="_blank" rel="noopener">DNS-oppslag</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/domeneoppbygging-og-toppdomene/97dc9f8ae8" target="_blank" rel="noopener">Domeneoppbygging og toppdomene</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t2-4" aria-labelledby="k-t2-4 n-t2-4">
+                    <div><span class="slag" id="k-t2-4">Øv</span> <a class="stegnamn" href="oppstart.html" data-side="oppstart.html" id="n-t2-4">Oppstart på skulenettet</a><span class="mi"></span><p>Følg pakkane i 12 steg, frå av-knappen til Feide. Ta eitt steg om gongen.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t2-5" aria-labelledby="k-t2-5 n-t2-5">
+                    <div><span class="slag" id="k-t2-5">Øv</span> <a class="stegnamn" href="ping.html" data-side="ping.html" id="n-t2-5">Ping til verda</a><span class="mi"></span><p>Send ekte ping og traceroute til tre land. Prøv å forklare kvifor svartida er ulik.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t2-6" aria-labelledby="k-t2-6 n-t2-6">
+                    <div><span class="slag" id="k-t2-6">Øv</span> <a class="stegnamn" href="cmd101.html" data-side="cmd101.html" id="n-t2-6">CMD 101</a><span class="mi"></span><p>Ta leksjon 1, 2, 6 og 7. Då kan du bruke <code>ipconfig</code> og <code>ping</code> på di eiga maskin. Resten kjem i Vg2.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva skjer når du skriv inn ei nettadresse?</summary><p>Maskina spør DNS om IP-adressa, koplar seg til serveren, avtaler kryptering (TLS) når adressa startar med https, ber om sida og viser det som kjem tilbake.</p></details>
+            <details class="spm"><summary>Kva gjer DHCP?</summary><p>Deler automatisk ut IP-adresse, nettmaske, gateway og DNS-server til maskiner som koplar seg på nettet.</p></details>
+            <details class="spm"><summary>Kvifor bruker heimeruteren NAT?</summary><p>Det finst for få IPv4-adresser. Med NAT kan mange maskiner med private adresser dele éi offentleg adresse.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>gjere greie for korleis internett fungerer, og korleis det blir brukt til kommunikasjon og lagring</li><li>beskrive, utforske og konfigurere datanettverk med eigne subnett</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t3">
+            <summary><span class="nr" aria-hidden="true">3</span><span class="et-tittel"><span class="sr">Etappe 3: </span>Subnett og ditt eige nett</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Å dele opp eit nett er noko av det vanskelegaste i Vg1. Det blir lett når du har øvd nok, og du treng det gjennom heile Driftsstøtte.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t3-1" aria-labelledby="k-t3-1 n-t3-1">
+                    <div><span class="slag" id="k-t3-1">Øv</span> <a class="stegnamn" href="subnettknappen.html" data-side="subnettknappen.html" id="n-t3-1">Subnettknappen: øvingsdelen</a><span class="mi"></span><p>Start med bit-brytarane og subnettlabben øvst på sida. Bruk god tid her.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t3-2" aria-labelledby="k-t3-2 n-t3-2">
+                    <div><span class="slag" id="k-t3-2">Gjer</span> <span class="stegnamn" id="n-t3-2">Rekn på adresser</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/oppgaver-om-ip-adresser/c1f7345f0a" target="_blank" rel="noopener">Oppgåver om IP-adresser</a></li></ul></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="t3-3" aria-labelledby="k-t3-3 n-t3-3">
+                    <div><span class="slag" id="k-t3-3">Test</span> <a class="stegnamn" href="subnettknappen.html" data-side="subnettknappen.html" id="n-t3-3">Subnettknappen: bronse og sølv</a><span class="mi"></span><p>Gull ventar til Vg2.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t3-4" aria-labelledby="k-t3-4 n-t3-4">
+                    <div><span class="slag" id="k-t3-4">Les</span> <span class="stegnamn" id="n-t3-4">Kablar og radiosignal</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/nettverkskabel/08d0ec27b3" target="_blank" rel="noopener">Nettverkskabel</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/terminering-av-rj45-plugg/4a631174eb" target="_blank" rel="noopener">Terminering av RJ45-plugg</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/radiosignal/a9c5e95737" target="_blank" rel="noopener">Radiosignal</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/korleis-radiosignal-blir-forstyrra/02394b12f6" target="_blank" rel="noopener">Korleis radiosignal blir forstyrra</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t3-5" aria-labelledby="k-t3-5 n-t3-5">
+                    <div><span class="slag" id="k-t3-5">Les</span> <span class="stegnamn" id="n-t3-5">Når nettet ikkje verkar</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/feilsoking-pa-nettverk-og-maskin/c1b1b6defb" target="_blank" rel="noopener">Feilsøking på nettverk og maskin</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t3-6" aria-labelledby="k-t3-6 n-t3-6">
+                    <div><span class="slag" id="k-t3-6">Gjer</span> <span class="stegnamn" id="n-t3-6">Teikn og bygg eit nett</span><p>Teikn heimenettet ditt med IP-adresser. Bygg så eit nett med to subnett og ein ruter i Cisco Packet Tracer (gratis, men du må lage konto hos Cisco), og få maskinene til å pinge kvarandre.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kor mange vertar er det plass til i eit /26-nett?</summary><p>62. Det er 6 bit att til vertar, altså 64 adresser, og nettadressa og kringkastingsadressa kan ikkje brukast.</p></details>
+            <details class="spm"><summary>Er 192.168.1.20/25 og 192.168.1.200/25 i same nett?</summary><p>Nei. Den første ligg i 192.168.1.0–127 og den andre i 192.168.1.128–255. Dei treng ein ruter for å nå kvarandre.</p></details>
+            <details class="spm"><summary>Kvifor deler ein eit nett i subnett?</summary><p>Det gir mindre kringkasting og betre oversikt, og trafikken mellom delane kan styrast i ein ruter eller brannmur.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>beskrive, utforske og konfigurere datanettverk med eigne subnett</li><li>gjere greie for korleis internett fungerer, og korleis det blir brukt til kommunikasjon og lagring</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t4">
+            <summary><span class="nr" aria-hidden="true">4</span><span class="et-tittel"><span class="sr">Etappe 4: </span>Truslar og trygg innlogging</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Dei fleste angrep startar med eit menneske og eit passord. Her lærer du kva som truar, og kva tiltak som hjelper.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="t4-1" aria-labelledby="k-t4-1 n-t4-1">
+                    <div><span class="slag" id="k-t4-1">Les</span> <span class="stegnamn" id="n-t4-1">Verdiar, truslar og sårbarheiter</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/it-sikkerheit/314670eaec" target="_blank" rel="noopener">IT-sikkerheit</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/konfidensialitet-integritet-og-tilgjengelegheit/bfa554f38c" target="_blank" rel="noopener">Konfidensialitet, integritet og tilgjengelegheit</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/uonskte-hendingar/629fb8a925" target="_blank" rel="noopener">Uønskte hendingar</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/phishing---nettfisking/7b385ab16f" target="_blank" rel="noopener">Phishing – nettfisking</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/identitetstjuveri/a1b7cfc0f1" target="_blank" rel="noopener">Identitetstjuveri</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/utpressing-pa-internett/838d57bf6f" target="_blank" rel="noopener">Utpressing på internett</a></li></ul></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="t4-2" aria-labelledby="k-t4-2 n-t4-2">
+                    <div><span class="slag" id="k-t4-2">Test</span> <a class="stegnamn" href="phishingknappen.html" data-side="phishingknappen.html" id="n-t4-2">Phishing-detektiven</a><span class="mi"></span><p>Finn teiknet som avslører meldinga.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t4-3" aria-labelledby="k-t4-3 n-t4-3">
+                    <div><span class="slag" id="k-t4-3">Les</span> <span class="stegnamn" id="n-t4-3">Innlogging</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/korleis-autentiserer-vi-oss/c1dda89b6d" target="_blank" rel="noopener">Korleis autentiserer vi oss?</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/korleis-lagar-vi-gode-passord/889aaa06c9" target="_blank" rel="noopener">Korleis lagar vi gode passord?</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/fleirfaktor-palogging/d1c9072167" target="_blank" rel="noopener">Fleirfaktor-pålogging</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t4-4" aria-labelledby="k-t4-4 n-t4-4">
+                    <div><span class="slag" id="k-t4-4">Øv</span> <a class="stegnamn" href="passord.html" data-side="passord.html" id="n-t4-4">Passord og passordknekking</a><span class="mi"></span><p>Sjå kor lang tid det tek å knekkje ulike passord. Ikkje skriv inn eit passord du bruker.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t4-5" aria-labelledby="k-t4-5 n-t4-5">
+                    <div><span class="slag" id="k-t4-5">Øv</span> <a class="stegnamn" href="totp.html" data-side="totp.html" id="n-t4-5">Tofaktor med kodeapp</a><span class="mi"></span><p>Skann koden med mobilen, og sjå korleis dei seks siffera blir til.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t4-6" aria-labelledby="k-t4-6 n-t4-6">
+                    <div><span class="slag" id="k-t4-6">Øv</span> <a class="stegnamn" href="passkeys.html" data-side="passkeys.html" id="n-t4-6">Passkeys</a><span class="mi"></span><p>Finn ut kvifor phishing ikkje verkar mot ein passkey.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t4-7" aria-labelledby="k-t4-7 n-t4-7">
+                    <div><span class="slag" id="k-t4-7">Les</span> <span class="stegnamn" id="n-t4-7">Vurdere risiko og velje tiltak</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/vurdere-risiko/3ef5e8dda1" target="_blank" rel="noopener">Vurdere risiko</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/risikoanalyse/4ebd88072a" target="_blank" rel="noopener">Risikoanalyse</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/fysisk-og-logisk-sikkerheit/f9c7b6d9e3" target="_blank" rel="noopener">Fysisk og logisk sikkerheit</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/nar-angrepet-treffer-bedrifta/b440d6dff4" target="_blank" rel="noopener">Når angrepet treffer bedrifta</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/norske-ikt-sikkerheitsorganisasjonar/679ebc6398" target="_blank" rel="noopener">Norske IKT-sikkerheitsorganisasjonar</a></li></ul></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva betyr konfidensialitet, integritet og tilgjengelegheit?</summary><p>Konfidensialitet: berre dei som skal, får sjå data. Integritet: data er rette og ikkje endra av uvedkomande. Tilgjengelegheit: data er der når du treng dei.</p></details>
+            <details class="spm"><summary>Kvifor hjelper tofaktor når passordet er stole?</summary><p>Angriparen manglar den andre faktoren, til dømes telefonen. Men ein kode kan lurast ut av deg på ei falsk side. Ein passkey verkar berre på den ekte sida.</p></details>
+            <details class="spm"><summary>Du har skrive passordet ditt på ei phishing-side. Kva gjer du?</summary><p>Byt passord på den ekte sida med ein gong, logg ut alle andre økter, sjekk at tofaktor er på, og meld frå til IT-avdelinga.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>utforske og beskrive digitale truslar, verdiar og sårbarheiter i samfunnet</li><li>vurdere, tilrå og kvalitetssikre tiltak som reduserer risikoen for uønskt spreiing av data</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t5">
+            <summary><span class="nr" aria-hidden="true">5</span><span class="et-tittel"><span class="sr">Etappe 5: </span>Kryptering</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Kryptering er grunnen til at du kan bruke nettbank på eit ope trådlaust nett. Ta sidene i denne rekkjefølgja, for kvar av dei byggjer på den førre.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="t5-1" aria-labelledby="k-t5-1 n-t5-1">
+                    <div><span class="slag" id="k-t5-1">Les</span> <span class="stegnamn" id="n-t5-1">Kva kryptering er</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/kryptering/c26fa37af3" target="_blank" rel="noopener">Kryptering</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/bruk-av-kryptering/eddbbff199" target="_blank" rel="noopener">Bruk av kryptering</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t5-2" aria-labelledby="k-t5-2 n-t5-2">
+                    <div><span class="slag" id="k-t5-2">Øv</span> <a class="stegnamn" href="rot13.html" data-side="rot13.html" id="n-t5-2">ROT-chiffer</a><span class="mi"></span><p>Knekk ein enkel kode, så forstår du kvifor vi treng betre metodar.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t5-3" aria-labelledby="k-t5-3 n-t5-3">
+                    <div><span class="slag" id="k-t5-3">Øv</span> <a class="stegnamn" href="hash.html" data-side="hash.html" id="n-t5-3">Hashfunksjonar</a><span class="mi"></span><p>Endre éin bokstav og sjå kva som skjer med hashen.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t5-4" aria-labelledby="k-t5-4 n-t5-4">
+                    <div><span class="slag" id="k-t5-4">Øv</span> <a class="stegnamn" href="symmetrisk.html" data-side="symmetrisk.html" id="n-t5-4">Symmetrisk kryptering</a><span class="mi"></span><p>Same nøkkel låser og låser opp.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t5-5" aria-labelledby="k-t5-5 n-t5-5">
+                    <div><span class="slag" id="k-t5-5">Øv</span> <a class="stegnamn" href="asymmetrisk.html" data-side="asymmetrisk.html" id="n-t5-5">Asymmetrisk kryptering</a><span class="mi"></span><p>Ein offentleg og ein privat nøkkel, og digital signatur.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t5-6" aria-labelledby="k-t5-6 n-t5-6">
+                    <div><span class="slag" id="k-t5-6">Øv</span> <a class="stegnamn" href="sertifikat.html" data-side="sertifikat.html" id="n-t5-6">Sertifikat og HTTPS</a><span class="mi"></span><p>Korleis nettlesaren veit at han snakkar med rett server.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t5-7" aria-labelledby="k-t5-7 n-t5-7">
+                    <div><span class="slag" id="k-t5-7">Øv</span> <a class="stegnamn" href="tpm.html" data-side="tpm.html" id="n-t5-7">TPM-brikka</a><span class="mi"></span><p>Kvar maskina gøymer nøkkelen til disken.</p></div>
+                </li>
+                <li class="steg ov" data-valfri>
+                    <input type="checkbox" data-id="t5-8" aria-labelledby="k-t5-8 n-t5-8">
+                    <div><span class="slag" id="k-t5-8">Øv</span> <a class="stegnamn" href="diffie-hellman.html" data-side="diffie-hellman.html" id="n-t5-8">Diffie-Hellman</a><span class="mi"></span> <span class="valfri">valfritt</span><p>Korleis to kan bli einige om ein nøkkel medan andre lyttar.</p></div>
+                </li>
+                <li class="steg ov" data-valfri>
+                    <input type="checkbox" data-id="t5-9" aria-labelledby="k-t5-9 n-t5-9">
+                    <div><span class="slag" id="k-t5-9">Øv</span> <a class="stegnamn" href="blokkjede.html" data-side="blokkjede.html" id="n-t5-9">Blokkjeder</a><span class="mi"></span> <span class="valfri">valfritt</span><p>Hashing brukt til å gjere juks synleg.</p></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="t5-10" aria-labelledby="k-t5-10 n-t5-10">
+                    <div><span class="slag" id="k-t5-10">Test</span> <a class="stegnamn" href="krypteringsknappen.html" data-side="krypteringsknappen.html" id="n-t5-10">Krypteringsknappen</a><span class="mi"></span><p>Bronse og sølv held i Vg1.</p></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="t5-11" aria-labelledby="k-t5-11 n-t5-11">
+                    <div><span class="slag" id="k-t5-11">Test</span> <a class="stegnamn" href="innloggingsknappen.html" data-side="innloggingsknappen.html" id="n-t5-11">Innloggingsknappen</a><span class="mi"></span><p>Samlar trådane frå denne etappen og den førre.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på symmetrisk og asymmetrisk kryptering?</summary><p>Symmetrisk bruker same nøkkel begge vegar og er rask. Asymmetrisk bruker eit nøkkelpar, så du slepp å dele ein hemmeleg nøkkel på førehand. HTTPS bruker begge.</p></details>
+            <details class="spm"><summary>Kvifor kan du ikkje dekryptere ein hash?</summary><p>Hashing går berre éin veg og har ingen nøkkel. Ein kan gjette på innhaldet og samanlikne, og difor er korte passord utrygge.</p></details>
+            <details class="spm"><summary>Kva fortel https deg, og kva fortel det ikkje?</summary><p>At trafikken er kryptert og at sertifikatet høyrer til adressa. Det seier ikkje at dei som eig sida, er ærlege.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>vurdere, tilrå og kvalitetssikre tiltak som reduserer risikoen for uønskt spreiing av data</li><li>utforske og beskrive digitale truslar, verdiar og sårbarheiter i samfunnet</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t6">
+            <summary><span class="nr" aria-hidden="true">6</span><span class="et-tittel"><span class="sr">Etappe 6: </span>Personvern</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">IT-folk har tilgang til mykje dei ikkje skal bry seg med. Du må kjenne reglane, og kunne forklare kvifor dei finst.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="t6-1" aria-labelledby="k-t6-1 n-t6-1">
+                    <div><span class="slag" id="k-t6-1">Les</span> <span class="stegnamn" id="n-t6-1">Lova og prinsippa</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/personopplysingslova/c11fad08e4" target="_blank" rel="noopener">Personopplysingslova</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/personvernprinsippa/80da5a4576" target="_blank" rel="noopener">Personvernprinsippa</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/datatilsynet/f8f557c533" target="_blank" rel="noopener">Datatilsynet</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t6-2" aria-labelledby="k-t6-2 n-t6-2">
+                    <div><span class="slag" id="k-t6-2">Les</span> <span class="stegnamn" id="n-t6-2">Sporing og kontroll</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/korleis-blir-vi-spora-pa-nett/65c1a779fb" target="_blank" rel="noopener">Korleis blir vi spora på nett?</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/hald-kontroll-pa-personopplysningane-dine/4f54cc6a04" target="_blank" rel="noopener">Hald kontroll på personopplysningane dine</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/sikker-sletting/52d69005a3" target="_blank" rel="noopener">Sikker sletting</a></li></ul></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="t6-3" aria-labelledby="k-t6-3 n-t6-3">
+                    <div><span class="slag" id="k-t6-3">Test</span> <a class="stegnamn" href="personvernknappen.html" data-side="personvernknappen.html" id="n-t6-3">Personvernknappen</a><span class="mi"></span><p>Øv i labben øvst først, og ta så bronse.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t6-4" aria-labelledby="k-t6-4 n-t6-4">
+                    <div><span class="slag" id="k-t6-4">Gjer</span> <span class="stegnamn" id="n-t6-4">Les ei personvernerklæring</span><p>Vel ein app du bruker. Finn ut kva han samlar inn, kvifor, og kven som får det. Skriv fem setningar om det.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er ein personopplysning?</summary><p>Alt som kan knytast til ein bestemt person: namn, bilete, adresse, IP-adresse, karakterar og meir.</p></details>
+            <details class="spm"><summary>Kva betyr det å ha eit behandlingsgrunnlag?</summary><p>At det finst ein lovleg grunn til å bruke opplysningane, til dømes samtykke, ein avtale eller ei plikt i lova.</p></details>
+            <details class="spm"><summary>Kva er dataminimering?</summary><p>At du berre samlar inn det du treng til formålet, og ikkje meir.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>gjere greie for korleis ein behandlar informasjon og personopplysningar i tråd med gjeldande regelverk</li><li>vurdere, tilrå og kvalitetssikre tiltak som reduserer risikoen for uønskt spreiing av data</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t7">
+            <summary><span class="nr" aria-hidden="true">7</span><span class="et-tittel"><span class="sr">Etappe 7: </span>Utstyr, HMS og berekraft</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Utstyr skal kjøpast inn, setjast opp, brukast trygt og kastast rett. Dette er lett å gløyme når ein øver, men det står i læreplanen.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="t7-1" aria-labelledby="k-t7-1 n-t7-1">
+                    <div><span class="slag" id="k-t7-1">Les</span> <span class="stegnamn" id="n-t7-1">Helse, miljø og sikkerheit</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/grunnleggande-hms/74a43ac004" target="_blank" rel="noopener">Grunnleggande HMS</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/it-og-hms/fbc7557911" target="_blank" rel="noopener">IT og HMS</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/arbeidsmiljolova/2a43e38a30" target="_blank" rel="noopener">Arbeidsmiljølova</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/ergonomi/9e8eb5a042" target="_blank" rel="noopener">Ergonomi</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/avviksrapportering/0cd54b209b" target="_blank" rel="noopener">Avviksrapportering</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/statisk-elektrisitet/324fe48a95" target="_blank" rel="noopener">Statisk elektrisitet</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t7-2" aria-labelledby="k-t7-2 n-t7-2">
+                    <div><span class="slag" id="k-t7-2">Les</span> <span class="stegnamn" id="n-t7-2">Berekraft</span><p>Artiklane ligg i Vg2-faget hos NDLA, men passar godt her òg.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/berekraft-innan-it/55883ce021" target="_blank" rel="noopener">Berekraft innan IT</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/levetid-pa-elektronisk-og-mekanisk-utstyr/c09661c680" target="_blank" rel="noopener">Levetid på elektronisk og mekanisk utstyr</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t7-3" aria-labelledby="k-t7-3 n-t7-3">
+                    <div><span class="slag" id="k-t7-3">Øv</span> <a class="stegnamn" href="intune-simulator.html" data-side="intune-simulator.html" id="n-t7-3">Microsoft Intune-simulator</a><span class="mi"></span><p>Ta oppgåve 1, 5 og 6. Då ser du korleis ei verksemd styrer alle maskinene frå éin stad. Resten kjem i Driftsstøtte.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t7-4" aria-labelledby="k-t7-4 n-t7-4">
+                    <div><span class="slag" id="k-t7-4">Gjer</span> <span class="stegnamn" id="n-t7-4">Skriv ei HMS-sjekkliste</span><p>Lag ei liste for å byte minne eller disk i ei stasjonær maskin: straum, jording, løfting, orden og kva du gjer med gamle delar.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva gjer du før du opnar ei datamaskin?</summary><p>Slår av, dreg ut straumkabelen og jordar deg mot statisk elektrisitet. Sjølve straumforsyninga skal du aldri opne, for ho kan ha farleg spenning lenge etter at kabelen er ute.</p></details>
+            <details class="spm"><summary>Kva er vitsen med ei sentral administrasjonsplattform?</summary><p>IT-avdelinga kan setje opp, oppdatere, sikre og slette mange einingar frå éin stad, òg når dei er ute av huset.</p></details>
+            <details class="spm"><summary>Korleis kan ei verksemd bruke IT meir berekraftig?</summary><p>Bruke utstyret lenger, reparere, kjøpe brukt eller utstyr som kan reparerast, slå av det som ikkje er i bruk, og levere gammalt utstyr til gjenvinning etter sikker sletting.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>gjennomføre og dokumentere arbeid i tråd med gjeldande reglar for helse, miljø og sikkerheit</li><li>gjere greie for korleis omsynet til berekraft påverkar anskaffing, drift og avhending av utstyr og materiell</li><li>administrere brukareiningar og kople dei til sentrale administrasjonsplattformer</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t8">
+            <summary><span class="nr" aria-hidden="true">8</span><span class="et-tittel"><span class="sr">Etappe 8: </span>Medium og sanntidsproduksjon</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Ein del av faget handlar om direktesending og om korleis media påverkar oss. Til dette har imstord.no ingen eigne sider, så her bruker du NDLA og øver sjølv.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="t8-1" aria-labelledby="k-t8-1 n-t8-1">
+                    <div><span class="slag" id="k-t8-1">Les</span> <span class="stegnamn" id="n-t8-1">Produsere direkte</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/film-fleirkameraproduksjon-og-direktestroyming/0b9c04143f" target="_blank" rel="noopener">Film: Fleirkameraproduksjon og direktestrøyming</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/fasar-i-ein-fleirkameraproduksjon/c1e1215194" target="_blank" rel="noopener">Fasar i ein fleirkameraproduksjon</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/direktestroyming-av-lyd-og-video/ee58376752" target="_blank" rel="noopener">Direktestrøyming av lyd og video</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t8-2" aria-labelledby="k-t8-2 n-t8-2">
+                    <div><span class="slag" id="k-t8-2">Les</span> <span class="stegnamn" id="n-t8-2">Media og vanane våre</span><p>Desse høyrer til eit anna Vg1-fag, men dekkjer målet om mediepåverknad.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/produksjon-og-historieforteljing-im-ikm-vg1/kva-er-mediemakt/1ab43a5ee1" target="_blank" rel="noopener">Kva er mediemakt?</a></li><li><a href="https://ndla.no/nn/r/produksjon-og-historieforteljing-im-ikm-vg1/mediemakt-dagsorden-og-portvaktfunksjon/c22a7a9959" target="_blank" rel="noopener">Mediemakt: Dagsorden og portvaktfunksjon</a></li><li><a href="https://ndla.no/nn/r/produksjon-og-historieforteljing-im-ikm-vg1/korleis-blir-falske-nyheiter-spreidde/75e6c6e11f" target="_blank" rel="noopener">Korleis blir falske nyheiter spreidde?</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t8-3" aria-labelledby="k-t8-3 n-t8-3">
+                    <div><span class="slag" id="k-t8-3">Gjer</span> <span class="stegnamn" id="n-t8-3">Lag ein køyreplan</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/lag-ein-koyreplan/4d6c8c479a" target="_blank" rel="noopener">Lag ein køyreplan</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t8-4" aria-labelledby="k-t8-4 n-t8-4">
+                    <div><span class="slag" id="k-t8-4">Gjer</span> <span class="stegnamn" id="n-t8-4">Send ti minutt direkte</span><p>Bruk OBS Studio, som er gratis, og ta opp lokalt i staden for å sende ut. Ha minst to scener, ein mikrofon og ein tittelplakat. Skriv etterpå kva som gjekk gale og kva du ville gjort annleis.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva står i ein køyreplan?</summary><p>Rekkjefølgja på innslaga, tid på kvart av dei, kven som gjer kva, og kva bilete, lyd og grafikk som skal på.</p></details>
+            <details class="spm"><summary>Korleis kan ein algoritme påverke mediavanane dine?</summary><p>Han viser deg meir av det du alt stoppar ved. Då bruker du meir tid der, og ser mindre av det du ikkje har valt sjølv.</p></details>
+            <details class="spm"><summary>Kva gjer du for å unngå svart skjerm i ei direktesending?</summary><p>Testar alt på førehand, har reserveløysing for lyd, bilete og nett, og har ei fast ventescene klar.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>planleggje og gjennomføre samtidsproduksjonar</li><li>kjenne til og anvende bransjefaglege metodar og relevant utstyr i produksjon</li><li>reflektere over og beskrive korleis media påverkar folk og medievanane deira</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t9">
+            <summary><span class="nr" aria-hidden="true">9</span><span class="et-tittel"><span class="sr">Etappe 9: </span>Ny teknologi og KI</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Kunstig intelligens, AR og liknande endrar korleis vi lagar og opplever ting. Du skal kunne prøve det ut og snakke fornuftig om det.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t9-1" aria-labelledby="k-t9-1 n-t9-1">
+                    <div><span class="slag" id="k-t9-1">Øv</span> <a class="stegnamn" href="sprakmodell.html" data-side="sprakmodell.html" id="n-t9-1">Slik verkar ein språkmodell</a><span class="mi"></span><p>Prøv å få modellen til å dikte. Då ser du kvifor KI-svar må sjekkast.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t9-2" aria-labelledby="k-t9-2 n-t9-2">
+                    <div><span class="slag" id="k-t9-2">Øv</span> <a class="stegnamn" href="haiku.html" data-side="haiku.html" id="n-t9-2">Haiku-generator</a><span class="mi"></span><p>Samanlikn tre modellar på same oppgåve: kvalitet, fart og pris.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t9-3" aria-labelledby="k-t9-3 n-t9-3">
+                    <div><span class="slag" id="k-t9-3">Øv</span> <a class="stegnamn" href="vaktmeister.html" data-side="vaktmeister.html" id="n-t9-3">Passordvaktmeisteren</a><span class="mi"></span><p>Lur ein KI til å røpe ein hemmelegheit, og sjå kva vern som hjelper.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="t9-4" aria-labelledby="k-t9-4 n-t9-4">
+                    <div><span class="slag" id="k-t9-4">Les</span> <span class="stegnamn" id="n-t9-4">AR, KI-bilete og KI</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/ar---utvida-verkelegheit/10376cabef" target="_blank" rel="noopener">AR – utvida verkelegheit</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/design-ein-praterobot/00a3ca8d5e" target="_blank" rel="noopener">Design ein praterobot</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/biletgenerering-med-kunstig-intelligens/db5b28c3d5" target="_blank" rel="noopener">Biletgenerering med kunstig intelligens</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/del-informasjon-med-qr-kodar/f74e5a9638" target="_blank" rel="noopener">Del informasjon med QR-kodar</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t9-5" aria-labelledby="k-t9-5 n-t9-5">
+                    <div><span class="slag" id="k-t9-5">Gjer</span> <span class="stegnamn" id="n-t9-5">Lag ei oppleving i nærområdet</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/lag-medieopplevingar-i-naromradet/6c63065f83" target="_blank" rel="noopener">Lag medieopplevingar i nærområdet</a></li></ul></div>
+                </li>
+                <li class="steg ov" data-valfri>
+                    <input type="checkbox" data-id="t9-6" aria-labelledby="k-t9-6 n-t9-6">
+                    <div><span class="slag" id="k-t9-6">Øv</span> <a class="stegnamn" href="visdom.html" data-side="visdom.html" id="n-t9-6">Visdomsord-generator</a><span class="mi"></span> <span class="valfri">valfritt</span><p>Dra i temperaturen og sjå når teksten sprekk.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kvifor kan ein språkmodell svare feil med stor tryggleik?</summary><p>Han reknar ut kva ord som truleg kjem neste. Han slår ikkje opp om det er sant.</p></details>
+            <details class="spm"><summary>Kva er skilnaden på AR og VR?</summary><p>AR legg digitale element oppå den verkelege verda. VR byter heile synsfeltet med ei digital verd.</p></details>
+            <details class="spm"><summary>Nemn eit etisk problem med KI-bilete.</summary><p>Dei kan vise ekte personar i situasjonar som aldri har hendt, og dei kan byggje på bilete der opphavspersonen ikkje har sagt ja.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>utforske og beskrive korleis teknologi kan formidle nye uttrykk og gi nye opplevingar</li><li>reflektere over og beskrive korleis media påverkar folk og medievanane deira</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="t-eks">
+            <summary><span class="nr" aria-hidden="true">10</span><span class="et-tittel"><span class="sr">Etappe 10: </span>Klar for eksamen i Teknologiforståing</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">No skal du setje ord på det du kan. På skriftleg eksamen er det forklaringane og grunngjevingane som tel.</p>
+            <ol class="stega">
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t-eks-1" aria-labelledby="k-t-eks-1 n-t-eks-1">
+                    <div><span class="slag" id="k-t-eks-1">Gjer</span> <span class="stegnamn" id="n-t-eks-1">Svar på alle «Kan du dette?» i faget</span><p>Skriv svara for hand eller i eit dokument før du opnar fasiten. Gå attende til etappane der du bommar.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t-eks-2" aria-labelledby="k-t-eks-2 n-t-eks-2">
+                    <div><span class="slag" id="k-t-eks-2">Gjer</span> <span class="stegnamn" id="n-t-eks-2">Skriv litt til kvart læreplanmål</span><p>Opne «Læreplanmål» i kvar etappe. Skriv ei halv side til kvart mål: kva det betyr, eit døme frå noko du har gjort, og kvifor du valde den løysinga.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="t-eks-3" aria-labelledby="k-t-eks-3 n-t-eks-3">
+                    <div><span class="slag" id="k-t-eks-3">Øv</span> <a class="stegnamn" href="kvaereg.html" data-side="kvaereg.html" id="n-t-eks-3">Kva er eg?</a><span class="mi"></span><p>Øv på fagorda med ti ja/nei-spørsmål, åleine eller saman med nokon.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t-eks-4" aria-labelledby="k-t-eks-4 n-t-eks-4">
+                    <div><span class="slag" id="k-t-eks-4">Gjer</span> <span class="stegnamn" id="n-t-eks-4">Øvingsoppgåve</span><p>Ein ungdomsklubb skal ha trådlaust nett for 40 gjester og to kontormaskiner med medlemslister. Teikn nettet med to subnett og IP-adresser. Forklar kva truslar klubben bør tenkje på, kva tiltak du tilrår, og kva personvernreglane krev for medlemslista. <em>Oppgåva er laga til denne sida og er ikkje henta frå ein eksamen.</em></p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="t-eks-5" aria-labelledby="k-t-eks-5 n-t-eks-5">
+                    <div><span class="slag" id="k-t-eks-5">Gjer</span> <span class="stegnamn" id="n-t-eks-5">Gjer deg klar til å skrive utan internett</span><p>Samle notata og døma dine på di eiga maskin, og øv på å skrive samanhengande i fleire timar. Spør fylkeskommunen om tid, hjelpemiddel og førebuingsdel i akkurat dette faget.</p></div>
+                </li>
+            </ol>
+
+            </div>
+        </details>
+        <div class="info">
+            <h3>Skal du ha heile Vg1?</h3>
+            <p>Då må du òg ta <a href="https://ndla.no/nn/f/konseptutvikling-og-programmering-im-ikm-vg1/7bc23d06d79d" target="_blank" rel="noopener">Konseptutvikling og programmering</a> (IKM1003), <a href="https://ndla.no/nn/f/produksjon-og-historieforteljing-im-ikm-vg1/6b4ff88031e7" target="_blank" rel="noopener">Produksjon og historieforteljing</a> (IKM1001) og tverrfagleg eksamen (IKM1004). Desse faga er ikkje med i vegen, men mykje av programmeringa, nettsidene og databasane finn du i Utvikling lenger nede.</p>
+        </div>
+    </section>
+    <section id="drift" data-fag="drift" aria-labelledby="h-drift">
+        <div class="fagtopp">
+            <h2 id="h-drift"><span class="trinn">Vg2</span> Driftsstøtte</h2>
+            <p class="fakta">Fagkode ITK2001 · 169 timar i læreplanen · <span class="fagtal"></span></p>
+            <div class="stolpe" aria-hidden="true"><span></span></div>
+            <p>Dette faget kjem først i Vg2 fordi det byggjer rett på nettverksdelen frå Vg1. Når du har drifta system sjølv, blir det lettare å hjelpe andre med dei.</p>
+            <label class="hopp-over"><input type="checkbox" data-hopp="drift"> Eg har dette faget frå før</label>
+        </div>
+        <details class="etappe" id="d1">
+            <summary><span class="nr" aria-hidden="true">11</span><span class="et-tittel"><span class="sr">Etappe 11: </span>Kommandolinja er verktøyet ditt</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Serverar blir ofte styrte utan mus. Lær dette først, så går resten av faget fortare.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d1-1" aria-labelledby="k-d1-1 n-d1-1">
+                    <div><span class="slag" id="k-d1-1">Øv</span> <a class="stegnamn" href="cmd101.html" data-side="cmd101.html" id="n-d1-1">CMD 101</a><span class="mi"></span><p>Ta resten av leksjonane: filer, søk, prosessar og batch-filer.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d1-2" aria-labelledby="k-d1-2 n-d1-2">
+                    <div><span class="slag" id="k-d1-2">Øv</span> <a class="stegnamn" href="powershell101.html" data-side="powershell101.html" id="n-d1-2">PowerShell 101</a><span class="mi"></span><p>Leksjon 1 til 9. Leksjonen om Active Directory ventar til etappen om server.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d1-3" aria-labelledby="k-d1-3 n-d1-3">
+                    <div><span class="slag" id="k-d1-3">Øv</span> <a class="stegnamn" href="linux101.html" data-side="linux101.html" id="n-d1-3">Linux 101</a><span class="mi"></span><p>Heile kurset. Rettar, sudo, tenester og SSH er det viktigaste.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d1-4" aria-labelledby="k-d1-4 n-d1-4">
+                    <div><span class="slag" id="k-d1-4">Les</span> <span class="stegnamn" id="n-d1-4">Linux på ein ekte server</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/tekstbaserte-kommandoar-i-linux/d4978c6296" target="_blank" rel="noopener">Tekstbaserte kommandoar i Linux</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/navigere-tekstbasert-i-linux/ea8956611e" target="_blank" rel="noopener">Navigere tekstbasert i Linux</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/fjernstyre-linux-maskin-med-ssh/c380f41ab5" target="_blank" rel="noopener">Fjernstyre Linux-maskin med SSH</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/oppdatere-linux-med-apt/ee6baa2c23" target="_blank" rel="noopener">Oppdatere Linux med APT</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d1-5" aria-labelledby="k-d1-5 n-d1-5">
+                    <div><span class="slag" id="k-d1-5">Gjer</span> <span class="stegnamn" id="n-d1-5">Lag eit skript som sparer tid</span><p>Til dømes eit PowerShell-skript som lagar mapper til ti nye brukarar, eller eit som listar diskar med lite plass.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva kommando viser IP-adressa i Windows, og kva i Linux?</summary><p><code>ipconfig</code> i Windows og <code>ip a</code> i Linux.</p></details>
+            <details class="spm"><summary>Kva er fordelen med at PowerShell sender objekt gjennom røyret?</summary><p>Du kan filtrere og sortere på eigenskapar, til dømes storleik eller dato, utan å plukke dei ut av tekst.</p></details>
+            <details class="spm"><summary>Kvifor bruker du sudo i staden for å vere innlogga som root?</summary><p>Du har berre høge rettar når du treng dei. Då gjer eit mistak mindre skade, og det blir logga kven som gjorde kva.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>forenkle og automatisere arbeidsprosessar i utvikling av IT-løysingar</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d2">
+            <summary><span class="nr" aria-hidden="true">12</span><span class="et-tittel"><span class="sr">Etappe 12: </span>Komponentar, protokollar og VLAN</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Her går du frå eit enkelt nett til eit nett slik verksemder har det, delt opp etter kven som skal nå kva.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="d2-1" aria-labelledby="k-d2-1 n-d2-1">
+                    <div><span class="slag" id="k-d2-1">Les</span> <span class="stegnamn" id="n-d2-1">Boksane i nettet</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/modem-og-medieomformarar/38a10addef" target="_blank" rel="noopener">Modem og medieomformarar</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/ruter/eb2ce6553f" target="_blank" rel="noopener">Ruter</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/svitsj/a33b4b015c" target="_blank" rel="noopener">Svitsj</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/wifi-og-aksesspunkt/860a2009b1" target="_blank" rel="noopener">Wifi og aksesspunkt</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d2-2" aria-labelledby="k-d2-2 n-d2-2">
+                    <div><span class="slag" id="k-d2-2">Les</span> <span class="stegnamn" id="n-d2-2">Protokollar og adresser</span><p>Dei første kjenner du frå Vg1. Les dei raskt.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/tcpip-modellen/9e31c212f6" target="_blank" rel="noopener">TCP/IP-modellen</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/tcp-udp-og-portar/d7acb2196e" target="_blank" rel="noopener">TCP, UDP og portar</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/ikkje-rutbare-og-spesielle-ipv4-adresser/5d612b9bab" target="_blank" rel="noopener">Ikkje-rutbare og spesielle IPv4-adresser</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/ipv6/cbe4475f45" target="_blank" rel="noopener">IPv6</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/forkorting-av-ipv6-adresser/88e4616e77" target="_blank" rel="noopener">Forkorting av IPv6-adresser</a></li></ul></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="d2-3" aria-labelledby="k-d2-3 n-d2-3">
+                    <div><span class="slag" id="k-d2-3">Test</span> <a class="stegnamn" href="subnettknappen.html" data-side="subnettknappen.html" id="n-d2-3">Subnettknappen: gull</a><span class="mi"></span><p>Klarer du gull, kan du nok subnetting for resten av faget.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d2-4" aria-labelledby="k-d2-4 n-d2-4">
+                    <div><span class="slag" id="k-d2-4">Les</span> <span class="stegnamn" id="n-d2-4">VLAN</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/virtuelt-lokalnettverk-vlan/9d865afa88" target="_blank" rel="noopener">Virtuelt lokalnettverk (VLAN)</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/oppgaver-om-vlan/a04b7c456a" target="_blank" rel="noopener">Oppgåver om VLAN</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d2-5" aria-labelledby="k-d2-5 n-d2-5">
+                    <div><span class="slag" id="k-d2-5">Øv</span> <a class="stegnamn" href="https://statisk.ndla.no/simulering/vlan/" target="_blank" rel="noopener" id="n-d2-5">VLAN-simulatoren hos NDLA</a><p>Seks oppgåver og ein ekspertmodus.</p></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="d2-6" aria-labelledby="k-d2-6 n-d2-6">
+                    <div><span class="slag" id="k-d2-6">Test</span> <a class="stegnamn" href="vlanknappen.html" data-side="vlanknappen.html" id="n-d2-6">VLAN-knappen</a><span class="mi"></span><p>Access, trunk og tagging.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d2-7" aria-labelledby="k-d2-7 n-d2-7">
+                    <div><span class="slag" id="k-d2-7">Gjer</span> <span class="stegnamn" id="n-d2-7">Bygg eit segmentert nett</span><p>Lag tre VLAN i Packet Tracer: tilsette, gjester og serverar. Rut mellom dei, men steng gjestene ute frå serverane. Skriv ein IP-plan.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på ein svitsj og ein ruter?</summary><p>Svitsjen sender rammer mellom maskiner i same nett ut frå MAC-adresse. Ruteren sender pakkar mellom ulike nett ut frå IP-adresse.</p></details>
+            <details class="spm"><summary>Når passar UDP betre enn TCP?</summary><p>Når fart er viktigare enn at alt kjem fram, til dømes i tale og video. TCP kontrollerer at alt kjem fram i rett rekkjefølgje.</p></details>
+            <details class="spm"><summary>Kva er ein trunk-port?</summary><p>Ein port som fører trafikk for fleire VLAN over éin kabel. Rammene blir merkte med VLAN-nummer (802.1Q).</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>utforske og beskrive komponentar i ein driftsarkitektur</li><li>planleggje, implementere og drifte fysiske og virtuelle løysingar med segmenterte nettverk</li><li>utforske og beskrive relevante nettverksprotokollar, nettverkstenester og serverroller</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d3">
+            <summary><span class="nr" aria-hidden="true">13</span><span class="et-tittel"><span class="sr">Etappe 13: </span>Brannmur og trådlaust</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Brannmuren avgjer kva som slepp inn og ut. Det trådlause er det brukarane klagar mest på. Du må meistre begge.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="d3-1" aria-labelledby="k-d3-1 n-d3-1">
+                    <div><span class="slag" id="k-d3-1">Les</span> <span class="stegnamn" id="n-d3-1">Brannmur</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/brannmur/2aad28ca4e" target="_blank" rel="noopener">Brannmur</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/tolke-brannmurreglar/738249def1" target="_blank" rel="noopener">Tolke brannmurreglar</a></li></ul></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="d3-2" aria-labelledby="k-d3-2 n-d3-2">
+                    <div><span class="slag" id="k-d3-2">Test</span> <a class="stegnamn" href="brannmurknappen.html" data-side="brannmurknappen.html" id="n-d3-2">Brannmur- og portknappen</a><span class="mi"></span><p>Portar, regelrekkjefølgje og korleis du unngår å låse deg sjølv ute.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d3-3" aria-labelledby="k-d3-3 n-d3-3">
+                    <div><span class="slag" id="k-d3-3">Øv</span> <a class="stegnamn" href="windows-brannmur.html" data-side="windows-brannmur.html" id="n-d3-3">Windows 11-brannmuren</a><span class="mi"></span><p>Profilar, reglar, logg og PowerShell, med saker frå brukarstøtta.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d3-4" aria-labelledby="k-d3-4 n-d3-4">
+                    <div><span class="slag" id="k-d3-4">Les</span> <span class="stegnamn" id="n-d3-4">Radio, antenner og forstyrringar</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/radiosignal/b1ba3aca5f" target="_blank" rel="noopener">Radiosignal</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/korleis-radiosignal-blir-forstyrra/75148b6aa2" target="_blank" rel="noopener">Korleis radiosignal blir forstyrra</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/antennetypar/47514576b1" target="_blank" rel="noopener">Antennetypar</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/tips-til-oppsett-av-radiolinkar/148b4a59b7" target="_blank" rel="noopener">Tips til oppsett av radiolinkar</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d3-5" aria-labelledby="k-d3-5 n-d3-5">
+                    <div><span class="slag" id="k-d3-5">Gjer</span> <span class="stegnamn" id="n-d3-5">Planlegg ein radiolink</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/case-planlegg-radiolink-til-raimiti/5109694308" target="_blank" rel="noopener">Case: Planlegg radiolink til Raimiti</a></li></ul></div>
+                </li>
+                <li class="steg ov" data-valfri>
+                    <input type="checkbox" data-id="d3-6" aria-labelledby="k-d3-6 n-d3-6">
+                    <div><span class="slag" id="k-d3-6">Øv</span> <a class="stegnamn" href="qam.html" data-side="qam.html" id="n-d3-6">QAM-labben</a><span class="mi"></span> <span class="valfri">valfritt</span><p>For deg som vil vite korleis Wi-Fi får plass til så mange bit i lufta.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kvifor har rekkjefølgja på brannmurreglar noko å seie?</summary><p>I mange brannmurar gjeld den første regelen som passar. Windows-brannmuren er annleis: der vinn ein regel som blokkerer, over ein som tillèt.</p></details>
+            <details class="spm"><summary>Kva er skilnaden på 2,4 og 5 GHz?</summary><p>2,4 GHz når lenger og går betre gjennom veggar, men er tregare og meir utsett for forstyrringar. 5 GHz har fleire kanalar og høgare fart, men kortare rekkjevidd.</p></details>
+            <details class="spm"><summary>Kvifor bør ikkje fjernskrivebord stå ope mot internett?</summary><p>Slike portar blir skanna heile tida, og angriparar prøver stolne og svake passord. Bruk VPN og tofaktor i staden.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>planleggje, implementere og drifte fysiske og virtuelle løysingar med segmenterte nettverk</li><li>utforske og beskrive relevante nettverksprotokollar, nettverkstenester og serverroller</li><li>planleggje, drifte og implementere IT-løysingar som varetek informasjonssikkerheit og gjeldande regelverk for personvern</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d4">
+            <summary><span class="nr" aria-hidden="true">14</span><span class="et-tittel"><span class="sr">Etappe 14: </span>Server, domene og brukarar</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Dette er den største etappen i faget. Set av fleire veker, og bygg laben meir enn éin gong. Det sit først når du kan rekkjefølgja.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="d4-1" aria-labelledby="k-d4-1 n-d4-1">
+                    <div><span class="slag" id="k-d4-1">Les</span> <span class="stegnamn" id="n-d4-1">Virtuelle maskiner og Hyper-V</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/virtuelle-maskiner/b8a976125b" target="_blank" rel="noopener">Virtuelle maskiner</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/virtualisering-i-windows-server/b9c48c0338" target="_blank" rel="noopener">Virtualisering i Windows Server</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/installasjon-av-hyper-v/18fa0adcfb" target="_blank" rel="noopener">Installasjon av Hyper-V</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/opprett-virtuell-maskin-i-hyper-v/7d7310e661" target="_blank" rel="noopener">Opprett virtuell maskin i Hyper-V</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d4-2" aria-labelledby="k-d4-2 n-d4-2">
+                    <div><span class="slag" id="k-d4-2">Les</span> <span class="stegnamn" id="n-d4-2">Active Directory</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/domenekontrollarar/edb9db2d92" target="_blank" rel="noopener">Domenekontrollarar</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/domene-og-hierarkiet-i-active-directory/04ca5c7fed" target="_blank" rel="noopener">Domene og hierarkiet i Active Directory</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/brukarkontoar-grupper-og-struktur-i-active-directory/2c7a25f92e" target="_blank" rel="noopener">Brukarkontoar, grupper og struktur i Active Directory</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d4-3" aria-labelledby="k-d4-3 n-d4-3">
+                    <div><span class="slag" id="k-d4-3">Øv</span> <a class="stegnamn" href="hypervlab.html" data-side="hypervlab.html" id="n-d4-3">Hyper-V-lab: rekkjefølgja</a><span class="mi"></span><p>Drill stega til du kan dei på rams, før du byggjer på ekte.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d4-4" aria-labelledby="k-d4-4 n-d4-4">
+                    <div><span class="slag" id="k-d4-4">Gjer</span> <span class="stegnamn" id="n-d4-4">Bygg laben</span><p>Éin server og ein klient i eit privat nett, med fast IP, AD, DNS og DHCP. Følg læringsstien hos NDLA. Windows Server finst i ein gratis prøveversjon hos Microsoft.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/datalab-med-windows-server-og-generisk-nettverk/6fbbe0f727" target="_blank" rel="noopener">Datalab med Windows Server og generisk nettverk</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d4-5" aria-labelledby="k-d4-5 n-d4-5">
+                    <div><span class="slag" id="k-d4-5">Øv</span> <a class="stegnamn" href="powershell101.html" data-side="powershell101.html" id="n-d4-5">PowerShell 101: Active Directory</a><span class="mi"></span><p>Leksjon 10. Lag så dei same brukarane i din eigen lab.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d4-6" aria-labelledby="k-d4-6 n-d4-6">
+                    <div><span class="slag" id="k-d4-6">Gjer</span> <span class="stegnamn" id="n-d4-6">Gruppepolicy</span><p>Lag to grupper og ein policy som berre gjeld den eine, til dømes ein fast bakgrunn eller ein nettverksdisk. Vis at han verkar for rett brukar.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d4-7" aria-labelledby="k-d4-7 n-d4-7">
+                    <div><span class="slag" id="k-d4-7">Øv</span> <a class="stegnamn" href="m365-admin-simulator.html" data-side="m365-admin-simulator.html" id="n-d4-7">Microsoft 365 Admin-simulator</a><span class="mi"></span><p>Brukarar, tofaktor, roller og offboarding i skya.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d4-8" aria-labelledby="k-d4-8 n-d4-8">
+                    <div><span class="slag" id="k-d4-8">Øv</span> <a class="stegnamn" href="intune-simulator.html" data-side="intune-simulator.html" id="n-d4-8">Microsoft Intune-simulator</a><span class="mi"></span><p>Ta resten av oppgåvene.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva gjer ein domenekontroller?</summary><p>Han har katalogen over brukarar, maskiner og grupper, og godkjenner innlogging i domenet.</p></details>
+            <details class="spm"><summary>Kvifor må klienten bruke domenekontrolleren som DNS-server?</summary><p>Klienten finn domenet ved å slå opp i DNS. Ein DNS-server på internett kjenner ikkje det interne domenet ditt.</p></details>
+            <details class="spm"><summary>Kvifor gir du rettar til grupper og ikkje til enkeltbrukarar?</summary><p>Då held det å melde folk inn og ut av gruppa. Det blir lettare å halde oversikt, og ingen sit att med rettar dei ikkje skal ha.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>administrere brukarar, tilgangar og rettar i relevante system</li><li>utforske og beskrive relevante nettverksprotokollar, nettverkstenester og serverroller</li><li>planleggje, implementere og drifte fysiske og virtuelle løysingar med segmenterte nettverk</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d5">
+            <summary><span class="nr" aria-hidden="true">15</span><span class="et-tittel"><span class="sr">Etappe 15: </span>Lagring og sikkerheitskopi</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Maskiner kan kjøpast nye. Data kan ikkje. Her lærer du å lagre slik at det toler at noko ryk.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d5-1" aria-labelledby="k-d5-1 n-d5-1">
+                    <div><span class="slag" id="k-d5-1">Øv</span> <a class="stegnamn" href="filsystem.html" data-side="filsystem.html" id="n-d5-1">Filsystem-labben</a><span class="mi"></span><p>Lagre, slett og kutt straumen, og vel rett filsystem til 12 oppdrag.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d5-2" aria-labelledby="k-d5-2 n-d5-2">
+                    <div><span class="slag" id="k-d5-2">Les</span> <span class="stegnamn" id="n-d5-2">Redundans og RAID</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/redundans-i-system/b475a6dea0" target="_blank" rel="noopener">Redundans i system</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/raid/edf3c4e467" target="_blank" rel="noopener">RAID</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/forskjellige-raid-oppsett/02afce1c6a" target="_blank" rel="noopener">Forskjellige RAID-oppsett</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d5-3" aria-labelledby="k-d5-3 n-d5-3">
+                    <div><span class="slag" id="k-d5-3">Les</span> <span class="stegnamn" id="n-d5-3">Nettverkslagring og kopi</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/nettverkslagring/105c885ea9" target="_blank" rel="noopener">Nettverkslagring</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/sikkerheitskopiering/9c97789e20" target="_blank" rel="noopener">Sikkerheitskopiering</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/utstyr-for-sikkerheitskopiering/ba8bd6d831" target="_blank" rel="noopener">Utstyr for sikkerheitskopiering</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/sikker-sletting/24ec7a256e" target="_blank" rel="noopener">Sikker sletting</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d5-4" aria-labelledby="k-d5-4 n-d5-4">
+                    <div><span class="slag" id="k-d5-4">Gjer</span> <span class="stegnamn" id="n-d5-4">Planlegg sikkerheitskopi</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/planlegge-sikkerheitskopiering/5d48611620" target="_blank" rel="noopener">Planlegge sikkerheitskopiering</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d5-5" aria-labelledby="k-d5-5 n-d5-5">
+                    <div><span class="slag" id="k-d5-5">Gjer</span> <span class="stegnamn" id="n-d5-5">Ta kopi og hent han tilbake</span><p>Ta sikkerheitskopi av ei mappe i laben, slett mappa, og hent ho tilbake. Ein kopi du ikkje har testa, kan du ikkje stole på.</p></div>
+                </li>
+                <li class="steg lag" data-valfri>
+                    <input type="checkbox" data-id="d5-6" aria-labelledby="k-d5-6 n-d5-6">
+                    <div><span class="slag" id="k-d5-6">Gjer</span> <span class="stegnamn" id="n-d5-6">Set opp eit NAS</span> <span class="valfri">valfritt</span><p>Installer TrueNAS i ei virtuell maskin og del ei mappe.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/installasjon-av-truenas-core/76e06712ef" target="_blank" rel="noopener">Installasjon av TrueNAS CORE</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/setje-opp-pool-og-vdev-i-truenas/d6b159b1c2" target="_blank" rel="noopener">Setje opp pool og VDev i TrueNAS</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/opprette-share-i-truenas/8565a3b7b9" target="_blank" rel="noopener">Opprette share i TrueNAS</a></li></ul></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kvifor er ikkje RAID det same som sikkerheitskopi?</summary><p>RAID toler at ein disk ryk. Det hjelper ikkje mot sletting, løysepengevirus, brann eller tjuveri, for då går det ut over alle diskane samstundes.</p></details>
+            <details class="spm"><summary>Kva er 3-2-1-regelen?</summary><p>Tre kopiar av data, på to ulike typar lagring, og éin av dei på ein annan stad.</p></details>
+            <details class="spm"><summary>Kva er skilnaden på NAS og SAN?</summary><p>Eit NAS deler filer over det vanlege nettet. Eit SAN gir serverane rå lagringsplass, som om disken satt i serveren.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>utforske og beskrive komponentar i ein driftsarkitektur</li><li>planleggje, implementere og drifte fysiske og virtuelle løysingar med segmenterte nettverk</li><li>planleggje, drifte og implementere IT-løysingar som varetek informasjonssikkerheit og gjeldande regelverk for personvern</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d6">
+            <summary><span class="nr" aria-hidden="true">16</span><span class="et-tittel"><span class="sr">Etappe 16: </span>Virtualisering, containerar og sky</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Få verksemder driftar alt sjølve no. Du skal kunne forklare kva som finst, og grunngje kva du ville valt.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="d6-1" aria-labelledby="k-d6-1 n-d6-1">
+                    <div><span class="slag" id="k-d6-1">Les</span> <span class="stegnamn" id="n-d6-1">Klynger, containerar og mikrotenester</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/nar-serverar-arbeider-saman/0b65d135f2" target="_blank" rel="noopener">Når serverar arbeider saman</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/serverkonteinarar/84cc4afa21" target="_blank" rel="noopener">Serverkonteinarar</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/mikrotenester/129625ffae" target="_blank" rel="noopener">Mikrotenester</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d6-2" aria-labelledby="k-d6-2 n-d6-2">
+                    <div><span class="slag" id="k-d6-2">Øv</span> <a class="stegnamn" href="docker101.html" data-side="docker101.html" id="n-d6-2">Docker 101</a><span class="mi"></span><p>Image, portar, volum og Compose.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d6-3" aria-labelledby="k-d6-3 n-d6-3">
+                    <div><span class="slag" id="k-d6-3">Les</span> <span class="stegnamn" id="n-d6-3">Skytenester</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/forskjellige-typar-skytenester/406e35111a" target="_blank" rel="noopener">Forskjellige typar skytenester</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/sporsmal-om-skytenester/f76264f0c7" target="_blank" rel="noopener">Spørsmål om skytenester</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d6-4" aria-labelledby="k-d6-4 n-d6-4">
+                    <div><span class="slag" id="k-d6-4">Gjer</span> <span class="stegnamn" id="n-d6-4">Vel skyteneste for ei verksemd</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/val-av-skytenester-for-kares-royr-as/7d660b625c" target="_blank" rel="noopener">Val av skytenester for Kåres røyr AS</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d6-5" aria-labelledby="k-d6-5 n-d6-5">
+                    <div><span class="slag" id="k-d6-5">Gjer</span> <span class="stegnamn" id="n-d6-5">Set opp WordPress på ein Linux-server</span><p>Læringsstien går frå tom maskin til ferdig nettside.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/oppsett-av-wordpress-pa-virtuell-ubuntu-server-kjort-fra-hyper-v/f38cdc82c2" target="_blank" rel="noopener">Oppsett av Wordpress på virtuell Ubuntu server kjørt fra Hyper-V</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/oppsett-av-wordpress-med-virtualbox-og-ubuntu-server/0b10bcac7b" target="_blank" rel="noopener">Oppsett av Wordpress med Virtualbox og Ubuntu Server</a></li></ul></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på IaaS, PaaS og SaaS?</summary><p>IaaS: du leiger maskiner og nett og styrer resten. PaaS: du leiger ein ferdig plass å køyre koden din. SaaS: du bruker eit ferdig program, til dømes Microsoft 365.</p></details>
+            <details class="spm"><summary>Kva er skilnaden på ei virtuell maskin og ein container?</summary><p>Den virtuelle maskina har sitt eige operativsystem. Containeren deler kjernen med verten, og er difor mindre og startar raskare, men er ikkje like godt skild frå verten.</p></details>
+            <details class="spm"><summary>Kva sjekkar du før ei verksemd legg personopplysningar i skya?</summary><p>Databehandlaravtale, kvar data blir lagra, kven som har tilgang, sikkerheitskopi, og korleis ein får data ut att.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>gjere greie for prinsipp og strukturar for skytenester og virtuelle tenester</li><li>planleggje, implementere og drifte fysiske og virtuelle løysingar med segmenterte nettverk</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d7">
+            <summary><span class="nr" aria-hidden="true">17</span><span class="et-tittel"><span class="sr">Etappe 17: </span>Trusselbilete, risiko og personvern</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">No kjenner du systema godt nok til å sjå kva som kan gå gale. Risikovurdering passar til nesten alle saker, så dette får du bruk for i heile Vg2.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d7-1" aria-labelledby="k-d7-1 n-d7-1">
+                    <div><span class="slag" id="k-d7-1">Øv</span> <a class="stegnamn" href="roslabben.html" data-side="roslabben.html" id="n-d7-1">Trusselbiletet og ROS-labben</a><span class="mi"></span><p>Les om trusselbiletet, og lag risikomatrisa for tannklinikken.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d7-2" aria-labelledby="k-d7-2 n-d7-2">
+                    <div><span class="slag" id="k-d7-2">Les</span> <span class="stegnamn" id="n-d7-2">Frå trussel til tiltak</span><p>Vg1-stoff som er verdt å ta opp att.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/risikoanalyse/4ebd88072a" target="_blank" rel="noopener">Risikoanalyse</a></li><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/nar-angrepet-treffer-bedrifta/b440d6dff4" target="_blank" rel="noopener">Når angrepet treffer bedrifta</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d7-3" aria-labelledby="k-d7-3 n-d7-3">
+                    <div><span class="slag" id="k-d7-3">Les</span> <span class="stegnamn" id="n-d7-3">Brot på personvernet</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/databehandlar-og-behandlingsansvarleg/cb88c1298d" target="_blank" rel="noopener">Databehandlar og behandlingsansvarleg</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/innebygd-personvern/d0b0f52d52" target="_blank" rel="noopener">Innebygd personvern</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/konsekvensar-ved-brot-pa-personvernregelverket/825b6362c1" target="_blank" rel="noopener">Konsekvensar ved brot på personvernregelverket</a></li></ul></div>
+                </li>
+                <li class="steg test">
+                    <input type="checkbox" data-id="d7-4" aria-labelledby="k-d7-4 n-d7-4">
+                    <div><span class="slag" id="k-d7-4">Test</span> <a class="stegnamn" href="personvernknappen.html" data-side="personvernknappen.html" id="n-d7-4">Personvernknappen: sølv og gull</a><span class="mi"></span></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d7-5" aria-labelledby="k-d7-5 n-d7-5">
+                    <div><span class="slag" id="k-d7-5">Gjer</span> <span class="stegnamn" id="n-d7-5">Lag ein ROS for din eigen lab</span><p>Bruk laben frå etappen om server. Finn seks uønskte hendingar, set sannsyn og konsekvens, og føreslå tiltak. ROS-labben har ein plass for eiga verksemd.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Korleis finn du kor stor ein risiko er?</summary><p>Du vurderer sannsyn og konsekvens kvar for seg, og ser dei saman i ei matrise. Så vel du tiltak mot dei største først.</p></details>
+            <details class="spm"><summary>Korleis kan dataangrep svekkje demokratiet?</summary><p>Løgner og lekkasjar kan spreiast for å så tvil, medium og offentlege tenester kan bli slått ut, og folk kan la vere å seie meininga si av frykt for å bli overvaka.</p></details>
+            <details class="spm"><summary>Kva kan eit brot på personvernet føre til?</summary><p>For den det gjeld: tap av kontroll, svindel eller sosial skade. For verksemda: bot, tapt tillit og mykje arbeid. For samfunnet: mindre tillit til digitale tenester.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>utforske truslar mot datasikkerheit og gjere greie for dagens trusselbilete og korleis truslane kan påverke ein open samfunnsdebatt og tilliten til demokratiet</li><li>gjennomføre risikoanalyse av nettverk og tenester i systema til ei verksemd og foreslå tiltak for å redusere risikoen</li><li>planleggje, drifte og implementere IT-løysingar som varetek informasjonssikkerheit og gjeldande regelverk for personvern</li><li>reflektere over og beskrive korleis brot på personvernet kan påverke enkeltmenneske, verksemder og samfunn</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d8">
+            <summary><span class="nr" aria-hidden="true">18</span><span class="et-tittel"><span class="sr">Etappe 18: </span>Automatiser, dokumenter og tenk miljø</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">God drift er stille drift. Det du har automatisert og skrive ned, slepp du å hugse.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="d8-1" aria-labelledby="k-d8-1 n-d8-1">
+                    <div><span class="slag" id="k-d8-1">Les</span> <span class="stegnamn" id="n-d8-1">Dokumentasjon</span><p>Artiklane ligg i eit Vg1-fag hos NDLA, men er like aktuelle her.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/kva-ma-du-dokumentere-i-it-system/b9c7e4c0b0" target="_blank" rel="noopener">Kva må du dokumentere i IT-system?</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/dokumentere-installasjon/5e664ec3ee" target="_blank" rel="noopener">Dokumentere installasjon</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/dokumentere-rutinar/32af582f7b" target="_blank" rel="noopener">Dokumentere rutinar</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/skrive-prosedyrar/7a59888e00" target="_blank" rel="noopener">Skrive prosedyrar</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d8-2" aria-labelledby="k-d8-2 n-d8-2">
+                    <div><span class="slag" id="k-d8-2">Les</span> <span class="stegnamn" id="n-d8-2">Planlegg endringar</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/teknologiforstaing-im-ikm-vg1/planleggje-utrulling-og-fallback/36e7fd2c40" target="_blank" rel="noopener">Planleggje utrulling og fallback</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d8-3" aria-labelledby="k-d8-3 n-d8-3">
+                    <div><span class="slag" id="k-d8-3">Gjer</span> <span class="stegnamn" id="n-d8-3">Dokumenter laben din</span><p>Nettverksteikning, IP-plan, oversikt over serverar og roller, og ei oppskrift som ein annan kan følgje for å byggje det same.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d8-4" aria-labelledby="k-d8-4 n-d8-4">
+                    <div><span class="slag" id="k-d8-4">Gjer</span> <span class="stegnamn" id="n-d8-4">Automatiser noko du har gjort for hand</span><p>Lag brukarar i AD frå ei CSV-fil med PowerShell, eller ein planlagd jobb som tek sikkerheitskopi. Skriv kva du sparer og kva som kan gå gale.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="d8-5" aria-labelledby="k-d8-5 n-d8-5">
+                    <div><span class="slag" id="k-d8-5">Les</span> <span class="stegnamn" id="n-d8-5">Miljøavtrykket til IT</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/berekraft-innan-it/55883ce021" target="_blank" rel="noopener">Berekraft innan IT</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/berekraft-og-miljo/90ee77d510" target="_blank" rel="noopener">Berekraft og miljø</a></li><li><a href="https://ndla.no/nn/r/driftsstotte-im-itk-vg2/straumbruk-innan-it/97b1870ceb" target="_blank" rel="noopener">Straumbruk innan IT</a></li></ul></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva høyrer med i dokumentasjonen av eit nettverk?</summary><p>Teikning, IP-plan og VLAN, utstyr med plassering og versjon, kven som har tilgang, og kva som er endra når. Passord høyrer heime i ein passordkvelv.</p></details>
+            <details class="spm"><summary>Kva må du passe på når du automatiserer?</summary><p>At skriptet er testa ein trygg stad først, at det seier frå når det feilar, og at det ikkje har høgare rettar enn det treng.</p></details>
+            <details class="spm"><summary>Kva tiltak gir mindre miljøavtrykk i drifta?</summary><p>Samle fleire serverar på færre maskiner, slå av det som ikkje blir brukt, bruke utstyr lenger, slette data ein ikkje treng, og velje datasenter med rein kraft.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>forenkle og automatisere arbeidsprosessar i utvikling av IT-løysingar</li><li>planleggje og dokumentere arbeidsprosessar og IT-løysingar</li><li>utforske miljøavtrykket frå dataindustrien og vurdere tiltak for å sikre berekraftige val i IT-løysingar</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="d-eks">
+            <summary><span class="nr" aria-hidden="true">19</span><span class="et-tittel"><span class="sr">Etappe 19: </span>Klar for eksamen i Driftsstøtte</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Øv på å grunngje. «Eg valde VLAN fordi …» er verdt meir enn ei liste over VLAN-kommandoar.</p>
+            <ol class="stega">
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d-eks-1" aria-labelledby="k-d-eks-1 n-d-eks-1">
+                    <div><span class="slag" id="k-d-eks-1">Gjer</span> <span class="stegnamn" id="n-d-eks-1">Svar på alle «Kan du dette?» i faget</span><p>Skriv svara for hand eller i eit dokument før du opnar fasiten. Gå attende til etappane der du bommar.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d-eks-2" aria-labelledby="k-d-eks-2 n-d-eks-2">
+                    <div><span class="slag" id="k-d-eks-2">Gjer</span> <span class="stegnamn" id="n-d-eks-2">Skriv litt til kvart læreplanmål</span><p>Opne «Læreplanmål» i kvar etappe. Skriv ei halv side til kvart mål: kva det betyr, eit døme frå noko du har gjort, og kvifor du valde den løysinga.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="d-eks-3" aria-labelledby="k-d-eks-3 n-d-eks-3">
+                    <div><span class="slag" id="k-d-eks-3">Øv</span> <a class="stegnamn" href="kvaereg.html" data-side="kvaereg.html" id="n-d-eks-3">Kva er eg?</a><span class="mi"></span><p>Øv på fagorda med ti ja/nei-spørsmål, åleine eller saman med nokon.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d-eks-4" aria-labelledby="k-d-eks-4 n-d-eks-4">
+                    <div><span class="slag" id="k-d-eks-4">Gjer</span> <span class="stegnamn" id="n-d-eks-4">Øvingsoppgåve</span><p>Eit rekneskapskontor med 18 tilsette flyttar inn i nye lokale. Føreslå nettverk med VLAN og IP-plan, vel mellom eigen server og skyteneste, og lag ein plan for brukarar, tilgangar og sikkerheitskopi. Lag ein kort risikoanalyse med fire hendingar, og grunngje vala dine. <em>Oppgåva er laga til denne sida og er ikkje henta frå ein eksamen.</em></p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="d-eks-5" aria-labelledby="k-d-eks-5 n-d-eks-5">
+                    <div><span class="slag" id="k-d-eks-5">Gjer</span> <span class="stegnamn" id="n-d-eks-5">Gjer deg klar til å skrive utan internett</span><p>Samle notata og døma dine på di eiga maskin, og øv på å skrive samanhengande i fleire timar. Spør fylkeskommunen om tid, hjelpemiddel og førebuingsdel i akkurat dette faget.</p></div>
+                </li>
+            </ol>
+
+            </div>
+        </details>
+    </section>
+    <section id="brukar" data-fag="brukar" aria-labelledby="h-brukar">
+        <div class="fagtopp">
+            <h2 id="h-brukar"><span class="trinn">Vg2</span> Brukarstøtte</h2>
+            <p class="fakta">Fagkode ITK2002 · 140 timar i læreplanen · <span class="fagtal"></span></p>
+            <div class="stolpe" aria-hidden="true"><span></span></div>
+            <p>No kan du nok teknikk til å hjelpe andre. Faget handlar om folk, metode og lovverk like mykje som om maskiner.</p>
+            <label class="hopp-over"><input type="checkbox" data-hopp="brukar"> Eg har dette faget frå før</label>
+        </div>
+        <details class="etappe" id="b1">
+            <summary><span class="nr" aria-hidden="true">20</span><span class="et-tittel"><span class="sr">Etappe 20: </span>Møtet med brukaren</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Brukaren hugsar sjeldan kva du gjorde teknisk. Han hugsar korleis han blei møtt.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="b1-1" aria-labelledby="k-b1-1 n-b1-1">
+                    <div><span class="slag" id="k-b1-1">Les</span> <span class="stegnamn" id="n-b1-1">Snakk slik at folk forstår</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/kommunikasjon-med-brukarar-og-kundar/20af7d302a" target="_blank" rel="noopener">Kommunikasjon med brukarar og kundar</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/individtilpassa-kommunikasjon/8a74000f3c" target="_blank" rel="noopener">Individtilpassa kommunikasjon</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/kunnskapsnivaet-til-brukarane/17f08139ce" target="_blank" rel="noopener">Kunnskapsnivået til brukarane</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/fagsprak-i-yrkesfaga/dbec29b6b2" target="_blank" rel="noopener">Fagspråk i yrkesfaga</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b1-2" aria-labelledby="k-b1-2 n-b1-2">
+                    <div><span class="slag" id="k-b1-2">Les</span> <span class="stegnamn" id="n-b1-2">Når det blir vanskeleg</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/konflikthandtering-i-serviceyrke/708d930017" target="_blank" rel="noopener">Konflikthandtering i serviceyrke</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/modellar-for-konflikthandtering/f5c7edbdd3" target="_blank" rel="noopener">Modellar for konflikthandtering</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/anstrengjande-brukar--og-kundekontakt/b9db838d3e" target="_blank" rel="noopener">Anstrengjande brukar- og kundekontakt</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b1-3" aria-labelledby="k-b1-3 n-b1-3">
+                    <div><span class="slag" id="k-b1-3">Øv</span> <a class="stegnamn" href="itil-labben.html" data-side="itil-labben.html" id="n-b1-3">Service Desk-labben: del 3 og 4</a><span class="mi"></span><p>Skriv same sak til brukaren og i sakssystemet, og svar ein som er sint.</p></div>
+                </li>
+                <li class="steg ov" data-valfri>
+                    <input type="checkbox" data-id="b1-4" aria-labelledby="k-b1-4 n-b1-4">
+                    <div><span class="slag" id="k-b1-4">Øv</span> <a class="stegnamn" href="https://ki.sikt.no/MWUF" target="_blank" rel="noopener" id="n-b1-4">Brukarstøtte-Bjørn</a> <span class="valfri">valfritt</span><p>Øv på samtalen med ein KI-assistent. Han ligg hos Sikt, og du kan måtte logge inn med Feide.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b1-5" aria-labelledby="k-b1-5 n-b1-5">
+                    <div><span class="slag" id="k-b1-5">Gjer</span> <span class="stegnamn" id="n-b1-5">Forklar tre ting utan fagord</span><p>Forklar DNS, tofaktor og sikkerheitskopi til ein i familien. Spør om dei kan forklare det tilbake.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Brukaren er sint. Kva gjer du først?</summary><p>Lèt han snakke ferdig, viser at du har forstått problemet, og seier kva du gjer no og når han høyrer frå deg. Du går ikkje i forsvar.</p></details>
+            <details class="spm"><summary>Kva er skilnaden på opne og lukka spørsmål?</summary><p>Opne spørsmål får brukaren til å fortelje: «Kva skjedde?» Lukka spørsmål gir ja eller nei: «Er lampa grøn?» Start ope, og bruk lukka når du snevrar inn.</p></details>
+            <details class="spm"><summary>Kvifor skriv du ulikt til brukaren og i sakssystemet?</summary><p>Brukaren treng å vite kva som skjer og kva han skal gjere. Kollegaen treng tekniske detaljar for å kunne ta over saka.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>bruke og tilpasse kommunikasjonsform og fagterminologi i møte med brukarar, kundar og fagmiljø</li><li>beskrive og nytte ulike metodar for å handtere krevjande situasjonar i kontakt med brukarar og kundar</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="b2">
+            <summary><span class="nr" aria-hidden="true">21</span><span class="et-tittel"><span class="sr">Etappe 21: </span>Feilsøk med metode</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Dei flinkaste feilsøkjarane gjettar ikkje. Dei bruker same metode kvar gong.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b2-1" aria-labelledby="k-b2-1 n-b2-1">
+                    <div><span class="slag" id="k-b2-1">Øv</span> <a class="stegnamn" href="feilsoking.html" data-side="feilsoking.html" id="n-b2-1">Feilsøkingsmetodikk</a><span class="mi"></span><p>Seks steg, OSI-laga og ping-trappa.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b2-2" aria-labelledby="k-b2-2 n-b2-2">
+                    <div><span class="slag" id="k-b2-2">Les</span> <span class="stegnamn" id="n-b2-2">Metoden med andre ord</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/feilsokingsmetodikk/ceb06d01f9" target="_blank" rel="noopener">Feilsøkingsmetodikk</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b2-3" aria-labelledby="k-b2-3 n-b2-3">
+                    <div><span class="slag" id="k-b2-3">Øv</span> <a class="stegnamn" href="oppstart.html" data-side="oppstart.html" id="n-b2-3">Oppstart på skulenettet: dei seks sakene</a><span class="mi"></span><p>Finn kvar i kjeda det stoppar.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b2-4" aria-labelledby="k-b2-4 n-b2-4">
+                    <div><span class="slag" id="k-b2-4">Øv</span> <a class="stegnamn" href="skrivarfeilsoking.html" data-side="skrivarfeilsoking.html" id="n-b2-4">Feilsøking av skrivar</a><span class="mi"></span><p>Skrivarsaker kjem alltid. Lær kjeda frå «Skriv ut» til papir.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b2-5" aria-labelledby="k-b2-5 n-b2-5">
+                    <div><span class="slag" id="k-b2-5">Gjer</span> <span class="stegnamn" id="n-b2-5">Øydelegg og reparer</span><p>Få ein ven til å gjere éin feil i laben din, til dømes feil DNS eller ein stoppa teneste. Finn feilen, og loggfør kva du testa i kva rekkjefølgje.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Du kan pinge 8.8.8.8, men ikkje opne ei nettside på namn. Kvar leitar du?</summary><p>I DNS. Sambandet til internett verkar, men namnet blir ikkje gjort om til ei adresse.</p></details>
+            <details class="spm"><summary>Kvifor endrar du berre éin ting om gongen?</summary><p>Elles veit du ikkje kva som løyste feilen, og du kan ha laga ein ny.</p></details>
+            <details class="spm"><summary>Kva gjer du etter at feilen er retta?</summary><p>Sjekkar saman med brukaren at alt verkar, finn ut om noko kan hindre at det skjer igjen, og dokumenterer.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>feilsøkje og rette feil ved hjelp av feilsøkingsstrategiar og relevante rammeverk</li><li>utøve brukarstøtte og rettleie i relevant programvare</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="b3">
+            <summary><span class="nr" aria-hidden="true">22</span><span class="et-tittel"><span class="sr">Etappe 22: </span>Service desk og rammeverk</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Når sakene er mange, treng ein system. ITIL er det rammeverket du oftast møter.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b3-1" aria-labelledby="k-b3-1 n-b3-1">
+                    <div><span class="slag" id="k-b3-1">Øv</span> <a class="stegnamn" href="itil-labben.html" data-side="itil-labben.html" id="n-b3-1">Service Desk-labben: del 1 og 2</a><span class="mi"></span><p>Sorter saker, set prioritet og finn ut når du skal sende dei vidare.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b3-2" aria-labelledby="k-b3-2 n-b3-2">
+                    <div><span class="slag" id="k-b3-2">Les</span> <span class="stegnamn" id="n-b3-2">Vere i forkant</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/proaktiv-brukarstotte/621a7951f6" target="_blank" rel="noopener">Proaktiv brukarstøtte</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/proaktiv-it-drift/6c2d026f62" target="_blank" rel="noopener">Proaktiv IT-drift</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/analysere-brukarstotte/9ec38b3a50" target="_blank" rel="noopener">Analysere brukarstøtte</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b3-3" aria-labelledby="k-b3-3 n-b3-3">
+                    <div><span class="slag" id="k-b3-3">Øv</span> <a class="stegnamn" href="brukarstotte-simulator/" data-side="brukarstotte-simulator/" id="n-b3-3">Brukarstøtte-Simulatoren</a><span class="mi"></span><p>Åtte saker med brukardialog, verktøy og tidsfristar. Ta eit heilt skift.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b3-4" aria-labelledby="k-b3-4 n-b3-4">
+                    <div><span class="slag" id="k-b3-4">Øv</span> <a class="stegnamn" href="m365-admin-simulator.html" data-side="m365-admin-simulator.html" id="n-b3-4">Microsoft 365 Admin-simulator</a><span class="mi"></span><p>Gjer oppgåve 1 til 4 på nytt, og skriv ein sakslogg til kvar av dei.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på ein incident og eit problem i ITIL?</summary><p>Ein incident er ei hending som må rettast fort. Eit problem er årsaka bak éi eller fleire hendingar.</p></details>
+            <details class="spm"><summary>Kva er ein SLA?</summary><p>Ein avtale om kva tenesta skal levere, til dømes kor raskt ei sak skal få svar og bli løyst.</p></details>
+            <details class="spm"><summary>Korleis set du prioritet?</summary><p>Ut frå kor mange og kva som blir råka, og kor mykje det hastar. Éin person utan mus kjem etter at heile kassasystemet er nede.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>beskrive og bruke rammeverk for kvalitetssikring av IT-drift</li><li>utøve brukarstøtte og rettleie i relevant programvare</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="b4">
+            <summary><span class="nr" aria-hidden="true">23</span><span class="et-tittel"><span class="sr">Etappe 23: </span>Rettleiingar, kurs og samhandling</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Ei god rettleiing sparer deg for hundre telefonar. Eit godt kurs sparer deg for tusen.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="b4-1" aria-labelledby="k-b4-1 n-b4-1">
+                    <div><span class="slag" id="k-b4-1">Les</span> <span class="stegnamn" id="n-b4-1">Finn behovet og lag stoffet</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/kartlegg-behov-for-brukarstotte/7fca879d72" target="_blank" rel="noopener">Kartlegg behov for brukarstøtte</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/lag-opplaringsmateriell/3948f371a9" target="_blank" rel="noopener">Lag opplæringsmateriell</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/distribuere-informasjon-til-mange-brukarar/a7a9b0369f" target="_blank" rel="noopener">Distribuere informasjon til mange brukarar</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b4-2" aria-labelledby="k-b4-2 n-b4-2">
+                    <div><span class="slag" id="k-b4-2">Les</span> <span class="stegnamn" id="n-b4-2">Skriv for brukaren</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/skrive-brukardokumentasjon/48035778ca" target="_blank" rel="noopener">Skrive brukardokumentasjon</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b4-3" aria-labelledby="k-b4-3 n-b4-3">
+                    <div><span class="slag" id="k-b4-3">Gjer</span> <span class="stegnamn" id="n-b4-3">Skriv ei rettleiing</span><p>Éi side om å setje opp tofaktor, med bilete. Test ho på ein som ikkje har gjort det før, og rett det som var uklart.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b4-4" aria-labelledby="k-b4-4 n-b4-4">
+                    <div><span class="slag" id="k-b4-4">Les</span> <span class="stegnamn" id="n-b4-4">Hald kurs</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/planlegge-og-gjennomfore-kurs/bd91d6d797" target="_blank" rel="noopener">Planlegge og gjennomføre kurs</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/tips-til-deg-som-kurshaldar/5f4461224f" target="_blank" rel="noopener">Tips til deg som kurshaldar</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b4-5" aria-labelledby="k-b4-5 n-b4-5">
+                    <div><span class="slag" id="k-b4-5">Gjer</span> <span class="stegnamn" id="n-b4-5">Hald eit kurs på 20 minutt</span><p>Vel målgruppe, set eitt mål, og la deltakarane gjere noko sjølve. Be om tilbakemelding etterpå.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b4-6" aria-labelledby="k-b4-6 n-b4-6">
+                    <div><span class="slag" id="k-b4-6">Øv</span> <a class="stegnamn" href="m365-admin-simulator.html" data-side="m365-admin-simulator.html" id="n-b4-6">Samhandling i Microsoft 365</a><span class="mi"></span><p>Oppgåve 5 og 7: delt postboks og Teams-gruppe.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b4-7" aria-labelledby="k-b4-7 n-b4-7">
+                    <div><span class="slag" id="k-b4-7">Gjer</span> <span class="stegnamn" id="n-b4-7">Bruk eit samhandlingsverktøy</span><p>Lag ei gruppe i Teams eller eit liknande verktøy med kanalar, delte filer og ulike rettar. Skriv reglar for korleis gruppa skal brukast.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva kjenneteiknar ei god rettleiing?</summary><p>Ho har eitt mål, korte steg i rett rekkjefølgje, bilete der det trengst, og er testa på ein i målgruppa.</p></details>
+            <details class="spm"><summary>Korleis finn du ut kva brukarane treng opplæring i?</summary><p>Sjå kva saker som går att i sakssystemet, spør brukarane og leiarane deira, og sjå på kva som skal innførast framover.</p></details>
+            <details class="spm"><summary>Kvifor dele ei fil i staden for å sende ho som vedlegg?</summary><p>Alle arbeider i same versjon, du kan styre og ta tilbake tilgangen, og historikken blir teken vare på.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>kartleggje behovet for og utvikle rettleiingar for brukarar og kundar</li><li>utvikle kursmateriell og gjennomføre kurs i relevante IT-system tilpassa ei målgruppe</li><li>bruke og administrere samhandlingsverktøy som effektiviserer samarbeid og deling av informasjon</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="b5">
+            <summary><span class="nr" aria-hidden="true">24</span><span class="et-tittel"><span class="sr">Etappe 24: </span>Etikk, lov og lisensar</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">I brukarstøtte ser du ting andre ikkje ser. Då må folk kunne stole på deg.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="b5-1" aria-labelledby="k-b5-1 n-b5-1">
+                    <div><span class="slag" id="k-b5-1">Les</span> <span class="stegnamn" id="n-b5-1">Etikk i IT-yrket</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/etiske-utfordringar-i-it-bransjen/df2429d0af" target="_blank" rel="noopener">Etiske utfordringar i IT-bransjen</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/etiske-retningslinjer-for-it-bransjen/22949fcbba" target="_blank" rel="noopener">Etiske retningslinjer for IT-bransjen</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/digital-etikk/a5be28b6c5" target="_blank" rel="noopener">Digital etikk</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b5-2" aria-labelledby="k-b5-2 n-b5-2">
+                    <div><span class="slag" id="k-b5-2">Les</span> <span class="stegnamn" id="n-b5-2">E-post, innsyn og overvaking</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/arbeidsgivaren-sin-rett-til-innsyn-i-e-posten-og-dokumenta-til-dei-tilsette/80e84b9625" target="_blank" rel="noopener">Arbeidsgivaren sin rett til innsyn i e-posten og dokumenta til dei tilsette</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/overvaking-av-korleis-tilsette-bruker-it-system/f907bc120d" target="_blank" rel="noopener">Overvaking av korleis tilsette bruker IT-system</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/handtering-av-tilsette-sin-e-post/f43f535c8c" target="_blank" rel="noopener">Handtering av tilsette sin e-post</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b5-3" aria-labelledby="k-b5-3 n-b5-3">
+                    <div><span class="slag" id="k-b5-3">Les</span> <span class="stegnamn" id="n-b5-3">Personvern</span><p>Repetisjon frå Vg1.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/personvernprinsippa/d0f1f4ca72" target="_blank" rel="noopener">Personvernprinsippa</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/oppgaver-om-behandling-av-personopplysningar/653f9bfe78" target="_blank" rel="noopener">Oppgåver om behandling av personopplysningar</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b5-4" aria-labelledby="k-b5-4 n-b5-4">
+                    <div><span class="slag" id="k-b5-4">Les</span> <span class="stegnamn" id="n-b5-4">Opphavsrett og lisensar</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/andsverklov-og-opphavsrett/291c1d741f" target="_blank" rel="noopener">Åndsverklov og opphavsrett</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/programvarelisensar/2fb6be34eb" target="_blank" rel="noopener">Programvarelisensar</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/deling-av-andsverk-med-cc-lisensar/c6c3657e21" target="_blank" rel="noopener">Deling av åndsverk med CC-lisensar</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/korleis-lisensar-fungerer/1e770e7a51" target="_blank" rel="noopener">Korleis lisensar fungerer</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b5-5" aria-labelledby="k-b5-5 n-b5-5">
+                    <div><span class="slag" id="k-b5-5">Gjer</span> <span class="stegnamn" id="n-b5-5">Skriv om eit dilemma</span><p>Du reparerer ei maskin og ser noko privat som uroar deg. Drøft kva du gjer, kven du snakkar med, og kva reglar som gjeld.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kan sjefen lese e-posten til ein tilsett?</summary><p>Ikkje utan vidare. Det krev til dømes at det er nødvendig for den daglege drifta, eller mistanke om grovt pliktbrot. Den tilsette skal så langt det går få varsel først.</p></details>
+            <details class="spm"><summary>Du ser private bilete medan du reddar ein disk. Kva gjer du?</summary><p>Ser ikkje meir enn du må, fortel det ikkje vidare, og gjer jobben ferdig. Gjeld det noko straffbart, tek du det med leiaren din.</p></details>
+            <details class="spm"><summary>Kva er skilnaden på open kjeldekode og proprietær programvare?</summary><p>Open kjeldekode kan du lese, endre og dele etter vilkåra i lisensen. Proprietær programvare får du berre bruke slik eigaren tillèt.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>gjere greie for og nytte etiske retningslinjer og relevant lovverk i eige arbeid</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="b6">
+            <summary><span class="nr" aria-hidden="true">25</span><span class="et-tittel"><span class="sr">Etappe 25: </span>Arbeidsliv og intelligente system</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Målet er ein jobb. Du skal kjenne rettane og pliktene dine, og kunne drøfte korleis KI endrar yrket.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="b6-1" aria-labelledby="k-b6-1 n-b6-1">
+                    <div><span class="slag" id="k-b6-1">Les</span> <span class="stegnamn" id="n-b6-1">Rettar og plikter</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/krav-til-tilrettelegging-og-medverknad/7e599f8dcd" target="_blank" rel="noopener">Krav til tilrettelegging og medverknad</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/internkontrollforskrifta/9ce7891d60" target="_blank" rel="noopener">Internkontrollforskrifta</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/arbeidstid-og-overtid/b461368a5c" target="_blank" rel="noopener">Arbeidstid og overtid</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/fagforeiningar/4914e994df" target="_blank" rel="noopener">Fagforeiningar</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b6-2" aria-labelledby="k-b6-2 n-b6-2">
+                    <div><span class="slag" id="k-b6-2">Les</span> <span class="stegnamn" id="n-b6-2">Eit fellesskap for alle</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/helsefremjande-arbeidsplassar/0f2591e014" target="_blank" rel="noopener">Helsefremjande arbeidsplassar</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/seksuell-trakassering-pa-arbeidsplassen/e8d7441853" target="_blank" rel="noopener">Seksuell trakassering på arbeidsplassen</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/kva-meiner-vi-med-bedriftskultur/a4eedf4868" target="_blank" rel="noopener">Kva meiner vi med bedriftskultur?</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="b6-3" aria-labelledby="k-b6-3 n-b6-3">
+                    <div><span class="slag" id="k-b6-3">Les</span> <span class="stegnamn" id="n-b6-3">Intelligente system</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/kunstig-intelligens/9817a1162f" target="_blank" rel="noopener">Kunstig intelligens</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/perspektiv-paa-bruk-av-ai-teknologi/6c6842c5c7" target="_blank" rel="noopener">Perspektiv på bruk av Ai-teknologi</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/robotisering-for-og-i-dag/b3d8c042c5" target="_blank" rel="noopener">Robotisering før og i dag</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/etiske-diskusjonar-om-kunstig-intelligens/340d1e625d" target="_blank" rel="noopener">Etiske diskusjonar om kunstig intelligens</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b6-4" aria-labelledby="k-b6-4 n-b6-4">
+                    <div><span class="slag" id="k-b6-4">Øv</span> <a class="stegnamn" href="sprakmodell.html" data-side="sprakmodell.html" id="n-b6-4">Slik verkar ein språkmodell</a><span class="mi"></span><p>Repetisjon frå Vg1. Tenk denne gongen på kva han kan gjere i ei brukarstøtte.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b6-5" aria-labelledby="k-b6-5 n-b6-5">
+                    <div><span class="slag" id="k-b6-5">Gjer</span> <span class="stegnamn" id="n-b6-5">Drøft KI i brukarstøtta</span><p>Skriv ei side: Kva saker kan ein KI ta, kva saker må eit menneske ta, og kva skjer med personopplysningane?</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Nemn ei plikt arbeidsgivaren har, og ei arbeidstakaren har.</summary><p>Arbeidsgivaren skal sørgje for eit forsvarleg arbeidsmiljø. Arbeidstakaren skal medverke, bruke verneutstyr og seie frå om farlege forhold.</p></details>
+            <details class="spm"><summary>Kva krev eit likeverdig yrkesfellesskap av deg?</summary><p>Respekt for ulikskap, nulltoleranse for trakassering, at du seier frå når andre blir dårleg behandla, og at alle får sjansen til å delta.</p></details>
+            <details class="spm"><summary>Korleis påverkar KI jobben i brukarstøtte?</summary><p>Enkle og like saker kan bli svara på automatisk. Att står dei vanskelege, og nokon må kontrollere svara og passe på kva data som blir delte.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>drøfte kva krav og forventningar som blir stilte til eit likeverdig og inkluderande yrkesfellesskap, og beskrive kva plikter og rettar arbeidsgivaren og arbeidstakaren har i arbeidslivet</li><li>reflektere over og gjere greie for korleis intelligente system påverkar bransjen og samfunnet</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="b-eks">
+            <summary><span class="nr" aria-hidden="true">26</span><span class="et-tittel"><span class="sr">Etappe 26: </span>Klar for eksamen i Brukarstøtte</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">I dette faget må du vise at du kan drøfte. Ta med fleire sider av ei sak før du konkluderer.</p>
+            <ol class="stega">
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b-eks-1" aria-labelledby="k-b-eks-1 n-b-eks-1">
+                    <div><span class="slag" id="k-b-eks-1">Gjer</span> <span class="stegnamn" id="n-b-eks-1">Svar på alle «Kan du dette?» i faget</span><p>Skriv svara for hand eller i eit dokument før du opnar fasiten. Gå attende til etappane der du bommar.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b-eks-2" aria-labelledby="k-b-eks-2 n-b-eks-2">
+                    <div><span class="slag" id="k-b-eks-2">Gjer</span> <span class="stegnamn" id="n-b-eks-2">Skriv litt til kvart læreplanmål</span><p>Opne «Læreplanmål» i kvar etappe. Skriv ei halv side til kvart mål: kva det betyr, eit døme frå noko du har gjort, og kvifor du valde den løysinga.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="b-eks-3" aria-labelledby="k-b-eks-3 n-b-eks-3">
+                    <div><span class="slag" id="k-b-eks-3">Øv</span> <a class="stegnamn" href="kvaereg.html" data-side="kvaereg.html" id="n-b-eks-3">Kva er eg?</a><span class="mi"></span><p>Øv på fagorda med ti ja/nei-spørsmål, åleine eller saman med nokon.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b-eks-4" aria-labelledby="k-b-eks-4 n-b-eks-4">
+                    <div><span class="slag" id="k-b-eks-4">Gjer</span> <span class="stegnamn" id="n-b-eks-4">Øvingsoppgåve</span><p>Ein kommune innfører tofaktor for 300 tilsette, og mange er skeptiske. Lag ein plan for informasjon, rettleiing og kurs. Vis korleis brukarstøtta skal prioritere sakene den første veka, skriv eit svar til ein sint brukar, og drøft kva du gjer når nokon nektar å bruke privat telefon. <em>Oppgåva er laga til denne sida og er ikkje henta frå ein eksamen.</em></p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="b-eks-5" aria-labelledby="k-b-eks-5 n-b-eks-5">
+                    <div><span class="slag" id="k-b-eks-5">Gjer</span> <span class="stegnamn" id="n-b-eks-5">Gjer deg klar til å skrive utan internett</span><p>Samle notata og døma dine på di eiga maskin, og øv på å skrive samanhengande i fleire timar. Spør fylkeskommunen om tid, hjelpemiddel og førebuingsdel i akkurat dette faget.</p></div>
+                </li>
+            </ol>
+
+            </div>
+        </details>
+    </section>
+    <section id="utv" data-fag="utv" aria-labelledby="h-utv">
+        <div class="fagtopp">
+            <h2 id="h-utv"><span class="trinn">Vg2</span> Utvikling</h2>
+            <p class="fakta">Fagkode ITK2003 · 168 timar i læreplanen · <span class="fagtal"></span></p>
+            <div class="stolpe" aria-hidden="true"><span></span></div>
+            <p>Du går frå å bruke system til å lage dei. Programmering må modnast, så ta gjerne den første etappen her litt og litt medan du held på med Driftsstøtte.</p>
+            <label class="hopp-over"><input type="checkbox" data-hopp="utv"> Eg har dette faget frå før</label>
+        </div>
+        <details class="etappe" id="u1">
+            <summary><span class="nr" aria-hidden="true">27</span><span class="et-tittel"><span class="sr">Etappe 27: </span>Programmering med Python</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Python er lettast å lese, og du ser raskt resultat. Litt kvar dag er betre enn mykje på éin dag.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u1-1" aria-labelledby="k-u1-1 n-u1-1">
+                    <div><span class="slag" id="k-u1-1">Øv</span> <a class="stegnamn" href="python101.html" data-side="python101.html" id="n-u1-1">Python 101</a><span class="mi"></span><p>Alle ti leksjonane. Skriv koden sjølv, ikkje kopier.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u1-2" aria-labelledby="k-u1-2 n-u1-2">
+                    <div><span class="slag" id="k-u1-2">Les</span> <span class="stegnamn" id="n-u1-2">Same stoff hos NDLA</span><p>Bruk desse når noko i kurset er uklart.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/vegval---if-elif-else/80d07b4773" target="_blank" rel="noopener">Vegval – if-elif-else</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/lykkjer-med-kodeordet-while/7a8b7575f6" target="_blank" rel="noopener">Lykkjer med kodeordet while</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/lykkjer-med-kodeordet-for/c3f737afe5" target="_blank" rel="noopener">Lykkjer med kodeordet for</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/lister/c8536579b3" target="_blank" rel="noopener">Lister</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/eigendefinerte-funksjonar-i-python/b57fa420d7" target="_blank" rel="noopener">Eigendefinerte funksjonar i Python</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u1-3" aria-labelledby="k-u1-3 n-u1-3">
+                    <div><span class="slag" id="k-u1-3">Gjer</span> <span class="stegnamn" id="n-u1-3">Løys fleire oppgåver</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/programmering-med-if-elif-else/ac71fa97c1" target="_blank" rel="noopener">Programmering med if-elif-else</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/programmering-med-for-lykkjer/b834ac07c7" target="_blank" rel="noopener">Programmering med for-lykkjer</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/programmering-med-lister/41732e6780" target="_blank" rel="noopener">Programmering med lister</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/programmering-med-eigendefinerte-funksjonar/c62c888b4a" target="_blank" rel="noopener">Programmering med eigendefinerte funksjonar</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u1-4" aria-labelledby="k-u1-4 n-u1-4">
+                    <div><span class="slag" id="k-u1-4">Les</span> <span class="stegnamn" id="n-u1-4">Når koden ikkje verkar</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/feilsoking/7763587535" target="_blank" rel="noopener">Feilsøking</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/praktisk-feilsoking-av-kode/d422b72e74" target="_blank" rel="noopener">Praktisk feilsøking av kode</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/kommentering-av-kode/31edf0743d" target="_blank" rel="noopener">Kommentering av kode</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u1-5" aria-labelledby="k-u1-5 n-u1-5">
+                    <div><span class="slag" id="k-u1-5">Gjer</span> <span class="stegnamn" id="n-u1-5">Lag eit program du har bruk for</span><p>Til dømes ein kalkulator for subnett eller ei liste over utlånt utstyr. Bruk minst éin funksjon, éi liste og éi løkke.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kvifor blir &quot;5&quot; + &quot;5&quot; til &quot;55&quot; i Python?</summary><p>Verdiane er tekst, og då set pluss dei saman. Tal frå <code>input()</code> må gjerast om med <code>int()</code> eller <code>float()</code>.</p></details>
+            <details class="spm"><summary>Når bruker du for, og når bruker du while?</summary><p><code>for</code> når du skal gå gjennom noko eller veit kor mange gonger. <code>while</code> når du skal halde fram til noko endrar seg.</p></details>
+            <details class="spm"><summary>Kvifor deler ein kode opp i funksjonar?</summary><p>Du slepp å skrive det same fleire gonger, koden blir lettare å lese, og kvar del kan testast for seg.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>vurdere fordelar og ulemper ved ulike programmeringsspråk og velje og nytte relevante programmeringsspråk og algoritmar i eige arbeid</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u2">
+            <summary><span class="nr" aria-hidden="true">28</span><span class="et-tittel"><span class="sr">Etappe 28: </span>Algoritmar og objekt</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Når programma veks, treng du gode framgangsmåtar og god orden. Dette er steget frå å få det til å verke, til å byggje det skikkeleg.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="u2-1" aria-labelledby="k-u2-1 n-u2-1">
+                    <div><span class="slag" id="k-u2-1">Les</span> <span class="stegnamn" id="n-u2-1">Algoritmar</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/algoritmar/0b09673281" target="_blank" rel="noopener">Algoritmar</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/halveringsmetoden---gjett-pa-eit-tal/24485c4b03" target="_blank" rel="noopener">Halveringsmetoden – gjett på eit tal</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/behandling-av-store-datamengder-i-python/bd25454761" target="_blank" rel="noopener">Behandling av store datamengder i Python</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u2-2" aria-labelledby="k-u2-2 n-u2-2">
+                    <div><span class="slag" id="k-u2-2">Les</span> <span class="stegnamn" id="n-u2-2">Objekt og modular</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/objekt-og-klassar/56056b4594" target="_blank" rel="noopener">Objekt og klassar</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/subklassar-og-arv/652807c76e" target="_blank" rel="noopener">Subklassar og arv</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/modular/cb6814a56b" target="_blank" rel="noopener">Modular</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u2-3" aria-labelledby="k-u2-3 n-u2-3">
+                    <div><span class="slag" id="k-u2-3">Les</span> <span class="stegnamn" id="n-u2-3">JSON</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/json/10463aadeb" target="_blank" rel="noopener">JSON</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/hent-data-fra-ei-json-fil/20a2edc391" target="_blank" rel="noopener">Hent data frå ei JSON-fil</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u2-4" aria-labelledby="k-u2-4 n-u2-4">
+                    <div><span class="slag" id="k-u2-4">Gjer</span> <span class="stegnamn" id="n-u2-4">Lag klassen Eining</span><p>Ein klasse for utstyr med namn, IP-adresse og status. Lag ei subklasse for skrivarar. Lagre lista som JSON og les ho inn att.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kor mange gjettingar treng halveringsmetoden på tal frå 1 til 1000?</summary><p>Høgst 10. Kvar gjetting halverer talet på moglege svar, og 2 opphøgd i 10 er 1024.</p></details>
+            <details class="spm"><summary>Kva er skilnaden på ein klasse og eit objekt?</summary><p>Klassen er oppskrifta. Objektet er noko du har laga etter oppskrifta, med sine eigne verdiar.</p></details>
+            <details class="spm"><summary>Kva blir JSON brukt til?</summary><p>Å lagre og sende strukturerte data som tekst, slik at ulike program og språk kan lese dei same dataa.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>vurdere fordelar og ulemper ved ulike programmeringsspråk og velje og nytte relevante programmeringsspråk og algoritmar i eige arbeid</li><li>beskrive ulike datalagringsmodellar og metodar for å hente ut og setje inn bestemte data frå databasar som blir brukte av andre system</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u3">
+            <summary><span class="nr" aria-hidden="true">29</span><span class="et-tittel"><span class="sr">Etappe 29: </span>Nettsider med HTML, CSS og JavaScript</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Dei fleste løysingane du lagar, skal opnast i ein nettlesar. Ta språka i denne rekkjefølgja: innhald, utsjånad, oppførsel.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u3-1" aria-labelledby="k-u3-1 n-u3-1">
+                    <div><span class="slag" id="k-u3-1">Øv</span> <a class="stegnamn" href="htmlcss101.html" data-side="htmlcss101.html" id="n-u3-1">HTML og CSS 101</a><span class="mi"></span><p>Frå første side til flexbox.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u3-2" aria-labelledby="k-u3-2 n-u3-2">
+                    <div><span class="slag" id="k-u3-2">Les</span> <span class="stegnamn" id="n-u3-2">Struktur og stil</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/struktur-pa-nettsider/7f99229d52" target="_blank" rel="noopener">Struktur på nettsider</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/semantisk-html/0d94e80dec" target="_blank" rel="noopener">Semantisk HTML</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/css-veljarar/d67dfcb36d" target="_blank" rel="noopener">CSS-veljarar</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u3-3" aria-labelledby="k-u3-3 n-u3-3">
+                    <div><span class="slag" id="k-u3-3">Øv</span> <a class="stegnamn" href="javascript101.html" data-side="javascript101.html" id="n-u3-3">JavaScript 101</a><span class="mi"></span><p>Du kjenner att det meste frå Python. Sjå etter det som er ulikt.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u3-4" aria-labelledby="k-u3-4 n-u3-4">
+                    <div><span class="slag" id="k-u3-4">Les</span> <span class="stegnamn" id="n-u3-4">JavaScript på sida</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/skripting-gjer-sidene-meir-interaktive/3e133ca8ab" target="_blank" rel="noopener">Skripting gjer sidene meir interaktive</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/praktiske-javascript-oppgaver/ed26fa75eb" target="_blank" rel="noopener">Praktiske JavaScript-oppgåver</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u3-5" aria-labelledby="k-u3-5 n-u3-5">
+                    <div><span class="slag" id="k-u3-5">Gjer</span> <span class="stegnamn" id="n-u3-5">Lag ei side for eit lag eller ei bedrift</span><p>Minst tre sider, meny, bilete med alternativ tekst, og eitt skjema som JavaScript sjekkar. Ho skal vere god på mobil.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva gjer HTML, CSS og JavaScript kvar for seg?</summary><p>HTML gir innhald og struktur. CSS gir utsjånad og plassering. JavaScript gjer at sida kan reagere på det brukaren gjer.</p></details>
+            <details class="spm"><summary>Kva er semantisk HTML, og kvifor er det viktig?</summary><p>At du bruker element etter tyding, som <code>nav</code>, <code>main</code> og <code>button</code>. Då forstår skjermlesarar og søkemotorar sida.</p></details>
+            <details class="spm"><summary>Korleis får du ei side til å passe på mobil?</summary><p>Med viewport-taggen, fleksibel layout som flexbox eller grid, relative mål, og media queries der det trengst.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>vurdere fordelar og ulemper ved ulike programmeringsspråk og velje og nytte relevante programmeringsspråk og algoritmar i eige arbeid</li><li>vurdere brukargrensesnitt til IT-tenester og designe tenester som er tilpassa behova til brukarane</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u4">
+            <summary><span class="nr" aria-hidden="true">30</span><span class="et-tittel"><span class="sr">Etappe 30: </span>Behov, krav og brukaroppleving</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Mange IT-prosjekt bommar fordi ingen spurde brukarane. Finn ut kva som trengst før du kodar.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="u4-1" aria-labelledby="k-u4-1 n-u4-1">
+                    <div><span class="slag" id="k-u4-1">Les</span> <span class="stegnamn" id="n-u4-1">Finn ut kva folk treng</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/ulike-metodar/2c258c1841" target="_blank" rel="noopener">Ulike metodar</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/sporjeundersokingar/76ea0ce572" target="_blank" rel="noopener">Spørjeundersøkingar</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/utforme-sporjeskjema/1bc7297901" target="_blank" rel="noopener">Utforme spørjeskjema</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/analysere-resultata-av-undersokinga/36ac363dd1" target="_blank" rel="noopener">Analysere resultata av undersøkinga</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u4-2" aria-labelledby="k-u4-2 n-u4-2">
+                    <div><span class="slag" id="k-u4-2">Les</span> <span class="stegnamn" id="n-u4-2">Brukaroppleving og skisser</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/brukaroppleving-og-brukargrensesnitt/bd45d47b1f" target="_blank" rel="noopener">Brukaroppleving og brukargrensesnitt</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/kva-er-ein-prototype/1da5641102" target="_blank" rel="noopener">Kva er ein prototype?</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/slik-lagar-du-wireframar/949d8c788b" target="_blank" rel="noopener">Slik lagar du wireframar</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u4-3" aria-labelledby="k-u4-3 n-u4-3">
+                    <div><span class="slag" id="k-u4-3">Les</span> <span class="stegnamn" id="n-u4-3">Universell utforming</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/universell-utforming-pa-nett/efa43488c5" target="_blank" rel="noopener">Universell utforming på nett</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/wcag---retningslinjer-for-tilgjengeleg-nettinnhald/cf6376beaa" target="_blank" rel="noopener">WCAG – retningslinjer for tilgjengeleg nettinnhald</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/9-sporsmal-om-universell-utforming-av-nettsider/1264246b4d" target="_blank" rel="noopener">9 spørsmål om universell utforming av nettsider</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u4-4" aria-labelledby="k-u4-4 n-u4-4">
+                    <div><span class="slag" id="k-u4-4">Øv</span> <a class="stegnamn" href="ux-katastrofe.html" data-side="ux-katastrofe.html" id="n-u4-4">Fiks katastrofe-nettsida</a><span class="mi"></span><p>Rett ti feil, og gjer klager om til funksjonelle krav.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u4-5" aria-labelledby="k-u4-5 n-u4-5">
+                    <div><span class="slag" id="k-u4-5">Les</span> <span class="stegnamn" id="n-u4-5">Test på folk</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/den-iterative-prosessen/a22e9fe220" target="_blank" rel="noopener">Den iterative prosessen</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/brukartesting/f23aaf8301" target="_blank" rel="noopener">Brukartesting</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/slik-kan-du-brukarteste-digitalt-innhald/781f003f25" target="_blank" rel="noopener">Slik kan du brukarteste digitalt innhald</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u4-6" aria-labelledby="k-u4-6 n-u4-6">
+                    <div><span class="slag" id="k-u4-6">Gjer</span> <span class="stegnamn" id="n-u4-6">Lag ein kravspesifikasjon</span><p>Snakk med to personar om eit problem dei har. Skriv fem funksjonelle krav med grunngjeving, teikn ein wireframe, og test han på dei same to.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er eit funksjonelt krav?</summary><p>Det seier kva løysinga skal gjere: «Brukaren skal kunne avbestille ein time.» Krav om fart, tryggleik og liknande blir kalla ikkje-funksjonelle.</p></details>
+            <details class="spm"><summary>Kva er dei fire prinsippa i WCAG?</summary><p>Innhaldet skal vere mogleg å oppfatte, mogleg å betene, forståeleg og robust.</p></details>
+            <details class="spm"><summary>Korleis gjer du ein god brukartest?</summary><p>Gi testpersonen ei oppgåve, be han tenkje høgt, og sjå på utan å hjelpe. Noter kvar han stoppar opp.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>lage og grunngi funksjonelle krav til ei IT-løysing basert på behovskartlegging</li><li>vurdere brukargrensesnitt til IT-tenester og designe tenester som er tilpassa behova til brukarane</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u5">
+            <summary><span class="nr" aria-hidden="true">31</span><span class="et-tittel"><span class="sr">Etappe 31: </span>Databasar</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Nesten alle løysingar lagrar noko. Teikn først, bygg etterpå.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="u5-1" aria-labelledby="k-u5-1 n-u5-1">
+                    <div><span class="slag" id="k-u5-1">Les</span> <span class="stegnamn" id="n-u5-1">Modellering</span><p>Artiklane ligg i eit Vg1-fag hos NDLA og er rett stad å starte.</p><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/kva-er-ein-database/babda54d1b" target="_blank" rel="noopener">Kva er ein database?</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/datamodellering/a1f143fc34" target="_blank" rel="noopener">Datamodellering</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/primarnoklar/9e69785cb9" target="_blank" rel="noopener">Primærnøklar</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/relasjonar-og-kardinalitet/6c9ad7f243" target="_blank" rel="noopener">Relasjonar og kardinalitet</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u5-2" aria-labelledby="k-u5-2 n-u5-2">
+                    <div><span class="slag" id="k-u5-2">Øv</span> <a class="stegnamn" href="sql101.html" data-side="sql101.html" id="n-u5-2">SQL 101</a><span class="mi"></span><p>Frå SELECT til JOIN, og til slutt din eigen tabell.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u5-3" aria-labelledby="k-u5-3 n-u5-3">
+                    <div><span class="slag" id="k-u5-3">Gjer</span> <span class="stegnamn" id="n-u5-3">Modeller og bygg ein database</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/databaseoppgave-filmdatabase/ffb2054659" target="_blank" rel="noopener">Databaseoppgåve: Filmdatabase</a></li></ul></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u5-4" aria-labelledby="k-u5-4 n-u5-4">
+                    <div><span class="slag" id="k-u5-4">Les</span> <span class="stegnamn" id="n-u5-4">NoSQL</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/dynamiske-nettsider/2262358b94" target="_blank" rel="noopener">Dynamiske nettsider</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/skrive-data-til-cloud-firestore/c2df9f2b21" target="_blank" rel="noopener">Skrive data til Cloud Firestore</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/lese-data-fra-cloud-firestore/c3cd0b2b5c" target="_blank" rel="noopener">Lese data frå Cloud Firestore</a></li><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/meir-om-sporjingar-og-organisering-av-data-i-cloud-firestore/3917cf252b" target="_blank" rel="noopener">Meir om spørjingar og organisering av data i Cloud Firestore</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u5-5" aria-labelledby="k-u5-5 n-u5-5">
+                    <div><span class="slag" id="k-u5-5">Gjer</span> <span class="stegnamn" id="n-u5-5">Kople ei nettside til ein database</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/utvikling-im-itk-vg2/lag-ei-nettside-for-kantina-pa-skulen-din/5f8a546d93" target="_blank" rel="noopener">Lag ei nettside for kantina på skulen din</a></li></ul></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på primærnøkkel og framandnøkkel?</summary><p>Primærnøkkelen gjer kvar rad eintydig. Framandnøkkelen peikar på primærnøkkelen i ein annan tabell og bind tabellane saman.</p></details>
+            <details class="spm"><summary>Kva gjer ein JOIN?</summary><p>Han hentar rader frå fleire tabellar og set dei saman der nøklane er like.</p></details>
+            <details class="spm"><summary>Når passar ein dokumentdatabase betre enn ein relasjonsdatabase?</summary><p>Når data har ulik eller skiftande form og helst blir henta samla. Relasjonsdatabasen er best når data heng tett saman og må vere eintydige.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>modellere og opprette databasar for informasjonsflyt i system</li><li>beskrive ulike datalagringsmodellar og metodar for å hente ut og setje inn bestemte data frå databasar som blir brukte av andre system</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u6">
+            <summary><span class="nr" aria-hidden="true">32</span><span class="et-tittel"><span class="sr">Etappe 32: </span>Git, testing og dokumentasjon</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Dette skil eit hobbyprosjekt frå ei løysing andre kan ta over. Lær Git før du startar på noko stort.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u6-1" aria-labelledby="k-u6-1 n-u6-1">
+                    <div><span class="slag" id="k-u6-1">Øv</span> <a class="stegnamn" href="git101.html" data-side="git101.html" id="n-u6-1">Git 101</a><span class="mi"></span><p>Commit, greiner, konfliktar og GitHub.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u6-2" aria-labelledby="k-u6-2 n-u6-2">
+                    <div><span class="slag" id="k-u6-2">Øv</span> <a class="stegnamn" href="testing.html" data-side="testing.html" id="n-u6-2">Test, feilsøk og dokumenter</a><span class="mi"></span><p>Testtilfelle, grenseverdiar, testmiljø og README.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u6-3" aria-labelledby="k-u6-3 n-u6-3">
+                    <div><span class="slag" id="k-u6-3">Les</span> <span class="stegnamn" id="n-u6-3">Dokumentasjon</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/dokumentere-eige-arbeid/66f7e156c3" target="_blank" rel="noopener">Dokumentere eige arbeid</a></li><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/dokumentere-installasjon/5e664ec3ee" target="_blank" rel="noopener">Dokumentere installasjon</a></li></ul></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u6-4" aria-labelledby="k-u6-4 n-u6-4">
+                    <div><span class="slag" id="k-u6-4">Gjer</span> <span class="stegnamn" id="n-u6-4">Legg eit prosjekt på GitHub</span><p>Bruk Python-programmet eller nettsida di. Lag ei grein for ein ny funksjon, flett ho inn, og skriv ein README med føremål, installasjon og korleis ein testar.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på commit og push?</summary><p>Commit lagrar ei endring i historikken på di eiga maskin. Push sender endringane til fjernlageret, til dømes GitHub.</p></details>
+            <details class="spm"><summary>Kva er ein grenseverditest?</summary><p>Du testar rett på, rett under og rett over grensa. Skifter prisen ved 18 år, testar du 17, 18 og 19.</p></details>
+            <details class="spm"><summary>Kvifor har ein eige testmiljø?</summary><p>Då kan du prøve endringar utan å øydeleggje for dei som bruker løysinga, og utan å bruke ekte personopplysningar.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>beskrive og nytte relevante versjonskontrollsystem i utviklingsprosjekt</li><li>nytte relevant testmiljø og utføre testing tilpassa IT-løysinga som blir utvikla</li><li>gjere greie for formålet med teknisk dokumentasjon og utarbeide teknisk dokumentasjon for IT-løysingar</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u7">
+            <summary><span class="nr" aria-hidden="true">33</span><span class="et-tittel"><span class="sr">Etappe 33: </span>Sikker kode og innebygd personvern</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Tryggleik må byggjast inn frå starten. No kan du nok til å forstå både angrepet og fiksen.</p>
+            <ol class="stega">
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u7-1" aria-labelledby="k-u7-1 n-u7-1">
+                    <div><span class="slag" id="k-u7-1">Øv</span> <a class="stegnamn" href="hakk-og-fiks.html" data-side="hakk-og-fiks.html" id="n-u7-1">Hakk og fiks</a><span class="mi"></span><p>Utnytt fem sårbarheiter, tett dei, og kontroller at det held.</p></div>
+                </li>
+                <li class="steg les">
+                    <input type="checkbox" data-id="u7-2" aria-labelledby="k-u7-2 n-u7-2">
+                    <div><span class="slag" id="k-u7-2">Les</span> <span class="stegnamn" id="n-u7-2">Innebygd personvern</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/innebygd-personvern/d0b0f52d52" target="_blank" rel="noopener">Innebygd personvern</a></li><li><a href="https://ndla.no/nn/r/brukarstotte-im-itk-vg2/personvernprinsippa/d0f1f4ca72" target="_blank" rel="noopener">Personvernprinsippa</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u7-3" aria-labelledby="k-u7-3 n-u7-3">
+                    <div><span class="slag" id="k-u7-3">Øv</span> <a class="stegnamn" href="hash.html" data-side="hash.html" id="n-u7-3">Hashfunksjonar</a><span class="mi"></span><p>Repetisjon. Sjå særleg på salt.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u7-4" aria-labelledby="k-u7-4 n-u7-4">
+                    <div><span class="slag" id="k-u7-4">Øv</span> <a class="stegnamn" href="vaktmeister.html" data-side="vaktmeister.html" id="n-u7-4">Passordvaktmeisteren</a><span class="mi"></span><p>Prompt-injection er injeksjon i ny drakt. Prøv å kome lenger enn i Vg1.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u7-5" aria-labelledby="k-u7-5 n-u7-5">
+                    <div><span class="slag" id="k-u7-5">Gjer</span> <span class="stegnamn" id="n-u7-5">Gå gjennom di eiga løysing</span><p>Kva data lagrar ho, kven kan sjå dei, kva skjer med rar inndata, og når blir data sletta? Bruk ROS-labben, og rett det viktigaste.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Korleis hindrar du SQL-injeksjon?</summary><p>Bruk parameteriserte spørjingar, slik at det brukaren skriv, blir handsama som data og aldri som SQL-kode.</p></details>
+            <details class="spm"><summary>Korleis skal passord lagrast?</summary><p>Som hash med eige salt til kvart passord, laga med ein treg algoritme som Argon2 eller bcrypt. Aldri i klartekst.</p></details>
+            <details class="spm"><summary>Kvifor held det ikkje å sjekke inndata i nettlesaren?</summary><p>Brukaren kan endre eller gå utanom koden i nettlesaren. Sjekken må òg gjerast på serveren.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>analysere digitale truslar, verdiar og sårbarheiter og utvikle applikasjonar med innebygd sikkerheit</li><li>designe og implementere IT-tenester med innebygd personvern</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u8">
+            <summary><span class="nr" aria-hidden="true">34</span><span class="et-tittel"><span class="sr">Etappe 34: </span>Vel rett språk til jobben</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Du skal kunne vurdere ulike språk. Det er lettast når du har løyst det same i fleire av dei.</p>
+            <ol class="stega">
+                <li class="steg les">
+                    <input type="checkbox" data-id="u8-1" aria-labelledby="k-u8-1 n-u8-1">
+                    <div><span class="slag" id="k-u8-1">Les</span> <span class="stegnamn" id="n-u8-1">Programmeringsspråk</span><ul class="ndla"><li><a href="https://ndla.no/nn/r/konseptutvikling-og-programmering-im-ikm-vg1/programmeringssprak/2dbb281d31" target="_blank" rel="noopener">Programmeringsspråk</a></li></ul></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u8-2" aria-labelledby="k-u8-2 n-u8-2">
+                    <div><span class="slag" id="k-u8-2">Øv</span> <a class="stegnamn" href="typescript101.html" data-side="typescript101.html" id="n-u8-2">TypeScript 101</a><span class="mi"></span><p>Ta dei fem første leksjonane, og sjå kva typar gjer for deg.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u8-3" aria-labelledby="k-u8-3 n-u8-3">
+                    <div><span class="slag" id="k-u8-3">Øv</span> <a class="stegnamn" href="csharp101.html" data-side="csharp101.html" id="n-u8-3">C# 101</a><span class="mi"></span><p>Eit kompilert språk som er mykje brukt i Windows-program og spel.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u8-4" aria-labelledby="k-u8-4 n-u8-4">
+                    <div><span class="slag" id="k-u8-4">Gjer</span> <span class="stegnamn" id="n-u8-4">Løys same oppgåve i tre språk</span><p>Skriv billettpris-funksjonen frå testetappen i Python, JavaScript og C#. Skriv ei halv side om kva som var lettast, tryggast og best eigna, og til kva.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva er skilnaden på statisk og dynamisk typing?</summary><p>Med statisk typing (C#, TypeScript) blir typane sjekka før programmet køyrer. Med dynamisk typing (Python, JavaScript) oppdagar du typefeil først når koden køyrer.</p></details>
+            <details class="spm"><summary>Kva språk ville du valt til eit skript som ryddar i filer, og kvifor?</summary><p>Python, PowerShell eller Bash. Dei er raske å skrive, treng ikkje kompilerast, og er laga for eller gode på filer.</p></details>
+            <details class="spm"><summary>Kva tenkjer du på når du vel språk til eit prosjekt?</summary><p>Kvar løysinga skal køyre, kva gruppa kan frå før, kva bibliotek som finst, krav til fart, og kven som skal halde ho ved like.</p></details>
+            <details class="maal"><summary>Læreplanmål</summary><ul><li>vurdere fordelar og ulemper ved ulike programmeringsspråk og velje og nytte relevante programmeringsspråk og algoritmar i eige arbeid</li></ul></details>
+            </div>
+        </details>
+        <details class="etappe" id="u-eks">
+            <summary><span class="nr" aria-hidden="true">35</span><span class="et-tittel"><span class="sr">Etappe 35: </span>Klar for eksamen i Utvikling</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Øv på å lese kode på papir og å forklare kva du ville gjort. Det er ikkje sikkert du får køyre det du skriv.</p>
+            <ol class="stega">
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u-eks-1" aria-labelledby="k-u-eks-1 n-u-eks-1">
+                    <div><span class="slag" id="k-u-eks-1">Gjer</span> <span class="stegnamn" id="n-u-eks-1">Svar på alle «Kan du dette?» i faget</span><p>Skriv svara for hand eller i eit dokument før du opnar fasiten. Gå attende til etappane der du bommar.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u-eks-2" aria-labelledby="k-u-eks-2 n-u-eks-2">
+                    <div><span class="slag" id="k-u-eks-2">Gjer</span> <span class="stegnamn" id="n-u-eks-2">Skriv litt til kvart læreplanmål</span><p>Opne «Læreplanmål» i kvar etappe. Skriv ei halv side til kvart mål: kva det betyr, eit døme frå noko du har gjort, og kvifor du valde den løysinga.</p></div>
+                </li>
+                <li class="steg ov">
+                    <input type="checkbox" data-id="u-eks-3" aria-labelledby="k-u-eks-3 n-u-eks-3">
+                    <div><span class="slag" id="k-u-eks-3">Øv</span> <a class="stegnamn" href="kvaereg.html" data-side="kvaereg.html" id="n-u-eks-3">Kva er eg?</a><span class="mi"></span><p>Øv på fagorda med ti ja/nei-spørsmål, åleine eller saman med nokon.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u-eks-4" aria-labelledby="k-u-eks-4 n-u-eks-4">
+                    <div><span class="slag" id="k-u-eks-4">Gjer</span> <span class="stegnamn" id="n-u-eks-4">Øvingsoppgåve</span><p>Eit idrettslag vil at medlemene skal låne utstyr på nett. Skriv fem funksjonelle krav, teikn datamodellen og éin skjerm, og skriv SQL som viser kva som er utlånt no. Skriv ein funksjon som reknar ut gebyr for sein levering, lag testtilfelle for han, og forklar korleis du varetek tryggleik og personvern. <em>Oppgåva er laga til denne sida og er ikkje henta frå ein eksamen.</em></p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="u-eks-5" aria-labelledby="k-u-eks-5 n-u-eks-5">
+                    <div><span class="slag" id="k-u-eks-5">Gjer</span> <span class="stegnamn" id="n-u-eks-5">Gjer deg klar til å skrive utan internett</span><p>Samle notata og døma dine på di eiga maskin, og øv på å skrive samanhengande i fleire timar. Spør fylkeskommunen om tid, hjelpemiddel og førebuingsdel i akkurat dette faget.</p></div>
+                </li>
+            </ol>
+
+            </div>
+        </details>
+    </section>
+    <section id="til-slutt" data-fag="slutt" aria-labelledby="h-slutt">
+        <div class="fagtopp">
+            <h2 id="h-slutt"><span class="trinn">Vg2</span> Tverrfagleg eksamen</h2>
+            <p class="fakta">Fagkode ITK2004 · praktisk · <span class="fagtal"></span></p>
+            <div class="stolpe" aria-hidden="true"><span></span></div>
+        </div>
+        <details class="etappe" id="slutt">
+            <summary><span class="nr" aria-hidden="true">36</span><span class="et-tittel"><span class="sr">Etappe 36: </span>Tverrfagleg eksamen: set alt saman</span><span class="et-tal"></span></summary>
+            <div class="et-kropp">
+            <p class="kvifor">Den tverrfaglege eksamenen er praktisk og dekkjer alle dei tre Vg2-faga. Difor øver du på éin stor case der faga heng saman.</p>
+            <ol class="stega">
+                <li class="steg lag">
+                    <input type="checkbox" data-id="slutt-1" aria-labelledby="k-slutt-1 n-slutt-1">
+                    <div><span class="slag" id="k-slutt-1">Gjer</span> <span class="stegnamn" id="n-slutt-1">1. Kartlegg og planlegg</span><p>«Fjordkajakk AS» har åtte tilsette og leiger ut kajakkar. Dei vil ha nettverk, felles filer og timebestilling på nett. Skriv kva dei treng, og lag ein framdriftsplan.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="slutt-2" aria-labelledby="k-slutt-2 n-slutt-2">
+                    <div><span class="slag" id="k-slutt-2">Gjer</span> <span class="stegnamn" id="n-slutt-2">2. Drift</span><p>Set opp server eller skyteneste i laben, med brukarar, grupper, delte mapper, sikkerheitskopi og eit eige nett for gjester.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="slutt-3" aria-labelledby="k-slutt-3 n-slutt-3">
+                    <div><span class="slag" id="k-slutt-3">Gjer</span> <span class="stegnamn" id="n-slutt-3">3. Utvikling</span><p>Lag ei enkel bestillingsside med database. Bruk Git, og test ho.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="slutt-4" aria-labelledby="k-slutt-4 n-slutt-4">
+                    <div><span class="slag" id="k-slutt-4">Gjer</span> <span class="stegnamn" id="n-slutt-4">4. Brukarstøtte</span><p>Skriv ei rettleiing til dei tilsette, og løys to supportsaker du finn på sjølv. Loggfør dei.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="slutt-5" aria-labelledby="k-slutt-5 n-slutt-5">
+                    <div><span class="slag" id="k-slutt-5">Gjer</span> <span class="stegnamn" id="n-slutt-5">5. Risiko og personvern</span><p>Lag ein ROS-analyse for heile løysinga, og forklar korleis kundeopplysningane er sikra.</p></div>
+                </li>
+                <li class="steg lag">
+                    <input type="checkbox" data-id="slutt-6" aria-labelledby="k-slutt-6 n-slutt-6">
+                    <div><span class="slag" id="k-slutt-6">Gjer</span> <span class="stegnamn" id="n-slutt-6">6. Vis fram og grunngje</span><p>Presenter løysinga for nokon på ti minutt. Be dei spørje «kvifor gjorde du det slik?» heile vegen.</p></div>
+                </li>
+            </ol>
+            <h4>Kan du dette?</h4>
+            <p class="hjelp">Svar høgt eller skriftleg før du opnar fasiten.</p>
+            <details class="spm"><summary>Kva ser ein sensor etter på ein praktisk eksamen?</summary><p>Det kan variere, men rekn med dette: at løysinga svarar på oppgåva, at du arbeider planmessig, og at du kan forklare og grunngje vala. Ei enkel løysing du forstår, er betre enn ei stor du ikkje kan forklare.</p></details>
+            <details class="spm"><summary>Kva gjer du når noko ikkje verkar på eksamen?</summary><p>Bruk feilsøkingsmetoden, noter kva du testar, og set ei tidsgrense. Forklar kva du trur er gale, og gå vidare.</p></details>
+            </div>
+        </details>
+    </section>
+
+    <section id="eksamen" aria-labelledby="h-eks">
+        <h2 id="h-eks">Om eksamen for privatistar</h2>
+        <p style="margin-top:10px">Som privatist har du ingen standpunktkarakter. Det er eksamen som gjeld, og du må ta fleire av dei:</p>
+        <table>
+            <thead><tr><th scope="col">Eksamen</th><th scope="col">Kode</th><th scope="col">Form</th></tr></thead>
+            <tbody>
+                <tr><th scope="row">Teknologiforståing</th><td>IKM1002</td><td>Skriftleg</td></tr>
+                <tr><th scope="row">Driftsstøtte</th><td>ITK2001</td><td>Skriftleg</td></tr>
+                <tr><th scope="row">Brukarstøtte</th><td>ITK2002</td><td>Skriftleg</td></tr>
+                <tr><th scope="row">Utvikling</th><td>ITK2003</td><td>Skriftleg</td></tr>
+                <tr><th scope="row">Tverrfagleg, Vg2</th><td>ITK2004</td><td>Praktisk, alle tre Vg2-faga</td></tr>
+            </tbody>
+        </table>
+        <p>Eksamenane blir laga og sensurerte lokalt, og fylkeskommunen avgjer om du får førebuingsdel. Tid og hjelpemiddel kan difor variere. Spør før du melder deg opp.</p>
+        <h3 style="margin-top:22px">Oppmelding</h3>
+        <p><span id="frist">Fristen i Vestland er 1. februar for våren og 15. september for hausten.</span> Portalen opnar 14 dagar før, og du er ikkje meld opp før avgifta er betalt. Spør òg om faget ditt blir arrangert i den perioden du ønskjer.</p>
+        <ul class="lenkeliste">
+            <li><a href="https://www.vestlandfylke.no/utdanning-og-karriere/privatist/" target="_blank" rel="noopener">Privatist i Vestland</a> (fristar, avgift og kontakt: eksamen@vlfk.no)</li>
+            <li><a href="https://privatist.inschool.visma.no/" target="_blank" rel="noopener">Privatistportalen</a></li>
+            <li><a href="https://www.udir.no/lk20/itk02-01/vurderingsordning?lang=nno" target="_blank" rel="noopener">Udir: eksamen i Vg2 informasjonsteknologi</a></li>
+            <li><a href="https://www.udir.no/lk20/ikm01-01/vurderingsordning?lang=nno" target="_blank" rel="noopener">Udir: eksamen i Vg1</a></li>
+        </ul>
+        <p>Vegen dekkjer berre IT-faga. Skal du ha fagbrev eller fullføre heile Vg1 og Vg2, treng du òg fellesfag som norsk og engelsk. Rettleiingstenesta i fylket ditt kan seie kva du manglar.</p>
+        <h3 style="margin-top:22px">Står du fast?</h3>
+        <p>Sjå <a href="ressursar.html">Ressursar for Vg2 IT</a>. Der er nettstader og forum der du kan spørje andre.</p>
+        <button type="button" class="nullstill" id="nullstill">Slett avkryssingane mine</button>
+    </section>
+</main>
+<footer>
+    <div class="innhald">Laga av IM-Stord. Alt på imstord.no kan brukast fritt. Artiklane hos NDLA har eigne lisensar.</div>
+</footer>
+<script>
+(function () {
+    'use strict';
+    const NOKKEL = 'laeringsveg-v1';
+    const les = (k, std) => { try { const r = localStorage.getItem(k); return r === null ? std : JSON.parse(r); } catch (_) { return std; } };
+    const raa = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    let data = les(NOKKEL, null);
+    if (!data || typeof data !== 'object') data = {};
+    const gjort = new Set(Array.isArray(data.gjort) ? data.gjort : []);
+    const hopp = new Set(Array.isArray(data.hopp) ? data.hopp : []);
+    const lagre = () => { try { localStorage.setItem(NOKKEL, JSON.stringify({ gjort: [...gjort], hopp: [...hopp] })); } catch (_) { /* privat vindauge: avkryssinga gjeld til sida blir lukka */ } };
+
+    const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const seksjonar = $$('section[data-fag]'), etappar = $$('.etappe');
+    seksjonar.forEach(s => { const e = $$('.etappe', s); if (e.length) e[e.length - 1].classList.add('sist'); });
+    const obl = rot => $$('.steg:not([data-valfri]) input', rot);
+
+    /* Viser kva eleven alt har gjort på dei andre sidene */
+    const KODE = { cmd101: ['cmd', 40], powershell101: ['ps', 40], linux101: ['linux', 40], python101: ['py', 37], htmlcss101: ['hc', 25], javascript101: ['js', 26],
+        typescript101: ['ts', 39], csharp101: ['cs', 39], sql101: ['sql', 25], git101: ['git', 29], docker101: ['docker', 32] };
+    const KNAPP = { subnettknappen: 'subnettknappen', vlanknappen: 'vlanknappen-v1', personvernknappen: 'personvernknappen', krypteringsknappen: 'krypteringsknappen', innloggingsknappen: 'innloggingsknappen' };
+    const KNAPP_DELT = ['brannmurknappen', 'phishingknappen'];
+    const SIM = { 'intune-simulator': 'imstord_intune_sim_v1', 'm365-admin-simulator': 'imstord_m365_sim_v1' };
+    function status(fil) {
+        const n = fil.replace('.html', '');
+        if (KODE[n]) { const l = les('kode101-' + KODE[n][0] + '-loyste', []); return Array.isArray(l) && l.length ? l.length + ' av ' + KODE[n][1] + ' oppgåver løyste' : ''; }
+        let m = null;
+        if (KNAPP[n]) m = les(KNAPP[n], null);
+        else if (KNAPP_DELT.includes(n)) m = { bronse: raa(n + '-bronse'), solv: raa(n + '-solv'), gull: raa(n + '-gull') };
+        if (m && typeof m === 'object') { const t = [m.bronse && 'bronse', m.solv && 'sølv', m.gull && 'gull'].filter(Boolean); return t.length ? 'du har ' + t.join(', ') : ''; }
+        if (SIM[n]) { const o = les(SIM[n], null); const k = Object.values((o && o.tasks && o.tasks.solved) || {}).filter(Boolean).length; return k ? k + ' av 8 oppgåver løyste' : ''; }
+        return '';
+    }
+    const visStatus = () => $$('a[data-side]').forEach(a => { a.nextElementSibling.textContent = status(a.dataset.side); });
+
+    function teikn() {
+        $$('input[data-id]').forEach(i => { i.checked = gjort.has(i.dataset.id); i.closest('.steg').classList.toggle('gjort', i.checked); });
+        let neste = null, noko = false;
+        etappar.forEach(e => {
+            const alle = obl(e), n = alle.filter(i => i.checked).length, ferdig = n === alle.length;
+            e.classList.toggle('ferdig', ferdig);
+            e.classList.remove('no');
+            $('.nr', e).textContent = ferdig ? '✓' : etappar.indexOf(e) + 1;
+            $('.et-tal', e).textContent = ferdig ? 'ferdig' : n + ' av ' + alle.length;
+            if (n) noko = true;
+            if (!neste && !ferdig && !hopp.has(e.closest('section').dataset.fag)) neste = e;
+        });
+        seksjonar.forEach(s => {
+            const f = s.dataset.fag, h = hopp.has(f), alle = obl(s), n = alle.filter(i => i.checked).length;
+            const pst = Math.floor(100 * n / alle.length);
+            s.classList.toggle('hoppa', h);
+            $('.fagtal', s).textContent = h ? 'har frå før' : n + ' av ' + alle.length + ' steg gjorde';
+            $('.stolpe span', s).style.width = (h ? 100 : pst) + '%';
+            const b = $('input[data-hopp]', s); if (b) b.checked = h;
+            $('nav a[href="#' + s.id + '"] span').textContent = h ? '✓' : (n ? pst + ' %' : '');
+        });
+        const k = $('#nesteKnapp');
+        if (neste) {
+            neste.classList.add('no');
+            const st = obl(neste).find(i => !i.checked).closest('.steg');
+            $('#nesteKvar').textContent = noko || hopp.size ? 'Du er på etappe ' + (etappar.indexOf(neste) + 1) + ' av ' + etappar.length : 'Du startar her';
+            $('#nesteTittel').textContent = $('.et-tittel', neste).lastChild.textContent;
+            $('#nesteSteg').textContent = noko || hopp.size ? 'Neste steg: ' + $('.slag', st).textContent + ' – ' + $('.stegnamn', st).textContent : 'Vegen går gjennom fire fag. Ta éin etappe om gongen.';
+            k.textContent = noko || hopp.size ? 'Hald fram' : 'Start';
+            k.href = '#' + neste.id;
+        } else {
+            $('#nesteKvar').textContent = 'Alle etappane er gjorde';
+            $('#nesteTittel').textContent = 'Du er klar for eksamen';
+            $('#nesteSteg').textContent = 'Sjekk frist og oppmelding, og ta opp att det du er usikker på.';
+            k.textContent = 'Om eksamen'; k.href = '#eksamen';
+        }
+    }
+
+    document.addEventListener('change', ev => {
+        const i = ev.target;
+        if (i.dataset.id) { i.checked ? gjort.add(i.dataset.id) : gjort.delete(i.dataset.id); }
+        else if (i.dataset.hopp) { i.checked ? hopp.add(i.dataset.hopp) : hopp.delete(i.dataset.hopp); }
+        else return;
+        lagre(); teikn();
+    });
+    $('#nullstill').addEventListener('click', () => {
+        if (!confirm('Vil du slette alle avkryssingane i læringsvegen? Knappar og kurs blir ikkje rørte.')) return;
+        gjort.clear(); hopp.clear(); lagre(); teikn(); scrollTo(0, 0);
+    });
+
+    /* Lenkje til ein etappe opnar han. Adressa blir hugsa, så tilbakeknappen fører til same etappe */
+    function opne(id) {
+        const e = id && document.getElementById(id);
+        if (!e || !e.classList.contains('etappe')) return;
+        const s = e.closest('section');
+        if (hopp.has(s.dataset.fag)) return;
+        e.open = true;
+        requestAnimationFrame(() => e.scrollIntoView());
+    }
+    $('#nesteKnapp').addEventListener('click', ev => {
+        const id = ev.currentTarget.hash.slice(1);
+        if (location.hash === '#' + id) { ev.preventDefault(); opne(id); }
+    });
+    addEventListener('hashchange', () => opne(location.hash.slice(1)));
+    etappar.forEach(e => $('summary', e).addEventListener('click', () => { if (!e.open) { try { history.replaceState(null, '', '#' + e.id); } catch (_) { /* førehandsvising */ } } }));
+    addEventListener('pageshow', visStatus);
+    addEventListener('storage', () => { visStatus(); });
+
+    /* Neste oppmeldingsfrist */
+    const no = new Date(), aar = no.getFullYear(), idag = new Date(aar, no.getMonth(), no.getDate());
+    const frist = [new Date(aar, 1, 1), new Date(aar, 8, 15), new Date(aar + 1, 1, 1)].find(d => d >= idag);
+    $('#frist').textContent = 'Neste frist i Vestland er ' + frist.toLocaleDateString('nn-NO', { day: 'numeric', month: 'long', year: 'numeric' }) + '. Fristane er 1. februar for våren og 15. september for hausten.';
+
+    teikn(); visStatus(); opne(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
