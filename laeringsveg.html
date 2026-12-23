@@ -1630,7 +1630,7 @@ footer .innhald { padding-top: 18px; padding-bottom: 28px; }
     /* Neste oppmeldingsfrist */
     const no = new Date(), aar = no.getFullYear(), idag = new Date(aar, no.getMonth(), no.getDate());
     const frist = [new Date(aar, 1, 1), new Date(aar, 8, 15), new Date(aar + 1, 1, 1)].find(d => d >= idag);
-    $('#frist').textContent = 'Neste frist i Vestland er ' + frist.toLocaleDateString('nn-NO', { day: 'numeric', month: 'long', year: 'numeric' }) + '. Fristane er 1. februar for våren og 15. september for hausten.';
+    $('#frist').textContent = 'Neste frist i Vestland er ' + (frist.getMonth() === 1 ? '1. februar ' : '15. september ') + frist.getFullYear() + '. Fristane er 1. februar for våren og 15. september for hausten.';
 
     teikn(); visStatus(); opne(location.hash.slice(1));
 })();
