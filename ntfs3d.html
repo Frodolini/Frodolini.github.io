@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<title>NTFS i 3D</title>
+<meta name="description" content="NTFS i 3D: sjå kva som skjer i MFT, $Bitmap, $LogFile og klyngene når du lagrar, slettar, fragmenterer og kuttar straumen.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161a17);--ink:light-dark(#151a16,#eef2ee);--soft:light-dark(#5a635c,#a9b4ab);--line:light-dark(#cfd5cf,#3a433c);--stage:light-dark(#dde2dc,#20261f);--fill:light-dark(#eef1ed,#242b25);--green:#1b7f3b;--act:light-dark(#1b7f3b,#5cc47d);--onact:light-dark(#fff,#0d1a11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:600}
+button:hover:not(:disabled){border-color:var(--act)}
+button:disabled{opacity:.45;cursor:default}
+button.main,button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--onact)}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+h2{font-size:18px;line-height:1.2;margin:22px 0 10px}h2:first-child{margin-top:0}
+p{margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--green);color:#fff;padding:9px max(16px,2vw);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}
+header span{font-size:15px;margin-left:auto}header a{color:#fff;font-size:15px;padding:4px 0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0}
+#left{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#stage{position:relative;background:var(--stage);min-height:0;overflow:hidden}
+#stage canvas{display:block;position:absolute;inset:0;cursor:grab}
+#wait{position:absolute;inset:0;display:grid;place-content:center;padding:20px;text-align:center}
+#views{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}
+#views button{padding:6px 12px;font-size:15px}
+#cap{padding:12px max(16px,2vw);border-top:1.5px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;min-height:108px}
+#cap p{margin:0;font-size:17px;line-height:1.4;max-width:68ch}
+#cap b{display:block;font-size:14px;color:var(--soft);font-weight:600}
+#ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#cut:not(:disabled){background:#b3261e;border-color:#b3261e;color:#fff}
+#side{border-left:1.5px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+@media(max-width:860px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,60fr) minmax(0,40fr)}
+ #side{border-left:0;border-top:1.5px solid var(--line)}
+ header span{display:none}header a{margin-left:auto}h1{font-size:21px}
+ #cap{padding:8px 16px;min-height:104px;grid-template-columns:minmax(0,1fr);gap:6px}
+ #cap p{font-size:15px;line-height:1.35}#ctl{justify-content:flex-start;flex-wrap:nowrap}#ctl button{padding:6px 12px;font-size:15px;white-space:nowrap}
+}
+</style>
+<header><h1>NTFS i 3D</h1><span id="usage"></span><a href="index.html">← IMSTORD si sandkasse</a></header>
+<main>
+<div id="left">
+ <div id="stage"><div id="wait">Lastar 3D-visinga …</div>
+  <div id="views">
+   <button data-v="all">Heile</button><button data-v="mft">MFT</button><button data-v="disk">Disken</button>
+   <button id="bits" aria-pressed="false">Vis $Bitmap</button>
+  </div>
+ </div>
+ <div id="cap"><div aria-live="polite"><b id="stepno">Slik les du modellen</b><p id="txt">Veggen er MFT, lista over alle filer. Klossane er klynger på disken, 4 KB kvar. Trekk for å snu, trykk på ein kloss eller ei fil.</p></div>
+  <div id="ctl"><button id="next" class="main" disabled>Neste steg</button><button id="pause" aria-pressed="false">Stegvis</button><button id="cut" disabled>Kutt straumen</button></div></div>
+</div>
+<style>
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1.5px solid var(--line)}
+#tabs button{border:0;border-radius:0;padding:8px 4px;font-size:15px;border-bottom:4px solid transparent;background:none;color:inherit}
+#tabs button[aria-selected=true]{border-color:var(--act)}
+#body{overflow-y:auto;padding:16px;overscroll-behavior:contain}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#files{display:grid;gap:6px}
+#files button{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-weight:600}
+#files i{width:20px;height:20px;border-radius:4px}
+#files span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#files small{font-size:14px;font-weight:400;color:var(--soft)}
+#files .del span{text-decoration:line-through}
+#files .on{border-color:var(--act);box-shadow:inset 0 0 0 1.5px var(--act)}
+
+#new{display:grid;gap:10px}
+#new label{font-size:15px;font-weight:600;display:grid;gap:4px}
+#new input[type=text]{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;width:100%}
+#new input[type=range]{width:100%;height:32px;accent-color:var(--act);margin:0}
+#szt{font-weight:400;font-size:15px;color:var(--soft)}
+.note{font-size:15px;color:var(--soft)}
+#bar{display:flex;height:46px;border-radius:6px;overflow:hidden;border:1.5px solid var(--line);margin:10px 0}
+#bar i{display:block;height:100%}
+dl{margin:0}dl div{padding:9px 0;border-top:1px solid var(--line)}dt{font-weight:600;display:flex;gap:8px;align-items:center}dt i{width:14px;height:14px;border-radius:3px;flex:none}dt em{margin-left:auto;font-style:normal;font-weight:400;font-size:14px;color:var(--soft);white-space:nowrap}
+dd{margin:2px 0 0;font-size:15px}
+code{font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--fill);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#tasks li,#log li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#tasks svg{width:28px;height:28px}
+#tasks b{display:block}#tasks p{margin:0;font-size:15px}
+#log li{grid-template-columns:44px minmax(0,1fr) auto;font-size:15px}
+#log .bad{color:light-dark(#b3261e,#ff9a90);font-weight:600}
+</style>
+<div id="side">
+ <div id="tabs" role="tablist"><button role="tab" data-t="filer" aria-selected="true">Filer</button><button role="tab" data-t="post" aria-selected="false">MFT-post</button><button role="tab" data-t="oppdrag" aria-selected="false">Oppdrag</button><button role="tab" data-t="logg" aria-selected="false">Logg</button></div>
+ <div id="body">
+  <section id="t-filer">
+   <h2 id="who"></h2><div class="row" id="acts"><button data-a="read">Les</button><button data-a="grow">Utvid med 16 KB</button><button data-a="del">Slett</button><button data-a="undel">Gjenopprett</button></div>
+   <h2>Filer på C:</h2><div id="files"></div>
+   <h2>Lagre ny fil</h2>
+   <div class="row" id="pre"></div>
+   <div id="new" style="margin-top:12px"><label>Eige filnamn<input type="text" id="fname" value="oppgåve.txt" maxlength="40" autocomplete="off"></label><label>Storleik<input type="range" id="fsize" min="0" max="100" value="20"><span id="szt"></span></label><button id="save" class="main">Lagre fila</button></div>
+   <h2>Heile disken</h2>
+   <div class="row"><button id="defrag">Defragmenter</button><button id="messy">Rotete disk</button><button id="reset">Start på nytt</button></div>
+  </section>
+  <section id="t-post" hidden></section>
+  <section id="t-oppdrag" hidden><h2>Prøv dette</h2><ol id="tasks"></ol></section>
+  <section id="t-logg" hidden><h2>$LogFile</h2><p class="note">NTFS loggfører endringar i filsystemet før dei blir gjorde. Loggen vernar MFT og $Bitmap, ikkje sjølve innhaldet i filene.</p><ol id="log"></ol>
+   <h2>Kva er forenkla?</h2><p class="note">Disken har berre 160 klynger, og systemfilene er mykje mindre enn i røynda. NTFS vel òg plass på ein meir avansert måte. «Slett» her er som å tømme papirkorga. På ein SSD fjernar TRIM vanlegvis dei gamle dataa ganske snart, så då er gjenoppretting sjeldan mogleg.</p></section>
+ </div>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=160,COLS=16,KB=1024,CL=4096,R0=24,RN=40;
+const PAL=['#2563c9','#e0662a','#c2347a','#7a4fc4','#12918f','#d9a514','#b33a2e','#6b7f1f','#3aa0d8','#8a5a3c'];
+const SYS=[['$MFT','Lista over alle filer og mapper. MFT er sjølv ei fil, og har derfor sin eigen post.'],['$MFTMirr','Kopi av dei fire første postane i MFT. Blir brukt om starten av MFT er skadd.'],['$LogFile','Loggen over endringar. Gjer at NTFS kan rydde opp etter eit straumbrot.'],['$Volume','Namnet på volumet, NTFS-versjonen og om disken treng ein sjekk.'],['$AttrDef','Liste over kva attributt ein MFT-post kan ha.'],['. (rot)','Rotmappa, altså C:\\. Ho inneheld ein indeks med namna på filene i mappa.'],['$Bitmap','Éin bit for kvar klynge: 1 er oppteken, 0 er ledig.'],['$Boot','Oppstartssektoren. Fortel mellom anna kor store klyngene er og kvar MFT startar.'],['$BadClus','Held styr på øydelagde klynger, så dei ikkje blir brukte.'],['$Secure','Tilgangsreglar: kven som får lese, endre og slette.'],['$UpCase','Tabell for store og små bokstavar. Derfor er Notat.txt og notat.txt same namn i Windows.'],['$Extend','Mappe for ekstra funksjonar, til dømes diskkvotar og endringsjournal.']];
+const SC={0:7,1:7};for(let i=2;i<12;i++)SC[i]=0;for(let i=12;i<16;i++)SC[i]=2;SC[80]=1;SC[81]=6;
+const PRE=[['notat.txt',420,0],['bilete.jpg',22*KB,1],['video.mp4',90*KB,0]];
+const TASKS=[['res','Lagre notat.txt','Kvar hamnar innhaldet? Sjå etter klyngene, og opne fana MFT-post.'],['ghost','Slett ei stor fil','Kva skjer med klossane? Trykk på «Vis $Bitmap» og sjå kva NTFS ser.'],['undel','Gjenopprett fila','Kvifor går det? Prøv så å slette, lagre noko nytt og gjenopprette igjen.'],['frag','Lag ei fragmentert fil','Utvid ei fil som har ei anna fil rett etter seg.'],['read','Les ei fragmentert fil','Tel hoppa. Kva har mest å seie her, HDD eller SSD?'],['defrag','Defragmenter disken','Les fila på nytt etterpå og samanlikn.'],['cut','Kutt straumen midt i ei lagring','Start maskina igjen. Kva finn NTFS i $LogFile?']];
+const fmt=b=>b<KB?b+' byte':String(Math.round(b/KB*10)/10).replace('.',',')+' KB';
+const al=n=>Math.ceil(n/8)*8;
+let S,cur=null,dark=false,off=false,bits=false,hl=new Set(),head=null;
+
+/* ---------- modell ---------- */
+const blank=()=>({files:[],cl:Array.from({length:N},(_,i)=>i in SC?{u:1,s:SC[i]}:{u:0}),log:[],lsn:100,uid:1,sel:null,done:S?S.done:{}});
+const nameLen=f=>al(24+66+2*f.name.length), adsLen=f=>f.ads?80:0;
+const room=f=>KB-56-96-nameLen(f)-adsLen(f)-8;
+const resident=f=>!f.moved&&al(24+f.size)<=room(f);
+const need=f=>resident(f)?0:Math.ceil(f.size/CL);
+const list=f=>f.runs.flatMap(([a,n])=>Array.from({length:n},(_,i)=>a+i));
+const runs=a=>a.reduce((r,c)=>{const l=r[r.length-1];l&&l[0]+l[1]===c?l[1]++:r.push([c,1]);return r},[]);
+const file=()=>S.files.find(f=>f.rec===S.sel);
+function pick(n,prefer){ // samanhengande plass først, elles største hol
+ const out=[];let left=n;
+ if(prefer!=null)while(left&&prefer<N&&!S.cl[prefer].u){out.push(prefer++);left--}
+ if(!left)return out;
+ const gaps=()=>{const g=[];for(let i=0;i<N;i++)if(!S.cl[i].u&&!out.includes(i)){const l=g[g.length-1];l&&l[0]+l[1]===i?l[1]++:g.push([i,1])}return g};
+ const g=gaps(),fit=g.find(x=>x[1]>=left);
+ if(g.reduce((s,x)=>s+x[1],0)<left)return null;
+ for(const [a,m] of fit?[fit]:g.sort((x,y)=>y[1]-x[1]))for(let i=0;i<m&&left;i++,left--)out.push(a+i);
+ return out}
+const mark=(a,f)=>a.forEach(c=>{S.cl[c].u=1;S.cl[c].w=0;S.cl[c].c=f.c});
+function write(f,from=0){const L=list(f);L.forEach((c,p)=>{if(p>=from)S.cl[c]={u:1,w:1,id:f.id,p,n:f.name,c:f.c,fill:p===L.length-1?Math.max(.08,(f.size-p*CL)/CL):1}})}
+const free=()=>S.cl.filter(c=>!c.u).length;
+function slot(){for(let r=R0;r<RN;r++)if(!S.files.some(f=>f.rec===r&&!f.del))return r}
+function make(name,size,ads){const r=slot(),old=S.files.find(f=>f.rec===r),used=S.files.filter(f=>!f.del).map(f=>f.c);
+ let c=(S.uid-1)%PAL.length;for(let i=0;i<PAL.length&&used.includes(c);i++)c=(c+1)%PAL.length;
+ return{id:S.uid++,rec:r,name,size,ads:!!ads,c,runs:[],del:false,seq:old?old.seq+1:1}}
+function put(name,size,ads,at){const f=make(name,size,ads);S.files.push(f);if(!resident(f)){const a=at||pick(need(f));f.runs=runs(a);mark(a,f);write(f)}return f}
+const rng=(a,n)=>Array.from({length:n},(_,i)=>a+i);
+function kill(f){f.del=true;list(f).forEach(c=>S.cl[c].u=0)}
+function normal(){S=blank();put('rapport.docx',30*KB,0,rng(20,8));put('ferie.jpg',22*KB,1,rng(28,6));put('hugs.txt',310);const o=put('gamal.zip',27*KB,1,rng(37,7));put('musikk.mp3',70*KB,0,rng(46,18));const f=put('film.mp4',75*KB,0,[...rng(66,8),...rng(86,6),...rng(98,5)]);kill(o);S.sel=f.rec}
+function messy(){S=blank();const t=[['logg.txt',9],['spel.exe',18],['foto1.jpg',8],['foto2.jpg',10],['elevar.xlsx',7],['lab.vhdx',22],['song.mp3',12],['kart.pdf',9]];
+ const L=t.map(()=>[]);const F=rng(16,N-16).filter(i=>!S.cl[i].u&&i%13!==5&&i%13!==6);let k=0,t0=0;
+ while(t.some((x,i)=>L[i].length<x[1])&&k<F.length){const i=t0++%t.length;for(let j=0;j<3+(i*2+t0)%4&&L[i].length<t[i][1];j++)L[i].push(F[k++])}
+ t.forEach((x,i)=>put(x[0],x[1]*CL-900*(i+1)%3500,0,L[i]));S.sel=R0+5}
+
+/* ---------- steg ---------- */
+const snap=()=>JSON.stringify(S);
+const say=(t,h)=>{$('txt').textContent=t;$('stepno').textContent=h||'';};
+const ok=k=>{S.done[k]=1};
+const logOn=t=>{S.log.unshift({l:++S.lsn,t,ok:0});S.log.length=Math.min(S.log.length,14)};
+const logOk=()=>{S.log[0].ok=1};
+const LOGC=[12,13,14,15];
+function run(steps,o={}){if(cur||off)return;cur={steps,i:0,snap:snap(),...o};step()}
+function step(){if(!cur)return;clearTimeout(cur.t);
+ if(cur.i>=cur.steps.length){cur=null;hl=new Set();head=null;sync();return}
+ const s=cur.steps[cur.i++];hl=new Set();s.do&&s.do();(s.hl||(()=>[]))().forEach(c=>hl.add(c));
+ say(typeof s.t==='function'?s.t():s.t,`Steg ${cur.i} av ${cur.steps.length}`);
+ const last=cur.i>=cur.steps.length;sync();
+ if(last){const h=hl;cur=null;hl=h;head=null;sync();$('stepno').textContent='Ferdig';return}
+ if($('pause').getAttribute('aria-pressed')!=='true')cur.t=setTimeout(step,s.ms||4200)}
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+
+function save(name,size,ads){
+ name=name.trim();if(!name||/[\\/:*?"<>|]/.test(name))return say('Filnamn i Windows kan ikkje vere tomme eller ha teikna \\ / : * ? " < > |','Prøv eit anna namn');
+ const live=n=>S.files.some(f=>!f.del&&f.name.toLowerCase()===n.toLowerCase());
+ if(live(name)){let k=2;const m=name.match(/^(.*?)(\.[^.]*)?$/);while(live(`${m[1]} (${k})${m[2]||''}`))k++;name=`${m[1]} (${k})${m[2]||''}`}
+ if(slot()==null)return say('Alle dei 16 postane i modellen er i bruk. I røynda ville MFT vekse. Slett ei fil først.','Fullt');
+ let f=make(name,size,ads);const n=need(f);
+ if(n>free())return say(`Fila treng ${n} klynger, men berre ${free()} er ledige.`,'Ikkje nok plass');
+ let a;const steps=[
+ {t:`NTFS skriv i $LogFile at ${name} skal opprettast. Går straumen no, veit NTFS kva som må ryddast.`,do(){logOn('Opprett '+name)},hl:()=>LOGC},
+ {t:`Fila får post ${f.rec} i MFT. Der står namn, tidspunkt og storleik.`,do(){S.files=S.files.filter(x=>x.rec!==f.rec);S.files.push(f);S.sel=f.rec;f.busy=1}}];
+ if(!n)steps.push({t:`Innhaldet er berre ${fmt(size)}. Det får plass inni sjølve MFT-posten, så fila treng ingen klynger. Det blir kalla resident.`,do(){f.busy=0;ok('res')}});
+ else steps.push({t:`$Bitmap viser kva som er ledig. ${n===1?'Éin bit går':n+' bitar går'} frå 0 til 1, og ${n===1?'klynga er':'klyngene er'} reservert${n===1?'':'e'}.`,do(){a=pick(n);mark(a,f)},hl:()=>[...a,81]},
+ {t:()=>`Innhaldet blir skrive til klyngene. MFT-posten lagrar kvar dei ligg: ${pl(f.runs.length,'dataløp','dataløp')}.`+(f.runs.length>1?' Fila er fragmentert fordi ho ikkje fekk plass samla.':''),do(){f.runs=runs(a);f.busy=0;write(f);if(f.runs.length>1)ok('frag')},hl:()=>a});
+ steps.push({t:`Rotmappa får namnet inn i indeksen sin, og $LogFile markerer jobben som fullført. ${name} er trygt lagra.`,do:logOk,hl:()=>LOGC});
+ run(steps,{tx:1})}
+const get=id=>S.files.find(f=>f.id===id);
+function del(f){const L=list(f),id=f.id;run([
+ {t:`$LogFile får notert at ${f.name} skal slettast.`,do(){logOn('Slett '+f.name)},hl:()=>LOGC},
+ {t:`Post ${f.rec} i MFT blir merkt «ikkje i bruk». Resten av posten står urørt.`,do(){get(id).del=true}},
+ ...(L.length?[{t:`I $Bitmap går ${pl(L.length,'bit','bitar')} tilbake til 0. Klyngene kan brukast av andre filer.`,do(){L.forEach(c=>S.cl[c].u=0)},hl:()=>[81,...L]}]:[]),
+ {t:L.length?'Ferdig. Innhaldet er framleis på disken, som gjennomsiktige klossar, til noko nytt blir skrive oppå. Derfor går sletting så fort.':'Ferdig. Innhaldet ligg framleis i MFT-posten til posten blir brukt om att.',do(){logOk();if(L.length)ok('ghost')},hl:()=>L}],{tx:1})}
+function undel(f){const L=list(f),lost=L.filter(c=>S.cl[c].u||S.cl[c].id!==f.id),id=f.id;
+ if(lost.length)return run([{t:`Eit gjenopprettingsprogram finn post ${f.rec} og ser kvar ${f.name} låg.`,hl:()=>L},{t:`${lost.length} av ${L.length} klynger er overskrivne eller i bruk av andre. ${f.name} kan ikkje reddast heil.`,hl:()=>lost}]);
+ run([{t:`Eit gjenopprettingsprogram leitar i MFT og finn post ${f.rec}, merkt «ikkje i bruk». Namnet og ${L.length?'dataløpa':'innhaldet'} står der enno.`,hl:()=>L},
+ {t:`Ingen har skrive over noko. ${f.name} er redda. I praksis bør du kopiere fila til ein annan disk, så du ikkje skriv over andre sletta filer.`,do(){get(id).del=false;L.forEach(c=>S.cl[c].u=1);ok('undel')},hl:()=>L}])}
+function grow(f){const id=f.id,was=resident(f),nf={...f,size:f.size+16*KB},old=list(f),n=need(nf)-old.length;
+ if(n>free())return say(`Fila treng ${n} klynger til, men berre ${free()} er ledige.`,'Ikkje nok plass');
+ const end=old.length?old[old.length-1]+1:null;let a;
+ run([{t:`${f.name} skal vekse med 16 KB. $LogFile får beskjed først.`,do(){logOn('Utvid '+f.name)},hl:()=>LOGC},
+ {t:()=>was?`Innhaldet får ikkje plass i MFT-posten lenger. ${n} klynger blir reserverte.`:a[0]===end?(a.length===rng(end,n).filter((c,i)=>a[i]===c).length?`Klyngene rett etter fila er ledige, så NTFS held fram der. ${n} nye bitar blir 1.`:`Det er litt ledig rett etter fila, men ikkje nok. Resten må ligge ein annan stad.`):`Klynga rett etter fila er oppteken. NTFS må finne ${n} ledige klynger ein annan stad.`,do(){a=pick(n,end);mark(a,f)},hl:()=>[...a,81]},
+ {t:()=>{const g=get(id);return was?'Innhaldet flyttar ut av MFT og over i klyngene. No er fila ikkje-resident.':g.runs.length>1?`Dei nye dataa blir skrivne. Fila ligg no i ${g.runs.length} delar: ho er fragmentert.`:'Dei nye dataa blir skrivne. Fila ligg framleis samla i eitt dataløp.'},do(){const g=get(id);g.size=nf.size;g.moved=1;g.runs=runs([...old,...a]);write(g,Math.max(0,old.length-1));if(g.runs.length>1)ok('frag')},hl:()=>a},
+ {t:'MFT-posten har ny storleik og oppdaterte dataløp. $LogFile markerer jobben som fullført.',do:logOk,hl:()=>LOGC}],{tx:1})}
+function read(f){if(resident(f))return run([{t:`NTFS slår opp post ${f.rec} i MFT.`},{t:`Innhaldet ligg rett i posten. ${f.name} er lesen utan å røre ei einaste klynge til.`}]);
+ const R=f.runs;run([{t:`NTFS slår opp post ${f.rec} i MFT og les ${R.length===1?'dataløpet':'dei '+R.length+' dataløpa'}.`},
+ ...R.map(([a,n],i)=>({t:`Dataløp ${i+1}: start på klynge ${a} og les ${pl(n,'klynge','klynger')}.`,do(){head={a,n,t:0}},hl:()=>rng(a,n),ms:Math.max(2600,n*170+1300)})),
+ {t:R.length>1?`${f.name} er lesen med ${R.length-1} hopp. På ein HDD må lesehovudet flytte seg for kvart hopp. På ein SSD merkar du det knapt.`:`${f.name} er lesen i eitt strekk, utan hopp.`,do(){if(R.length>1)ok('read')}}])}
+function defrag(){const F=S.files.filter(f=>!f.del&&f.runs.length>1).sort((a,b)=>need(b)-need(a));if(!F.length)return say('Alle filene ligg alt samla. Det er ingenting å defragmentere.','Ferdig');
+ const u=S.cl.map(c=>c.u),plan=[],rest=[...F];let hit=true; // kvar flytting frigjer plass til den neste
+ while(hit){hit=false;for(const f of rest){const n=need(f);let g=0,at=-1;for(let i=0;i<N&&at<0;i++){g=u[i]?0:g+1;if(g===n)at=i-n+1}
+  if(at>=0){const a=rng(at,n);a.forEach(i=>u[i]=1);list(f).forEach(i=>u[i]=0);plan.push([f.id,f.name,a]);rest.splice(rest.indexOf(f),1);hit=true;break}}}
+ const steps=[{t:`${pl(F.length,'fil er fragmentert','filer er fragmenterte')}. NTFS leitar etter hol som er store nok til å samle ${F.length>1?'dei':'ho'}.`}];
+ for(const [id,name,a] of plan){let old;steps.push(
+  {t:`${name} blir kopiert til klynge ${a[0]}–${a[a.length-1]}.`,do(){const g=get(id);old=list(g);S.sel=g.rec;cur.snap=snap();logOn('Flytt '+name);mark(a,g);write({...g,runs:runs(a)})},hl:()=>a},
+  {t:'MFT-posten peikar no på éin samla plass. Dei gamle klyngene blir ledige.',do(){get(id).runs=runs(a);old.forEach(c=>S.cl[c].u=0);logOk();cur.snap=snap()},hl:()=>a})}
+ steps.push({t:(plan.length?`${pl(plan.length,'fil er samla','filer er samla')}. `:'')+(rest.length?`${pl(rest.length,'fil','filer')} fekk ikkje eit stort nok hol. Slett noko og prøv igjen.`:'Windows gjer dette automatisk på HDD. SSD-ar blir i staden optimaliserte med TRIM.'),do(){if(plan.length)ok('defrag')}});
+ run(steps,{tx:1})}
+function cut(){if(!cur||!cur.tx)return;clearTimeout(cur.t);const c=cur;cur=null;off={snap:c.snap,open:S.log[0]&&!S.log[0].ok};hl=new Set();head=null;
+ say(off.open?'Straumen gjekk midt i jobben. MFT, $Bitmap og klyngene er kanskje ikkje einige lenger.':'Straumen gjekk, men ingen endring var i gang akkurat då.','Straumbrot');sync()}
+function boot(){const o=off,l=S.log[0];off=false;
+ if(!o.open)return run([{t:'Maskina startar. Alle jobbar i $LogFile er markerte som fullførte, så disken er i orden.',hl:()=>LOGC}]);
+ run([{t:`Maskina startar. NTFS les $LogFile og finn «${l.t}», som aldri vart fullført.`,hl:()=>LOGC},
+ {t:'NTFS rullar jobben tilbake: MFT-posten og bitane i $Bitmap blir som før.',do(){const now=S,p=JSON.parse(o.snap);p.cl.forEach((c,i)=>{const w=now.cl[i];if(!c.u&&w.w)p.cl[i]={...w,u:0}});p.log=now.log;p.lsn=now.lsn;p.log[0].ok=2;p.done=now.done;S=p},hl:()=>[...LOGC,81]},
+ {t:'Filsystemet er i orden igjen på få sekund. Det nye innhaldet kan vere tapt, for loggen vernar filsystemet og ikkje dataa.',do(){ok('cut')}}])}
+
+/* ---------- panel ---------- */
+function hexRuns(f){let prev=0,out=[];for(const [a,n] of f.runs){const d=a-prev;prev=a;const B=d>=-128&&d<128?[d&255]:[d&255,(d>>8)&255];out.push((B.length<<4|1).toString(16).padStart(2,'0'),...[n,...B].map(x=>x.toString(16).padStart(2,'0')))}return[...out,'00'].join(' ').toUpperCase()}
+function post(){const r=S.sel;if(r==null)return'<h2>Ingen post vald</h2><p>Trykk på ei fil i lista eller eit kort på veggen.</p>';
+ if(r<12)return`<h2>Post ${r}: ${esc(SYS[r][0])}</h2><p>${esc(SYS[r][1])}</p><p class="note">Dei første postane i MFT er alltid reserverte for NTFS sine eigne systemfiler. Dei er skjulte i Filutforskar.</p>`;
+ const f=file();if(!f)return`<h2>Post ${r}</h2><p>Posten er ledig.</p>`;
+ const res=resident(f),dl=res?al(24+f.size):al(64+hexRuns(f).split(' ').length),C=PAL[f.c];
+ const A=[['Hovud',56,'#4a524c',`Signaturen FILE, sekvensnummer ${f.seq} og flagget «i bruk»: ${f.del?'nei':'ja'}.`],['$STANDARD_INFORMATION',96,'#8a948c','Tidspunkt for oppretting og endring, og eigenskapar som skrivebeskytta og skjult.'],['$FILE_NAME',nameLen(f),'#b4bdb5',`Namnet «${esc(f.name)}» og kva mappe fila ligg i (post 5).`],
+ ['$DATA',f.busy?0:dl,C,f.busy?'Ikkje skrive enno.':res?`Heile innhaldet, ${fmt(f.size)}, ligg her inne. Fila er resident.`:`Innhaldet ligg ute på disken. Her står berre dataløpa:<br>${f.runs.map(([a,n],i)=>`${i+1}. klynge ${a}, ${pl(n,'klynge','klynger')}`).join('<br>')}<br><code>${hexRuns(f)}</code>`]];
+ if(f.ads)A.push(['$DATA: Zone.Identifier',80,'#e0b93a','Ein skjult ekstra datastraum (ADS). Han fortel Windows at fila er lasta ned frå nettet.']);
+ const sum=A.reduce((s,a)=>s+a[1],0)+8;
+ return`<h2>Post ${r}: ${esc(f.name)}</h2><p>${f.del?'Sletta. ':''}Storleik ${fmt(f.size)}, storleik på disk ${res?'0 byte':fmt(need(f)*CL)}.</p><div id="bar">${A.map(a=>`<i style="width:${a[1]/10.24}%;background:${a[2]}"></i>`).join('')}</div><p class="note">Heile posten er 1024 byte. ${KB-sum} byte er ledige.</p><dl>${A.map(a=>`<div><dt><i style="background:${a[2]}"></i>${a[0]}<em>${a[1]} byte</em></dt><dd>${a[3]}</dd></div>`).join('')}</dl>`}
+function panel(){
+ $('usage').textContent=`C: ${(N-free())*4} av ${N*4} KB i bruk, klyngestorleik 4 KB`;
+ $('files').innerHTML=[...S.files].sort((a,b)=>a.rec-b.rec).map(f=>`<button data-r="${f.rec}" class="${f.del?'del ':''}${f.rec===S.sel?'on':''}"><i style="background:${PAL[f.c]};opacity:${f.del?.35:1}"></i><span>${esc(f.name)}</span><small>${f.del?'sletta':fmt(f.size)+(f.runs.length>1?', '+f.runs.length+' delar':'')}</small></button>`).join('');
+ const f=file(),b=!!cur||!!off;$('who').textContent=f?f.name+(f.del?' (sletta)':''):S.sel!=null&&S.sel<12?SYS[S.sel][0]+' (systemfil)':'Vel ei fil';
+ document.querySelectorAll('#acts button').forEach(x=>{x.hidden=!f||(x.dataset.a==='undel')!==f.del;x.disabled=b});
+ for(const i of['save','defrag','messy','reset'])$(i).disabled=b;document.querySelectorAll('#pre button').forEach(x=>x.disabled=b);
+ $('next').disabled=!cur;$('cut').disabled=!(off||cur&&cur.tx);$('cut').textContent=off?'Start maskina':'Kutt straumen';
+ $('t-post').innerHTML=post();
+ $('tasks').innerHTML=TASKS.map(t=>`<li><svg viewBox="0 0 28 28" role="img" aria-label="${S.done[t[0]]?'Gjort':'Ikkje gjort'}"><rect x="2" y="2" width="24" height="24" rx="5" fill="${S.done[t[0]]?'var(--act)':'none'}" stroke="${S.done[t[0]]?'var(--act)':'var(--soft)'}" stroke-width="2"/>${S.done[t[0]]?'<path d="M8 14.5l4 4 8-9" fill="none" stroke="var(--onact)" stroke-width="3"/>':''}</svg><div><b>${t[1]}</b><p>${t[2]}</p></div></li>`).join('');
+ $('log').innerHTML=S.log.length?S.log.map(l=>`<li><span>${l.l}</span><span>${esc(l.t)}</span><span class="${l.ok===1?'':'bad'}">${['ikkje fullført','fullført','rulla tilbake'][l.ok]}</span></li>`).join(''):'<li style="display:block">Ingen endringar enno. Lagre eller slett ei fil.</li>';
+}
+const bytes=()=>{const v=100*Math.pow(1310.72,$('fsize').value/100);return v<KB?Math.round(v/10)*10:Math.round(v/512)*512};
+function sizeText(){const f={name:$('fname').value||'x',size:bytes(),runs:[]};$('szt').textContent=fmt(f.size)+(resident(f)?', får plass i MFT-posten':', treng '+pl(need(f),'klynge','klynger'))}
+
+/* ---------- 3D ---------- */
+let draw3=()=>{};
+const sync=()=>{panel();draw3()};
+function three(){
+ const T=THREE,st=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ st.prepend(R.domElement);$('wait').remove();
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.5,200),oc=new T.OrbitControls(cam,R.domElement);
+ oc.enableDamping=!still;oc.maxPolarAngle=1.5;oc.minDistance=6;oc.maxDistance=70;
+ const amb=new T.HemisphereLight('#ffffff','#b9c2b8',.72),sun=new T.DirectionalLight('#ffffff',.5);sun.position.set(-9,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50});sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;sc.add(amb,sun);
+ let live=true;const wake=()=>{live=true};oc.addEventListener('change',wake);
+ const FONT='"Schibsted Grotesk",system-ui,sans-serif';
+ function tex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c);t.anisotropy=8;t.minFilter=T.LinearFilter;t.redo=f=>{const g=c.getContext('2d');g.clearRect(0,0,w,h);(f||fn)(g,w,h);t.needsUpdate=true};t.redo();return t}
+ const word=(s,col,al='center')=>(g,w,h)=>{let z=h*.72;g.font=`700 ${z}px ${FONT}`;const m=g.measureText(s).width;if(m>w*.94){z*=w*.94/m;g.font=`700 ${z}px ${FONT}`}g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';g.fillText(s,al==='center'?w/2:al==='right'?w:0,h/2)};
+ const flat=(s,col,w,h,al)=>{const t=tex(Math.min(1024,w*140),h*140,word(s,col,al)),m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.t=t;m.s=s;m.al=al;return m};
+ const X=i=>i%COLS-7.5,Z=i=>Math.floor(i/COLS)-3.5;
+ // disken
+ const plate=new T.Mesh(new T.BoxGeometry(17.4,.5,11.4),new T.MeshLambertMaterial());plate.position.set(0,-.26,1);plate.receiveShadow=true;sc.add(plate);
+ const G=new T.BoxGeometry(.88,1,.88).translate(0,.5,0),GP=new T.PlaneGeometry(.7,.7).rotateX(-Math.PI/2);
+ const digit=[0,1].map(d=>tex(96,96,word(String(d),d?'#ffffff':'#2a322c')));
+ const B=Array.from({length:N},(_,i)=>{const m=new T.Mesh(G,new T.MeshLambertMaterial({color:'#fff'}));m.position.set(X(i),0,Z(i));m.castShadow=m.receiveShadow=true;m.scale.y=.05;m.i=i;
+  const g=new T.Mesh(G,new T.MeshLambertMaterial({transparent:true,opacity:.2,depthWrite:false}));g.position.copy(m.position);g.visible=false;
+  const d=new T.Mesh(GP,new T.MeshBasicMaterial({map:digit[0],transparent:true,depthWrite:false}));d.position.copy(m.position);d.visible=false;
+  sc.add(m,g,d);return{m,g,d,h:.05,o:1,col:new T.Color('#fff'),wait:0}});
+ const tops=[['$Boot',.5,2],['$MFT',6.5,10],['$LogFile',13.5,4],['$MFTMirr',80,1],['$Bitmap',81,1]].map(([s,i,w])=>{const p=flat(s,'#ffffff',w===1?.84:Math.min(w,3.4)*.9,w===1?.4:.72);p.rotation.x=-Math.PI/2;p.position.set(i<16?i-7.5:X(i),1.03,i<16?-3.5:Z(i));sc.add(p);return p});
+ const rows=Array.from({length:10},(_,r)=>{const p=flat(String(r*16),'#5a635c',.9,.5,'right');p.rotation.x=-Math.PI/2;p.position.set(-9.4,-.0,r-3.5);sc.add(p);return p});
+ // MFT-veggen
+ const recs=[...rng(0,12),...rng(R0,16)],wall=new T.Group();wall.position.set(0,.4,-7);wall.rotation.x=-.28;sc.add(wall);
+ const back=new T.Mesh(new T.BoxGeometry(17.4,7.5,.3),new T.MeshLambertMaterial());back.position.set(0,3.6,-.25);back.receiveShadow=true;back.castShadow=true;wall.add(back);
+ const GC=new T.BoxGeometry(4,.86,.28),cards=recs.map((r,k)=>{const t=tex(560,120,()=>{}),side=new T.MeshLambertMaterial(),fr=new T.MeshLambertMaterial({map:t});const m=new T.Mesh(GC,[side,side,side,side,fr,side]);m.position.set((k%4)*4.24-6.36,6.75-Math.floor(k/4)*1.02,.06);m.castShadow=true;m.rec=r;
+  const n=new T.Mesh(new T.BoxGeometry(.5,.5,.5),new T.MeshLambertMaterial());n.position.set(1.6,0,.3);n.visible=false;m.add(n);wall.add(m);return{m,t,side,n,z:.06}});
+ const ttl=flat('MFT: éin post for kvar fil','#5a635c',9,.8,'right');ttl.position.set(4.1,7.85,0);wall.add(ttl);
+ const ttd=flat('Klynger på disken','#5a635c',7,.7,'left');ttd.rotation.x=-Math.PI/2;ttd.position.set(-5,0,7.25);sc.add(ttd);
+ const links=new T.Group();sc.add(links);let key='';
+ const cone=new T.Mesh(new T.ConeGeometry(.42,1.1,20).rotateX(Math.PI).translate(0,.55,0),new T.MeshLambertMaterial({color:'#e0a100'}));cone.castShadow=true;cone.visible=false;sc.add(cone);
+ let C={};
+ function theme(){const cs=getComputedStyle(document.documentElement),pr=document.createElement('i');document.body.append(pr);const v=n=>{pr.style.color=`var(${n})`;const q=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);return new T.Color(q[0]/255,q[1]/255,q[2]/255)};const bg=v('--stage');dark=bg.r<.5;pr.remove();
+  C=dark?{plate:'#333c34',free:'#4b564d',sys:'#8b978d',back:'#2b332c',card:'#3b453d',ink:'#eef2ee',soft:'#b4bfb6',one:'#cfd8d0',warn:'#ffc53d'}:{plate:'#f4f6f3',free:'#d3d9d2',sys:'#67716a',back:'#f4f6f3',card:'#e3e7e2',ink:'#151a16',soft:'#4d564f',one:'#2a322c',warn:'#ffc53d'};
+  sc.background=bg;plate.material.color.set(C.plate);back.material.color.set(C.back);[...rows,ttl,ttd].forEach(p=>p.t.redo(word(p.s,C.soft,p.al)));tops.forEach(p=>p.t.redo(word(p.s,dark?'#151a16':'#ffffff')));digit[0].redo(word('0',C.ink));digit[1].redo(word('1',dark?'#151a16':'#ffffff'));key='';draw3()}
+ draw3=()=>{
+  amb.intensity=off?.22:.72;sun.intensity=off?.08:.5;
+  let w=0;B.forEach((b,i)=>{const c=S.cl[i],on=hl.has(i);let h=.05,o=1,col=C.free,shell=0;
+   if(bits){h=.14;col=c.u?C.one:C.free}
+   else if(c.s!=null){h=1;col=C.sys}
+   else if(c.u&&!c.w){h=.16;col=PAL[c.c]}
+   else if(c.w){h=Math.max(.1,c.fill);col=PAL[c.c];shell=c.u&&c.fill<1;if(!c.u)o=.3}
+   const nh=h!==b.th;b.th=h;b.to=o;b.tc=new T.Color(col);if(on)b.tc.lerp(new T.Color(bits||c.s!=null?C.warn:'#ffffff'),bits||c.s!=null?.75:.28);
+   if(nh&&on&&!still)b.wait=performance.now()+45*w++;
+   b.g.visible=!!shell;b.g.material.color.set(col);b.d.visible=bits;b.d.material.map=digit[c.u?1:0]});
+  tops.forEach(p=>p.visible=!bits);
+  cards.forEach(k=>{const r=k.m.rec,f=r>=R0?S.files.find(x=>x.rec===r):null,on=r===S.sel,sys=r<12;
+   const col=sys?C.sys:f&&!f.del?PAL[f.c]:C.card,ink=sys?(dark?'#151a16':'#fff'):f&&!f.del?(f.c===5||f.c===8||f.c===1?'#151a16':'#fff'):C.soft;k.z=on?.75:.06;
+   k.side.color.set(col);const nm=sys?SYS[r][0]:f?f.name:'ledig',res=f&&!f.busy&&resident(f);k.n.visible=!!res;k.n.material.color.set(f?PAL[f.c]:'#fff');if(res)k.n.material.color.lerp(new T.Color('#fff'),f.del?.75:.35);
+   const kk=[col,nm,ink,f&&f.del,on].join();if(k.k!==kk){k.k=kk;k.t.redo((g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);if(on){g.strokeStyle='#ffc53d';g.lineWidth=12;g.strokeRect(6,6,w-12,h-12)}g.fillStyle=ink;g.textBaseline='middle';g.font=`400 38px ${FONT}`;g.fillText(r,24,h/2+2);let z=50;const mx=res?330:430;g.font=`700 ${z}px ${FONT}`;const m=g.measureText(nm).width;if(m>mx)g.font=`700 ${z=Math.max(26,z*mx/m)}px ${FONT}`;g.fillText(nm,92,h/2+2);if(f&&f.del){g.fillRect(92,h/2,Math.min(mx,g.measureText(nm).width),4)}})}});
+  const f=file(),nk=f&&!f.busy&&!bits?JSON.stringify([f.id,f.runs,f.del,dark]):'';
+  if(nk!==key){key=nk;while(links.children.length){const c=links.children.pop();c.geometry&&c.geometry.dispose()}
+   if(nk&&f.runs.length){const k=cards.find(k=>k.m.rec===f.rec);wall.updateMatrixWorld();const a=k.m.position.clone();a.y-=.3;a.z=.95;wall.localToWorld(a);
+    f.runs.forEach(([s],i)=>{const e=new T.Vector3(X(s),1.02,Z(s)),d=Math.abs(e.z-a.z),cv=new T.CubicBezierCurve3(a,new T.Vector3(a.x,a.y+.3,a.z+d*.45+1),new T.Vector3(e.x,e.y+3+d*.12,e.z-.2),e);
+     links.add(new T.Mesh(new T.TubeGeometry(cv,48,f.del?.03:.065,8),new T.MeshLambertMaterial({color:PAL[f.c],transparent:f.del,opacity:f.del?.6:1})));
+     if(f.runs.length>1){const p=new T.Sprite(new T.SpriteMaterial({map:tex(96,96,(g)=>{g.fillStyle=dark?'#fff':'#151a16';g.beginPath();g.arc(48,48,44,0,7);g.fill();word(String(i+1),dark?'#151a16':'#fff')(g,96,96)}),depthTest:false}));p.scale.set(.85,.85,1);p.position.set(e.x,e.y+.75,e.z);p.renderOrder=5;links.add(p)}})}}
+  wake()};
+ const VIEW={all:[[-.3,2.3,-1.2],[.17,.72,1],19.6,14.6],mft:[[0,4.2,-7.6],[0,.3,1],18.6,9.6],disk:[[-.4,0,1.5],[0,1.7,.75],19.8,12.2]};let goal=null,vname='all';const TOP=78;
+ function view(n,now){vname=n;const [t,d,w,h]=VIEW[n],k=Math.tan(cam.fov*Math.PI/360),dist=Math.max(h/2/k*st.clientHeight/(st.clientHeight-TOP),w/2/k/cam.aspect)+(n==='all'?5:2);goal={t:new T.Vector3(...t),p:new T.Vector3(...d).normalize().multiplyScalar(dist).add(new T.Vector3(...t))};if(now||still){oc.target.copy(goal.t);cam.position.copy(goal.p);goal=null;oc.update()}wake()}
+ let moved=false;oc.addEventListener('start',()=>{goal=null;moved=true});
+ function size(){const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.setViewOffset(w,h,0,-TOP/2,w,h);if(!moved||goal)view(vname,true);wake()}
+ const ro=new ResizeObserver(size);ro.observe(st);
+ let dn=null;const el=R.domElement,ray=new T.Raycaster();
+ el.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+ el.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>7)return;const b=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  const h=ray.intersectObjects([...B.map(b=>b.m),...cards.map(c=>c.m)])[0];if(!h||cur||off)return;const o=h.object;
+  if(o.rec!=null){sel(o.rec);return}
+  const i=o.i,c=S.cl[i];hl=new Set([i]);if(c.s!=null){S.sel=c.s;say(SYS[c.s][1],`Klynge ${i}: ${SYS[c.s][0]}`)}
+  else if(c.w){const f=S.files.find(f=>f.id===c.id);if(f)S.sel=f.rec;say(c.u?`Del ${c.p+1} av ${need(f)} av ${c.n}.`+(c.fill<1?` Berre ${Math.round(c.fill*100)} % av klynga er i bruk. Resten er bortkasta plass (slack).`:''):`Ledig i $Bitmap, men restar av ${c.n} ligg her enno.`,`Klynge ${i}`)}
+  else say('Ledig. Biten i $Bitmap er 0.',`Klynge ${i}`);sync()});
+ document.querySelectorAll('#views [data-v]').forEach(b=>b.onclick=()=>{moved=true;view(b.dataset.v)});
+ let last=0;function tick(t){requestAnimationFrame(tick);const dt=Math.min(50,t-last);last=t;const k=still?1:1-Math.exp(-dt/130);let go=false;
+  if(oc.update())live=true;
+  if(goal){oc.target.lerp(goal.t,k*.6);cam.position.lerp(goal.p,k*.6);if(cam.position.distanceTo(goal.p)<.03)goal=null;go=true}
+  if(!live&&!head)return;const now=performance.now();
+  for(const b of B){if(b.wait>now){go=true;continue}const d=b.th-b.h;if(Math.abs(d)>.002){b.h+=d*k;go=true}else b.h=b.th;const od=b.to-b.o;if(Math.abs(od)>.01){b.o+=od*k;go=true}else b.o=b.to;b.col.lerp(b.tc,k);if(Math.abs(b.col.r-b.tc.r)+Math.abs(b.col.g-b.tc.g)+Math.abs(b.col.b-b.tc.b)>.01)go=true;
+   b.m.scale.y=b.h;b.m.material.color.copy(b.col);const tr=b.o<.98;b.m.material.transparent=tr;b.m.material.opacity=b.o;b.m.material.depthWrite=!tr;b.m.castShadow=!tr&&b.h>.08;b.d.position.y=b.h+.02;b.g.scale.y=1}
+  for(const c of cards){const d=c.z-c.m.position.z;if(Math.abs(d)>.003){c.m.position.z+=d*k;go=true}else c.m.position.z=c.z}
+  cone.visible=!!head;if(head){head.t+=dt;const q=Math.min(head.n-1,Math.max(0,(head.t-500)/170)),i=head.a+Math.round(q),tx=X(i),tz=Z(i);if(still||head.t<20&&!cone.was)cone.position.set(tx,1.1,tz);cone.position.x+=(tx-cone.position.x)*Math.min(1,k*2);cone.position.z+=(tz-cone.position.z)*Math.min(1,k*2);cone.position.y=1.1+(head.t<500?Math.sin(head.t/500*Math.PI)*1.6:0);go=true}cone.was=!!head;
+  R.render(sc,cam);live=go}
+ const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+ theme();size();requestAnimationFrame(tick);
+ document.fonts&&Promise.all([400,700].map(w=>document.fonts.load(w+' 40px "Schibsted Grotesk"'))).then(()=>{cards.forEach(c=>c.k='');theme()}).catch(()=>{});
+}
+
+/* ---------- knappar ---------- */
+function sel(r){if(cur||off)return;S.sel=r;hl=new Set();const f=file();if(r<12)say(SYS[r][1],`Post ${r}: ${SYS[r][0]}`);else if(f)say(f.del?'Sletta. Posten står i MFT til ei ny fil tek han over.':resident(f)?`Resident: heile innhaldet (${fmt(f.size)}) ligg inni MFT-posten.`:f.runs.length>1?`Fragmentert: innhaldet ligg i ${f.runs.length} delar. Strekane viser kvar kvart dataløp startar.`:`${pl(need(f),'klynge','klynger')} i eitt samla dataløp, frå klynge ${f.runs[0][0]}.`,`Post ${r}: ${f.name}`);else say('Ledig post, klar for ei ny fil.',`Post ${r}`);sync()}
+$('files').onclick=e=>{const b=e.target.closest('button');b&&sel(+b.dataset.r)};
+$('acts').onclick=e=>{const a=e.target.dataset.a,f=file();if(a&&f)({read,grow,del,undel})[a](f)};
+$('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}, ${fmt(p[1])}</button>`).join('');
+$('pre').onclick=e=>{const p=PRE[e.target.dataset.i];p&&save(...p)};
+$('save').onclick=()=>save($('fname').value,bytes());
+$('fsize').oninput=$('fname').oninput=sizeText;
+$('defrag').onclick=defrag;
+$('messy').onclick=()=>{messy();hl=new Set();say('Filene ligg strødde i små delar. Vel ei fil og trykk «Les», eller prøv «Defragmenter».','Rotete disk');sync()};
+$('reset').onclick=()=>{normal();hl=new Set();say('Disken er tilbake til utgangspunktet.','Ny start');sync()};
+$('next').onclick=step;
+$('pause').onclick=e=>{const p=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',p);if(cur){clearTimeout(cur.t);if(!p)cur.t=setTimeout(step,1200)}};
+$('cut').onclick=()=>off?boot():cut();
+$('bits').onclick=e=>{bits=!bits;e.target.setAttribute('aria-pressed',bits);if(!cur&&!off)say(bits?'Slik ser $Bitmap disken: 1 er oppteken, 0 er ledig. Restar av sletta filer viser ikkje her.':'Klossane viser innhaldet i klyngene. Gjennomsiktige klossar er restar av sletta filer.',bits?'$Bitmap':'Klyngene');draw3()};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b===e.target));for(const s of['filer','post','oppdrag','logg'])$('t-'+s).hidden=s!==t;$('body').scrollTop=0};
+
+/* ---------- start ---------- */
+function start(d){if(d&&d.S){S=JSON.parse(d.S);$('fname').value=d.n;$('fsize').value=d.z}else normal();sizeText();panel();
+ try{three()}catch(e){console.error(e);const w=$('wait')||$('stage').appendChild(Object.assign(document.createElement('div'),{id:'wait'}));w.textContent='3D-visinga kunne ikkje starte i denne nettlesaren. Panelet med filer og MFT-postar verkar likevel.'}}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S:cur?cur.snap:off?off.snap:snap(),n:$('fname').value,z:$('fsize').value}));
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
