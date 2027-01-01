@@ -116,7 +116,10 @@ for (const fil of filer) {
     leggTil(side, tittel, sti.slice(1).filter(Boolean).join(" – "), m[3].trim());
   }
   for (const [del2, under] of oversikt) {
-    if (under.length > 2) leggTil(side, tittel, `${del2} – oversikt, i rekkjefølgje`, under.filter((u) => !/[?.]$/.test(u) && under.indexOf(u) === under.lastIndexOf(u)).map((u) => "- " + u).join("\n"));
+    const punkt = under.filter((u) => !/[?.]$/.test(u) && under.indexOf(u) === under.lastIndexOf(u));
+    if (punkt.length < 2) continue;
+    const start = /^Etappe/.test(punkt[0]) ? `Kvar skal eg byrje på ${del2}? Byrj med ${punkt[0]}. Gå så vidare i denne rekkjefølgja:\n` : "";
+    leggTil(side, tittel, `${del2} – oversikt, i rekkjefølgje`, start + punkt.map((u) => "- " + u).join("\n"));
   }
 }
 
