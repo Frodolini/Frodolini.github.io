@@ -7,51 +7,15 @@
 //
 // Kode 101-kursa ligg i JavaScript (LEKSJONAR). Derifrå tek vi tittel og forklaring,
 // men IKKJE oppgåvene – elles kunne elevane spørje hjelparen om fasiten.
-import { readFileSync, writeFileSync, readdirSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { avkod, rein, tilTekst, del, lagBit, skriv } from "./tekst.mjs";
 
 const ROT = fileURLToPath(new URL("..", import.meta.url));
-const MAKS = 1200;
 // Ikkje noko å svare ut frå, eller eldre versjonar av spel
 const HOPP_OVER = new Set(["404.html", "hjelp.html", "klasseskjerm.html", "aksjespel.html",
   "piano.html", "piano2.html", "piano3.html", "plimko.html", "plimko2.html"]);
-
-const TEIKN = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", laquo: "«", raquo: "»",
-  hellip: "…", rarr: "→", larr: "←", uarr: "↑", darr: "↓", times: "×", middot: "·", deg: "°", aring: "å", oslash: "ø", aelig: "æ",
-  Aring: "Å", Oslash: "Ø", AElig: "Æ", eacute: "é", shy: "", bull: "•", copy: "©", minus: "−", le: "≤", ge: "≥", ne: "≠" };
-const avkod = (s) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (alt, k) =>
-  k[0] === "#" ? String.fromCodePoint(/^#x/i.test(k) ? parseInt(k.slice(2), 16) : Number(k.slice(1))) : (TEIKN[k] ?? alt));
-const rein = (s) => avkod(s.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
-
-// HTML → rein tekst. Overskrifter blir til «\u0001nivå tittel», så vi kan dele på dei etterpå.
-function tilTekst(html) {
-  return avkod(html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(script|style|svg|nav|button|select|template|noscript|canvas|textarea)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<(span|p|i)\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/\1>/gi, "")
-    .replace(/<(h[1-4]|summary)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_, t, inn) => `\n\u0001${t[0] === "h" ? t[1] : 3} ${rein(inn)}\n`)
-    .replace(/<a\b[^>]*\bhref="(https?:[^"]+|[\w./-]+\.html?(?:#[\w-]*)?|[\w-]+\/)"[^>]*>([\s\S]*?)<\/a>/gi,
-      (_, url, inn) => { const t = rein(inn); return t ? `[${t}](${url.startsWith("http") ? url : "https://imstord.no/" + url.replace(/^index\.html$/, "")})` : ""; })
-    .replace(/<li\b[^>]*>/gi, "\n- ")
-    .replace(/<\/(td|th)>/gi, " | ")
-    .replace(/<(\/?(p|div|section|ul|ol|table|tr|pre|details|article|header|footer|main|dt|dd|figure|figcaption|blockquote|label)|br|hr)\b[^>]*>/gi, "\n")
-    .replace(/<[^>]*>/g, ""))
-    .replace(/[ \t\u00a0]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n- *(?=\n)/g, "").replace(/\n{2,}/g, "\n").trim();
-}
-
-// Deler tekst i bitar på maks MAKS teikn, helst på linjeskift
-function del(tekst) {
-  const ut = [];
-  let bit = "";
-  for (const linje of tekst.split("\n").flatMap((l) => l.length > MAKS ? l.match(new RegExp(`.{1,${MAKS}}(?:\\s|$)|.{1,${MAKS}}`, "g")) : [l])) {
-    if (bit && bit.length + linje.length > MAKS) { ut.push(bit); bit = ""; }
-    bit += (bit ? "\n" : "") + linje;
-  }
-  if (bit) ut.push(bit);
-  return ut;
-}
 
 // Hentar LEKSJONAR-lista ut av eit Kode 101-kurs. Oppgåvesjekkane er funksjonar som aldri blir køyrde her.
 function leksjonar(kjelde) {
@@ -83,9 +47,8 @@ const bitar = new Map();
 function leggTil(side, tittel, overskrift, tekst) {
   for (const t of del(tekst)) {
     if (t.replace(/[^\p{L}]/gu, "").length < 40) continue; // berre knappar og tal
-    const rad = { side, tittel, overskrift, tekst: t };
-    const hash = createHash("sha256").update(JSON.stringify(rad)).digest("hex").slice(0, 24);
-    bitar.set(hash, { hash, ...rad });
+    const b = lagBit(side, tittel, overskrift, t);
+    bitar.set(b.hash, b);
   }
 }
 
@@ -124,5 +87,5 @@ for (const fil of filer) {
 }
 
 const ut = [...bitar.values()];
-writeFileSync(join(ROT, "hjelpar-indeks.json"), "[\n" + ut.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
+skriv(join(ROT, "hjelpar-indeks.json"), ut);
 console.log(`${ut.length} bitar frå ${new Set(ut.map((b) => b.side)).size} sider, ${ut.reduce((n, b) => n + b.tekst.length, 0)} teikn`);

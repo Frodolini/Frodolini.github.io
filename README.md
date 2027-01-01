@@ -42,6 +42,8 @@ GitHub Pages i desse repoa blir viste under same domene:
 
 **Oppdatering går av seg sjølv:** GitHub Actionen `.github/workflows/hjelpar-indeks.yml` køyrer steg 1 kvar gong ei HTML-side blir endra på `master`, og lagrar den nye indeksen som ein eigen commit. Køyr difor `git pull` før du held fram lokalt. Funksjonen ser etter ny indeks når nokon spør, høgst kvart tiande minutt.
 
+**NDLA:** `verktoy/lag-ndla-indeks.mjs` hentar artiklane i Teknologiforståing, Driftsstøtte, Brukarstøtte og Utvikling frå det opne API-et til NDLA → `ndla-indeks.json`. Actionen gjer det kvar måndag. Løysingsforslag og artiklar med streng lisens er ikkje med. Innhaldet i `ndla-indeks.json` er frå [NDLA](https://ndla.no) og har lisensen CC BY-SA 4.0. Kvar bit har lenkja til artikkelen, der forfattarane står.
+
 Svarmodellen kan bytast fritt i funksjonen. Embedding-modellen må vere den same heile tida – byter du han, må `hjelpar_bitar` tømast. Nøkkelen ligg som secret i Supabase (`OPENROUTER_API_KEY_HJELPAR`) og har eige kredittak på OpenRouter.
 
 ## Google Apps Script (`.gs`)
