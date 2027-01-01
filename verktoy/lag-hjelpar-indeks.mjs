@@ -105,13 +105,18 @@ for (const fil of filer) {
     continue;
   }
   // Vanleg side: del på overskriftene, og ta med overskrifta over som samanheng
-  const sti = [];
+  const sti = [], oversikt = new Map(); // oversikta svarar på «kva finst her?» og «kvar byrjar eg?»
   for (const del1 of ("\n" + tilTekst(kjelde.slice(kjelde.search(/<body/i)))).split("\n\u0001")) {
     const m = del1.match(/^(\d) ([^\n]*)\n?([\s\S]*)$/);
     if (!m) { leggTil(side, tittel, "", del1.trim()); continue; }
     sti.length = Math.min(sti.length, Number(m[1]) - 1);
     sti[Number(m[1]) - 1] = m[2];
+    if (m[1] === "2") oversikt.set(m[2], []);
+    else if (m[1] === "3") oversikt.get(sti[1])?.push(m[2]);
     leggTil(side, tittel, sti.slice(1).filter(Boolean).join(" – "), m[3].trim());
+  }
+  for (const [del2, under] of oversikt) {
+    if (under.length > 2) leggTil(side, tittel, `${del2} – oversikt, i rekkjefølgje`, under.filter((u) => !/[?.]$/.test(u) && under.indexOf(u) === under.lastIndexOf(u)).map((u) => "- " + u).join("\n"));
   }
 }
 
