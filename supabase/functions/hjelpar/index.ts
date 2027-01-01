@@ -13,7 +13,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const ALLOWED_ORIGINS = ["https://imstord.no", "https://www.imstord.no", "https://frodolini.github.io"];
-const INDEKS = "https://raw.githubusercontent.com/Frodolini/frodolini.github.io/main/hjelpar-indeks.json";
+const INDEKS = "https://raw.githubusercontent.com/Frodolini/frodolini.github.io/master/hjelpar-indeks.json";
 const MODELLAR = ["anthropic/claude-haiku-5.5", "google/gemma-4-31b-it"]; // svarmodell – kan bytast fritt
 const EMBEDDING = "openai/text-embedding-3-small"; // byter du denne, må hjelpar_bitar tømast og lesast inn på nytt
 const MAX_SPORSMAL = 400;
