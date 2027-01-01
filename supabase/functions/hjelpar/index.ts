@@ -50,7 +50,8 @@ async function embed(tekstar: string[]): Promise<string[]> {
 async function oppdater() {
   const { data: skal } = await db.rpc("hjelpar_skal_sjekke");
   if (!skal) return;
-  const svar = await fetch(INDEKS);
+  let svar = await fetch(INDEKS);
+  if (!svar.ok) svar = await fetch(INDEKS.replace("/master/", "/hjelpar/")); // testgreina, før fila er publisert
   if (!svar.ok) throw new Error("Fekk ikkje henta indeksen: " + svar.status);
   const bitar: Bit[] = await svar.json();
   const { data, error } = await db.rpc("hjelpar_manglar", { hashar: bitar.map((b) => b.hash) });
