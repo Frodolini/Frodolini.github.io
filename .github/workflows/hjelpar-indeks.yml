@@ -1,0 +1,35 @@
+# Held hjelparen på imstord.no oppdatert.
+# Kvar gong ei HTML-side blir endra på master, lagar denne jobben hjelpar-indeks.json på nytt.
+# Edge-funksjonen «hjelpar» hentar fila sjølv, så her trengst ingen nøklar.
+name: Oppdater hjelparen
+
+on:
+  push:
+    branches: [master]
+    paths: ["*.html", "*.htm", "verktoy/lag-hjelpar-indeks.mjs", ".github/workflows/hjelpar-indeks.yml"]
+  workflow_dispatch: # kan òg startast for hand frå Actions-fana
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hjelpar-indeks-${{ github.ref }}
+
+jobs:
+  indeks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # nyaste versjon, om fleire push kom tett
+      - name: Lag indeksen på nytt
+        run: node verktoy/lag-hjelpar-indeks.mjs
+      - name: Lagre om noko er endra
+        run: |
+          if git diff --quiet -- hjelpar-indeks.json; then echo "Ingen endring"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Hjelparen: oppdatert indeks" -- hjelpar-indeks.json
+          git pull --rebase
+          git push

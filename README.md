@@ -12,7 +12,7 @@ Sida ligg ute på **https://imstord.no** via GitHub Pages (eige domene, sjå `CN
 - **`404.html`** blir vist når nokon går til ei adresse som ikkje finst.
 - **`personvern.html`** fortel kva sida lagrar og kvar. Lagar du ei ny side som sender data til Supabase, Google-ark eller ei anna teneste, skal ho førast opp der. KI-sidene har eigen tabell (punkt 3).
 - **Lenkjer internt** skal vere relative (`index.html`, `kortspel/`) eller peike på `https://imstord.no/`, ikkje på frodolini.github.io.
-- **Hjelparen** (`hjelpar.js`) er den grøne bobla nede til høgre, som svarar på spørsmål om innhaldet på sida. Ei ny side skal ha `<script src="hjelpar.js" defer></script>` rett før `</body>` (utanom `hjelp.html`, `klasseskjerm.html` og `snake3d.html`). **Har du endra tekst på ei side, køyr `node verktoy/lag-hjelpar-indeks.mjs` før du publiserer**, så kjem endringa med i svara innan ti minutt etter at ho er ute. Sjå eige avsnitt under.
+- **Hjelparen** (`hjelpar.js`) er den grøne bobla nede til høgre, som svarar på spørsmål om innhaldet på sida. Ei ny side skal ha `<script src="hjelpar.js" defer></script>` rett før `</body>` (utanom `hjelp.html`, `klasseskjerm.html` og `snake3d.html`). Endrar du tekst på ei side, oppdaterer hjelparen seg sjølv. Sjå eige avsnitt under.
 - **«Ny»-merke** blir ikkje brukte lenger. Eldre versjonar av spel står samla under «Eldre versjonar» nedst i Spel.
 
 ## Andre repo som ligg under imstord.no
@@ -39,6 +39,8 @@ GitHub Pages i desse repoa blir viste under same domene:
 1. `verktoy/lag-hjelpar-indeks.mjs` les alle sidene og deler teksten i bitar → `hjelpar-indeks.json`. Oppgåvene i Kode 101 er ikkje med, så ingen får fasiten.
 2. Edge-funksjonen `supabase/functions/hjelpar` hentar fila frå GitHub, gjer nye bitar om til tal (embeddings, `text-embedding-3-small`) og lagrar dei i Supabase (pgvector, tabellen `hjelpar_bitar` – sjå `supabase/migrations/`).
 3. Når nokon spør, finn databasen dei bitane som liknar mest på spørsmålet, og språkmodellen svarar berre ut frå dei, med lenkje til sidene.
+
+**Oppdatering går av seg sjølv:** GitHub Actionen `.github/workflows/hjelpar-indeks.yml` køyrer steg 1 kvar gong ei HTML-side blir endra på `master`, og lagrar den nye indeksen som ein eigen commit. Køyr difor `git pull` før du held fram lokalt. Funksjonen ser etter ny indeks når nokon spør, høgst kvart tiande minutt.
 
 Svarmodellen kan bytast fritt i funksjonen. Embedding-modellen må vere den same heile tida – byter du han, må `hjelpar_bitar` tømast. Nøkkelen ligg som secret i Supabase (`OPENROUTER_API_KEY_HJELPAR`) og har eige kredittak på OpenRouter.
 
