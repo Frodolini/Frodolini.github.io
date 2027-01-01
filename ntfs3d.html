@@ -66,7 +66,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0}
 #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1.5px solid var(--line)}
 #tabs button{border:0;border-radius:0;padding:8px 4px;font-size:15px;border-bottom:4px solid transparent;background:none;color:inherit}
 #tabs button[aria-selected=true]{border-color:var(--act)}
-#body{overflow-y:auto;padding:16px;overscroll-behavior:contain}
+#body{overflow-y:auto;padding:16px 16px 84px;overscroll-behavior:contain}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 #files{display:grid;gap:6px}
 #files button{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-weight:600}
@@ -372,5 +372,6 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({S:cur?cur.snap:off?off.snap:snap(),n:$('
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
 }
 </script>
+<script src="hjelpar.js" defer></script>
 </body>
 </html>

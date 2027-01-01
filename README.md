@@ -12,6 +12,7 @@ Sida ligg ute på **https://imstord.no** via GitHub Pages (eige domene, sjå `CN
 - **`404.html`** blir vist når nokon går til ei adresse som ikkje finst.
 - **`personvern.html`** fortel kva sida lagrar og kvar. Lagar du ei ny side som sender data til Supabase, Google-ark eller ei anna teneste, skal ho førast opp der. KI-sidene har eigen tabell (punkt 3).
 - **Lenkjer internt** skal vere relative (`index.html`, `kortspel/`) eller peike på `https://imstord.no/`, ikkje på frodolini.github.io.
+- **Hjelparen** (`hjelpar.js`) er den grøne bobla nede til høgre, som svarar på spørsmål om innhaldet på sida. Ei ny side skal ha `<script src="hjelpar.js" defer></script>` rett før `</body>` (utanom `hjelp.html`, `klasseskjerm.html` og `snake3d.html`). **Har du endra tekst på ei side, køyr `node verktoy/lag-hjelpar-indeks.mjs` før du publiserer**, så kjem endringa med i svara innan ti minutt etter at ho er ute. Sjå eige avsnitt under.
 - **«Ny»-merke** blir ikkje brukte lenger. Eldre versjonar av spel står samla under «Eldre versjonar» nedst i Spel.
 
 ## Andre repo som ligg under imstord.no
@@ -32,6 +33,14 @@ GitHub Pages i desse repoa blir viste under same domene:
 | Kryptografi og innlogging | `rot13`, `hash`, `symmetrisk`, `asymmetrisk`, `passord`, `totp`, `passkeys`, `tpm`, `diffie-hellman`, `sertifikat` | – |
 | Sanntid (Supabase) | `klassetavla.html`, `klasseskjerm.html`, `hjelp.html`, `ressursar.html`, `forbod.html` | Supabase med RLS (gratisprosjekt – kan bli sett på pause etter lang tid utan bruk) |
 | Spel | `plimko*`, `piano*`, `snake3d`, `fagdactle`, `aksjespel*` | Varierer |
+
+## Hjelparen (RAG)
+
+1. `verktoy/lag-hjelpar-indeks.mjs` les alle sidene og deler teksten i bitar → `hjelpar-indeks.json`. Oppgåvene i Kode 101 er ikkje med, så ingen får fasiten.
+2. Edge-funksjonen `supabase/functions/hjelpar` hentar fila frå GitHub, gjer nye bitar om til tal (embeddings, `text-embedding-3-small`) og lagrar dei i Supabase (pgvector, tabellen `hjelpar_bitar` – sjå `supabase/migrations/`).
+3. Når nokon spør, finn databasen dei bitane som liknar mest på spørsmålet, og språkmodellen svarar berre ut frå dei, med lenkje til sidene.
+
+Svarmodellen kan bytast fritt i funksjonen. Embedding-modellen må vere den same heile tida – byter du han, må `hjelpar_bitar` tømast. Nøkkelen ligg som secret i Supabase (`OPENROUTER_API_KEY_HJELPAR`) og har eige kredittak på OpenRouter.
 
 ## Google Apps Script (`.gs`)
 
