@@ -46,7 +46,7 @@
   .m code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: #e8efe8; padding: 1px 4px; border-radius: 4px; }
   .m a { color: #1b5e20; }
   .les { border-top: 1px solid #d5ddd5; padding-top: 7px; font-size: 14px; }
-  .les a { display: block; padding: 3px 0; }
+  .les a { display: block; padding: 3px 0; } .les small { color: #5a635a; } .les small a { display: inline; }
   .forslag { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .forslag button { min-height: 40px; padding: 6px 14px; text-align: left; background: #fff; color: #1b5e20; border: 1px solid #2e7d32; border-radius: 20px; }
   .forslag button:hover { background: #e8f2e8; }
@@ -97,13 +97,15 @@
       if (punkt) { if (!liste) b.append(liste = el("ul")); const li = el("li"); linje(li, punkt[1]); liste.append(li); }
       else { liste = null; const p = el("p"); linje(p, l); b.append(p); }
     }
-    if (m.kjelder?.length) { const k = el("div", "les", "Les meir her:"); m.kjelder.forEach((x) => k.append(lenkje(x.tittel, x.url))); b.append(k); }
+    if (m.kjelder?.length) { const k = el("div", "les", "Les meir her:"); m.kjelder.forEach((x) => k.append(lenkje(x.tittel, x.url)));
+      if (m.kjelder.some((x) => x.url.startsWith("https://ndla.no/"))) { const c = el("small", "", "Stoff frå NDLA: "); c.append(lenkje("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/deed.no")); k.append(c); }
+      b.append(k); }
     logg.append(b);
     return b;
   }
   function teikn() {
     logg.replaceChildren();
-    visKi({ tekst: "Hei! Eg kjenner innhaldet på imstord.no. Kva lurer du på?" });
+    visKi({ tekst: "Hei! Eg kjenner innhaldet på imstord.no og IT-artiklane frå NDLA. Kva lurer du på?" });
     if (!samtale.length) {
       const f = el("div", "forslag");
       START.forEach((s) => { const k = el("button", "", s); k.type = "button"; k.onclick = () => spor(s); f.append(k); });

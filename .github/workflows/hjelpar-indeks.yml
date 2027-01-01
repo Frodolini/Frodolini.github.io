@@ -1,12 +1,15 @@
 # Held hjelparen på imstord.no oppdatert.
 # Kvar gong ei HTML-side blir endra på master, lagar denne jobben hjelpar-indeks.json på nytt.
-# Edge-funksjonen «hjelpar» hentar fila sjølv, så her trengst ingen nøklar.
+# Kvar måndag natt hentar han òg NDLA-artiklane på nytt (ndla-indeks.json).
+# Edge-funksjonen «hjelpar» hentar filene sjølv, så her trengst ingen nøklar.
 name: Oppdater hjelparen
 
 on:
   push:
     branches: [master]
-    paths: ["*.html", "*.htm", "verktoy/lag-hjelpar-indeks.mjs", ".github/workflows/hjelpar-indeks.yml"]
+    paths: ["*.html", "*.htm", "verktoy/*.mjs", ".github/workflows/hjelpar-indeks.yml"]
+  schedule:
+    - cron: "17 3 * * 1"
   workflow_dispatch: # kan òg startast for hand frå Actions-fana
 
 permissions:
@@ -25,11 +28,14 @@ jobs:
           ref: ${{ github.ref_name }} # nyaste versjon, om fleire push kom tett
       - name: Lag indeksen på nytt
         run: node verktoy/lag-hjelpar-indeks.mjs
+      - name: Hent NDLA-artiklane på nytt
+        if: github.event_name != 'push'
+        run: node verktoy/lag-ndla-indeks.mjs
       - name: Lagre om noko er endra
         run: |
-          if git diff --quiet -- hjelpar-indeks.json; then echo "Ingen endring"; exit 0; fi
+          if git diff --quiet -- hjelpar-indeks.json ndla-indeks.json; then echo "Ingen endring"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Hjelparen: oppdatert indeks" -- hjelpar-indeks.json
+          git commit -m "Hjelparen: oppdatert indeks" -- hjelpar-indeks.json ndla-indeks.json
           git pull --rebase
           git push
